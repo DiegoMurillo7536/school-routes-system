@@ -1,14 +1,15 @@
 import { Component } from "react";
 import AssistantSection from "./AssistantSection";
+import AttendanceSection from "./AttendanceSection";
 import Hero from "./Hero";
 import LanguageProvider from "./LanguageProvider";
 import ProcessSection from "./ProcessSection";
 import SiteFooter from "./SiteFooter";
 import SiteHeader from "./SiteHeader";
 
-/** Index page: a landing page that introduces the system, how its process works and its AI assistant. */
+/** Index page: a landing page that introduces the system, how its process works and its AI assistant and how attendance is recorded. */
 export default class App extends Component {
-  /** Render the header, the hero, the process section, the assistant section and the footer in the visitor's language. */
+  /** Render the header, the hero, the process section, the assistant section, the attendance section and the footer in the visitor's language. */
   render() {
     return (
       <LanguageProvider>
@@ -18,6 +19,7 @@ export default class App extends Component {
             <Hero />
             <ProcessSection />
             <AssistantSection />
+            <AttendanceSection />
           </main>
           <SiteFooter />
         </div>

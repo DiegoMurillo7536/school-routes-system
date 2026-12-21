@@ -51,6 +51,8 @@ export interface PageCopy {
     AssistantPersonCopy,
     AssistantPersonCopy,
   ];
+  attendanceHeading: string;
+  attendanceIntro: string;
   footerNote: string;
 }
 
@@ -135,6 +137,9 @@ export class Translations {
           avatarName: "Una monitora",
         },
       ],
+      attendanceHeading: "La asistencia, sin papeles perdidos",
+      attendanceIntro:
+        "Los administradores y los monitores registran quién subió y quién bajó de la ruta, de la forma que les quede más fácil.",
       footerNote: `${ProductName.FULL} · Transporte escolar organizado`,
     },
     en: {
@@ -214,6 +219,9 @@ export class Translations {
           avatarName: "A monitor",
         },
       ],
+      attendanceHeading: "Attendance, with no lost papers",
+      attendanceIntro:
+        "Administrators and monitors record who got on and off the bus, in whichever way is easiest for them.",
       footerNote: `${ProductName.FULL} · Organized school transport`,
     },
   };

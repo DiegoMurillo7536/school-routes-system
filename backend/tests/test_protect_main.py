@@ -291,3 +291,11 @@ class TestProtectMain:
 
         # Assert
         self.only_rule(ruleset, "non_fast_forward")
+
+    def test_s5_protect_main_rejects_the_deletion_of_main(self, tmp_path):
+        """make protect-main blocks the deletion of main."""
+        # Act
+        ruleset = self.protect_new_repository(tmp_path)
+
+        # Assert
+        self.only_rule(ruleset, "deletion")

@@ -93,6 +93,31 @@ class AssistantAudienceQuery {
   }
 }
 
+/** Finds the attendance section on the rendered page and tells where it sits. */
+class AttendanceSectionQuery {
+  /** Wait for the level-2 attendance heading with the given text and return the section that contains it. */
+  static async findSection(heading: string) {
+    const sectionHeading = await screen.findByRole("heading", {
+      level: 2,
+      name: heading,
+    });
+    const section = sectionHeading.closest("section");
+    if (!section) {
+      throw new Error("The attendance heading is not inside a section");
+    }
+    return section;
+  }
+
+  /** Return whether the element comes before the page footer in document order. */
+  static isBeforeFooter(element: HTMLElement) {
+    const footer = screen.getByRole("contentinfo");
+    return Boolean(
+      element.compareDocumentPosition(footer) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  }
+}
+
 beforeEach(() => {
   BrowserFake.prefer("es-CO");
 });
@@ -351,7 +376,9 @@ describe("#12 S1 Introduce the assistant", () => {
 
     // Assert
     const sectionHeadings = await screen.findAllByRole("heading", { level: 2 });
-    expect(sectionHeadings.map((heading) => heading.textContent)).toEqual([
+    expect(
+      sectionHeadings.slice(0, 2).map((heading) => heading.textContent),
+    ).toEqual([
       "¿Cómo funciona nuestro proceso?",
       "Pregúntale a tu asistente de rutas",
     ]);
@@ -426,4 +453,52 @@ describe("#12 S3 Show who can use the assistant", () => {
       screen.getByRole("heading", { level: 3, name: "¿Quién puede usarlo?" }),
     ).toBeTruthy();
   });
+});
+
+describe("#20 S1 Introduce the attendance section", () => {
+  it.each([
+    {
+      language: "Spanish",
+      browserLanguage: "es-CO",
+      sectionHeadings: [
+        "¿Cómo funciona nuestro proceso?",
+        "Pregúntale a tu asistente de rutas",
+        "La asistencia, sin papeles perdidos",
+      ],
+      intro:
+        "Los administradores y los monitores registran quién subió y quién bajó de la ruta, de la forma que les quede más fácil.",
+    },
+    {
+      language: "English",
+      browserLanguage: "en-US",
+      sectionHeadings: [
+        "How does our process work?",
+        "Ask your route assistant",
+        "Attendance, with no lost papers",
+      ],
+      intro:
+        "Administrators and monitors record who got on and off the bus, in whichever way is easiest for them.",
+    },
+  ])(
+    "#20 S1 shows the attendance heading and intro in $language after the assistant section and before the footer",
+    async ({ browserLanguage, sectionHeadings, intro }) => {
+      // Arrange
+      BrowserFake.prefer(browserLanguage);
+      FetchStub.connectedApi();
+
+      // Act
+      render(<App />);
+
+      // Assert
+      const headings = await screen.findAllByRole("heading", { level: 2 });
+      expect(headings.map((heading) => heading.textContent)).toEqual(
+        sectionHeadings,
+      );
+      const section = await AttendanceSectionQuery.findSection(
+        sectionHeadings[2],
+      );
+      expect(within(section).getByText(intro)).toBeTruthy();
+      expect(AttendanceSectionQuery.isBeforeFooter(section)).toBe(true);
+    },
+  );
 });

@@ -55,6 +55,8 @@ class ExpectedPage {
       "Sobre las rutas que gestionan.",
       "Monitores y tutores",
       "Sobre la ruta en la que trabajan.",
+      "La asistencia, sin papeles perdidos",
+      "Los administradores y los monitores registran quién subió y quién bajó de la ruta, de la forma que les quede más fácil.",
       "Trayo · Transporte escolar organizado",
     ],
     imageDescriptions: [
@@ -122,6 +124,8 @@ class ExpectedPage {
       "About the routes they manage.",
       "Monitors and tutors",
       "About the route they work on.",
+      "Attendance, with no lost papers",
+      "Administrators and monitors record who got on and off the bus, in whichever way is easiest for them.",
       "Trayo · Organized school transport",
     ],
     imageDescriptions: [

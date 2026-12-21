@@ -1,5 +1,5 @@
 import { Component } from "react";
-import { ProcessStepCopy } from "./constants";
+import { ProcessStepCopy, ProcessStepHighlightClasses } from "./constants";
 import { ProcessIslands } from "./ProcessIslands";
 
 /** Ordered list of the five process steps, each an island illustration above a card with its label and sentence, joined by a treasure-map route. */
@@ -26,6 +26,11 @@ export default class ProcessStepList extends Component {
     );
   }
 
+  /** Tell whether the step at this index is the last one, the destination of the route. */
+  private isDestination(index: number) {
+    return index === ProcessStepCopy.STEPS.length - 1;
+  }
+
   /** Render the route and one list item per step: its island, then its card; the last step is highlighted as the destination. */
   render() {
     return (
@@ -37,7 +42,7 @@ export default class ProcessStepList extends Component {
         >
           {ProcessStepCopy.STEPS.map((step, index) => {
             const Illustration = ProcessIslands.IN_ORDER[index];
-            const isDestination = index === ProcessStepCopy.STEPS.length - 1;
+            const isDestination = this.isDestination(index);
             return (
               <li
                 key={step.label}
@@ -46,10 +51,10 @@ export default class ProcessStepList extends Component {
               >
                 <Illustration label={step.illustration} number={index + 1} />
                 <div
-                  className={`mt-3 w-full rounded-2xl bg-white p-[18px] ${isDestination ? "shadow-[0_0_0_2px_var(--color-treasure)]" : "shadow-[0_1px_0_var(--color-sea-foam)]"}`}
+                  className={`mt-3 w-full rounded-2xl bg-white p-[18px] ${isDestination ? ProcessStepHighlightClasses.DESTINATION_CARD : ProcessStepHighlightClasses.REGULAR_CARD}`}
                 >
                   <p
-                    className={`mb-1.5 text-xs font-semibold tracking-[0.08em] uppercase ${isDestination ? "text-treasure" : "text-blue-700"}`}
+                    className={`mb-1.5 text-xs font-semibold tracking-[0.08em] uppercase ${isDestination ? ProcessStepHighlightClasses.DESTINATION_LABEL : ProcessStepHighlightClasses.REGULAR_LABEL}`}
                   >
                     {step.label}
                   </p>

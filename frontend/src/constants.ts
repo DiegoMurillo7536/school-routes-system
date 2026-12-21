@@ -125,3 +125,11 @@ export class HeroIllustrationPalette {
   static readonly SAFETY_VEST = "#FB923C";
   static readonly VEST_STRIPE = "#FEF3C7";
 }
+
+/** Tailwind classes that set a process step card and its label apart, depending on whether the step is the destination. */
+export class ProcessStepHighlightClasses {
+  static readonly DESTINATION_CARD = "shadow-[0_0_0_2px_var(--color-treasure)]";
+  static readonly REGULAR_CARD = "shadow-[0_1px_0_var(--color-sea-foam)]";
+  static readonly DESTINATION_LABEL = "text-treasure";
+  static readonly REGULAR_LABEL = "text-blue-700";
+}

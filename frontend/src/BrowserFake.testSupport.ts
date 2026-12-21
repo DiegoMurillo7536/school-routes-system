@@ -1,4 +1,4 @@
-/** Controls what the page can read from the visitor's browser: the preferred languages and the saved data. */
+/** Controls what the page can read from the visitor's browser: the preferred languages, the saved data and the path the page is opened at. */
 export class BrowserFake {
   /** The functions that undo each storage fake in use, latest first. */
   private static storageRestorers: (() => void)[] = [];
@@ -13,6 +13,11 @@ export class BrowserFake {
       value: language,
       configurable: true,
     });
+  }
+
+  /** Open the page at the given path, as a visitor who types that address does, before the app starts. */
+  static openPath(path: string) {
+    window.history.pushState({}, "", path);
   }
 
   /** Block the storage, as a browser set to refuse site data does: just reading window.localStorage throws. */
@@ -56,8 +61,9 @@ export class BrowserFake {
     );
   }
 
-  /** Remove the faked languages and storage, so the test browser's own ones show again, and then clear the saved data. */
+  /** Remove the faked languages and storage, so the test browser's own ones show again, clear the saved data and go back to the home page path. */
   static reset() {
+    window.history.pushState({}, "", "/");
     Reflect.deleteProperty(window.navigator, "languages");
     Reflect.deleteProperty(window.navigator, "language");
     BrowserFake.storageRestorers.splice(0).forEach((restore) => restore());

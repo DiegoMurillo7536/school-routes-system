@@ -222,3 +222,34 @@ describe("S6 Do not show the system status message", () => {
     }
   });
 });
+
+describe("S7 Show the overview when the API cannot be reached", () => {
+  it('S7 shows the "School Route System" heading and the 5 process steps when the API cannot be reached', async () => {
+    // Arrange
+    FetchStub.unreachableApi();
+    const stepTexts = [
+      "Las personas encargadas de las rutas se registran en el sistema",
+      "Los monitores recogen a los niños del colegio",
+      "El tutor llena la asistencia",
+      "Se te manda una notificación a tu teléfono como padre",
+      "Tu hijo llegará a casa y se te enviará una notificación cuando llegue",
+    ];
+
+    // Act
+    render(<App />);
+    await PendingWork.settle();
+
+    // Assert
+    expect(
+      screen.getByRole("heading", { level: 1, name: "School Route System" }),
+    ).toBeTruthy();
+    const stepList = screen.getByRole("list");
+    const steps = within(stepList).getAllByRole("listitem");
+    expect(steps).toHaveLength(5);
+    steps.forEach((step, index) => {
+      expect(
+        within(step).getByRole("heading", { name: stepTexts[index] }),
+      ).toBeTruthy();
+    });
+  });
+});

@@ -36,7 +36,7 @@ interface WheelProps {
 
 /** A bus wheel: a dark tire around a light hubcap, with spokes that stay hidden unless an animation shows them turning. */
 class Wheel extends Component<WheelProps> {
-  /** Render the tire and its hubcap. */
+  /** Render the tire, its hubcap and the hidden spokes. */
   render() {
     const { cx, cy } = this.props;
     return (

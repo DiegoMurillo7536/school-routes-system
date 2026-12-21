@@ -205,14 +205,6 @@ export class ContactWayLinks {
   ] as const;
 }
 
-/** The classes of the box that holds an illustration, so it keeps the same width wherever the site shows it. */
-export class IllustrationFrameClasses {
-  /** The full width of its container, for the wide hero and process illustrations. */
-  static readonly FULL_WIDTH = "w-full";
-  /** The assistant illustration, centered and kept to the width it has on the home page. */
-  static readonly ASSISTANT = "mx-auto w-full max-w-[540px]";
-}
-
 /** The media queries the site asks the browser about. */
 export class MediaQueries {
   /** Matches when the visitor's device asks for reduced motion. */

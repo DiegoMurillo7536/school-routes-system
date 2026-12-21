@@ -183,22 +183,35 @@ class TestProtectMain:
             timeout=MAKE_TIMEOUT_SECONDS,
         )
 
-    def test_s1_1_protect_main_creates_one_active_ruleset_for_main_only(self, tmp_path):
-        """make protect-main creates one active ruleset that targets only main."""
-        # Arrange
-        github = FakeGitHub(tmp_path / "github", rulesets=[])
-
-        # Act
+    def protect(self, github: FakeGitHub) -> list[GhCall]:
+        """Run the command, check that it and its gh calls succeed, return the calls."""
         result = self.run_protect_main(github)
-
-        # Assert
         assert result.returncode == 0, result.stdout + result.stderr
         calls = github.calls()
         assert [call for call in calls if call.error is not None] == []
+        return calls
 
+    def protect_new_repository(self, tmp_path: Path) -> dict[str, Any]:
+        """Protect a repository without rulesets and return the only one created."""
+        calls = self.protect(FakeGitHub(tmp_path / "github", rulesets=[]))
         created = [call.body for call in calls if call.method == "POST"]
         assert len(created) == 1, calls
-        ruleset = created[0]
+        return created[0]
+
+    @staticmethod
+    def only_rule(ruleset: dict[str, Any], rule_type: str) -> dict[str, Any]:
+        """Return the rule of this type, checking that there is exactly one."""
+        rules = ruleset["rules"]
+        matches = [rule for rule in rules if rule["type"] == rule_type]
+        assert len(matches) == 1, f"{rule_type} rules in {rules}"
+        return matches[0]
+
+    def test_s1_1_protect_main_creates_one_active_ruleset_for_main_only(self, tmp_path):
+        """make protect-main creates one active ruleset that targets only main."""
+        # Act
+        ruleset = self.protect_new_repository(tmp_path)
+
+        # Assert
         assert ruleset.get("enforcement") == "active"
         assert ruleset.get("target") == "branch"
         assert ruleset.get("conditions") == {
@@ -226,13 +239,9 @@ class TestProtectMain:
         definition = json.loads((REPO_ROOT / ".github/rulesets/main.json").read_text())
 
         # Act
-        result = self.run_protect_main(github)
+        calls = self.protect(github)
 
         # Assert
-        assert result.returncode == 0, result.stdout + result.stderr
-        calls = github.calls()
-        assert [call for call in calls if call.error is not None] == []
-
         changes = [call for call in calls if call.method != "GET"]
         assert [(call.method, call.endpoint) for call in changes] == [
             ("PUT", "repos/{owner}/{repo}/rulesets/202")
@@ -241,23 +250,14 @@ class TestProtectMain:
 
     def test_s1_3_protect_main_requires_a_pull_request_without_approval(self, tmp_path):
         """make protect-main requires a pull request, but no approving review."""
-        # Arrange
-        github = FakeGitHub(tmp_path / "github", rulesets=[])
-
         # Act
-        result = self.run_protect_main(github)
+        ruleset = self.protect_new_repository(tmp_path)
 
         # Assert
-        assert result.returncode == 0, result.stdout + result.stderr
-        created = [call.body for call in github.calls() if call.method == "POST"]
-        assert len(created) == 1, created
-        rules = created[0]["rules"]
-        pull_request_rules = [rule for rule in rules if rule["type"] == "pull_request"]
-        assert len(pull_request_rules) == 1, f"pull_request rules in {rules}"
+        parameters = self.only_rule(ruleset, "pull_request")["parameters"]
         approval = {
             "required_approving_review_count": 0,
             "require_code_owner_review": False,
             "require_last_push_approval": False,
         }
-        parameters = pull_request_rules[0]["parameters"]
         assert {name: parameters.get(name) for name in approval} == approval

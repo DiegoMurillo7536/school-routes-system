@@ -63,6 +63,10 @@ class ExpectedPage {
       "¿La llenaste en papel? Tómale una foto y el sistema crea la asistencia por ti.",
       "Expórtala a Excel",
       "Descarga la asistencia de la ruta para enviársela al colegio cuando la necesite.",
+      "ÚLTIMA",
+      "PARADA",
+      "La última parada: hablemos",
+      "Soy Diego Murillo, quien construyó Trayo. Escoge por dónde quieres contactarme.",
       "Trayo · Transporte escolar organizado",
     ],
     imageDescriptions: [
@@ -79,6 +83,7 @@ class ExpectedPage {
       "Una monitora",
       "Un teléfono muestra la lista de la ruta con cada estudiante marcado como presente o ausente",
       "Un teléfono toma una foto de una lista de asistencia en papel",
+      "Un letrero de paradero dice Última parada junto a un camino que lleva a tres paradas: correo, LinkedIn y portafolio",
     ],
   };
 
@@ -140,6 +145,10 @@ class ExpectedPage {
       "Filled it in on paper? Take a photo and the system creates the attendance for you.",
       "Export it to Excel",
       "Download the route's attendance to send it to the school whenever it asks.",
+      "LAST",
+      "STOP",
+      "Last stop: let's talk",
+      "I'm Diego Murillo, and I built Trayo. Choose how you'd like to reach me.",
       "Trayo · Organized school transport",
     ],
     imageDescriptions: [
@@ -156,6 +165,7 @@ class ExpectedPage {
       "A monitor",
       "A phone shows the route's list, with each student marked present or absent",
       "A phone takes a photo of a paper attendance list",
+      "A bus stop sign reads Last stop beside a road that leads to three stops: email, LinkedIn and portfolio",
     ],
   };
 }

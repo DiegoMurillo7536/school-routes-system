@@ -93,9 +93,9 @@ class AssistantAudienceQuery {
   }
 }
 
-/** Finds the attendance section on the rendered page and tells where it sits. */
-class AttendanceSectionQuery {
-  /** Wait for the level-2 attendance heading with the given text and return the section that contains it. */
+/** Finds a section of the rendered page by its heading and tells where it sits. */
+class PageSectionQuery {
+  /** Wait for the level-2 heading with the given text and return the section that contains it. */
   static async findSection(heading: string) {
     const sectionHeading = await screen.findByRole("heading", {
       level: 2,
@@ -103,11 +103,23 @@ class AttendanceSectionQuery {
     });
     const section = sectionHeading.closest("section");
     if (!section) {
-      throw new Error("The attendance heading is not inside a section");
+      throw new Error(`The heading "${heading}" is not inside a section`);
     }
     return section;
   }
 
+  /** Return whether the element comes before the page footer in document order. */
+  static isBeforeFooter(element: HTMLElement) {
+    const footer = screen.getByRole("contentinfo");
+    return Boolean(
+      element.compareDocumentPosition(footer) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  }
+}
+
+/** Finds the attendance section on the rendered page and reads its parts. */
+class AttendanceSectionQuery extends PageSectionQuery {
   /** Return each way to record attendance listed in the section, with its title, sentence and the name of its illustration, in page order. */
   static listedWays(section: HTMLElement) {
     return within(section)
@@ -125,7 +137,7 @@ class AttendanceSectionQuery {
     const waysList = within(section).getByRole("list");
     return Boolean(
       waysList.compareDocumentPosition(element) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
+      Node.DOCUMENT_POSITION_FOLLOWING,
     );
   }
 
@@ -135,15 +147,6 @@ class AttendanceSectionQuery {
       ...within(section).queryAllByRole("button"),
       ...within(section).queryAllByRole("link"),
     ];
-  }
-
-  /** Return whether the element comes before the page footer in document order. */
-  static isBeforeFooter(element: HTMLElement) {
-    const footer = screen.getByRole("contentinfo");
-    return Boolean(
-      element.compareDocumentPosition(footer) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    );
   }
 }
 
@@ -520,9 +523,9 @@ describe("#20 S1 Introduce the attendance section", () => {
 
       // Assert
       const headings = await screen.findAllByRole("heading", { level: 2 });
-      expect(headings.map((heading) => heading.textContent)).toEqual(
-        sectionHeadings,
-      );
+      expect(
+        headings.slice(0, 3).map((heading) => heading.textContent),
+      ).toEqual(sectionHeadings);
       const section = await AttendanceSectionQuery.findSection(
         sectionHeadings[2],
       );
@@ -630,6 +633,59 @@ describe("#20 S3 Present the export to Excel", () => {
       expect(AttendanceSectionQuery.isAfterWays(section, title)).toBe(true);
       expect(AttendanceSectionQuery.isAfterWays(section, sentence)).toBe(true);
       expect(AttendanceSectionQuery.clickableElements(section)).toEqual([]);
+    },
+  );
+});
+
+describe("#22 S1 Introduce the contact section", () => {
+  it.each([
+    {
+      language: "Spanish",
+      browserLanguage: "es-CO",
+      lastSectionHeadings: [
+        "La asistencia, sin papeles perdidos",
+        "La última parada: hablemos",
+      ],
+      intro:
+        "Soy Diego Murillo, quien construyó Trayo. Escoge por dónde quieres contactarme.",
+      illustration:
+        "Un letrero de paradero dice Última parada junto a un camino que lleva a tres paradas: correo, LinkedIn y portafolio",
+    },
+    {
+      language: "English",
+      browserLanguage: "en-US",
+      lastSectionHeadings: [
+        "Attendance, with no lost papers",
+        "Last stop: let's talk",
+      ],
+      intro:
+        "I'm Diego Murillo, and I built Trayo. Choose how you'd like to reach me.",
+      illustration:
+        "A bus stop sign reads Last stop beside a road that leads to three stops: email, LinkedIn and portfolio",
+    },
+  ])(
+    "#22 S1 shows the contact heading, intro and illustration in $language after the attendance section and before the footer",
+    async ({ browserLanguage, lastSectionHeadings, intro, illustration }) => {
+      // Arrange
+      BrowserFake.prefer(browserLanguage);
+      FetchStub.connectedApi();
+
+      // Act
+      render(<App />);
+
+      // Assert
+      const headings = await screen.findAllByRole("heading", { level: 2 });
+      expect(headings.slice(-2).map((heading) => heading.textContent)).toEqual(
+        lastSectionHeadings,
+      );
+      const section = await PageSectionQuery.findSection(
+        lastSectionHeadings[1],
+      );
+      expect(within(section).getByText(intro)).toBeTruthy();
+      expect(
+        within(section).getByRole("img", { name: illustration }),
+      ).toBeTruthy();
+      expect(PageSectionQuery.isBeforeFooter(section)).toBe(true);
     },
   );
 });

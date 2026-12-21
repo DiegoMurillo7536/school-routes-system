@@ -1,3 +1,62 @@
+import { act } from "@testing-library/react";
+
+/** A stand-in for the browser's IntersectionObserver that records what it watches and reports visibility only when a test scrolls. */
+class FakeIntersectionObserver {
+  /** Every fake observer created since the fake was installed, so a test can reach the ones watching an element. */
+  static readonly created: FakeIntersectionObserver[] = [];
+
+  /** The elements this observer currently watches. */
+  readonly observed = new Set<Element>();
+
+  /** The page's function to call with the visibility changes. */
+  private readonly callback: IntersectionObserverCallback;
+
+  /** Keep the page's callback and remember this observer. */
+  constructor(callback: IntersectionObserverCallback) {
+    this.callback = callback;
+    FakeIntersectionObserver.created.push(this);
+  }
+
+  /** Start watching the element. */
+  observe(element: Element) {
+    this.observed.add(element);
+  }
+
+  /** Stop watching the element. */
+  unobserve(element: Element) {
+    this.observed.delete(element);
+  }
+
+  /** Stop watching every element. */
+  disconnect() {
+    this.observed.clear();
+  }
+
+  /** Return no pending entries, since entries are delivered only when a test scrolls. */
+  takeRecords(): IntersectionObserverEntry[] {
+    return [];
+  }
+
+  /** Tell the page that each watched element that contains the given element, or is inside it, is now visible or hidden. */
+  report(element: Element, isIntersecting: boolean) {
+    const entries = [...this.observed]
+      .filter(
+        (watched) => watched.contains(element) || element.contains(watched),
+      )
+      .map(
+        (target) =>
+          ({
+            target,
+            isIntersecting,
+            intersectionRatio: isIntersecting ? 1 : 0,
+          }) as IntersectionObserverEntry,
+      );
+    if (entries.length > 0) {
+      this.callback(entries, this as unknown as IntersectionObserver);
+    }
+  }
+}
+
 /** Controls what the page can read from the visitor's browser: the preferred languages, the saved data, the motion setting and the path the page is opened at. */
 export class BrowserFake {
   /** The media query a browser answers with true when the device asks for reduced motion. */
@@ -57,6 +116,46 @@ export class BrowserFake {
     });
   }
 
+  /** Give the page a browser visibility check (IntersectionObserver) that reports nothing until a test calls scrollIntoView or scrollAway. Without this, the test browser has no IntersectionObserver at all. */
+  static watchVisibility() {
+    const original = Object.getOwnPropertyDescriptor(
+      window,
+      "IntersectionObserver",
+    );
+    Object.defineProperty(window, "IntersectionObserver", {
+      value: FakeIntersectionObserver,
+      configurable: true,
+      writable: true,
+    });
+    BrowserFake.restorers.unshift(() => {
+      FakeIntersectionObserver.created.splice(0);
+      if (original) {
+        Object.defineProperty(window, "IntersectionObserver", original);
+      } else {
+        Reflect.deleteProperty(window, "IntersectionObserver");
+      }
+    });
+  }
+
+  /** Scroll the element into view: every observer watching that element, an element around it or an element inside it is told, inside act(), that its watched element is now visible. */
+  static scrollIntoView(element: Element) {
+    BrowserFake.reportVisibility(element, true);
+  }
+
+  /** Scroll the element out of view: every observer watching that element, an element around it or an element inside it is told, inside act(), that its watched element is no longer visible. */
+  static scrollAway(element: Element) {
+    BrowserFake.reportVisibility(element, false);
+  }
+
+  /** Tell every fake observer about the element's new visibility, inside act() so the page finishes reacting before the test goes on. */
+  private static reportVisibility(element: Element, isIntersecting: boolean) {
+    act(() => {
+      FakeIntersectionObserver.created.forEach((observer) =>
+        observer.report(element, isIntersecting),
+      );
+    });
+  }
+
   /** Return a window.matchMedia fake whose media query lists match only the given query and never change. */
   private static matchMediaMatching(matchingQuery: string) {
     /** Answer the query as a browser does, with a media query list that matches only when it is the matching query. */
@@ -105,7 +204,7 @@ export class BrowserFake {
     );
   }
 
-  /** Remove the faked languages, storage and motion setting, so the test browser's own ones show again, clear the saved data and go back to the home page path. */
+  /** Remove the faked languages, storage, motion setting and visibility check, so the test browser's own ones show again, clear the saved data and go back to the home page path. */
   static reset() {
     window.history.pushState({}, "", "/");
     Reflect.deleteProperty(window.navigator, "languages");

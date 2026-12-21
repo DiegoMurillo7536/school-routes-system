@@ -7,6 +7,25 @@ import { BrowserFake } from "./BrowserFake.testSupport";
 class ExpectedHomeIllustration {
   static readonly SPANISH_HERO =
     "Una monitora de ruta y un niño esperan en el paradero mientras llega el bus escolar";
+  static readonly SPANISH_FIRST_PROCESS_ISLAND =
+    "Un grupo de tutores se registra en el sistema";
+  static readonly SPANISH_ASSISTANT =
+    "Un asistente robot sonriente responde las preguntas de un padre, una monitora y un administrador de rutas";
+}
+
+/** One row of the S2 scenario outline: the section and the accessible name of an image inside its animated illustration. */
+class SectionInViewExample {
+  /** The rows of the S2 examples table, in the issue's order. */
+  static readonly ROWS = [
+    {
+      section: "process",
+      imageName: ExpectedHomeIllustration.SPANISH_FIRST_PROCESS_ISLAND,
+    },
+    {
+      section: "assistant",
+      imageName: ExpectedHomeIllustration.SPANISH_ASSISTANT,
+    },
+  ];
 }
 
 /** Reads the animation state the home page exposes on the wrapper around each animated illustration. */
@@ -49,6 +68,48 @@ describe("#25 S1 Bring the bus to the stop when the page opens", () => {
     expect(
       AnimationStateQuery.wrapperAround(ExpectedHomeIllustration.SPANISH_HERO),
     ).not.toBeNull();
+    expect(
+      AnimationStateQuery.stateAround(ExpectedHomeIllustration.SPANISH_HERO),
+    ).toBe("playing");
+  });
+});
+
+describe("#25 S2 Animate a section when it comes into view", () => {
+  it.each(SectionInViewExample.ROWS)(
+    "#25 S2 waits until the $section illustration scrolls into view, then plays once",
+    ({ imageName }) => {
+      // Arrange
+      BrowserFake.prefer("es-CO");
+      BrowserFake.watchVisibility();
+      BrowserFake.openPath("/");
+      render(<App />);
+      const stateBeforeScrolling = AnimationStateQuery.stateAround(imageName);
+      const image = screen.getByRole("img", { name: imageName });
+
+      // Act
+      BrowserFake.scrollIntoView(image);
+      const stateInView = AnimationStateQuery.stateAround(imageName);
+      BrowserFake.scrollAway(image);
+      BrowserFake.scrollIntoView(image);
+
+      // Assert
+      expect(stateBeforeScrolling).toBe("waiting");
+      expect(stateInView).toBe("playing");
+      expect(AnimationStateQuery.stateAround(imageName)).toBe("playing");
+      expect(screen.getByRole("img", { name: imageName })).toBe(image);
+    },
+  );
+
+  it("#25 S2 plays the hero on open without waiting for it to scroll into view", () => {
+    // Arrange
+    BrowserFake.prefer("es-CO");
+    BrowserFake.watchVisibility();
+    BrowserFake.openPath("/");
+
+    // Act
+    render(<App />);
+
+    // Assert
     expect(
       AnimationStateQuery.stateAround(ExpectedHomeIllustration.SPANISH_HERO),
     ).toBe("playing");

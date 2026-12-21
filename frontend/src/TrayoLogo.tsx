@@ -1,5 +1,6 @@
-import { Component } from "react";
-import { TrayoLogoCopy, TrayoLogoPalette as Palette } from "./constants";
+import { Component, type ContextType } from "react";
+import { CopyContext } from "./CopyContext";
+import { TrayoLogoPalette as Palette } from "./constants";
 
 /** The props of TrayoLogo: extra classes that size the logo. */
 interface TrayoLogoProps {
@@ -8,13 +9,16 @@ interface TrayoLogoProps {
 
 /** The Trayo logo: a dotted route from a yellow starting point to a house, on a round blue badge. */
 export default class TrayoLogo extends Component<TrayoLogoProps> {
+  static contextType = CopyContext;
+  declare context: ContextType<typeof CopyContext>;
+
   /** Render the logo as an accessible image. */
   render() {
     return (
       <svg
         viewBox="0 0 64 64"
         role="img"
-        aria-label={TrayoLogoCopy.ACCESSIBLE_NAME}
+        aria-label={this.context.logoName}
         className={this.props.className}
       >
         <rect width="64" height="64" rx="32" fill={Palette.BRAND_BLUE} />

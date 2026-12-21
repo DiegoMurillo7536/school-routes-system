@@ -1,5 +1,5 @@
-import { Component, type ReactNode } from "react";
-import { AssistantTopicCopy } from "./constants";
+import { Component, type ContextType, type ReactNode } from "react";
+import { CopyContext } from "./CopyContext";
 
 /** The props of TopicIcon: the classes that color its square and the shapes drawn in it. */
 interface TopicIconProps {
@@ -68,9 +68,12 @@ class PersonInChargeIcon extends Component {
 
 /** List of the topics the assistant can answer, each a card with an icon, its name and an example question. */
 export default class AssistantTopicList extends Component {
+  static contextType = CopyContext;
+  declare context: ContextType<typeof CopyContext>;
+
   private static readonly LABEL_ID = "assistant-topics-label";
 
-  /** The icon of each topic, in the same order as the topics in AssistantTopicCopy. */
+  /** The icon of each topic, in the same order as the topics in the page copy. */
   private static readonly ICONS_IN_ORDER = [
     RouteIcon,
     AttendanceIcon,
@@ -85,14 +88,14 @@ export default class AssistantTopicList extends Component {
           id={AssistantTopicList.LABEL_ID}
           className="mb-4 text-[13px] font-semibold tracking-[0.08em] text-clay uppercase"
         >
-          {AssistantTopicCopy.LABEL}
+          {this.context.assistantTopicsLabel}
         </p>
         <ul
           role="list"
           aria-labelledby={AssistantTopicList.LABEL_ID}
           className="flex flex-col gap-4"
         >
-          {AssistantTopicCopy.TOPICS.map((topic, index) => {
+          {this.context.assistantTopics.map((topic, index) => {
             const Icon = AssistantTopicList.ICONS_IN_ORDER[index];
             return (
               <li

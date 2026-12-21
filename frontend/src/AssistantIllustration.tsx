@@ -1,6 +1,7 @@
-import { Component, type ReactNode } from "react";
+import { Component, type ContextType, type ReactNode } from "react";
+import { CopyContext } from "./CopyContext";
 import {
-  AssistantIllustrationCopy,
+  AssistantIllustrationSymbols,
   AssistantIllustrationPalette as Palette,
 } from "./constants";
 import { Arm, Face, GroundShadow, Legs } from "./StorybookParts";
@@ -51,6 +52,9 @@ class Person extends Component<PersonProps> {
 
 /** Storybook drawing of a friendly robot that answers a father, a route monitor and a route administrator. */
 export default class AssistantIllustration extends Component {
+  static contextType = CopyContext;
+  declare context: ContextType<typeof CopyContext>;
+
   /** Render the rounded backdrop and the floor. */
   private renderBackdrop() {
     return (
@@ -163,7 +167,7 @@ export default class AssistantIllustration extends Component {
         <rect x="44" y="160" width="76" height="46" rx="18" fill={Palette.WHITE} stroke={Palette.BRAND_BLUE} strokeWidth="2.5" />
         <path d="M86 205 L96 222 L100 205Z" fill={Palette.WHITE} stroke={Palette.BRAND_BLUE} strokeWidth="2.5" strokeLinejoin="round" />
         <rect x="85" y="200" width="16" height="6" fill={Palette.WHITE} />
-        <text x="82" y="194" textAnchor="middle" fontFamily="Lexend Variable, sans-serif" fontWeight="700" fontSize="28" fill={Palette.BRAND_BLUE}>{AssistantIllustrationCopy.QUESTION_MARK}</text>
+        <text x="82" y="194" textAnchor="middle" fontFamily="Lexend Variable, sans-serif" fontWeight="700" fontSize="28" fill={Palette.BRAND_BLUE}>{AssistantIllustrationSymbols.QUESTION_MARK}</text>
       </>
     );
   }
@@ -199,7 +203,7 @@ export default class AssistantIllustration extends Component {
       <svg
         viewBox="0 0 520 420"
         role="img"
-        aria-label={AssistantIllustrationCopy.ACCESSIBLE_NAME}
+        aria-label={this.context.assistantIllustrationName}
         className="block h-auto w-full"
       >
         {this.renderBackdrop()}

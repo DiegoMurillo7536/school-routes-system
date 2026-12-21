@@ -1,0 +1,31 @@
+import { Component } from "react";
+import { LanguageOptions, type Language } from "./constants";
+
+/** The props of LanguageSwitcher: the language being shown and what to do when the visitor chooses one. */
+export interface LanguageSwitcherProps {
+  language: Language;
+  onChoose: (language: Language) => void;
+}
+
+/** One button per language, separated by a thin line, with the language being shown underlined. */
+export default class LanguageSwitcher extends Component<LanguageSwitcherProps> {
+  /** Render the buttons in order; the negative margins keep their touch area from making the header taller. */
+  render() {
+    const { language: current, onChoose } = this.props;
+    return (
+      <div className="-my-1 -mr-3 ml-auto flex shrink-0">
+        {LanguageOptions.IN_ORDER.map(({ language, label }) => (
+          <button
+            key={language}
+            type="button"
+            aria-pressed={language === current}
+            onClick={() => onChoose(language)}
+            className="relative flex size-11 cursor-pointer items-center justify-center rounded-md text-sm font-semibold text-persian-blue-300 decoration-2 underline-offset-[6px] not-first:before:absolute not-first:before:left-0 not-first:before:h-4 not-first:before:w-px not-first:before:bg-persian-blue-400 hover:text-white focus-visible:outline-2 focus-visible:outline-white aria-pressed:text-white aria-pressed:underline"
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    );
+  }
+}

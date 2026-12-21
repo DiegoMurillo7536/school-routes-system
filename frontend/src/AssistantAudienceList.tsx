@@ -1,8 +1,6 @@
-import { Component, type ReactNode } from "react";
-import {
-  AssistantAudienceCopy,
-  AssistantIllustrationPalette as Palette,
-} from "./constants";
+import { Component, type ContextType, type ReactNode } from "react";
+import { CopyContext } from "./CopyContext";
+import { AssistantIllustrationPalette as Palette } from "./constants";
 import { Face } from "./StorybookParts";
 
 /** The props of Avatar: its accessible name and the colors of the person. */
@@ -92,9 +90,12 @@ class MonitorAvatar extends Component<PersonAvatarProps> {
 
 /** List of the people who can use the assistant, each a card with an avatar, who they are and what they can ask about. */
 export default class AssistantAudienceList extends Component {
+  static contextType = CopyContext;
+  declare context: ContextType<typeof CopyContext>;
+
   private static readonly HEADING_ID = "assistant-audience-heading";
 
-  /** The avatar of each person, in the same order as the people in AssistantAudienceCopy. */
+  /** The avatar of each person, in the same order as the people in the page copy. */
   private static readonly AVATARS_IN_ORDER = [
     FatherAvatar,
     AdministratorAvatar,
@@ -109,14 +110,14 @@ export default class AssistantAudienceList extends Component {
           id={AssistantAudienceList.HEADING_ID}
           className="text-center text-2xl font-semibold text-persian-blue-950"
         >
-          {AssistantAudienceCopy.HEADING}
+          {this.context.assistantAudienceHeading}
         </h3>
         <ul
           role="list"
           aria-labelledby={AssistantAudienceList.HEADING_ID}
           className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-3"
         >
-          {AssistantAudienceCopy.PEOPLE.map((person, index) => {
+          {this.context.assistantAudience.map((person, index) => {
             const PersonAvatar = AssistantAudienceList.AVATARS_IN_ORDER[index];
             return (
               <li

@@ -20,6 +20,13 @@ interface AssistantPersonCopy {
   avatarName: string;
 }
 
+/** User-visible copy of one way to record attendance: its title, its sentence and the accessible name of its illustration. */
+interface AttendanceWayCopy {
+  title: string;
+  text: string;
+  illustration: string;
+}
+
 /** All the user-visible copy of the page in one language. Every language must provide every text, or the type check fails. */
 export interface PageCopy {
   logoName: string;
@@ -51,6 +58,11 @@ export interface PageCopy {
     AssistantPersonCopy,
     AssistantPersonCopy,
   ];
+  attendanceHeading: string;
+  attendanceIntro: string;
+  attendanceWays: readonly [AttendanceWayCopy, AttendanceWayCopy];
+  attendanceExportTitle: string;
+  attendanceExportText: string;
   footerNote: string;
 }
 
@@ -135,6 +147,26 @@ export class Translations {
           avatarName: "Una monitora",
         },
       ],
+      attendanceHeading: "La asistencia, sin papeles perdidos",
+      attendanceIntro:
+        "Los administradores y los monitores registran quién subió y quién bajó de la ruta, de la forma que les quede más fácil.",
+      attendanceWays: [
+        {
+          title: "Desde la web",
+          text: "El monitor abre la lista de su ruta y marca a cada niño al recogerlo y al dejarlo en su parada.",
+          illustration:
+            "Un teléfono muestra la lista de la ruta con cada estudiante marcado como presente o ausente",
+        },
+        {
+          title: "Con una foto de la lista",
+          text: "¿La llenaste en papel? Tómale una foto y el sistema crea la asistencia por ti.",
+          illustration:
+            "Un teléfono toma una foto de una lista de asistencia en papel",
+        },
+      ],
+      attendanceExportTitle: "Expórtala a Excel",
+      attendanceExportText:
+        "Descarga la asistencia de la ruta para enviársela al colegio cuando la necesite.",
       footerNote: `${ProductName.FULL} · Transporte escolar organizado`,
     },
     en: {
@@ -214,6 +246,25 @@ export class Translations {
           avatarName: "A monitor",
         },
       ],
+      attendanceHeading: "Attendance, with no lost papers",
+      attendanceIntro:
+        "Administrators and monitors record who got on and off the bus, in whichever way is easiest for them.",
+      attendanceWays: [
+        {
+          title: "On the web",
+          text: "The monitor opens the route's list and checks off each child at pickup and at their stop.",
+          illustration:
+            "A phone shows the route's list, with each student marked present or absent",
+        },
+        {
+          title: "With a photo of the list",
+          text: "Filled it in on paper? Take a photo and the system creates the attendance for you.",
+          illustration: "A phone takes a photo of a paper attendance list",
+        },
+      ],
+      attendanceExportTitle: "Export it to Excel",
+      attendanceExportText:
+        "Download the route's attendance to send it to the school whenever it asks.",
       footerNote: `${ProductName.FULL} · Organized school transport`,
     },
   };

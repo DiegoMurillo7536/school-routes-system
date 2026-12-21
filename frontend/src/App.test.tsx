@@ -93,6 +93,60 @@ class AssistantAudienceQuery {
   }
 }
 
+/** Finds the attendance section on the rendered page and tells where it sits. */
+class AttendanceSectionQuery {
+  /** Wait for the level-2 attendance heading with the given text and return the section that contains it. */
+  static async findSection(heading: string) {
+    const sectionHeading = await screen.findByRole("heading", {
+      level: 2,
+      name: heading,
+    });
+    const section = sectionHeading.closest("section");
+    if (!section) {
+      throw new Error("The attendance heading is not inside a section");
+    }
+    return section;
+  }
+
+  /** Return each way to record attendance listed in the section, with its title, sentence and the name of its illustration, in page order. */
+  static listedWays(section: HTMLElement) {
+    return within(section)
+      .queryAllByRole("list")
+      .flatMap((list) => within(list).getAllByRole("listitem"))
+      .map((item) => ({
+        title: within(item).getByRole("heading", { level: 3 }).textContent,
+        sentence: within(item).getByRole("paragraph").textContent,
+        illustration: within(item).getByRole("img").getAttribute("aria-label"),
+      }));
+  }
+
+  /** Return whether the element comes after the list of ways in the section, in document order. */
+  static isAfterWays(section: HTMLElement, element: HTMLElement) {
+    const waysList = within(section).getByRole("list");
+    return Boolean(
+      waysList.compareDocumentPosition(element) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  }
+
+  /** Return every button and link inside the section, which a visitor could click. */
+  static clickableElements(section: HTMLElement) {
+    return [
+      ...within(section).queryAllByRole("button"),
+      ...within(section).queryAllByRole("link"),
+    ];
+  }
+
+  /** Return whether the element comes before the page footer in document order. */
+  static isBeforeFooter(element: HTMLElement) {
+    const footer = screen.getByRole("contentinfo");
+    return Boolean(
+      element.compareDocumentPosition(footer) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  }
+}
+
 beforeEach(() => {
   BrowserFake.prefer("es-CO");
 });
@@ -351,7 +405,9 @@ describe("#12 S1 Introduce the assistant", () => {
 
     // Assert
     const sectionHeadings = await screen.findAllByRole("heading", { level: 2 });
-    expect(sectionHeadings.map((heading) => heading.textContent)).toEqual([
+    expect(
+      sectionHeadings.slice(0, 2).map((heading) => heading.textContent),
+    ).toEqual([
       "¿Cómo funciona nuestro proceso?",
       "Pregúntale a tu asistente de rutas",
     ]);
@@ -426,4 +482,154 @@ describe("#12 S3 Show who can use the assistant", () => {
       screen.getByRole("heading", { level: 3, name: "¿Quién puede usarlo?" }),
     ).toBeTruthy();
   });
+});
+
+describe("#20 S1 Introduce the attendance section", () => {
+  it.each([
+    {
+      language: "Spanish",
+      browserLanguage: "es-CO",
+      sectionHeadings: [
+        "¿Cómo funciona nuestro proceso?",
+        "Pregúntale a tu asistente de rutas",
+        "La asistencia, sin papeles perdidos",
+      ],
+      intro:
+        "Los administradores y los monitores registran quién subió y quién bajó de la ruta, de la forma que les quede más fácil.",
+    },
+    {
+      language: "English",
+      browserLanguage: "en-US",
+      sectionHeadings: [
+        "How does our process work?",
+        "Ask your route assistant",
+        "Attendance, with no lost papers",
+      ],
+      intro:
+        "Administrators and monitors record who got on and off the bus, in whichever way is easiest for them.",
+    },
+  ])(
+    "#20 S1 shows the attendance heading and intro in $language after the assistant section and before the footer",
+    async ({ browserLanguage, sectionHeadings, intro }) => {
+      // Arrange
+      BrowserFake.prefer(browserLanguage);
+      FetchStub.connectedApi();
+
+      // Act
+      render(<App />);
+
+      // Assert
+      const headings = await screen.findAllByRole("heading", { level: 2 });
+      expect(headings.map((heading) => heading.textContent)).toEqual(
+        sectionHeadings,
+      );
+      const section = await AttendanceSectionQuery.findSection(
+        sectionHeadings[2],
+      );
+      expect(within(section).getByText(intro)).toBeTruthy();
+      expect(AttendanceSectionQuery.isBeforeFooter(section)).toBe(true);
+    },
+  );
+});
+
+describe("#20 S2 Show the two ways to record attendance", () => {
+  it.each([
+    {
+      language: "Spanish",
+      browserLanguage: "es-CO",
+      heading: "La asistencia, sin papeles perdidos",
+      ways: [
+        {
+          title: "Desde la web",
+          sentence:
+            "El monitor abre la lista de su ruta y marca a cada niño al recogerlo y al dejarlo en su parada.",
+          illustration:
+            "Un teléfono muestra la lista de la ruta con cada estudiante marcado como presente o ausente",
+        },
+        {
+          title: "Con una foto de la lista",
+          sentence:
+            "¿La llenaste en papel? Tómale una foto y el sistema crea la asistencia por ti.",
+          illustration:
+            "Un teléfono toma una foto de una lista de asistencia en papel",
+        },
+      ],
+    },
+    {
+      language: "English",
+      browserLanguage: "en-US",
+      heading: "Attendance, with no lost papers",
+      ways: [
+        {
+          title: "On the web",
+          sentence:
+            "The monitor opens the route's list and checks off each child at pickup and at their stop.",
+          illustration:
+            "A phone shows the route's list, with each student marked present or absent",
+        },
+        {
+          title: "With a photo of the list",
+          sentence:
+            "Filled it in on paper? Take a photo and the system creates the attendance for you.",
+          illustration: "A phone takes a photo of a paper attendance list",
+        },
+      ],
+    },
+  ])(
+    '#20 S2 shows "on the web" and then "with a photo of the list" in $language, each with its title, sentence and illustration',
+    async ({ browserLanguage, heading, ways }) => {
+      // Arrange
+      BrowserFake.prefer(browserLanguage);
+      FetchStub.connectedApi();
+
+      // Act
+      render(<App />);
+      const section = await AttendanceSectionQuery.findSection(heading);
+
+      // Assert
+      expect(AttendanceSectionQuery.listedWays(section)).toEqual(ways);
+    },
+  );
+});
+
+describe("#20 S3 Present the export to Excel", () => {
+  it.each([
+    {
+      language: "Spanish",
+      browserLanguage: "es-CO",
+      heading: "La asistencia, sin papeles perdidos",
+      exportTitle: "Expórtala a Excel",
+      exportSentence:
+        "Descarga la asistencia de la ruta para enviársela al colegio cuando la necesite.",
+    },
+    {
+      language: "English",
+      browserLanguage: "en-US",
+      heading: "Attendance, with no lost papers",
+      exportTitle: "Export it to Excel",
+      exportSentence:
+        "Download the route's attendance to send it to the school whenever it asks.",
+    },
+  ])(
+    "#20 S3 shows the export title and sentence in $language below the two ways, with no button or link in the section",
+    async ({ browserLanguage, heading, exportTitle, exportSentence }) => {
+      // Arrange
+      BrowserFake.prefer(browserLanguage);
+      FetchStub.connectedApi();
+
+      // Act
+      render(<App />);
+      const section = await AttendanceSectionQuery.findSection(heading);
+
+      // Assert
+      const title = within(section).getByRole("heading", {
+        level: 3,
+        name: exportTitle,
+      });
+      const sentence = within(section).getByText(exportSentence);
+      expect(AttendanceSectionQuery.isAfterWays(section, title)).toBe(true);
+      expect(AttendanceSectionQuery.isAfterWays(section, sentence)).toBe(true);
+      expect(AttendanceSectionQuery.clickableElements(section)).toEqual([]);
+    },
+  );
 });

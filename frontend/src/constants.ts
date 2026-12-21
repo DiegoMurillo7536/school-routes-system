@@ -154,3 +154,28 @@ export class AssistantIllustrationPalette {
   static readonly CLIPBOARD_OUTLINE = "#475569";
   static readonly CLIPBOARD_LINE = "#94A3B8";
 }
+
+/** Named colors of the attendance illustrations, named by what they paint, or by their tone when several parts share them. */
+export class AttendanceIllustrationPalette {
+  static readonly LIGHT_INDIGO = "#DEE7FF";
+  static readonly SAND_FLOOR = "#F6E3BC";
+  static readonly NAVY = "#18174F";
+  static readonly SPEAKER = "#282987";
+  static readonly WHITE = "#FFFFFF";
+  static readonly ROW = "#F1F5F9";
+  static readonly ROW_TEXT = "#334155";
+  static readonly GREEN = "#15803D";
+  static readonly LIGHT_SLATE = "#CBD5E1";
+  static readonly BRAND_BLUE = "#3C3AF1";
+  static readonly SCHOOL_YELLOW = "#F5B700";
+  static readonly PAPER_EDGE = "#E0C99A";
+  static readonly HANDWRITING = "#475569";
+  static readonly PEN_CHECK = "#B42318";
+  static readonly CAMERA_SCREEN = "#0F172A";
+  static readonly LENS = "#7DD3FC";
+}
+
+/** Tailwind classes that give each attendance way card its background, in the same order as the ways in the page copy. */
+export class AttendanceWayCardClasses {
+  static readonly IN_ORDER = ["bg-indigo-50", "bg-cream"] as const;
+}

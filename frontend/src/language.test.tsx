@@ -55,6 +55,14 @@ class ExpectedPage {
       "Sobre las rutas que gestionan.",
       "Monitores y tutores",
       "Sobre la ruta en la que trabajan.",
+      "La asistencia, sin papeles perdidos",
+      "Los administradores y los monitores registran quién subió y quién bajó de la ruta, de la forma que les quede más fácil.",
+      "Desde la web",
+      "El monitor abre la lista de su ruta y marca a cada niño al recogerlo y al dejarlo en su parada.",
+      "Con una foto de la lista",
+      "¿La llenaste en papel? Tómale una foto y el sistema crea la asistencia por ti.",
+      "Expórtala a Excel",
+      "Descarga la asistencia de la ruta para enviársela al colegio cuando la necesite.",
       "Trayo · Transporte escolar organizado",
     ],
     imageDescriptions: [
@@ -69,6 +77,8 @@ class ExpectedPage {
       "Un padre",
       "Un administrador de rutas",
       "Una monitora",
+      "Un teléfono muestra la lista de la ruta con cada estudiante marcado como presente o ausente",
+      "Un teléfono toma una foto de una lista de asistencia en papel",
     ],
   };
 
@@ -122,6 +132,14 @@ class ExpectedPage {
       "About the routes they manage.",
       "Monitors and tutors",
       "About the route they work on.",
+      "Attendance, with no lost papers",
+      "Administrators and monitors record who got on and off the bus, in whichever way is easiest for them.",
+      "On the web",
+      "The monitor opens the route's list and checks off each child at pickup and at their stop.",
+      "With a photo of the list",
+      "Filled it in on paper? Take a photo and the system creates the attendance for you.",
+      "Export it to Excel",
+      "Download the route's attendance to send it to the school whenever it asks.",
       "Trayo · Organized school transport",
     ],
     imageDescriptions: [
@@ -136,6 +154,8 @@ class ExpectedPage {
       "A father",
       "A route administrator",
       "A monitor",
+      "A phone shows the route's list, with each student marked present or absent",
+      "A phone takes a photo of a paper attendance list",
     ],
   };
 }

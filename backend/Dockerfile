@@ -1,9 +1,9 @@
-FROM python:3.14.10-slim
+FROM python:3.14.11-slim
 
 WORKDIR /app
 
 COPY pyproject.toml ./
-RUN pip install --no-cache-dir uv==0.11.26 \
+RUN pip install --no-cache-dir uv==0.13.4 \
     && uv pip install --system --no-cache -r pyproject.toml
 
 COPY . .

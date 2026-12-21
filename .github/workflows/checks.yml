@@ -16,11 +16,11 @@ concurrency:
 
 # Keep these the same as in the Dockerfiles.
 env:
-  PYTHON_VERSION: "3.14.10"
-  UV_VERSION: "0.11.26"
-  NODE_VERSION: "24.22.2"
+  PYTHON_VERSION: "3.14.11"
+  UV_VERSION: "0.13.4"
+  NODE_VERSION: "24.24.0"
 
-# GitHub reports each check by its job name, so a ruleset would refer to these names.
+# .github/rulesets/main.json requires these checks by job name, so change both together.
 jobs:
   backend-tests:
     name: Backend tests

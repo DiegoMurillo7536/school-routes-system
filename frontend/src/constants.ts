@@ -67,3 +67,37 @@ export class HeroIllustrationCopy {
     "Una monitora de ruta y un niño esperan en el paradero mientras llega el bus escolar";
   static readonly BUS_SIGN = "ESCOLAR";
 }
+
+/** Named colors of the hero illustration, grouped by what they paint. */
+export class HeroIllustrationPalette {
+  static readonly SUN = "#FCD34D";
+  static readonly WHITE = "#FFFFFF";
+  static readonly FAR_HILL = "#BBE3B5";
+  static readonly GRASS = "#86C98C";
+  static readonly TREE_TRUNK = "#8A5A2B";
+  static readonly DARK_LEAVES = "#3F9A4E";
+  static readonly LIGHT_LEAVES = "#4CAF5E";
+  static readonly SIDEWALK = "#E2E8F0";
+  static readonly ROAD = "#64748B";
+  static readonly LANE_MARKING = "#F8FAFC";
+  static readonly SIGN_POLE = "#475569";
+  static readonly BRAND_BLUE = "#3C3AF1";
+  static readonly SHADOW = "#0F172A";
+  static readonly SCHOOL_YELLOW = "#F5B700";
+  static readonly BUS_WINDOW = "#EDF2FF";
+  static readonly BUS_DOOR_SEAM = "#C3D2FF";
+  static readonly NAVY = "#18174F";
+  static readonly HEADLIGHT = "#FFF7D6";
+  static readonly BUMPER = "#334155";
+  static readonly INK = "#1E293B";
+  static readonly HUBCAP = "#CBD5E1";
+  static readonly CHEEK = "#F9A8A8";
+  static readonly CHILD_TROUSERS = "#1E3A8A";
+  static readonly CHILD_SKIN = "#F1C27D";
+  static readonly CHILD_HAIR = "#111827";
+  static readonly MONITOR_UNIFORM = "#7C3AED";
+  static readonly MONITOR_SKIN = "#E0AC69";
+  static readonly MONITOR_HAIR = "#5B3A1A";
+  static readonly SAFETY_VEST = "#FB923C";
+  static readonly VEST_STRIPE = "#FEF3C7";
+}

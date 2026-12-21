@@ -2,15 +2,24 @@ import { LanguageOptions, type Language } from "./constants";
 
 /** Keeps the language the visitor chose in their browser, so the next visit opens in it. */
 export class SavedLanguage {
-  /** Return the saved language, or undefined if nothing is saved or the page is not available in it. */
+  /** Return the saved language, or undefined if none can be read or the page is not available in it. */
   static read(): Language | undefined {
-    const saved = window.localStorage.getItem(LanguageOptions.STORAGE_KEY);
-    return LanguageOptions.IN_ORDER.find(({ language }) => language === saved)
-      ?.language;
+    try {
+      const saved = window.localStorage.getItem(LanguageOptions.STORAGE_KEY);
+      return LanguageOptions.IN_ORDER.find(({ language }) => language === saved)
+        ?.language;
+    } catch {
+      // The browser can block the storage. The page then opens as on a first visit.
+      return undefined;
+    }
   }
 
-  /** Save the language the visitor chose. */
+  /** Save the language the visitor chose, if the browser allows it. */
   static save(language: Language) {
-    window.localStorage.setItem(LanguageOptions.STORAGE_KEY, language);
+    try {
+      window.localStorage.setItem(LanguageOptions.STORAGE_KEY, language);
+    } catch {
+      // The storage can be blocked or full. The language still changes, only for this visit.
+    }
   }
 }

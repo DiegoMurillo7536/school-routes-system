@@ -7,3 +7,13 @@ test:
 	(cd backend && $(BACKEND_TEST)) || status=1; \
 	(cd frontend && $(FRONTEND_TEST)) || status=1; \
 	exit $$status
+
+.PHONY: protect-main
+# Keep $$(...) on one line: make 3.81 (macOS) corrupts the recipe otherwise.
+protect-main:
+	@id=$$(gh api --paginate "repos/{owner}/{repo}/rulesets?includes_parents=false" --jq '.[] | select(.name == "main") | .id') || exit 1; \
+	if [ -n "$$id" ]; then \
+		gh api --method PUT "repos/{owner}/{repo}/rulesets/$$id" --input .github/rulesets/main.json; \
+	else \
+		gh api --method POST "repos/{owner}/{repo}/rulesets" --input .github/rulesets/main.json; \
+	fi

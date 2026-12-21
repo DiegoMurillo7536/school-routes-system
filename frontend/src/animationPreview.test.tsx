@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import App from "./App";
 import { BrowserFake } from "./BrowserFake.testSupport";
@@ -12,6 +12,11 @@ class ExpectedAnimationPreview {
     heading: "Animaciones de prueba",
     intro: "Elige la animación que más te guste para la página principal.",
     backLink: "Volver al inicio",
+    playAgainButtons: [
+      "Repetir la animación A",
+      "Repetir la animación B",
+      "Repetir la animación C",
+    ],
     options: [
       {
         name: "A · El bus llega a la parada",
@@ -51,6 +56,11 @@ class ExpectedAnimationPreview {
     heading: "Test animations",
     intro: "Choose the animation you like best for the home page.",
     backLink: "Back to the home page",
+    playAgainButtons: [
+      "Play animation A again",
+      "Play animation B again",
+      "Play animation C again",
+    ],
     options: [
       {
         name: "A · The bus arrives at the stop",
@@ -98,20 +108,31 @@ class AnimationPreviewQuery {
 
   /** Return the animation options of the page in page order: every list item in the main content headed by a level-2 heading, read as its name, its sentence and the accessible names of its images. */
   static options() {
+    return AnimationPreviewQuery.optionItems().map((item) => ({
+      name: within(item).getByRole("heading", { level: 2 }).textContent,
+      sentence: within(item)
+        .queryAllByRole("paragraph")
+        .map((paragraph) => paragraph.textContent)
+        .join(" "),
+      illustrations: AnimationPreviewQuery.imageNames(item),
+    }));
+  }
+
+  /** Return the list items of the animation options in page order: every list item in the main content headed by a level-2 heading. */
+  static optionItems() {
     return within(screen.getByRole("main"))
       .queryAllByRole("listitem")
       .filter(
         (item) =>
           within(item).queryAllByRole("heading", { level: 2 }).length > 0,
-      )
-      .map((item) => ({
-        name: within(item).getByRole("heading", { level: 2 }).textContent,
-        sentence: within(item)
-          .queryAllByRole("paragraph")
-          .map((paragraph) => paragraph.textContent)
-          .join(" "),
-        illustrations: AnimationPreviewQuery.imageNames(item),
-      }));
+      );
+  }
+
+  /** Return the image elements of each animation option, one list per option in page order. */
+  static optionImages() {
+    return AnimationPreviewQuery.optionItems().map((item) =>
+      within(item).queryAllByRole("img"),
+    );
   }
 
   /** Return the accessible names of the images inside the element, in page order. */
@@ -189,4 +210,55 @@ describe("#24 S2 Show the three options in order", () => {
       expect(AnimationPreviewQuery.options()).toEqual(options);
     },
   );
+});
+
+describe("#24 S3 Play one option again", () => {
+  it.each(ExpectedAnimationPreview.IN_EVERY_LANGUAGE)(
+    "#24 S3 gives options A, B and C each their own play again button in $language",
+    ({ browserLanguage, playAgainButtons }) => {
+      // Arrange
+      BrowserFake.prefer(browserLanguage);
+      BrowserFake.openPath("/animations");
+
+      // Act
+      render(<App />);
+
+      // Assert
+      const optionItems = AnimationPreviewQuery.optionItems();
+      expect(optionItems).toHaveLength(playAgainButtons.length);
+      optionItems.forEach((item, index) => {
+        expect(
+          within(item).getByRole("button", { name: playAgainButtons[index] }),
+        ).toBeTruthy();
+      });
+    },
+  );
+
+  it("#24 S3 restarts only option B when Play animation B again is pressed", () => {
+    // Arrange
+    BrowserFake.prefer("en-US");
+    BrowserFake.openPath("/animations");
+    render(<App />);
+    const [imagesOfA, imagesOfB, imagesOfC] =
+      AnimationPreviewQuery.optionImages();
+
+    // Act
+    fireEvent.click(
+      screen.getByRole("button", { name: "Play animation B again" }),
+    );
+
+    // Assert
+    const [imagesOfAAfter, imagesOfBAfter, imagesOfCAfter] =
+      AnimationPreviewQuery.optionImages();
+    expect(imagesOfBAfter).toHaveLength(imagesOfB.length);
+    imagesOfBAfter.forEach((image) => expect(imagesOfB).not.toContain(image));
+    expect(imagesOfAAfter).toHaveLength(imagesOfA.length);
+    imagesOfAAfter.forEach((image, index) =>
+      expect(image).toBe(imagesOfA[index]),
+    );
+    expect(imagesOfCAfter).toHaveLength(imagesOfC.length);
+    imagesOfCAfter.forEach((image, index) =>
+      expect(image).toBe(imagesOfC[index]),
+    );
+  });
 });

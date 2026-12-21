@@ -1,17 +1,20 @@
-/* Animations of the home page illustrations, imported by Hero. Each one is
-   scoped to the state attribute on its illustration's wrapper, and nothing moves
+/* Animations of the home page illustrations. Each illustration has its own
+   section below, and every rule is scoped to the wrapper class of that
+   illustration (home-<illustration>-animation) and to the animation state in its
+   data-animation attribute (HomeAnimationState in constants.ts). Nothing moves
    when the device asks for reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
-  /* Hero · The bus drives in from the right with turning wheels, stops with a
-     small bounce, then the monitor waves twice. */
+  /* ---- Hero ---------------------------------------------------------------
+     Wrapper set in Hero. The bus drives in from the right with turning wheels,
+     stops with a small bounce, then the monitor waves twice. */
   .home-hero-animation[data-animation="playing"] .hero-bus {
-    animation: home-bus-arrives 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: home-hero-bus-arrives 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .home-hero-animation[data-animation="playing"] .hero-bus-wheel {
     transform-box: fill-box;
     transform-origin: center;
-    animation: home-wheel-turns 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: home-hero-wheel-turns 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   /* The spokes are hidden while the hero is still; here they show the wheels turning. */
@@ -23,10 +26,10 @@
   .home-hero-animation[data-animation="playing"] .hero-waving-arm {
     transform-box: fill-box;
     transform-origin: left bottom;
-    animation: home-adult-waves 1.2s ease-in-out 1.9s both;
+    animation: home-hero-monitor-waves 1.2s ease-in-out 1.9s both;
   }
 
-  @keyframes home-bus-arrives {
+  @keyframes home-hero-bus-arrives {
     0% {
       transform: translateX(480px);
     }
@@ -41,7 +44,7 @@
     }
   }
 
-  @keyframes home-wheel-turns {
+  @keyframes home-hero-wheel-turns {
     from {
       transform: rotate(-720deg);
     }
@@ -50,7 +53,7 @@
     }
   }
 
-  @keyframes home-adult-waves {
+  @keyframes home-hero-monitor-waves {
     0%,
     50%,
     100% {

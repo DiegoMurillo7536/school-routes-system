@@ -2,9 +2,9 @@ import { Component } from "react";
 import { IndexPageCopy } from "./constants";
 import PhaseList from "./PhaseList";
 
-/** Section that introduces the phases and shows them as cards. */
+/** Section that introduces how our process works and shows the phase cards. */
 export default class PhasesSection extends Component {
-  /** Render the section heading, its intro line and the phase cards. */
+  /** Render the process heading, its intro line and the phase cards. */
   render() {
     return (
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20">

@@ -61,6 +61,8 @@ class ExpectedPage {
       "El monitor abre la lista de su ruta y marca a cada niño al recogerlo y al dejarlo en su parada.",
       "Con una foto de la lista",
       "¿La llenaste en papel? Tómale una foto y el sistema crea la asistencia por ti.",
+      "Expórtala a Excel",
+      "Descarga la asistencia de la ruta para enviársela al colegio cuando la necesite.",
       "Trayo · Transporte escolar organizado",
     ],
     imageDescriptions: [
@@ -136,6 +138,8 @@ class ExpectedPage {
       "The monitor opens the route's list and checks off each child at pickup and at their stop.",
       "With a photo of the list",
       "Filled it in on paper? Take a photo and the system creates the attendance for you.",
+      "Export it to Excel",
+      "Download the route's attendance to send it to the school whenever it asks.",
       "Trayo · Organized school transport",
     ],
     imageDescriptions: [

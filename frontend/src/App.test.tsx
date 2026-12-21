@@ -120,6 +120,23 @@ class AttendanceSectionQuery {
       }));
   }
 
+  /** Return whether the element comes after the list of ways in the section, in document order. */
+  static isAfterWays(section: HTMLElement, element: HTMLElement) {
+    const waysList = within(section).getByRole("list");
+    return Boolean(
+      waysList.compareDocumentPosition(element) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  }
+
+  /** Return every button and link inside the section, which a visitor could click. */
+  static clickableElements(section: HTMLElement) {
+    return [
+      ...within(section).queryAllByRole("button"),
+      ...within(section).queryAllByRole("link"),
+    ];
+  }
+
   /** Return whether the element comes before the page footer in document order. */
   static isBeforeFooter(element: HTMLElement) {
     const footer = screen.getByRole("contentinfo");
@@ -571,6 +588,48 @@ describe("#20 S2 Show the two ways to record attendance", () => {
 
       // Assert
       expect(AttendanceSectionQuery.listedWays(section)).toEqual(ways);
+    },
+  );
+});
+
+describe("#20 S3 Present the export to Excel", () => {
+  it.each([
+    {
+      language: "Spanish",
+      browserLanguage: "es-CO",
+      heading: "La asistencia, sin papeles perdidos",
+      exportTitle: "Expórtala a Excel",
+      exportSentence:
+        "Descarga la asistencia de la ruta para enviársela al colegio cuando la necesite.",
+    },
+    {
+      language: "English",
+      browserLanguage: "en-US",
+      heading: "Attendance, with no lost papers",
+      exportTitle: "Export it to Excel",
+      exportSentence:
+        "Download the route's attendance to send it to the school whenever it asks.",
+    },
+  ])(
+    "#20 S3 shows the export title and sentence in $language below the two ways, with no button or link in the section",
+    async ({ browserLanguage, heading, exportTitle, exportSentence }) => {
+      // Arrange
+      BrowserFake.prefer(browserLanguage);
+      FetchStub.connectedApi();
+
+      // Act
+      render(<App />);
+      const section = await AttendanceSectionQuery.findSection(heading);
+
+      // Assert
+      const title = within(section).getByRole("heading", {
+        level: 3,
+        name: exportTitle,
+      });
+      const sentence = within(section).getByText(exportSentence);
+      expect(AttendanceSectionQuery.isAfterWays(section, title)).toBe(true);
+      expect(AttendanceSectionQuery.isAfterWays(section, sentence)).toBe(true);
+      expect(AttendanceSectionQuery.clickableElements(section)).toEqual([]);
     },
   );
 });

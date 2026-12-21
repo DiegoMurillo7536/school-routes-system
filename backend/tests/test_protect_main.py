@@ -272,3 +272,14 @@ class TestProtectMain:
         # An update without this key could keep the bypass actors already set.
         assert "bypass_actors" in ruleset, f"bypass_actors is missing in {ruleset}"
         assert ruleset["bypass_actors"] == []
+
+    def test_s3_protect_main_blocks_a_merge_with_an_unresolved_conversation(
+        self, tmp_path
+    ):
+        """make protect-main requires every review conversation to be resolved."""
+        # Act
+        ruleset = self.protect_new_repository(tmp_path)
+
+        # Assert
+        parameters = self.only_rule(ruleset, "pull_request")["parameters"]
+        assert parameters.get("required_review_thread_resolution") is True

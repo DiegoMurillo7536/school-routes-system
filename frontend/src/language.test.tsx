@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import App from "./App";
+import { BrowserFake } from "./BrowserFake.testSupport";
 
 /** The approved copy of the page in each language, in page order and written out independently of the production constants. */
 class ExpectedCopy {
@@ -182,6 +183,7 @@ class PageCopy {
 }
 
 afterEach(() => {
+  BrowserFake.reset();
   document.documentElement.removeAttribute("lang");
 });
 
@@ -226,6 +228,66 @@ describe("#14 S1 Change the language of the whole page", () => {
       expect(PageCopy.imageDescriptions()).toEqual(copy.imageDescriptions);
       expect(document.documentElement.lang).toBe(lang);
       expect(LanguageSwitcher.pressedStates()).toEqual(pressedStates);
+    },
+  );
+});
+
+describe("#14 S2 Open the first visit in the browser's language", () => {
+  it.each([
+    {
+      browserLanguage: "en-US",
+      shown: "English",
+      lang: "en",
+      copy: ExpectedCopy.ENGLISH,
+      pressedStates: [
+        ["ES", "false"],
+        ["EN", "true"],
+      ],
+    },
+    {
+      browserLanguage: "en-GB",
+      shown: "English",
+      lang: "en",
+      copy: ExpectedCopy.ENGLISH,
+      pressedStates: [
+        ["ES", "false"],
+        ["EN", "true"],
+      ],
+    },
+    {
+      browserLanguage: "es-CO",
+      shown: "Spanish",
+      lang: "es",
+      copy: ExpectedCopy.SPANISH,
+      pressedStates: [
+        ["ES", "true"],
+        ["EN", "false"],
+      ],
+    },
+    {
+      browserLanguage: "fr-FR",
+      shown: "Spanish",
+      lang: "es",
+      copy: ExpectedCopy.SPANISH,
+      pressedStates: [
+        ["ES", "true"],
+        ["EN", "false"],
+      ],
+    },
+  ])(
+    "#14 S2 opens the first visit in $shown when the browser prefers $browserLanguage",
+    ({ browserLanguage, lang, copy, pressedStates }) => {
+      // Arrange
+      BrowserFake.prefer(browserLanguage);
+
+      // Act
+      render(<App />);
+
+      // Assert
+      expect(PageCopy.texts()).toEqual(copy.texts);
+      expect(PageCopy.imageDescriptions()).toEqual(copy.imageDescriptions);
+      expect(LanguageSwitcher.pressedStates()).toEqual(pressedStates);
+      expect(document.documentElement.lang).toBe(lang);
     },
   );
 });

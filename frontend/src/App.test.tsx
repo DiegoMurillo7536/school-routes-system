@@ -1,6 +1,7 @@
 import { act, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import { BrowserFake } from "./BrowserFake.testSupport";
 
 /** Replaces global fetch with spies that answer as each scenario needs. */
 class FetchStub {
@@ -92,7 +93,12 @@ class AssistantAudienceQuery {
   }
 }
 
+beforeEach(() => {
+  BrowserFake.prefer("es-CO");
+});
+
 afterEach(() => {
+  BrowserFake.reset();
   vi.unstubAllGlobals();
 });
 

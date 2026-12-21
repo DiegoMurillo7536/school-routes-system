@@ -1,0 +1,64 @@
+/* Animations of the home page illustrations, imported by Hero. Each one is
+   scoped to the state attribute on its illustration's wrapper, and nothing moves
+   when the device asks for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero · The bus drives in from the right with turning wheels, stops with a
+     small bounce, then the monitor waves twice. */
+  .home-hero-animation[data-animation="playing"] .hero-bus {
+    animation: home-bus-arrives 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .home-hero-animation[data-animation="playing"] .hero-bus-wheel {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: home-wheel-turns 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* The spokes are hidden while the hero is still; here they show the wheels turning. */
+  .home-hero-animation[data-animation="playing"] .hero-bus-wheel-spokes {
+    opacity: 1;
+  }
+
+  /* The monitor waves once the bus has stopped. */
+  .home-hero-animation[data-animation="playing"] .hero-waving-arm {
+    transform-box: fill-box;
+    transform-origin: left bottom;
+    animation: home-adult-waves 1.2s ease-in-out 1.9s both;
+  }
+
+  @keyframes home-bus-arrives {
+    0% {
+      transform: translateX(480px);
+    }
+    70% {
+      transform: translateX(-14px);
+    }
+    85% {
+      transform: translateX(5px);
+    }
+    100% {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes home-wheel-turns {
+    from {
+      transform: rotate(-720deg);
+    }
+    to {
+      transform: rotate(0);
+    }
+  }
+
+  @keyframes home-adult-waves {
+    0%,
+    50%,
+    100% {
+      transform: rotate(0);
+    }
+    25%,
+    75% {
+      transform: rotate(-22deg);
+    }
+  }
+}

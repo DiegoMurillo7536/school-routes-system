@@ -235,3 +235,10 @@ export class MediaQueries {
   /** Matches when the visitor's device asks for reduced motion. */
   static readonly REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 }
+
+/** The attribute on the wrapper of an animated home page illustration that tells the state of its animation, and the values it takes. */
+export class HomeAnimationState {
+  static readonly ATTRIBUTE = "data-animation";
+  /** The animation runs, as the hero's does as soon as the page opens. */
+  static readonly PLAYING = "playing";
+}

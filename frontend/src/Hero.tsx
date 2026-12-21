@@ -1,4 +1,5 @@
-import { ProductName } from "./constants";
+import { HomeAnimationState, ProductName } from "./constants";
+import "./HomeAnimations.css";
 import HeroIllustration from "./HeroIllustration";
 import LocalizedComponent from "./LocalizedComponent";
 
@@ -17,7 +18,10 @@ export default class Hero extends LocalizedComponent {
               {this.copy.description}
             </p>
           </div>
-          <div className="mt-12 overflow-hidden rounded-[28px] bg-sky-100">
+          <div
+            className="home-hero-animation mt-12 overflow-hidden rounded-[28px] bg-sky-100"
+            {...{ [HomeAnimationState.ATTRIBUTE]: HomeAnimationState.PLAYING }}
+          >
             <HeroIllustration />
           </div>
         </div>

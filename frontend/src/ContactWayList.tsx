@@ -10,7 +10,7 @@ export default class ContactWayList extends LocalizedComponent {
     ContactIllustrationPalette.GREEN,
   ] as const;
 
-  /** Render the ways one above the other, each opening its address in the same tab. */
+  /** Render the ways one above the other, each opening its address in the same tab, with the dot and the arrow hidden from assistive technology. */
   render() {
     return (
       <ol role="list" className="mt-7 flex flex-col gap-3">
@@ -21,6 +21,7 @@ export default class ContactWayList extends LocalizedComponent {
               className="grid min-h-16 grid-cols-[auto_1fr_auto] items-center gap-x-4 rounded-[18px] bg-white px-5 py-3 text-persian-blue-950 no-underline hover:text-persian-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-persian-blue-600"
             >
               <span
+                aria-hidden="true"
                 className="row-span-2 size-6 rounded-full"
                 style={{
                   backgroundColor: ContactWayList.DOT_COLORS_IN_ORDER[index],

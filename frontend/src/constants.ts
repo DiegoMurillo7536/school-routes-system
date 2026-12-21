@@ -205,23 +205,6 @@ export class ContactWayLinks {
   ] as const;
 }
 
-/** The paths the site answers at. */
-export class SitePaths {
-  /** The home page, with every section of the site. */
-  static readonly HOME = "/";
-  /** The temporary page that previews the animation options for the home page. */
-  static readonly ANIMATION_PREVIEW = "/animations";
-}
-
-/** The class of each animation option on the test animations page, in page order; every animation rule in AnimationPreviewPage.css is scoped under one of them, so the home page stays still. */
-export class AnimationPreviewOptionClasses {
-  static readonly IN_ORDER = [
-    "animation-preview-a",
-    "animation-preview-b",
-    "animation-preview-c",
-  ] as const;
-}
-
 /** The classes of the box that holds an illustration, so it keeps the same width wherever the site shows it. */
 export class IllustrationFrameClasses {
   /** The full width of its container, for the wide hero and process illustrations. */

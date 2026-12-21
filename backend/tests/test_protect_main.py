@@ -283,3 +283,11 @@ class TestProtectMain:
         # Assert
         parameters = self.only_rule(ruleset, "pull_request")["parameters"]
         assert parameters.get("required_review_thread_resolution") is True
+
+    def test_s4_protect_main_rejects_a_force_push(self, tmp_path):
+        """make protect-main blocks force-pushes to main."""
+        # Act
+        ruleset = self.protect_new_repository(tmp_path)
+
+        # Assert
+        self.only_rule(ruleset, "non_fast_forward")

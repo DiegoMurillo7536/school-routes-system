@@ -1,9 +1,10 @@
 import ContactIllustration from "./ContactIllustration";
+import ContactWayList from "./ContactWayList";
 import LocalizedComponent from "./LocalizedComponent";
 
 /** Section that introduces the person who built the system and invites visitors to get in touch with that person. */
 export default class ContactSection extends LocalizedComponent {
-  /** Render the illustration and, beside it on wide screens or below it on narrow ones, the contact heading and its intro on a light green background. */
+  /** Render the illustration and, beside it on wide screens or below it on narrow ones, the contact heading, its intro and the ways to make contact on a light green background. */
   render() {
     return (
       <section className="bg-meadow">
@@ -16,6 +17,7 @@ export default class ContactSection extends LocalizedComponent {
             <p className="mt-3.5 text-[17px] leading-relaxed text-slate-700">
               {this.copy.contactIntro}
             </p>
+            <ContactWayList />
           </div>
         </div>
       </section>

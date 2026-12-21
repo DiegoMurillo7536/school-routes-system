@@ -195,3 +195,12 @@ export class ContactIllustrationPalette {
   static readonly SCHOOL_YELLOW = "#F5B700";
   static readonly POLE_SHADOW = "#0F172A";
 }
+
+/** Where each way to make contact goes, in the same order as the ways in the page copy. These addresses are the same in every language. */
+export class ContactWayLinks {
+  static readonly IN_ORDER = [
+    "mailto:trabajo.dams@gmail.com",
+    "https://www.linkedin.com/in/diego-murillo-backend/",
+    "https://diegomurillo7536.github.io/DiegoMurillo7536/",
+  ] as const;
+}

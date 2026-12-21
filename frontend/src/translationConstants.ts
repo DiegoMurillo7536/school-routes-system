@@ -27,6 +27,12 @@ interface AttendanceWayCopy {
   illustration: string;
 }
 
+/** User-visible copy of one way to make contact: its name and a short line about where it leads. */
+interface ContactWayCopy {
+  name: string;
+  line: string;
+}
+
 /** All the user-visible copy of the page in one language. Every language must provide every text, or the type check fails. */
 export interface PageCopy {
   logoName: string;
@@ -67,6 +73,7 @@ export interface PageCopy {
   contactHeading: string;
   contactIntro: string;
   contactIllustrationName: string;
+  contactWays: readonly [ContactWayCopy, ContactWayCopy, ContactWayCopy];
   footerNote: string;
 }
 
@@ -177,6 +184,11 @@ export class Translations {
         "Soy Diego Murillo, quien construyó Trayo. Escoge por dónde quieres contactarme.",
       contactIllustrationName:
         "Un letrero de paradero dice Última parada junto a un camino que lleva a tres paradas: correo, LinkedIn y portafolio",
+      contactWays: [
+        { name: "Correo", line: "Escríbeme un mensaje" },
+        { name: "LinkedIn", line: "Mi experiencia profesional" },
+        { name: "Portafolio", line: "Otros proyectos que he hecho" },
+      ],
       footerNote: `${ProductName.FULL} · Transporte escolar organizado`,
     },
     en: {
@@ -281,6 +293,11 @@ export class Translations {
         "I'm Diego Murillo, and I built Trayo. Choose how you'd like to reach me.",
       contactIllustrationName:
         "A bus stop sign reads Last stop beside a road that leads to three stops: email, LinkedIn and portfolio",
+      contactWays: [
+        { name: "Email", line: "Send me a message" },
+        { name: "LinkedIn", line: "My professional experience" },
+        { name: "Portfolio", line: "Other projects I've built" },
+      ],
       footerNote: `${ProductName.FULL} · Organized school transport`,
     },
   };

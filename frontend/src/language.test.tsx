@@ -3,9 +3,14 @@ import { afterEach, describe, expect, it } from "vitest";
 import App from "./App";
 import { BrowserFake } from "./BrowserFake.testSupport";
 
-/** The approved copy of the page in each language, in page order and written out independently of the production constants. */
-class ExpectedCopy {
+/** What the page shows in each language: its lang, the state of the language buttons and the approved copy in page order, written out independently of the production constants. */
+class ExpectedPage {
   static readonly SPANISH = {
+    lang: "es",
+    pressedStates: [
+      ["ES", "true"],
+      ["EN", "false"],
+    ],
     texts: [
       "Tray",
       "o",
@@ -63,6 +68,11 @@ class ExpectedCopy {
   };
 
   static readonly ENGLISH = {
+    lang: "en",
+    pressedStates: [
+      ["ES", "false"],
+      ["EN", "true"],
+    ],
     texts: [
       "Tray",
       "o",
@@ -194,28 +204,18 @@ describe("#14 S1 Change the language of the whole page", () => {
       currentOption: "ES",
       option: "EN",
       chosen: "English",
-      lang: "en",
-      copy: ExpectedCopy.ENGLISH,
-      pressedStates: [
-        ["ES", "false"],
-        ["EN", "true"],
-      ],
+      page: ExpectedPage.ENGLISH,
     },
     {
       current: "English",
       currentOption: "EN",
       option: "ES",
       chosen: "Spanish",
-      lang: "es",
-      copy: ExpectedCopy.SPANISH,
-      pressedStates: [
-        ["ES", "true"],
-        ["EN", "false"],
-      ],
+      page: ExpectedPage.SPANISH,
     },
   ])(
     "#14 S1 changes every text and image description from $current to $chosen when choosing $option",
-    ({ currentOption, option, lang, copy, pressedStates }) => {
+    ({ currentOption, option, page }) => {
       // Arrange
       render(<App />);
       LanguageSwitcher.choose(currentOption);
@@ -224,10 +224,10 @@ describe("#14 S1 Change the language of the whole page", () => {
       LanguageSwitcher.choose(option);
 
       // Assert
-      expect(PageCopy.texts()).toEqual(copy.texts);
-      expect(PageCopy.imageDescriptions()).toEqual(copy.imageDescriptions);
-      expect(document.documentElement.lang).toBe(lang);
-      expect(LanguageSwitcher.pressedStates()).toEqual(pressedStates);
+      expect(PageCopy.texts()).toEqual(page.texts);
+      expect(PageCopy.imageDescriptions()).toEqual(page.imageDescriptions);
+      expect(document.documentElement.lang).toBe(page.lang);
+      expect(LanguageSwitcher.pressedStates()).toEqual(page.pressedStates);
     },
   );
 });
@@ -237,46 +237,26 @@ describe("#14 S2 Open the first visit in the browser's language", () => {
     {
       browserLanguage: "en-US",
       shown: "English",
-      lang: "en",
-      copy: ExpectedCopy.ENGLISH,
-      pressedStates: [
-        ["ES", "false"],
-        ["EN", "true"],
-      ],
+      page: ExpectedPage.ENGLISH,
     },
     {
       browserLanguage: "en-GB",
       shown: "English",
-      lang: "en",
-      copy: ExpectedCopy.ENGLISH,
-      pressedStates: [
-        ["ES", "false"],
-        ["EN", "true"],
-      ],
+      page: ExpectedPage.ENGLISH,
     },
     {
       browserLanguage: "es-CO",
       shown: "Spanish",
-      lang: "es",
-      copy: ExpectedCopy.SPANISH,
-      pressedStates: [
-        ["ES", "true"],
-        ["EN", "false"],
-      ],
+      page: ExpectedPage.SPANISH,
     },
     {
       browserLanguage: "fr-FR",
       shown: "Spanish",
-      lang: "es",
-      copy: ExpectedCopy.SPANISH,
-      pressedStates: [
-        ["ES", "true"],
-        ["EN", "false"],
-      ],
+      page: ExpectedPage.SPANISH,
     },
   ])(
     "#14 S2 opens the first visit in $shown when the browser prefers $browserLanguage",
-    ({ browserLanguage, lang, copy, pressedStates }) => {
+    ({ browserLanguage, page }) => {
       // Arrange
       BrowserFake.prefer(browserLanguage);
 
@@ -284,10 +264,10 @@ describe("#14 S2 Open the first visit in the browser's language", () => {
       render(<App />);
 
       // Assert
-      expect(PageCopy.texts()).toEqual(copy.texts);
-      expect(PageCopy.imageDescriptions()).toEqual(copy.imageDescriptions);
-      expect(LanguageSwitcher.pressedStates()).toEqual(pressedStates);
-      expect(document.documentElement.lang).toBe(lang);
+      expect(PageCopy.texts()).toEqual(page.texts);
+      expect(PageCopy.imageDescriptions()).toEqual(page.imageDescriptions);
+      expect(LanguageSwitcher.pressedStates()).toEqual(page.pressedStates);
+      expect(document.documentElement.lang).toBe(page.lang);
     },
   );
 });

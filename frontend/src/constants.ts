@@ -155,6 +155,25 @@ export class AssistantSectionCopy {
     "Nuestro asistente con inteligencia artificial responde tus preguntas sobre la ruta, en tus propias palabras.";
 }
 
+/** User-visible copy of the topics the assistant can answer, in order: the name of each one and an example question. */
+export class AssistantTopicCopy {
+  static readonly LABEL = "Puedes preguntarle por";
+  static readonly TOPICS = [
+    {
+      name: "La ruta y sus paradas",
+      question: "“¿A qué hora pasa la ruta por mi casa?”",
+    },
+    {
+      name: "Asistencia y llegada",
+      question: "“¿Mi hijo ya llegó a casa?”",
+    },
+    {
+      name: "Quién está a cargo",
+      question: "“¿Quién es la monitora de la ruta de hoy?”",
+    },
+  ] as const;
+}
+
 /** User-visible copy of the assistant illustration. */
 export class AssistantIllustrationCopy {
   static readonly ACCESSIBLE_NAME =

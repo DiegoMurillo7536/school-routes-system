@@ -29,8 +29,10 @@
   --color-map-route: #b42318;
   --color-treasure: #15803d;
 
-  /* Warm background of the assistant section, used as bg-cream. */
+  /* Warm tones of the assistant section, used as bg-cream, text-clay, etc. */
   --color-cream: #fff8ec;
+  --color-clay: #b45309;
+  --color-sand-edge: #e0c99a;
 }
 
 /* Page-wide defaults, so the page never falls back to browser styles.

@@ -57,3 +57,192 @@
     font-family: var(--font-display);
   }
 }
+
+/* Animation options of the temporary test animations page. Every rule is scoped
+   under the class of one option, so the same illustrations on the home page stay
+   still, and nothing moves when the device asks for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  /* A · The bus drives in from the right with turning wheels, stops with a small
+     bounce, then the monitor waves twice. */
+  .animation-preview-a .hero-bus {
+    animation: preview-bus-arrives 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animation-preview-a .hero-bus-wheel {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: preview-wheel-turns 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animation-preview-a .hero-bus-wheel-spokes {
+    opacity: 1;
+  }
+
+  .animation-preview-a .hero-waving-arm {
+    transform-box: fill-box;
+    transform-origin: left bottom;
+    animation: preview-adult-waves 1.2s ease-in-out 1.9s both;
+  }
+
+  @keyframes preview-bus-arrives {
+    0% {
+      transform: translateX(480px);
+    }
+    70% {
+      transform: translateX(-14px);
+    }
+    85% {
+      transform: translateX(5px);
+    }
+    100% {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes preview-wheel-turns {
+    from {
+      transform: rotate(-720deg);
+    }
+    to {
+      transform: rotate(0);
+    }
+  }
+
+  @keyframes preview-adult-waves {
+    0%,
+    50%,
+    100% {
+      transform: rotate(0);
+    }
+    25%,
+    75% {
+      transform: rotate(-22deg);
+    }
+  }
+
+  /* B · The dashed road is revealed from left to right, and each island pops in
+     as the reveal reaches it. */
+  .animation-preview-b .process-route {
+    animation: preview-route-draws 3s linear both;
+  }
+
+  .animation-preview-b .process-island {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: preview-island-pops 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  .animation-preview-b li:nth-child(1) .process-island {
+    animation-delay: 0.15s;
+  }
+
+  .animation-preview-b li:nth-child(2) .process-island {
+    animation-delay: 0.75s;
+  }
+
+  .animation-preview-b li:nth-child(3) .process-island {
+    animation-delay: 1.35s;
+  }
+
+  .animation-preview-b li:nth-child(4) .process-island {
+    animation-delay: 1.95s;
+  }
+
+  .animation-preview-b li:nth-child(5) .process-island {
+    animation-delay: 2.55s;
+  }
+
+  @keyframes preview-route-draws {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  @keyframes preview-island-pops {
+    from {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* C · The robot waves three times, blinks twice, and the question bubbles pop
+     in one by one. */
+  .animation-preview-c .assistant-robot-waving-arm {
+    transform-box: fill-box;
+    transform-origin: right bottom;
+    animation: preview-robot-waves 2.1s ease-in-out 0.2s both;
+  }
+
+  .animation-preview-c .assistant-robot-eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: preview-robot-blinks 3.4s linear both;
+  }
+
+  .animation-preview-c .assistant-bubble {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: preview-bubble-pops 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  .animation-preview-c .assistant-bubble-question {
+    animation-delay: 0.6s;
+  }
+
+  .animation-preview-c .assistant-bubble-typing {
+    animation-delay: 1.3s;
+  }
+
+  .animation-preview-c .assistant-bubble-answered {
+    animation-delay: 2s;
+  }
+
+  @keyframes preview-robot-waves {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    16.6%,
+    50%,
+    83.3% {
+      transform: rotate(18deg);
+    }
+    33.3%,
+    66.6% {
+      transform: rotate(-8deg);
+    }
+  }
+
+  @keyframes preview-robot-blinks {
+    0%,
+    27%,
+    33%,
+    67%,
+    73%,
+    100% {
+      transform: scaleY(1);
+    }
+    30%,
+    70% {
+      transform: scaleY(0.1);
+    }
+  }
+
+  @keyframes preview-bubble-pops {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}

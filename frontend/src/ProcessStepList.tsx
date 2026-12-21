@@ -1,31 +1,10 @@
 import { ProcessStepHighlightClasses } from "./constants";
 import LocalizedComponent from "./LocalizedComponent";
 import { ProcessIslands } from "./ProcessIslands";
+import ProcessRoute from "./ProcessRoute";
 
 /** Ordered list of the five process steps, each an island illustration above a card with its label and sentence, joined by a treasure-map route. */
 export default class ProcessStepList extends LocalizedComponent {
-  /** Render the dashed route behind the islands; it only shows when the five steps share one row. */
-  private renderRoute() {
-    return (
-      <svg
-        viewBox="0 0 1000 150"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-        className="absolute top-0 left-0 hidden h-[150px] w-full min-[1001px]:block"
-      >
-        <path
-          d="M100 100 C150 150 250 50 300 100 C350 150 450 50 500 100 C550 150 650 50 700 100 C750 150 850 50 900 100"
-          fill="none"
-          className="stroke-map-route"
-          strokeWidth="3.5"
-          strokeLinecap="round"
-          strokeDasharray="10 10"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
-    );
-  }
-
   /** Tell whether the step at this index is the last one, the destination of the route. */
   private isDestination(index: number) {
     return index === this.copy.processSteps.length - 1;
@@ -35,7 +14,7 @@ export default class ProcessStepList extends LocalizedComponent {
   render() {
     return (
       <div className="relative mt-12">
-        {this.renderRoute()}
+        <ProcessRoute className="absolute top-0 left-0 hidden h-[150px] w-full min-[1001px]:block" />
         <ol
           role="list"
           className="relative grid grid-cols-1 gap-5 min-[761px]:grid-cols-3 min-[1001px]:grid-cols-5"

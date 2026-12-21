@@ -212,3 +212,12 @@ export class SitePaths {
   /** The temporary page that previews the animation options for the home page. */
   static readonly ANIMATION_PREVIEW = "/animations";
 }
+
+/** The class of each animation option on the test animations page, in page order; every animation rule in index.css is scoped under one of them, so the home page stays still. */
+export class AnimationPreviewOptionClasses {
+  static readonly IN_ORDER = [
+    "animation-preview-a",
+    "animation-preview-b",
+    "animation-preview-c",
+  ] as const;
+}

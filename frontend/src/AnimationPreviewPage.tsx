@@ -1,9 +1,47 @@
-import { SitePaths } from "./constants";
+import type { ComponentType } from "react";
+import AssistantIllustration from "./AssistantIllustration";
+import { AnimationPreviewOptionClasses, SitePaths } from "./constants";
+import HeroIllustration from "./HeroIllustration";
 import LocalizedComponent from "./LocalizedComponent";
+import ProcessRouteIllustration from "./ProcessRouteIllustration";
 
 /** Temporary page where the owner previews the animation options for the home page. */
 export default class AnimationPreviewPage extends LocalizedComponent {
-  /** Render the page heading, its intro and a link back to the home page. */
+  /** The real illustration each option animates, in the same order as the options. */
+  private static readonly ILLUSTRATIONS_IN_ORDER: readonly ComponentType[] = [
+    HeroIllustration,
+    ProcessRouteIllustration,
+    AssistantIllustration,
+  ];
+
+  /** Render the options one above the other, each a white card with its name, its sentence and its illustration. */
+  private renderOptions() {
+    return (
+      <ul role="list" className="mt-12 flex flex-col gap-8">
+        {this.copy.animationPreviewOptions.map((option, index) => {
+          const Illustration = AnimationPreviewPage.ILLUSTRATIONS_IN_ORDER[index];
+          return (
+            <li
+              key={index}
+              className={`flex flex-col gap-5 rounded-[28px] bg-white p-7 ${AnimationPreviewOptionClasses.IN_ORDER[index]}`}
+            >
+              <div>
+                <h2 className="text-[22px] font-semibold text-persian-blue-950">
+                  {option.name}
+                </h2>
+                <p className="mt-2 text-base leading-[1.55] text-slate-700">
+                  {option.sentence}
+                </p>
+              </div>
+              <Illustration />
+            </li>
+          );
+        })}
+      </ul>
+    );
+  }
+
+  /** Render the page heading, its intro, a link back to the home page and the animation options. */
   render() {
     return (
       <main className="flex-1 bg-cream">
@@ -20,6 +58,7 @@ export default class AnimationPreviewPage extends LocalizedComponent {
           >
             {this.copy.animationPreviewBackLink}
           </a>
+          {this.renderOptions()}
         </div>
       </main>
     );

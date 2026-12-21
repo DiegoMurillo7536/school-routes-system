@@ -77,6 +77,21 @@ class AssistantTopicsQuery {
   }
 }
 
+/** Reads the kinds of people that the assistant section lists on the rendered page. */
+class AssistantAudienceQuery {
+  /** Return each listed kind of person with what they can ask about and the name of their illustration, in page order. */
+  static listedPeople() {
+    return screen
+      .queryAllByRole("list", { name: "¿Quién puede usarlo?" })
+      .flatMap((list) => within(list).getAllByRole("listitem"))
+      .map((item) => ({
+        person: within(item).getByRole("heading").textContent,
+        scope: within(item).getByText(/^Sobre .+\.$/).textContent,
+        illustration: within(item).getByRole("img").getAttribute("aria-label"),
+      }));
+  }
+}
+
 afterEach(() => {
   vi.unstubAllGlobals();
 });
@@ -371,5 +386,38 @@ describe("#12 S2 Show what the assistant can answer", () => {
         question: "“¿Quién es la monitora de la ruta de hoy?”",
       },
     ]);
+  });
+});
+
+describe("#12 S3 Show who can use the assistant", () => {
+  it('#12 S3 lists exactly three kinds of people under the "¿Quién puede usarlo?" heading, in order, each with its text and illustration', async () => {
+    // Arrange
+    FetchStub.connectedApi();
+
+    // Act
+    render(<App />);
+    await PendingWork.settle();
+
+    // Assert
+    expect(AssistantAudienceQuery.listedPeople()).toEqual([
+      {
+        person: "Padres y acudientes",
+        scope: "Sobre la ruta de sus hijos.",
+        illustration: "Un padre",
+      },
+      {
+        person: "Administradores de rutas",
+        scope: "Sobre las rutas que gestionan.",
+        illustration: "Un administrador de rutas",
+      },
+      {
+        person: "Monitores y tutores",
+        scope: "Sobre la ruta en la que trabajan.",
+        illustration: "Una monitora",
+      },
+    ]);
+    expect(
+      screen.getByRole("heading", { level: 3, name: "¿Quién puede usarlo?" }),
+    ).toBeTruthy();
   });
 });

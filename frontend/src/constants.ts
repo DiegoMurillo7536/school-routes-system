@@ -229,3 +229,9 @@ export class IllustrationFrameClasses {
   /** The assistant illustration, centered and kept to the width it has on the home page. */
   static readonly ASSISTANT = "mx-auto w-full max-w-[540px]";
 }
+
+/** The media queries the site asks the browser about. */
+export class MediaQueries {
+  /** Matches when the visitor's device asks for reduced motion. */
+  static readonly REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+}

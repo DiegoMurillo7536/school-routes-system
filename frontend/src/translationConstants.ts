@@ -87,6 +87,7 @@ export interface PageCopy {
   animationPreviewIntro: string;
   animationPreviewBackLink: string;
   animationPreviewPlayAgainButton: string;
+  animationPreviewReducedMotionNote: string;
   animationPreviewOptions: AnimationPreviewOptionCopy[];
 }
 
@@ -209,6 +210,8 @@ export class Translations {
         "Elige la animación que más te guste para la página principal.",
       animationPreviewBackLink: "Volver al inicio",
       animationPreviewPlayAgainButton: "Repetir",
+      animationPreviewReducedMotionNote:
+        "Tu dispositivo pide reducir el movimiento, así que las animaciones están detenidas.",
       animationPreviewOptions: [
         {
           name: "A · El bus llega a la parada",
@@ -344,6 +347,8 @@ export class Translations {
         "Choose the animation you like best for the home page.",
       animationPreviewBackLink: "Back to the home page",
       animationPreviewPlayAgainButton: "Play again",
+      animationPreviewReducedMotionNote:
+        "Your device asks for reduced motion, so the animations are paused.",
       animationPreviewOptions: [
         {
           name: "A · The bus arrives at the stop",

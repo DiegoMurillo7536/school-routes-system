@@ -6,6 +6,7 @@ import AnimationPreviewOption, {
 import { IllustrationFrameClasses, SitePaths } from "./constants";
 import HeroIllustration from "./HeroIllustration";
 import LocalizedComponent from "./LocalizedComponent";
+import { MotionPreference } from "./MotionPreference";
 import ProcessRouteIllustration from "./ProcessRouteIllustration";
 
 /** Temporary page where the owner previews the animation options for the home page. */
@@ -34,7 +35,30 @@ export default class AnimationPreviewPage extends LocalizedComponent {
     );
   }
 
-  /** Render the page heading, its intro, a link back to the home page and the animation options. */
+  /** Render a note saying the animations are paused when the device asks for reduced motion, and nothing otherwise. */
+  private renderReducedMotionNote() {
+    if (!MotionPreference.prefersReduced()) {
+      return null;
+    }
+    return (
+      <div
+        role="status"
+        className="mt-8 flex max-w-[580px] items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4"
+      >
+        <span
+          aria-hidden="true"
+          className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-amber-200 text-xs font-bold text-amber-900"
+        >
+          ❚❚
+        </span>
+        <p className="text-[15px] leading-relaxed text-amber-950">
+          {this.copy.animationPreviewReducedMotionNote}
+        </p>
+      </div>
+    );
+  }
+
+  /** Render the page heading, its intro, a link back to the home page, the reduced motion note when it applies and the animation options. */
   render() {
     return (
       <main className="flex-1 bg-cream">
@@ -51,6 +75,7 @@ export default class AnimationPreviewPage extends LocalizedComponent {
           >
             {this.copy.animationPreviewBackLink}
           </a>
+          {this.renderReducedMotionNote()}
           {this.renderOptions()}
         </div>
       </main>

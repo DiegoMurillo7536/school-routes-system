@@ -3,13 +3,18 @@ import { afterEach, describe, expect, it } from "vitest";
 import App from "./App";
 import { BrowserFake } from "./BrowserFake.testSupport";
 
-/** What the page shows in each language: its lang, the state of the language buttons and the approved copy in page order, written out independently of the production constants. */
+/** What the page shows in each language: its lang, the state of the language buttons, what a screen reader announces for them and the approved copy in page order, written out independently of the production constants. */
 class ExpectedPage {
   static readonly SPANISH = {
     lang: "es",
     pressedStates: [
       ["ES", "true"],
       ["EN", "false"],
+    ],
+    switcherName: "Idioma",
+    announcedOptions: [
+      { name: "Español", lang: "es", pressed: "true" },
+      { name: "English", lang: "en", pressed: "false" },
     ],
     texts: [
       "Tray",
@@ -72,6 +77,11 @@ class ExpectedPage {
     pressedStates: [
       ["ES", "false"],
       ["EN", "true"],
+    ],
+    switcherName: "Language",
+    announcedOptions: [
+      { name: "Español", lang: "es", pressed: "false" },
+      { name: "English", lang: "en", pressed: "true" },
     ],
     texts: [
       "Tray",
@@ -165,6 +175,40 @@ class LanguageSwitcher {
   }
 }
 
+/** Finds and uses the language options as a screen reader or a keyboard does: by accessible name, inside their named group. */
+class AccessibleLanguageSwitcher {
+  private static readonly OPTION_NAMES = ["Español", "English"];
+
+  /** Return the buttons inside the header groups with that accessible name, in page order; optionally only those with the given accessible name. */
+  private static options(groupName: string, name?: string) {
+    return within(screen.getByRole("banner"))
+      .queryAllByRole("group", { name: groupName })
+      .flatMap((group) => within(group).queryAllByRole("button", { name }));
+  }
+
+  /** Return the accessible name, declared language and aria-pressed value of each option in the group, in page order. */
+  static announcedOptions(groupName: string) {
+    return AccessibleLanguageSwitcher.options(groupName).map((option) => ({
+      name: AccessibleLanguageSwitcher.OPTION_NAMES.find((name) =>
+        AccessibleLanguageSwitcher.options(groupName, name).includes(option),
+      ),
+      lang: option.getAttribute("lang"),
+      pressed: option.getAttribute("aria-pressed"),
+    }));
+  }
+
+  /** Check that the option is an enabled native button in the tab order, move the focus to it and return it. */
+  static focus(groupName: string, name: string) {
+    const [option] = AccessibleLanguageSwitcher.options(groupName, name);
+    expect(option).toBeInstanceOf(HTMLButtonElement);
+    expect(option.matches(":disabled"), `"${name}" is disabled`).toBe(false);
+    expect(option.tabIndex, `tab index of "${name}"`).toBe(0);
+    option.focus();
+    expect(document.activeElement, "focused element").toBe(option);
+    return option;
+  }
+}
+
 /** Reads all the copy that the rendered page shows or describes. */
 class PageCopy {
   /** Return the text written directly in an element, without the text of its children. */
@@ -200,6 +244,17 @@ class ShownPage {
     expect(PageCopy.imageDescriptions()).toEqual(page.imageDescriptions);
     expect(LanguageSwitcher.pressedStates()).toEqual(page.pressedStates);
     expect(document.documentElement.lang).toBe(page.lang);
+  }
+}
+
+/** Checks what a screen reader announces for the language switcher against the expected page. */
+class AnnouncedSwitcher {
+  /** Check the name of the group and the name, language and selection of each of its options. */
+  static expectToBe(page: typeof ExpectedPage.SPANISH) {
+    expect(
+      AccessibleLanguageSwitcher.announcedOptions(page.switcherName),
+      `options announced in the header group named "${page.switcherName}"`,
+    ).toEqual(page.announcedOptions);
   }
 }
 
@@ -316,4 +371,24 @@ describe("#14 S3 Remember the chosen language", () => {
       ShownPage.expectToBe(page);
     },
   );
+});
+
+describe("#14 S4 Change the language with a keyboard and a screen reader", () => {
+  it("#14 S4 Change the language with a keyboard and a screen reader", () => {
+    // Arrange
+    const { switcherName } = ExpectedPage.SPANISH;
+    BrowserFake.prefer("es-CO");
+    render(<App />);
+    AnnouncedSwitcher.expectToBe(ExpectedPage.SPANISH);
+    AccessibleLanguageSwitcher.focus(switcherName, "Español");
+    const english = AccessibleLanguageSwitcher.focus(switcherName, "English");
+
+    // Act: jsdom does not turn Enter or Space into clicks. Browsers do it for
+    // the focused native button checked above, so a click stands in for the key.
+    fireEvent.click(english);
+
+    // Assert
+    ShownPage.expectToBe(ExpectedPage.ENGLISH);
+    AnnouncedSwitcher.expectToBe(ExpectedPage.ENGLISH);
+  });
 });

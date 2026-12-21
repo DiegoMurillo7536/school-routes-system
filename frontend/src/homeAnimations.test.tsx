@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import App from "./App";
 import { BrowserFake } from "./BrowserFake.testSupport";
@@ -11,6 +11,15 @@ class ExpectedHomeIllustration {
     "Un grupo de tutores se registra en el sistema";
   static readonly SPANISH_ASSISTANT =
     "Un asistente robot sonriente responde las preguntas de un padre, una monitora y un administrador de rutas";
+}
+
+/** The copy of the removed test animations page and of its footer link in Spanish, written out so the tests can check that neither is shown. */
+class RemovedTestPage {
+  static readonly SPANISH_HEADING = "Animaciones de prueba";
+  static readonly SPANISH_FOOTER_LINK = "Ver animaciones de prueba";
+
+  /** The addresses a visitor may open that must show the home page. */
+  static readonly PATHS = [{ path: "/" }, { path: "/animations" }];
 }
 
 /** One row of the S2 scenario outline: the section and the accessible name of an image inside its animated illustration. */
@@ -152,4 +161,42 @@ describe("#25 S3 Keep the home page still when the device asks for reduced motio
       expect(AnimationStateQuery.stateAround(imageName)).toBe("still");
     },
   );
+});
+
+describe("#25 S4 Remove the test page", () => {
+  it.each(RemovedTestPage.PATHS)(
+    "#25 S4 shows the home page when the visitor opens $path",
+    ({ path }) => {
+      // Arrange
+      BrowserFake.prefer("es-CO");
+      BrowserFake.openPath(path);
+
+      // Act
+      render(<App />);
+
+      // Assert
+      expect(
+        screen.queryByRole("img", { name: ExpectedHomeIllustration.SPANISH_HERO }),
+      ).not.toBeNull();
+      expect(
+        screen.queryByRole("heading", { name: RemovedTestPage.SPANISH_HEADING }),
+      ).toBeNull();
+    },
+  );
+
+  it("#25 S4 shows no link to test animations in the footer", () => {
+    // Arrange
+    BrowserFake.prefer("es-CO");
+    BrowserFake.openPath("/");
+
+    // Act
+    render(<App />);
+
+    // Assert
+    expect(
+      within(screen.getByRole("contentinfo")).queryByRole("link", {
+        name: RemovedTestPage.SPANISH_FOOTER_LINK,
+      }),
+    ).toBeNull();
+  });
 });

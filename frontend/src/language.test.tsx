@@ -74,7 +74,6 @@ class ExpectedPage {
       "Portafolio",
       "Otros proyectos que he hecho",
       "Trayo · Transporte escolar organizado",
-      "Ver animaciones de prueba",
     ],
     imageDescriptions: [
       "Logotipo de Trayo",
@@ -163,7 +162,6 @@ class ExpectedPage {
       "Portfolio",
       "Other projects I've built",
       "Trayo · Organized school transport",
-      "See test animations",
     ],
     imageDescriptions: [
       "Trayo logo",

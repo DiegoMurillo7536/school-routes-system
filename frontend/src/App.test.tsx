@@ -108,6 +108,18 @@ class AttendanceSectionQuery {
     return section;
   }
 
+  /** Return each way to record attendance listed in the section, with its title, sentence and the name of its illustration, in page order. */
+  static listedWays(section: HTMLElement) {
+    return within(section)
+      .queryAllByRole("list")
+      .flatMap((list) => within(list).getAllByRole("listitem"))
+      .map((item) => ({
+        title: within(item).getByRole("heading", { level: 3 }).textContent,
+        sentence: within(item).getByRole("paragraph").textContent,
+        illustration: within(item).getByRole("img").getAttribute("aria-label"),
+      }));
+  }
+
   /** Return whether the element comes before the page footer in document order. */
   static isBeforeFooter(element: HTMLElement) {
     const footer = screen.getByRole("contentinfo");
@@ -499,6 +511,66 @@ describe("#20 S1 Introduce the attendance section", () => {
       );
       expect(within(section).getByText(intro)).toBeTruthy();
       expect(AttendanceSectionQuery.isBeforeFooter(section)).toBe(true);
+    },
+  );
+});
+
+describe("#20 S2 Show the two ways to record attendance", () => {
+  it.each([
+    {
+      language: "Spanish",
+      browserLanguage: "es-CO",
+      heading: "La asistencia, sin papeles perdidos",
+      ways: [
+        {
+          title: "Desde la web",
+          sentence:
+            "El monitor abre la lista de su ruta y marca a cada niño al recogerlo y al dejarlo en su parada.",
+          illustration:
+            "Un teléfono muestra la lista de la ruta con cada estudiante marcado como presente o ausente",
+        },
+        {
+          title: "Con una foto de la lista",
+          sentence:
+            "¿La llenaste en papel? Tómale una foto y el sistema crea la asistencia por ti.",
+          illustration:
+            "Un teléfono toma una foto de una lista de asistencia en papel",
+        },
+      ],
+    },
+    {
+      language: "English",
+      browserLanguage: "en-US",
+      heading: "Attendance, with no lost papers",
+      ways: [
+        {
+          title: "On the web",
+          sentence:
+            "The monitor opens the route's list and checks off each child at pickup and at their stop.",
+          illustration:
+            "A phone shows the route's list, with each student marked present or absent",
+        },
+        {
+          title: "With a photo of the list",
+          sentence:
+            "Filled it in on paper? Take a photo and the system creates the attendance for you.",
+          illustration: "A phone takes a photo of a paper attendance list",
+        },
+      ],
+    },
+  ])(
+    '#20 S2 shows "on the web" and then "with a photo of the list" in $language, each with its title, sentence and illustration',
+    async ({ browserLanguage, heading, ways }) => {
+      // Arrange
+      BrowserFake.prefer(browserLanguage);
+      FetchStub.connectedApi();
+
+      // Act
+      render(<App />);
+      const section = await AttendanceSectionQuery.findSection(heading);
+
+      // Assert
+      expect(AttendanceSectionQuery.listedWays(section)).toEqual(ways);
     },
   );
 });

@@ -63,7 +63,7 @@ describe("S1 Introduce the system with an illustrated hero", () => {
     expect(
       await screen.findByRole("heading", {
         level: 1,
-        name: "School Route System",
+        name: "Trayo",
       }),
     ).toBeTruthy();
     expect(
@@ -212,7 +212,7 @@ describe("S6 Do not show the system status message", () => {
     render(<App />);
     await screen.findByRole("heading", {
       level: 1,
-      name: "School Route System",
+      name: "Trayo",
     });
     await PendingWork.settle();
 
@@ -224,7 +224,7 @@ describe("S6 Do not show the system status message", () => {
 });
 
 describe("S7 Show the overview when the API cannot be reached", () => {
-  it('S7 shows the "School Route System" heading and the 5 process steps when the API cannot be reached', async () => {
+  it('S7 shows the "Trayo" heading and the 5 process steps when the API cannot be reached', async () => {
     // Arrange
     FetchStub.unreachableApi();
     const stepTexts = [
@@ -241,7 +241,7 @@ describe("S7 Show the overview when the API cannot be reached", () => {
 
     // Assert
     expect(
-      screen.getByRole("heading", { level: 1, name: "School Route System" }),
+      screen.getByRole("heading", { level: 1, name: "Trayo" }),
     ).toBeTruthy();
     const stepList = screen.getByRole("list");
     const steps = within(stepList).getAllByRole("listitem");
@@ -251,5 +251,41 @@ describe("S7 Show the overview when the API cannot be reached", () => {
         within(step).getByRole("heading", { name: stepTexts[index] }),
       ).toBeTruthy();
     });
+  });
+});
+
+describe("#10 S1 Show the name Trayo on the index page", () => {
+  it('#10 S1 shows "Trayo" in the main heading, the header and the footer, and "School Route System" nowhere', async () => {
+    // Arrange
+    FetchStub.connectedApi();
+
+    // Act
+    render(<App />);
+
+    // Assert
+    expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe(
+      "Trayo",
+    );
+    expect(screen.getByRole("banner").textContent).toContain("Trayo");
+    expect(screen.getByRole("contentinfo").textContent).toContain(
+      "Trayo · Transporte escolar organizado",
+    );
+    expect(document.body.textContent).not.toContain("School Route System");
+  });
+});
+
+describe("#10 S2 Show the logo in the header", () => {
+  it('#10 S2 shows exactly one image named "Logotipo de Trayo" in the header', async () => {
+    // Arrange
+    FetchStub.connectedApi();
+
+    // Act
+    render(<App />);
+
+    // Assert
+    const header = await screen.findByRole("banner");
+    expect(
+      within(header).queryAllByRole("img", { name: "Logotipo de Trayo" }),
+    ).toHaveLength(1);
   });
 });

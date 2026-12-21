@@ -63,6 +63,10 @@ export interface PageCopy {
   attendanceWays: readonly [AttendanceWayCopy, AttendanceWayCopy];
   attendanceExportTitle: string;
   attendanceExportText: string;
+  contactSignWords: readonly [string, string];
+  contactHeading: string;
+  contactIntro: string;
+  contactIllustrationName: string;
   footerNote: string;
 }
 
@@ -167,6 +171,12 @@ export class Translations {
       attendanceExportTitle: "Expórtala a Excel",
       attendanceExportText:
         "Descarga la asistencia de la ruta para enviársela al colegio cuando la necesite.",
+      contactSignWords: ["ÚLTIMA", "PARADA"],
+      contactHeading: "La última parada: hablemos",
+      contactIntro:
+        "Soy Diego Murillo, quien construyó Trayo. Escoge por dónde quieres contactarme.",
+      contactIllustrationName:
+        "Un letrero de paradero dice Última parada junto a un camino que lleva a tres paradas: correo, LinkedIn y portafolio",
       footerNote: `${ProductName.FULL} · Transporte escolar organizado`,
     },
     en: {
@@ -265,6 +275,12 @@ export class Translations {
       attendanceExportTitle: "Export it to Excel",
       attendanceExportText:
         "Download the route's attendance to send it to the school whenever it asks.",
+      contactSignWords: ["LAST", "STOP"],
+      contactHeading: "Last stop: let's talk",
+      contactIntro:
+        "I'm Diego Murillo, and I built Trayo. Choose how you'd like to reach me.",
+      contactIllustrationName:
+        "A bus stop sign reads Last stop beside a road that leads to three stops: email, LinkedIn and portfolio",
       footerNote: `${ProductName.FULL} · Organized school transport`,
     },
   };

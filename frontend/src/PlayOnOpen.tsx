@@ -11,16 +11,19 @@ interface PlayOnOpenProps {
 
 /** A wrapper that plays its illustration's animation as soon as the page opens, without waiting for it to scroll into view. */
 export default class PlayOnOpen extends Component<PlayOnOpenProps> {
-  /** Render the wrapper with a playing animation state around the illustration, or a still one when the device asks for reduced motion. */
+  /** Return the animation state of the wrapper: still when the device asks for reduced motion, otherwise playing. */
+  private static animation() {
+    return MotionPreference.prefersReduced()
+      ? HomeAnimationState.STILL
+      : HomeAnimationState.PLAYING;
+  }
+
+  /** Render the wrapper with its animation state around the illustration. */
   render() {
     return (
       <div
         className={this.props.className}
-        {...{
-          [HomeAnimationState.ATTRIBUTE]: MotionPreference.prefersReduced()
-            ? HomeAnimationState.STILL
-            : HomeAnimationState.PLAYING,
-        }}
+        {...{ [HomeAnimationState.ATTRIBUTE]: PlayOnOpen.animation() }}
       >
         {this.props.children}
       </div>

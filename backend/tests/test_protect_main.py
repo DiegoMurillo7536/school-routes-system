@@ -238,3 +238,26 @@ class TestProtectMain:
             ("PUT", "repos/{owner}/{repo}/rulesets/202")
         ]
         assert changes[0].body == definition
+
+    def test_s1_3_protect_main_requires_a_pull_request_without_approval(self, tmp_path):
+        """make protect-main requires a pull request, but no approving review."""
+        # Arrange
+        github = FakeGitHub(tmp_path / "github", rulesets=[])
+
+        # Act
+        result = self.run_protect_main(github)
+
+        # Assert
+        assert result.returncode == 0, result.stdout + result.stderr
+        created = [call.body for call in github.calls() if call.method == "POST"]
+        assert len(created) == 1, created
+        rules = created[0]["rules"]
+        pull_request_rules = [rule for rule in rules if rule["type"] == "pull_request"]
+        assert len(pull_request_rules) == 1, f"pull_request rules in {rules}"
+        approval = {
+            "required_approving_review_count": 0,
+            "require_code_owner_review": False,
+            "require_last_push_approval": False,
+        }
+        parameters = pull_request_rules[0]["parameters"]
+        assert {name: parameters.get(name) for name in approval} == approval

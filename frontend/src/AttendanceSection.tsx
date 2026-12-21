@@ -1,9 +1,10 @@
+import AttendanceWayList from "./AttendanceWayList";
 import LocalizedComponent from "./LocalizedComponent";
 import SectionIntro from "./SectionIntro";
 
 /** Section that presents how route administrators and monitors record attendance. */
 export default class AttendanceSection extends LocalizedComponent {
-  /** Render the attendance heading and its intro line on a white background. */
+  /** Render the attendance heading and its intro line on a white background, then the ways to record attendance. */
   render() {
     return (
       <section className="bg-white">
@@ -12,6 +13,7 @@ export default class AttendanceSection extends LocalizedComponent {
             heading={this.copy.attendanceHeading}
             intro={this.copy.attendanceIntro}
           />
+          <AttendanceWayList />
         </div>
       </section>
     );

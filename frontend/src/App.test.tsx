@@ -79,6 +79,29 @@ describe("S1 Introduce the system with an illustrated hero", () => {
   });
 });
 
+describe("S2 Introduce the process section", () => {
+  it('S2 shows a section titled "¿Cómo funciona nuestro proceso?" with its introduction', async () => {
+    // Arrange
+    FetchStub.connectedApi();
+
+    // Act
+    render(<App />);
+
+    // Assert
+    expect(
+      await screen.findByRole("heading", {
+        level: 2,
+        name: "¿Cómo funciona nuestro proceso?",
+      }),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Así acompañamos a cada estudiante, desde el colegio hasta la puerta de su casa.",
+      ),
+    ).toBeTruthy();
+  });
+});
+
 describe("S2 List the four phases in order", () => {
   it.each([
     {

@@ -38,7 +38,13 @@ class GhStandIn:
     def __init__(self, arguments):
         """Start the record of this call."""
         self.arguments = arguments
-        self.call = {"arguments": arguments, "method": None, "body": None, "error": None}
+        self.call = {
+            "arguments": arguments,
+            "method": None,
+            "endpoint": None,
+            "body": None,
+            "error": None,
+        }
 
     def parse(self):
         """Parse the supported "gh api" options."""
@@ -66,14 +72,21 @@ class GhStandIn:
         default_method = "GET" if options.input is None else "POST"
         method = (options.method or default_method).upper()
         body = self.read_body(options.input)
-        self.call.update(method=method, body=body)
-
         endpoint = options.endpoint.partition("?")[0].strip("/")
+        self.call.update(method=method, endpoint=endpoint, body=body)
+
+        rulesets = json.loads((STATE / "rulesets.json").read_text())
         if endpoint == RULESETS_ENDPOINT:
             if method == "GET":
-                return json.loads((STATE / "rulesets.json").read_text())
+                return rulesets
             if method == "POST" and isinstance(body, dict):
                 return {"id": 1, "source_type": "Repository", **body}
+        parent, _, ruleset_id = endpoint.rpartition("/")
+        if parent == RULESETS_ENDPOINT and method == "PUT" and isinstance(body, dict):
+            for ruleset in rulesets:
+                if str(ruleset["id"]) == ruleset_id:
+                    return {**ruleset, **body}
+            raise ValueError("Not Found (HTTP 404)")
         raise ValueError(f"unexpected request: {method} {options.endpoint}")
 
     def show(self, answer, options):
@@ -117,6 +130,7 @@ class GhCall(BaseModel):
 
     arguments: list[str]
     method: str | None
+    endpoint: str | None
     body: Any
     error: str | None
 
@@ -190,3 +204,37 @@ class TestProtectMain:
         assert ruleset.get("conditions") == {
             "ref_name": {"include": ["refs/heads/main"], "exclude": []}
         }
+
+    def test_s1_2_protect_main_again_updates_the_same_ruleset(self, tmp_path):
+        """make protect-main updates its own existing ruleset and adds no other."""
+        # Arrange: like GitHub's list, these leave out the rules and conditions.
+        unrelated = {
+            "id": 101,
+            "name": "release tags",
+            "target": "tag",
+            "source_type": "Repository",
+            "enforcement": "active",
+        }
+        stale = {
+            "id": 202,
+            "name": "main",
+            "target": "branch",
+            "source_type": "Repository",
+            "enforcement": "disabled",
+        }
+        github = FakeGitHub(tmp_path / "github", rulesets=[unrelated, stale])
+        definition = json.loads((REPO_ROOT / ".github/rulesets/main.json").read_text())
+
+        # Act
+        result = self.run_protect_main(github)
+
+        # Assert
+        assert result.returncode == 0, result.stdout + result.stderr
+        calls = github.calls()
+        assert [call for call in calls if call.error is not None] == []
+
+        changes = [call for call in calls if call.method != "GET"]
+        assert [(call.method, call.endpoint) for call in changes] == [
+            ("PUT", "repos/{owner}/{repo}/rulesets/202")
+        ]
+        assert changes[0].body == definition

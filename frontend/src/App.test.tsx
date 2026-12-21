@@ -198,10 +198,15 @@ describe("S5 Do not show a status on the steps", () => {
   });
 });
 
-describe("S4 Do not show the system status message", () => {
-  it("S4 does not show a message about the API or database connection when both are connected", async () => {
+describe("S6 Do not show the system status message", () => {
+  it("S6 does not show a message about the API or database connection when both are connected", async () => {
     // Arrange
     FetchStub.connectedApi();
+    const statusMessages = [
+      /All systems connected/i,
+      /Database unavailable/i,
+      /API unreachable/i,
+    ];
 
     // Act
     render(<App />);
@@ -212,8 +217,8 @@ describe("S4 Do not show the system status message", () => {
     await PendingWork.settle();
 
     // Assert
-    expect(screen.queryByText("All systems connected")).toBeNull();
-    expect(screen.queryByText("Database unavailable")).toBeNull();
-    expect(screen.queryByText("API unreachable")).toBeNull();
+    for (const statusMessage of statusMessages) {
+      expect(screen.queryByText(statusMessage)).toBeNull();
+    }
   });
 });

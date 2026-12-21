@@ -60,3 +60,10 @@ export class PhaseStatusStyle {
     [PhaseStatus.AVAILABLE]: "bg-emerald-50 text-emerald-800 ring-emerald-200",
   };
 }
+
+/** User-visible copy of the hero illustration. */
+export class HeroIllustrationCopy {
+  static readonly ACCESSIBLE_NAME =
+    "Una monitora de ruta y un niño esperan en el paradero mientras llega el bus escolar";
+  static readonly BUS_SIGN = "ESCOLAR";
+}

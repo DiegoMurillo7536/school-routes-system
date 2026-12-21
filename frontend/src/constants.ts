@@ -9,7 +9,7 @@ export class IndexPageCopy {
   static readonly PROCESS_HEADING = "¿Cómo funciona nuestro proceso?";
   static readonly PROCESS_INTRO =
     "Así acompañamos a cada estudiante, desde el colegio hasta la puerta de su casa.";
-  static readonly FOOTER_NOTE = "Trayo · Transporte escolar organizado";
+  static readonly FOOTER_NOTE = `${IndexPageCopy.SYSTEM_NAME} · Transporte escolar organizado`;
 }
 
 /** User-visible copy of each process step, in order: its label, its sentence and the accessible name of its illustration. */

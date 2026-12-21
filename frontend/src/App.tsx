@@ -5,6 +5,7 @@ import { type Language } from "./constants";
 import { CopyContext } from "./CopyContext";
 import Hero from "./Hero";
 import ProcessSection from "./ProcessSection";
+import { SavedLanguage } from "./SavedLanguage";
 import SiteFooter from "./SiteFooter";
 import SiteHeader from "./SiteHeader";
 import { Translations } from "./translationConstants";
@@ -16,7 +17,9 @@ interface AppState {
 
 /** Index page: a landing page that introduces the system, how its process works and its AI assistant. */
 export default class App extends Component<object, AppState> {
-  state: AppState = { language: BrowserLanguage.preferred() };
+  state: AppState = {
+    language: SavedLanguage.read() ?? BrowserLanguage.preferred(),
+  };
 
   /** Declare the page's language once the page is first shown. */
   componentDidMount() {
@@ -33,8 +36,9 @@ export default class App extends Component<object, AppState> {
     document.documentElement.lang = this.state.language;
   }
 
-  /** Show the page in the given language. */
+  /** Show the page in the language the visitor chose and save it for their next visit. */
   private readonly chooseLanguage = (language: Language) => {
+    SavedLanguage.save(language);
     this.setState({ language });
   };
 

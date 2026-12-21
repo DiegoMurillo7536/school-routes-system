@@ -1,6 +1,6 @@
-import { Component, type ContextType } from "react";
-import { CopyContext } from "./CopyContext";
+import { Component } from "react";
 import { HeroIllustrationPalette as Palette } from "./constants";
+import LocalizedComponent from "./LocalizedComponent";
 import { Arm, Face, GroundShadow, Legs } from "./StorybookParts";
 
 /** The props of Tree: where the trunk stands and how big and green the canopy is. */
@@ -49,10 +49,7 @@ class Wheel extends Component<WheelProps> {
 }
 
 /** Storybook drawing of a route monitor holding a child's hand at a bus stop while the school bus arrives. */
-export default class HeroIllustration extends Component {
-  static contextType = CopyContext;
-  declare context: ContextType<typeof CopyContext>;
-
+export default class HeroIllustration extends LocalizedComponent {
   /** Render the sun and the clouds. */
   private renderSky() {
     return (

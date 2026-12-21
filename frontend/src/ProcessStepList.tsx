@@ -1,13 +1,9 @@
-import { Component, type ContextType } from "react";
-import { CopyContext } from "./CopyContext";
 import { ProcessStepHighlightClasses } from "./constants";
+import LocalizedComponent from "./LocalizedComponent";
 import { ProcessIslands } from "./ProcessIslands";
 
 /** Ordered list of the five process steps, each an island illustration above a card with its label and sentence, joined by a treasure-map route. */
-export default class ProcessStepList extends Component {
-  static contextType = CopyContext;
-  declare context: ContextType<typeof CopyContext>;
-
+export default class ProcessStepList extends LocalizedComponent {
   /** Render the dashed route behind the islands; it only shows when the five steps share one row. */
   private renderRoute() {
     return (
@@ -49,7 +45,7 @@ export default class ProcessStepList extends Component {
             const isDestination = this.isDestination(index);
             return (
               <li
-                key={step.label}
+                key={index}
                 className="flex flex-col items-center"
                 data-highlight={isDestination ? "destination" : undefined}
               >

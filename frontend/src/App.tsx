@@ -1,11 +1,12 @@
 import { Component } from "react";
 import AssistantSection from "./AssistantSection";
-import { LanguageOptions, Translations, type Language } from "./constants";
+import { LanguageOptions, type Language } from "./constants";
 import { CopyContext } from "./CopyContext";
 import Hero from "./Hero";
 import ProcessSection from "./ProcessSection";
 import SiteFooter from "./SiteFooter";
 import SiteHeader from "./SiteHeader";
+import { Translations } from "./translationConstants";
 
 /** The state of App: the language the page is shown in. */
 interface AppState {

@@ -1,9 +1,9 @@
-import { Component, type ContextType, type ReactNode } from "react";
-import { CopyContext } from "./CopyContext";
+import { Component, type ReactNode } from "react";
 import {
   AssistantIllustrationSymbols,
   AssistantIllustrationPalette as Palette,
 } from "./constants";
+import LocalizedComponent from "./LocalizedComponent";
 import { Arm, Face, GroundShadow, Legs } from "./StorybookParts";
 
 /** The props of Person: where they stand, their colors and where each hand reaches, relative to x. */
@@ -51,10 +51,7 @@ class Person extends Component<PersonProps> {
 }
 
 /** Storybook drawing of a friendly robot that answers a father, a route monitor and a route administrator. */
-export default class AssistantIllustration extends Component {
-  static contextType = CopyContext;
-  declare context: ContextType<typeof CopyContext>;
-
+export default class AssistantIllustration extends LocalizedComponent {
   /** Render the rounded backdrop and the floor. */
   private renderBackdrop() {
     return (

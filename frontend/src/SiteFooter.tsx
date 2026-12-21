@@ -1,11 +1,7 @@
-import { Component, type ContextType } from "react";
-import { CopyContext } from "./CopyContext";
+import LocalizedComponent from "./LocalizedComponent";
 
 /** Small, muted footer with the product name. */
-export default class SiteFooter extends Component {
-  static contextType = CopyContext;
-  declare context: ContextType<typeof CopyContext>;
-
+export default class SiteFooter extends LocalizedComponent {
   /** Render the footer note below the page content. */
   render() {
     return (

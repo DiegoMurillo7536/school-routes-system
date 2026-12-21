@@ -1,5 +1,5 @@
-import { Component, type ContextType, type ReactNode } from "react";
-import { CopyContext } from "./CopyContext";
+import { Component, type ReactNode } from "react";
+import LocalizedComponent from "./LocalizedComponent";
 
 /** The props of TopicIcon: the classes that color its square and the shapes drawn in it. */
 interface TopicIconProps {
@@ -67,10 +67,7 @@ class PersonInChargeIcon extends Component {
 }
 
 /** List of the topics the assistant can answer, each a card with an icon, its name and an example question. */
-export default class AssistantTopicList extends Component {
-  static contextType = CopyContext;
-  declare context: ContextType<typeof CopyContext>;
-
+export default class AssistantTopicList extends LocalizedComponent {
   private static readonly LABEL_ID = "assistant-topics-label";
 
   /** The icon of each topic, in the same order as the topics in the page copy. */
@@ -99,7 +96,7 @@ export default class AssistantTopicList extends Component {
             const Icon = AssistantTopicList.ICONS_IN_ORDER[index];
             return (
               <li
-                key={topic.name}
+                key={index}
                 className="flex items-start gap-4 rounded-[20px] bg-white p-5 shadow-[0_1px_0_var(--color-sand-edge)]"
               >
                 <Icon />

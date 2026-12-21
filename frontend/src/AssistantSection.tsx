@@ -1,14 +1,10 @@
-import { Component, type ContextType } from "react";
-import { CopyContext } from "./CopyContext";
 import AssistantAudienceList from "./AssistantAudienceList";
 import AssistantIllustration from "./AssistantIllustration";
 import AssistantTopicList from "./AssistantTopicList";
+import LocalizedComponent from "./LocalizedComponent";
 
 /** Section that introduces the AI assistant that answers questions about the route. */
-export default class AssistantSection extends Component {
-  static contextType = CopyContext;
-  declare context: ContextType<typeof CopyContext>;
-
+export default class AssistantSection extends LocalizedComponent {
   /** Render the assistant heading and its intro line, then the illustration beside the topics, or above them on narrow screens, and who can use it below. */
   render() {
     return (

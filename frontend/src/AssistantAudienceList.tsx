@@ -1,6 +1,6 @@
-import { Component, type ContextType, type ReactNode } from "react";
-import { CopyContext } from "./CopyContext";
+import { Component, type ReactNode } from "react";
 import { AssistantIllustrationPalette as Palette } from "./constants";
+import LocalizedComponent from "./LocalizedComponent";
 import { Face } from "./StorybookParts";
 
 /** The props of Avatar: its accessible name and the colors of the person. */
@@ -89,10 +89,7 @@ class MonitorAvatar extends Component<PersonAvatarProps> {
 }
 
 /** List of the people who can use the assistant, each a card with an avatar, who they are and what they can ask about. */
-export default class AssistantAudienceList extends Component {
-  static contextType = CopyContext;
-  declare context: ContextType<typeof CopyContext>;
-
+export default class AssistantAudienceList extends LocalizedComponent {
   private static readonly HEADING_ID = "assistant-audience-heading";
 
   /** The avatar of each person, in the same order as the people in the page copy. */
@@ -121,7 +118,7 @@ export default class AssistantAudienceList extends Component {
             const PersonAvatar = AssistantAudienceList.AVATARS_IN_ORDER[index];
             return (
               <li
-                key={person.name}
+                key={index}
                 className="flex items-center gap-4 rounded-[20px] bg-white px-5 py-[18px] shadow-[0_1px_0_var(--color-sand-edge)]"
               >
                 <PersonAvatar accessibleName={person.avatarName} />

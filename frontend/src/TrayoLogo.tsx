@@ -1,6 +1,5 @@
-import { Component, type ContextType } from "react";
-import { CopyContext } from "./CopyContext";
 import { TrayoLogoPalette as Palette } from "./constants";
+import LocalizedComponent from "./LocalizedComponent";
 
 /** The props of TrayoLogo: extra classes that size the logo. */
 interface TrayoLogoProps {
@@ -8,10 +7,7 @@ interface TrayoLogoProps {
 }
 
 /** The Trayo logo: a dotted route from a yellow starting point to a house, on a round blue badge. */
-export default class TrayoLogo extends Component<TrayoLogoProps> {
-  static contextType = CopyContext;
-  declare context: ContextType<typeof CopyContext>;
-
+export default class TrayoLogo extends LocalizedComponent<TrayoLogoProps> {
   /** Render the logo as an accessible image. */
   render() {
     return (

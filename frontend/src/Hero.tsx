@@ -1,13 +1,9 @@
-import { Component, type ContextType } from "react";
-import { CopyContext } from "./CopyContext";
 import { ProductName } from "./constants";
 import HeroIllustration from "./HeroIllustration";
+import LocalizedComponent from "./LocalizedComponent";
 
 /** Introduction with the system name, its description and the bus stop illustration. */
-export default class Hero extends Component {
-  static contextType = CopyContext;
-  declare context: ContextType<typeof CopyContext>;
-
+export default class Hero extends LocalizedComponent {
   /** Render the hero section: centered text above the illustration in a light-blue panel. */
   render() {
     return (

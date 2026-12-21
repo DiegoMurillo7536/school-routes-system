@@ -1,12 +1,8 @@
-import { Component, type ContextType } from "react";
-import { CopyContext } from "./CopyContext";
+import LocalizedComponent from "./LocalizedComponent";
 import ProcessStepList from "./ProcessStepList";
 
 /** Section that introduces how our process works and shows its five steps as islands on a treasure map. */
-export default class ProcessSection extends Component {
-  static contextType = CopyContext;
-  declare context: ContextType<typeof CopyContext>;
-
+export default class ProcessSection extends LocalizedComponent {
   /** Render the wave that opens the sea, the process heading, its intro line and the steps. */
   render() {
     return (

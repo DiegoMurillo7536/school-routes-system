@@ -1,5 +1,6 @@
 import { createContext } from "react";
-import { LanguageOptions, Translations, type PageCopy } from "./constants";
+import { LanguageOptions } from "./constants";
+import { Translations, type PageCopy } from "./translationConstants";
 
 /** Gives every component the page copy in the language being shown. */
 export const CopyContext = createContext<PageCopy>(

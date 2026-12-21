@@ -1,0 +1,231 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import App from "./App";
+
+/** The approved copy of the page in each language, in page order and written out independently of the production constants. */
+class ExpectedCopy {
+  static readonly SPANISH = {
+    texts: [
+      "Tray",
+      "o",
+      "Trayo",
+      "Un sistema para organizar las rutas escolares y mantener informadas a las familias.",
+      "ESCOLAR",
+      "¿Cómo funciona nuestro proceso?",
+      "Así acompañamos a cada estudiante, desde el colegio hasta la puerta de su casa.",
+      "1",
+      "Paso 1",
+      "Las personas encargadas de las rutas se registran en el sistema",
+      "2",
+      "Paso 2",
+      "Los monitores recogen a los niños del colegio",
+      "3",
+      "Paso 3",
+      "El tutor llena la asistencia",
+      "4",
+      "Paso 4",
+      "Se te manda una notificación a tu teléfono como padre",
+      "Paso 5 · El tesoro",
+      "Tu hijo llegará a casa y se te enviará una notificación cuando llegue",
+      "Pregúntale a tu asistente de rutas",
+      "Nuestro asistente con inteligencia artificial responde tus preguntas sobre la ruta, en tus propias palabras.",
+      "?",
+      "Puedes preguntarle por",
+      "La ruta y sus paradas",
+      "“¿A qué hora pasa la ruta por mi casa?”",
+      "Asistencia y llegada",
+      "“¿Mi hijo ya llegó a casa?”",
+      "Quién está a cargo",
+      "“¿Quién es la monitora de la ruta de hoy?”",
+      "¿Quién puede usarlo?",
+      "Padres y acudientes",
+      "Sobre la ruta de sus hijos.",
+      "Administradores de rutas",
+      "Sobre las rutas que gestionan.",
+      "Monitores y tutores",
+      "Sobre la ruta en la que trabajan.",
+      "Trayo · Transporte escolar organizado",
+    ],
+    imageDescriptions: [
+      "Logotipo de Trayo",
+      "Una monitora de ruta y un niño esperan en el paradero mientras llega el bus escolar",
+      "Un grupo de tutores se registra en el sistema",
+      "Una monitora recoge a dos niños a la salida del colegio",
+      "Un tutor marca la asistencia en una lista",
+      "Un padre recibe en su teléfono una notificación del bus escolar",
+      "Un niño llega a casa y su madre lo recibe",
+      "Un asistente robot sonriente responde las preguntas de un padre, una monitora y un administrador de rutas",
+      "Un padre",
+      "Un administrador de rutas",
+      "Una monitora",
+    ],
+  };
+
+  static readonly ENGLISH = {
+    texts: [
+      "Tray",
+      "o",
+      "Trayo",
+      "A system to organize school routes and keep families informed.",
+      "SCHOOL",
+      "How does our process work?",
+      "This is how we accompany each student, from school to their front door.",
+      "1",
+      "Step 1",
+      "The people in charge of the routes sign up in the system",
+      "2",
+      "Step 2",
+      "The monitors pick up the children from school",
+      "3",
+      "Step 3",
+      "The tutor takes attendance",
+      "4",
+      "Step 4",
+      "As a parent, you get a notification on your phone",
+      "Step 5 · The treasure",
+      "Your child gets home, and you get a notification when they arrive",
+      "Ask your route assistant",
+      "Our AI assistant answers your questions about the route, asked in your own words.",
+      "?",
+      "You can ask about",
+      "The route and its stops",
+      "“What time does the bus come by my house?”",
+      "Attendance and arrival",
+      "“Is my child home yet?”",
+      "Who is in charge",
+      "“Who is the monitor on today's route?”",
+      "Who can use it?",
+      "Parents and guardians",
+      "About their children's route.",
+      "Route administrators",
+      "About the routes they manage.",
+      "Monitors and tutors",
+      "About the route they work on.",
+      "Trayo · Organized school transport",
+    ],
+    imageDescriptions: [
+      "Trayo logo",
+      "A route monitor and a child wait at the bus stop as the school bus arrives",
+      "A group of tutors signs up in the system",
+      "A monitor picks up two children as they leave school",
+      "A tutor marks attendance on a list",
+      "A father gets a notification from the school bus on his phone",
+      "A child gets home and is welcomed by his mother",
+      "A smiling robot assistant answers questions from a father, a monitor and a route administrator",
+      "A father",
+      "A route administrator",
+      "A monitor",
+    ],
+  };
+}
+
+/** Finds and uses the language buttons in the header by their visible text. */
+class LanguageSwitcher {
+  /** Return the buttons in the header, in page order. */
+  private static buttons() {
+    return within(screen.getByRole("banner")).queryAllByRole("button");
+  }
+
+  /** Return the visible text of a button. */
+  private static visibleText(button: HTMLElement) {
+    return button.textContent?.trim();
+  }
+
+  /** Check that the header offers the option, then click it. */
+  static choose(option: string) {
+    const buttons = LanguageSwitcher.buttons();
+    expect(
+      buttons.map(LanguageSwitcher.visibleText),
+      "visible texts of the header buttons",
+    ).toContain(option);
+    fireEvent.click(
+      buttons.find(
+        (button) => LanguageSwitcher.visibleText(button) === option,
+      )!,
+    );
+  }
+
+  /** Return each option's visible text with its aria-pressed value, in page order. */
+  static pressedStates() {
+    return LanguageSwitcher.buttons().map((button) => [
+      LanguageSwitcher.visibleText(button),
+      button.getAttribute("aria-pressed"),
+    ]);
+  }
+}
+
+/** Reads all the copy that the rendered page shows or describes. */
+class PageCopy {
+  /** Return the text written directly in an element, without the text of its children. */
+  private static ownText(element: Element) {
+    return [...element.childNodes]
+      .filter((node) => node.nodeType === Node.TEXT_NODE)
+      .map((node) => node.textContent)
+      .join("")
+      .trim();
+  }
+
+  /** Return the own text of every element outside the language buttons, in page order. */
+  static texts() {
+    return [...document.body.querySelectorAll("*")]
+      .filter((element) => !element.closest("button"))
+      .map(PageCopy.ownText)
+      .filter((text) => text !== "");
+  }
+
+  /** Return the description of every image, in page order. */
+  static imageDescriptions() {
+    return screen
+      .getAllByRole("img")
+      .map((image) => image.getAttribute("aria-label"));
+  }
+}
+
+afterEach(() => {
+  document.documentElement.removeAttribute("lang");
+});
+
+describe("#14 S1 Change the language of the whole page", () => {
+  it.each([
+    {
+      current: "Spanish",
+      currentOption: "ES",
+      option: "EN",
+      chosen: "English",
+      lang: "en",
+      copy: ExpectedCopy.ENGLISH,
+      pressedStates: [
+        ["ES", "false"],
+        ["EN", "true"],
+      ],
+    },
+    {
+      current: "English",
+      currentOption: "EN",
+      option: "ES",
+      chosen: "Spanish",
+      lang: "es",
+      copy: ExpectedCopy.SPANISH,
+      pressedStates: [
+        ["ES", "true"],
+        ["EN", "false"],
+      ],
+    },
+  ])(
+    "#14 S1 changes every text and image description from $current to $chosen when choosing $option",
+    ({ currentOption, option, lang, copy, pressedStates }) => {
+      // Arrange
+      render(<App />);
+      LanguageSwitcher.choose(currentOption);
+
+      // Act
+      LanguageSwitcher.choose(option);
+
+      // Assert
+      expect(PageCopy.texts()).toEqual(copy.texts);
+      expect(PageCopy.imageDescriptions()).toEqual(copy.imageDescriptions);
+      expect(document.documentElement.lang).toBe(lang);
+      expect(LanguageSwitcher.pressedStates()).toEqual(pressedStates);
+    },
+  );
+});

@@ -179,3 +179,9 @@ export class AttendanceIllustrationPalette {
 export class AttendanceWayCardClasses {
   static readonly IN_ORDER = ["bg-indigo-50", "bg-cream"] as const;
 }
+
+/** Named colors of the spreadsheet icon in the attendance export band. */
+export class SpreadsheetIconPalette {
+  static readonly SHEET_GREEN = "#15803D";
+  static readonly WHITE = "#FFFFFF";
+}

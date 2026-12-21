@@ -61,6 +61,8 @@ export interface PageCopy {
   attendanceHeading: string;
   attendanceIntro: string;
   attendanceWays: readonly [AttendanceWayCopy, AttendanceWayCopy];
+  attendanceExportTitle: string;
+  attendanceExportText: string;
   footerNote: string;
 }
 
@@ -162,6 +164,9 @@ export class Translations {
             "Un teléfono toma una foto de una lista de asistencia en papel",
         },
       ],
+      attendanceExportTitle: "Expórtala a Excel",
+      attendanceExportText:
+        "Descarga la asistencia de la ruta para enviársela al colegio cuando la necesite.",
       footerNote: `${ProductName.FULL} · Transporte escolar organizado`,
     },
     en: {
@@ -257,6 +262,9 @@ export class Translations {
           illustration: "A phone takes a photo of a paper attendance list",
         },
       ],
+      attendanceExportTitle: "Export it to Excel",
+      attendanceExportText:
+        "Download the route's attendance to send it to the school whenever it asks.",
       footerNote: `${ProductName.FULL} · Organized school transport`,
     },
   };

@@ -150,6 +150,49 @@ class AttendanceSectionQuery extends PageSectionQuery {
   }
 }
 
+/** Finds the contact section on the rendered page and reads the ways it offers to make contact. */
+class ContactSectionQuery extends PageSectionQuery {
+  /** Return the text written directly in an element, without the text of its children. */
+  private static ownText(element: Element) {
+    return [...element.childNodes]
+      .filter((node) => node.nodeType === Node.TEXT_NODE)
+      .map((node) => node.textContent)
+      .join("")
+      .trim();
+  }
+
+  /** Return the visible texts inside a link, one per element, in page order. */
+  private static visibleTexts(link: HTMLElement) {
+    return [link, ...link.querySelectorAll("*")]
+      .map((element) => this.ownText(element))
+      .filter((text) => text !== "");
+  }
+
+  /** Return each link in the section with its name, its line, where it goes and the tab it opens in, in page order. */
+  static listedWays(section: HTMLElement) {
+    return within(section)
+      .queryAllByRole("link")
+      .map((link) => {
+        const [name, line, ...otherTexts] = this.visibleTexts(link);
+        return {
+          name,
+          line,
+          otherTexts,
+          href: link.getAttribute("href"),
+          target: link.getAttribute("target"),
+        };
+      });
+  }
+
+  /** Return every form inside the section, found by its role or by its element. */
+  static forms(section: HTMLElement) {
+    return [
+      ...within(section).queryAllByRole("form"),
+      ...section.querySelectorAll("form"),
+    ];
+  }
+}
+
 beforeEach(() => {
   BrowserFake.prefer("es-CO");
 });
@@ -686,6 +729,83 @@ describe("#22 S1 Introduce the contact section", () => {
         within(section).getByRole("img", { name: illustration }),
       ).toBeTruthy();
       expect(PageSectionQuery.isBeforeFooter(section)).toBe(true);
+    },
+  );
+});
+
+describe("#22 S2 Offer three ways to make contact", () => {
+  it.each([
+    {
+      language: "Spanish",
+      browserLanguage: "es-CO",
+      heading: "La última parada: hablemos",
+      ways: [
+        {
+          name: "Correo",
+          line: "Escríbeme un mensaje",
+          otherTexts: [],
+          href: "mailto:trabajo.dams@gmail.com",
+          target: null,
+        },
+        {
+          name: "LinkedIn",
+          line: "Mi experiencia profesional",
+          otherTexts: [],
+          href: "https://www.linkedin.com/in/diego-murillo-backend/",
+          target: null,
+        },
+        {
+          name: "Portafolio",
+          line: "Otros proyectos que he hecho",
+          otherTexts: [],
+          href: "https://diegomurillo7536.github.io/DiegoMurillo7536/",
+          target: null,
+        },
+      ],
+    },
+    {
+      language: "English",
+      browserLanguage: "en-US",
+      heading: "Last stop: let's talk",
+      ways: [
+        {
+          name: "Email",
+          line: "Send me a message",
+          otherTexts: [],
+          href: "mailto:trabajo.dams@gmail.com",
+          target: null,
+        },
+        {
+          name: "LinkedIn",
+          line: "My professional experience",
+          otherTexts: [],
+          href: "https://www.linkedin.com/in/diego-murillo-backend/",
+          target: null,
+        },
+        {
+          name: "Portfolio",
+          line: "Other projects I've built",
+          otherTexts: [],
+          href: "https://diegomurillo7536.github.io/DiegoMurillo7536/",
+          target: null,
+        },
+      ],
+    },
+  ])(
+    "#22 S2 shows the email, LinkedIn and portfolio links in $language, in order, each with its name and line, opening in the same tab, with no visible email address and no form",
+    async ({ browserLanguage, heading, ways }) => {
+      // Arrange
+      BrowserFake.prefer(browserLanguage);
+      FetchStub.connectedApi();
+
+      // Act
+      render(<App />);
+      const section = await ContactSectionQuery.findSection(heading);
+
+      // Assert
+      expect(ContactSectionQuery.listedWays(section)).toEqual(ways);
+      expect(section.textContent).not.toContain("trabajo.dams@gmail.com");
+      expect(ContactSectionQuery.forms(section)).toEqual([]);
     },
   );
 });

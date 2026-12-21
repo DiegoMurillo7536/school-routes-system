@@ -12,6 +12,36 @@ class ExpectedAnimationPreview {
     heading: "Animaciones de prueba",
     intro: "Elige la animación que más te guste para la página principal.",
     backLink: "Volver al inicio",
+    options: [
+      {
+        name: "A · El bus llega a la parada",
+        sentence:
+          "El bus entra por la derecha, frena en la parada y la familia lo saluda.",
+        illustrations: [
+          "Una monitora de ruta y un niño esperan en el paradero mientras llega el bus escolar",
+        ],
+      },
+      {
+        name: "B · La ruta se dibuja sola",
+        sentence:
+          "El camino entre las islas se traza solo y cada paso aparece cuando la ruta llega a él.",
+        illustrations: [
+          "Un grupo de tutores se registra en el sistema",
+          "Una monitora recoge a dos niños a la salida del colegio",
+          "Un tutor marca la asistencia en una lista",
+          "Un padre recibe en su teléfono una notificación del bus escolar",
+          "Un niño llega a casa y su madre lo recibe",
+        ],
+      },
+      {
+        name: "C · El robot saluda",
+        sentence:
+          "El asistente saluda con la mano, parpadea y las burbujas de las preguntas aparecen una a una.",
+        illustrations: [
+          "Un asistente robot sonriente responde las preguntas de un padre, una monitora y un administrador de rutas",
+        ],
+      },
+    ],
   };
 
   static readonly ENGLISH = {
@@ -21,6 +51,36 @@ class ExpectedAnimationPreview {
     heading: "Test animations",
     intro: "Choose the animation you like best for the home page.",
     backLink: "Back to the home page",
+    options: [
+      {
+        name: "A · The bus arrives at the stop",
+        sentence:
+          "The bus drives in from the right, stops at the stop and the family waves at it.",
+        illustrations: [
+          "A route monitor and a child wait at the bus stop as the school bus arrives",
+        ],
+      },
+      {
+        name: "B · The route draws itself",
+        sentence:
+          "The road between the islands traces itself, and each step appears as the route reaches it.",
+        illustrations: [
+          "A group of tutors signs up in the system",
+          "A monitor picks up two children as they leave school",
+          "A tutor marks attendance on a list",
+          "A father gets a notification from the school bus on his phone",
+          "A child gets home and is welcomed by his mother",
+        ],
+      },
+      {
+        name: "C · The robot waves",
+        sentence:
+          "The assistant waves, blinks, and the question bubbles pop in one by one.",
+        illustrations: [
+          "A smiling robot assistant answers questions from a father, a monitor and a route administrator",
+        ],
+      },
+    ],
   };
 
   static readonly IN_EVERY_LANGUAGE = [
@@ -34,6 +94,37 @@ class AnimationPreviewQuery {
   /** Return the link with that accessible name inside the page footer. */
   static footerLink(name: string) {
     return within(screen.getByRole("contentinfo")).getByRole("link", { name });
+  }
+
+  /** Return the animation options of the page in page order: every list item in the main content headed by a level-2 heading, read as its name, its sentence and the accessible names of its images. */
+  static options() {
+    return within(screen.getByRole("main"))
+      .queryAllByRole("listitem")
+      .filter(
+        (item) =>
+          within(item).queryAllByRole("heading", { level: 2 }).length > 0,
+      )
+      .map((item) => ({
+        name: within(item).getByRole("heading", { level: 2 }).textContent,
+        sentence: within(item)
+          .queryAllByRole("paragraph")
+          .map((paragraph) => paragraph.textContent)
+          .join(" "),
+        illustrations: AnimationPreviewQuery.imageNames(item),
+      }));
+  }
+
+  /** Return the accessible names of the images inside the element, in page order. */
+  private static imageNames(element: HTMLElement) {
+    const names: string[] = [];
+    within(element).queryAllByRole("img", {
+      /** Record the accessible name of each image and keep every image. */
+      name: (accessibleName) => {
+        names.push(accessibleName);
+        return true;
+      },
+    });
+    return names;
   }
 }
 
@@ -79,6 +170,23 @@ describe("#24 S1 Open the test page from the home page", () => {
       ).toBe("/");
       expect(screen.getByRole("banner")).toBeTruthy();
       expect(screen.getByRole("contentinfo")).toBeTruthy();
+    },
+  );
+});
+
+describe("#24 S2 Show the three options in order", () => {
+  it.each(ExpectedAnimationPreview.IN_EVERY_LANGUAGE)(
+    "#24 S2 shows options A, B and C in order, each with its name, sentence and illustration in $language",
+    ({ browserLanguage, options }) => {
+      // Arrange
+      BrowserFake.prefer(browserLanguage);
+      BrowserFake.openPath("/animations");
+
+      // Act
+      render(<App />);
+
+      // Assert
+      expect(AnimationPreviewQuery.options()).toEqual(options);
     },
   );
 });

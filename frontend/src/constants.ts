@@ -254,6 +254,8 @@ export class HomeAnimationState {
   static readonly PLAYING = "playing";
   /** The animation is ready but paused until its illustration scrolls into view. */
   static readonly WAITING = "waiting";
+  /** The animation never runs, because the device asks for reduced motion, and the illustration shows in its final place. */
+  static readonly STILL = "still";
   /** How much of an illustration must be visible, from 0 to 1, before its animation starts. */
   static readonly VISIBLE_THRESHOLD = 0.3;
 }

@@ -1,5 +1,6 @@
 import { Component, createRef, type ReactNode } from "react";
 import { HomeAnimationState } from "./constants";
+import { MotionPreference } from "./MotionPreference";
 import "./HomeAnimations.css";
 
 /** The props of PlayWhenVisible: the classes of its wrapper and the illustration it animates. */
@@ -8,7 +9,7 @@ interface PlayWhenVisibleProps {
   children: ReactNode;
 }
 
-/** Whether the wrapped animation is still waiting to be seen or already playing. */
+/** Whether the wrapped animation is waiting to be seen, already playing, or kept still. */
 interface PlayWhenVisibleState {
   animation: string;
 }
@@ -24,14 +25,20 @@ export default class PlayWhenVisible extends Component<
   /** The browser's visibility check, while it still watches the wrapper. */
   private observer: IntersectionObserver | null = null;
 
-  /** Start waiting when the browser can tell visibility, or play at once when it cannot. */
+  /** Stay still when the device asks for reduced motion, otherwise start waiting when the browser can tell visibility, or play at once when it cannot. */
   constructor(props: PlayWhenVisibleProps) {
     super(props);
-    this.state = {
-      animation: PlayWhenVisible.canWatchVisibility()
-        ? HomeAnimationState.WAITING
-        : HomeAnimationState.PLAYING,
-    };
+    this.state = { animation: PlayWhenVisible.initialAnimation() };
+  }
+
+  /** Return the animation state the wrapper starts in. */
+  private static initialAnimation() {
+    if (MotionPreference.prefersReduced()) {
+      return HomeAnimationState.STILL;
+    }
+    return PlayWhenVisible.canWatchVisibility()
+      ? HomeAnimationState.WAITING
+      : HomeAnimationState.PLAYING;
   }
 
   /** Tell whether the browser has a visibility check (IntersectionObserver). */

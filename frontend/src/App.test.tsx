@@ -158,6 +158,25 @@ describe("S3 Show the five process steps in order", () => {
   );
 });
 
+describe("S4 Highlight the last step as the destination", () => {
+  it("S4 highlights step 5 as the destination and leaves steps 1 to 4 unhighlighted", async () => {
+    // Arrange
+    FetchStub.connectedApi();
+
+    // Act
+    render(<App />);
+
+    // Assert
+    const stepList = await screen.findByRole("list");
+    const steps = within(stepList).getAllByRole("listitem");
+    expect(steps).toHaveLength(5);
+    expect(steps[4].getAttribute("data-highlight")).toBe("destination");
+    for (const step of steps.slice(0, 4)) {
+      expect(step.hasAttribute("data-highlight")).toBe(false);
+    }
+  });
+});
+
 describe("S4 Do not show the system status message", () => {
   it("S4 does not show a message about the API or database connection when both are connected", async () => {
     // Arrange

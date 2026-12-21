@@ -12,6 +12,18 @@ export class IndexPageCopy {
   static readonly FOOTER_NOTE = `${IndexPageCopy.SYSTEM_NAME} · Transporte escolar organizado`;
 }
 
+/** User-visible copy of the Trayo logo. */
+export class TrayoLogoCopy {
+  static readonly ACCESSIBLE_NAME = "Logotipo de Trayo";
+}
+
+/** Named colors of the Trayo logo. */
+export class TrayoLogoPalette {
+  static readonly BRAND_BLUE = "#3C3AF1";
+  static readonly WHITE = "#FFFFFF";
+  static readonly SCHOOL_YELLOW = "#F5B700";
+}
+
 /** User-visible copy of each process step, in order: its label, its sentence and the accessible name of its illustration. */
 export class ProcessStepCopy {
   static readonly STEPS = [

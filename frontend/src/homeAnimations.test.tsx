@@ -28,6 +28,22 @@ class SectionInViewExample {
   ];
 }
 
+/** One row of the S3 table: an animated illustration on the home page and the accessible name of an image inside it. */
+class StillIllustrationExample {
+  /** Every animated illustration on the home page, in page order. */
+  static readonly ROWS = [
+    { illustration: "hero", imageName: ExpectedHomeIllustration.SPANISH_HERO },
+    {
+      illustration: "process",
+      imageName: ExpectedHomeIllustration.SPANISH_FIRST_PROCESS_ISLAND,
+    },
+    {
+      illustration: "assistant",
+      imageName: ExpectedHomeIllustration.SPANISH_ASSISTANT,
+    },
+  ];
+}
+
 /** Reads the animation state the home page exposes on the wrapper around each animated illustration. */
 class AnimationStateQuery {
   /** The attribute whose value tells whether an illustration's animation is waiting, playing or still. */
@@ -114,4 +130,26 @@ describe("#25 S2 Animate a section when it comes into view", () => {
       AnimationStateQuery.stateAround(ExpectedHomeIllustration.SPANISH_HERO),
     ).toBe("playing");
   });
+});
+
+describe("#25 S3 Keep the home page still when the device asks for reduced motion", () => {
+  it.each(StillIllustrationExample.ROWS)(
+    "#25 S3 keeps the $illustration illustration still on open and after it scrolls into view",
+    ({ imageName }) => {
+      // Arrange
+      BrowserFake.prefer("es-CO");
+      BrowserFake.preferReducedMotion();
+      BrowserFake.watchVisibility();
+      BrowserFake.openPath("/");
+
+      // Act
+      render(<App />);
+      const stateOnOpen = AnimationStateQuery.stateAround(imageName);
+      BrowserFake.scrollIntoView(screen.getByRole("img", { name: imageName }));
+
+      // Assert
+      expect(stateOnOpen).toBe("still");
+      expect(AnimationStateQuery.stateAround(imageName)).toBe("still");
+    },
+  );
 });

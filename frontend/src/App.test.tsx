@@ -289,3 +289,30 @@ describe("#10 S2 Show the logo in the header", () => {
     ).toHaveLength(1);
   });
 });
+
+describe("#12 S1 Introduce the assistant", () => {
+  it("#12 S1 shows the assistant section after the process section, with its introduction and an illustration", async () => {
+    // Arrange
+    FetchStub.connectedApi();
+
+    // Act
+    render(<App />);
+
+    // Assert
+    const sectionHeadings = await screen.findAllByRole("heading", { level: 2 });
+    expect(sectionHeadings.map((heading) => heading.textContent)).toEqual([
+      "¿Cómo funciona nuestro proceso?",
+      "Pregúntale a tu asistente de rutas",
+    ]);
+    expect(
+      screen.getByText(
+        "Nuestro asistente con inteligencia artificial responde tus preguntas sobre la ruta, en tus propias palabras.",
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("img", {
+        name: "Un asistente robot sonriente responde las preguntas de un padre, una monitora y un administrador de rutas",
+      }),
+    ).toBeTruthy();
+  });
+});

@@ -1,13 +1,15 @@
 /** User-visible copy shown on the index page. */
 export class IndexPageCopy {
-  static readonly SYSTEM_NAME = "School Route System";
+  static readonly SYSTEM_NAME = "Trayo";
+  /** The name without its last letter, which the wordmark shows in an accent color. */
+  static readonly WORDMARK_START = IndexPageCopy.SYSTEM_NAME.slice(0, -1);
+  static readonly WORDMARK_ACCENT = IndexPageCopy.SYSTEM_NAME.slice(-1);
   static readonly DESCRIPTION =
     "Un sistema para organizar las rutas escolares y mantener informadas a las familias.";
   static readonly PROCESS_HEADING = "¿Cómo funciona nuestro proceso?";
   static readonly PROCESS_INTRO =
     "Así acompañamos a cada estudiante, desde el colegio hasta la puerta de su casa.";
-  static readonly FOOTER_NOTE =
-    "School Route System · Transporte escolar organizado";
+  static readonly FOOTER_NOTE = "Trayo · Transporte escolar organizado";
 }
 
 /** User-visible copy of each process step, in order: its label, its sentence and the accessible name of its illustration. */

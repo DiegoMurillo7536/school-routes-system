@@ -13,7 +13,10 @@ export default class SiteHeader extends Component {
             <BusIcon className="size-5" />
           </span>
           <span className="font-display text-lg font-semibold tracking-tight">
-            {IndexPageCopy.SYSTEM_NAME}
+            {IndexPageCopy.WORDMARK_START}
+            <span className="text-persian-blue-300">
+              {IndexPageCopy.WORDMARK_ACCENT}
+            </span>
           </span>
         </div>
       </header>

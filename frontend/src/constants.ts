@@ -147,3 +147,89 @@ export class ProcessStepHighlightClasses {
   static readonly DESTINATION_LABEL = "text-treasure";
   static readonly REGULAR_LABEL = "text-blue-700";
 }
+
+/** User-visible copy of the section that introduces the AI assistant. */
+export class AssistantSectionCopy {
+  static readonly HEADING = "Pregúntale a tu asistente de rutas";
+  static readonly INTRO =
+    "Nuestro asistente con inteligencia artificial responde tus preguntas sobre la ruta, en tus propias palabras.";
+}
+
+/** User-visible copy of the topics the assistant can answer, in order: the name of each one and an example question. */
+export class AssistantTopicCopy {
+  static readonly LABEL = "Puedes preguntarle por";
+  static readonly TOPICS = [
+    {
+      name: "La ruta y sus paradas",
+      question: "“¿A qué hora pasa la ruta por mi casa?”",
+    },
+    {
+      name: "Asistencia y llegada",
+      question: "“¿Mi hijo ya llegó a casa?”",
+    },
+    {
+      name: "Quién está a cargo",
+      question: "“¿Quién es la monitora de la ruta de hoy?”",
+    },
+  ] as const;
+}
+
+/** User-visible copy of the people who can use the assistant, in order: who they are, what they can ask about and the accessible name of their avatar. */
+export class AssistantAudienceCopy {
+  static readonly HEADING = "¿Quién puede usarlo?";
+  static readonly PEOPLE = [
+    {
+      name: "Padres y acudientes",
+      scope: "Sobre la ruta de sus hijos.",
+      avatarName: "Un padre",
+    },
+    {
+      name: "Administradores de rutas",
+      scope: "Sobre las rutas que gestionan.",
+      avatarName: "Un administrador de rutas",
+    },
+    {
+      name: "Monitores y tutores",
+      scope: "Sobre la ruta en la que trabajan.",
+      avatarName: "Una monitora",
+    },
+  ] as const;
+}
+
+/** User-visible copy of the assistant illustration. */
+export class AssistantIllustrationCopy {
+  static readonly ACCESSIBLE_NAME =
+    "Un asistente robot sonriente responde las preguntas de un padre, una monitora y un administrador de rutas";
+  static readonly QUESTION_MARK = "?";
+}
+
+/** Named colors of the assistant illustration, grouped by what they paint. */
+export class AssistantIllustrationPalette {
+  static readonly BACKDROP = "#EEF2FF";
+  static readonly FLOOR = "#DEE7FF";
+  static readonly WHITE = "#FFFFFF";
+  static readonly BRAND_BLUE = "#3C3AF1";
+  static readonly NAVY = "#18174F";
+  static readonly GREEN = "#15803D";
+  static readonly SCHOOL_YELLOW = "#F5B700";
+  static readonly LIGHT_YELLOW = "#FCD34D";
+  static readonly CHEST_MAP = "#FFF3C4";
+  static readonly MAP_ROUTE = "#B42318";
+  static readonly ANTENNA_RED = "#EF4444";
+  static readonly SCREEN_BLUE = "#7DD3FC";
+  static readonly CHEEK = "#F9A8A8";
+  static readonly SPARKLE_BLUE = "#A5B4FC";
+  static readonly FATHER_SHIRT = "#10B981";
+  static readonly FATHER_SKIN = "#F1C27D";
+  static readonly FATHER_HAIR = "#7C4A1E";
+  static readonly MONITOR_UNIFORM = "#7C3AED";
+  static readonly MONITOR_SKIN = "#E0AC69";
+  static readonly MONITOR_HAIR = "#5B3A1A";
+  static readonly SAFETY_VEST = "#FB923C";
+  static readonly VEST_STRIPE = "#FEF3C7";
+  static readonly ADMIN_SHIRT = "#0EA5E9";
+  static readonly ADMIN_SKIN = "#8D5524";
+  static readonly ADMIN_HAIR = "#111827";
+  static readonly CLIPBOARD_OUTLINE = "#475569";
+  static readonly CLIPBOARD_LINE = "#94A3B8";
+}

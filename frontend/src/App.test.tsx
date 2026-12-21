@@ -47,6 +47,51 @@ class PendingWork {
   }
 }
 
+/** Finds the parts of the process section on the rendered page. */
+class ProcessSectionQuery {
+  /** Wait for the process section and return the list of steps inside it. */
+  static async findStepList() {
+    const heading = await screen.findByRole("heading", {
+      level: 2,
+      name: "¿Cómo funciona nuestro proceso?",
+    });
+    const section = heading.closest("section");
+    if (!section) {
+      throw new Error("The process heading is not inside a section");
+    }
+    return within(section).getByRole("list");
+  }
+}
+
+/** Reads the topics that the assistant section lists on the rendered page. */
+class AssistantTopicsQuery {
+  /** Return each listed topic with its quoted example question, in page order. */
+  static listedTopics() {
+    return screen
+      .queryAllByRole("list", { name: "Puedes preguntarle por" })
+      .flatMap((list) => within(list).getAllByRole("listitem"))
+      .map((item) => ({
+        topic: within(item).getByRole("heading").textContent,
+        question: within(item).getByText(/^“.+”$/).textContent,
+      }));
+  }
+}
+
+/** Reads the kinds of people that the assistant section lists on the rendered page. */
+class AssistantAudienceQuery {
+  /** Return each listed kind of person with what they can ask about and the name of their illustration, in page order. */
+  static listedPeople() {
+    return screen
+      .queryAllByRole("list", { name: "¿Quién puede usarlo?" })
+      .flatMap((list) => within(list).getAllByRole("listitem"))
+      .map((item) => ({
+        person: within(item).getByRole("heading").textContent,
+        scope: within(item).getByText(/^Sobre .+\.$/).textContent,
+        illustration: within(item).getByRole("img").getAttribute("aria-label"),
+      }));
+  }
+}
+
 afterEach(() => {
   vi.unstubAllGlobals();
 });
@@ -145,7 +190,7 @@ describe("S3 Show the five process steps in order", () => {
       render(<App />);
 
       // Assert
-      const stepList = await screen.findByRole("list");
+      const stepList = await ProcessSectionQuery.findStepList();
       const steps = within(stepList).getAllByRole("listitem");
       expect(steps).toHaveLength(5);
       const step = steps[number - 1];
@@ -167,7 +212,7 @@ describe("S4 Highlight the last step as the destination", () => {
     render(<App />);
 
     // Assert
-    const stepList = await screen.findByRole("list");
+    const stepList = await ProcessSectionQuery.findStepList();
     const steps = within(stepList).getAllByRole("listitem");
     expect(steps).toHaveLength(5);
     expect(steps[4].getAttribute("data-highlight")).toBe("destination");
@@ -187,7 +232,7 @@ describe("S5 Do not show a status on the steps", () => {
     render(<App />);
 
     // Assert
-    const stepList = await screen.findByRole("list");
+    const stepList = await ProcessSectionQuery.findStepList();
     const steps = within(stepList).getAllByRole("listitem");
     expect(steps).toHaveLength(5);
     for (const step of steps) {
@@ -243,7 +288,7 @@ describe("S7 Show the overview when the API cannot be reached", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Trayo" }),
     ).toBeTruthy();
-    const stepList = screen.getByRole("list");
+    const stepList = await ProcessSectionQuery.findStepList();
     const steps = within(stepList).getAllByRole("listitem");
     expect(steps).toHaveLength(5);
     steps.forEach((step, index) => {
@@ -287,5 +332,92 @@ describe("#10 S2 Show the logo in the header", () => {
     expect(
       within(header).queryAllByRole("img", { name: "Logotipo de Trayo" }),
     ).toHaveLength(1);
+  });
+});
+
+describe("#12 S1 Introduce the assistant", () => {
+  it("#12 S1 shows the assistant section after the process section, with its introduction and an illustration", async () => {
+    // Arrange
+    FetchStub.connectedApi();
+
+    // Act
+    render(<App />);
+
+    // Assert
+    const sectionHeadings = await screen.findAllByRole("heading", { level: 2 });
+    expect(sectionHeadings.map((heading) => heading.textContent)).toEqual([
+      "¿Cómo funciona nuestro proceso?",
+      "Pregúntale a tu asistente de rutas",
+    ]);
+    expect(
+      screen.getByText(
+        "Nuestro asistente con inteligencia artificial responde tus preguntas sobre la ruta, en tus propias palabras.",
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("img", {
+        name: "Un asistente robot sonriente responde las preguntas de un padre, una monitora y un administrador de rutas",
+      }),
+    ).toBeTruthy();
+  });
+});
+
+describe("#12 S2 Show what the assistant can answer", () => {
+  it('#12 S2 lists exactly three topics under "Puedes preguntarle por", in order, each with its example question', async () => {
+    // Arrange
+    FetchStub.connectedApi();
+
+    // Act
+    render(<App />);
+    await PendingWork.settle();
+
+    // Assert
+    expect(AssistantTopicsQuery.listedTopics()).toEqual([
+      {
+        topic: "La ruta y sus paradas",
+        question: "“¿A qué hora pasa la ruta por mi casa?”",
+      },
+      {
+        topic: "Asistencia y llegada",
+        question: "“¿Mi hijo ya llegó a casa?”",
+      },
+      {
+        topic: "Quién está a cargo",
+        question: "“¿Quién es la monitora de la ruta de hoy?”",
+      },
+    ]);
+  });
+});
+
+describe("#12 S3 Show who can use the assistant", () => {
+  it('#12 S3 lists exactly three kinds of people under the "¿Quién puede usarlo?" heading, in order, each with its text and illustration', async () => {
+    // Arrange
+    FetchStub.connectedApi();
+
+    // Act
+    render(<App />);
+    await PendingWork.settle();
+
+    // Assert
+    expect(AssistantAudienceQuery.listedPeople()).toEqual([
+      {
+        person: "Padres y acudientes",
+        scope: "Sobre la ruta de sus hijos.",
+        illustration: "Un padre",
+      },
+      {
+        person: "Administradores de rutas",
+        scope: "Sobre las rutas que gestionan.",
+        illustration: "Un administrador de rutas",
+      },
+      {
+        person: "Monitores y tutores",
+        scope: "Sobre la ruta en la que trabajan.",
+        illustration: "Una monitora",
+      },
+    ]);
+    expect(
+      screen.getByRole("heading", { level: 3, name: "¿Quién puede usarlo?" }),
+    ).toBeTruthy();
   });
 });

@@ -1,0 +1,192 @@
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+MAKE_TIMEOUT_SECONDS = 60
+
+# Runs as the "gh" executable. It keeps its state next to itself: it answers from
+# rulesets.json and appends every call to calls.jsonl.
+GH_STAND_IN = '''\
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+STATE = Path(__file__).resolve().parent
+RULESETS_ENDPOINT = "repos/{owner}/{repo}/rulesets"
+
+
+class LoudParser(argparse.ArgumentParser):
+    """Argument parser that reports bad arguments as an unexpected call."""
+
+    def error(self, message):
+        """Raise instead of exiting, so the call is still recorded."""
+        raise ValueError(message)
+
+
+class GhStandIn:
+    """Answers the "gh api" calls about rulesets without any network."""
+
+    def __init__(self, arguments):
+        """Start the record of this call."""
+        self.arguments = arguments
+        self.call = {"arguments": arguments, "method": None, "body": None, "error": None}
+
+    def parse(self):
+        """Parse the supported "gh api" options."""
+        parser = LoudParser(prog="gh", allow_abbrev=False, add_help=False)
+        parser.add_argument("command", choices=["api"])
+        parser.add_argument("endpoint")
+        parser.add_argument("-X", "--method")
+        parser.add_argument("--input")
+        parser.add_argument("-H", "--header", action="append")
+        parser.add_argument("-q", "--jq")
+        parser.add_argument("--paginate", action="store_true")
+        parser.add_argument("--silent", action="store_true")
+        return parser.parse_args(self.arguments)
+
+    def read_body(self, source):
+        """Read the JSON request body from stdin or from a file."""
+        if source is None:
+            return None
+        text = sys.stdin.read() if source == "-" else Path(source).read_text()
+        return json.loads(text)
+
+    def answer(self, options):
+        """Return the JSON answer for the request, or raise if it is unexpected."""
+        # Like the real gh, a request with a body is a POST by default.
+        default_method = "GET" if options.input is None else "POST"
+        method = (options.method or default_method).upper()
+        body = self.read_body(options.input)
+        self.call.update(method=method, body=body)
+
+        endpoint = options.endpoint.partition("?")[0].strip("/")
+        if endpoint == RULESETS_ENDPOINT:
+            if method == "GET":
+                return json.loads((STATE / "rulesets.json").read_text())
+            if method == "POST" and isinstance(body, dict):
+                return {"id": 1, "source_type": "Repository", **body}
+        raise ValueError(f"unexpected request: {method} {options.endpoint}")
+
+    def show(self, answer, options):
+        """Print the answer the way gh does, with its --jq filter if given."""
+        if options.silent:
+            return
+        text = json.dumps(answer)
+        if options.jq is not None:
+            jq = shutil.which("jq")
+            if jq is None:
+                raise ValueError("the stand-in needs jq to support --jq")
+            text = subprocess.run(
+                [jq, "-rc", options.jq],
+                input=text,
+                stdout=subprocess.PIPE,
+                text=True,
+                check=True,
+            ).stdout.rstrip("\\n")
+        if text:
+            print(text)
+
+    def run(self):
+        """Handle the call, record it, and return the exit code."""
+        try:
+            options = self.parse()
+            self.show(self.answer(options), options)
+        except (ValueError, OSError, subprocess.CalledProcessError) as error:
+            self.call["error"] = str(error)
+            print(f"gh stand-in: {error}: {self.arguments}", file=sys.stderr)
+        with (STATE / "calls.jsonl").open("a") as calls:
+            calls.write(json.dumps(self.call) + "\\n")
+        return 0 if self.call["error"] is None else 1
+
+
+sys.exit(GhStandIn(sys.argv[1:]).run())
+'''
+
+
+class GhCall(BaseModel):
+    """One call that the command made to the gh stand-in."""
+
+    arguments: list[str]
+    method: str | None
+    body: Any
+    error: str | None
+
+
+class FakeGitHub:
+    """A GitHub repository that is only reachable through a gh stand-in."""
+
+    def __init__(self, directory: Path, rulesets: list[dict[str, Any]]) -> None:
+        """Install the gh stand-in in directory, answering with these rulesets."""
+        self.directory = directory
+        directory.mkdir()
+        (directory / "rulesets.json").write_text(json.dumps(rulesets))
+        executable = directory / "gh"
+        executable.write_text(f"#!{sys.executable}\n{GH_STAND_IN}")
+        executable.chmod(0o755)
+
+    def calls(self) -> list[GhCall]:
+        """Return every call received so far, in order."""
+        log = self.directory / "calls.jsonl"
+        if not log.exists():
+            return []
+        return [
+            GhCall.model_validate_json(line) for line in log.read_text().splitlines()
+        ]
+
+
+class TestProtectMain:
+    """Scenarios for the make protect-main command."""
+
+    @staticmethod
+    def run_protect_main(github: FakeGitHub) -> subprocess.CompletedProcess[str]:
+        """Run make protect-main at the repo root against the fake GitHub."""
+        # This test also runs under the real "make test", so the outer make's
+        # variables must not leak in.
+        env = {
+            name: value
+            for name, value in os.environ.items()
+            if not name.startswith(("MAKE", "MFLAGS"))
+        }
+        env["PATH"] = f"{github.directory}{os.pathsep}{env['PATH']}"
+        # Even a real gh, called by its full path, could not change GitHub.
+        env["GH_TOKEN"] = "not-a-real-token"
+        return subprocess.run(
+            ["make", "protect-main"],
+            cwd=REPO_ROOT,
+            env=env,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=MAKE_TIMEOUT_SECONDS,
+        )
+
+    def test_s1_1_protect_main_creates_one_active_ruleset_for_main_only(self, tmp_path):
+        """make protect-main creates one active ruleset that targets only main."""
+        # Arrange
+        github = FakeGitHub(tmp_path / "github", rulesets=[])
+
+        # Act
+        result = self.run_protect_main(github)
+
+        # Assert
+        assert result.returncode == 0, result.stdout + result.stderr
+        calls = github.calls()
+        assert [call for call in calls if call.error is not None] == []
+
+        created = [call.body for call in calls if call.method == "POST"]
+        assert len(created) == 1, calls
+        ruleset = created[0]
+        assert ruleset.get("enforcement") == "active"
+        assert ruleset.get("target") == "branch"
+        assert ruleset.get("conditions") == {
+            "ref_name": {"include": ["refs/heads/main"], "exclude": []}
+        }

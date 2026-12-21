@@ -37,7 +37,7 @@ interface ContactWayCopy {
 interface AnimationPreviewOptionCopy {
   name: string;
   sentence: string;
-  playAgainName: string;
+  playAgainButtonName: string;
 }
 
 /** All the user-visible copy of the page in one language. Every language must provide every text, or the type check fails. */
@@ -86,8 +86,8 @@ export interface PageCopy {
   animationPreviewHeading: string;
   animationPreviewIntro: string;
   animationPreviewBackLink: string;
+  animationPreviewPlayAgainButton: string;
   animationPreviewOptions: AnimationPreviewOptionCopy[];
-  animationPreviewPlayAgain: string;
 }
 
 /** The copy of the page in each language. */
@@ -208,25 +208,25 @@ export class Translations {
       animationPreviewIntro:
         "Elige la animación que más te guste para la página principal.",
       animationPreviewBackLink: "Volver al inicio",
-      animationPreviewPlayAgain: "Repetir",
+      animationPreviewPlayAgainButton: "Repetir",
       animationPreviewOptions: [
         {
           name: "A · El bus llega a la parada",
           sentence:
             "El bus entra por la derecha, frena en la parada y la familia lo saluda.",
-          playAgainName: "Repetir la animación A",
+          playAgainButtonName: "Repetir la animación A",
         },
         {
           name: "B · La ruta se dibuja sola",
           sentence:
             "El camino entre las islas se traza solo y cada paso aparece cuando la ruta llega a él.",
-          playAgainName: "Repetir la animación B",
+          playAgainButtonName: "Repetir la animación B",
         },
         {
           name: "C · El robot saluda",
           sentence:
             "El asistente saluda con la mano, parpadea y las burbujas de las preguntas aparecen una a una.",
-          playAgainName: "Repetir la animación C",
+          playAgainButtonName: "Repetir la animación C",
         },
       ],
     },
@@ -343,25 +343,25 @@ export class Translations {
       animationPreviewIntro:
         "Choose the animation you like best for the home page.",
       animationPreviewBackLink: "Back to the home page",
-      animationPreviewPlayAgain: "Play again",
+      animationPreviewPlayAgainButton: "Play again",
       animationPreviewOptions: [
         {
           name: "A · The bus arrives at the stop",
           sentence:
             "The bus drives in from the right, stops at the stop and the family waves at it.",
-          playAgainName: "Play animation A again",
+          playAgainButtonName: "Play animation A again",
         },
         {
           name: "B · The route draws itself",
           sentence:
             "The road between the islands traces itself, and each step appears as the route reaches it.",
-          playAgainName: "Play animation B again",
+          playAgainButtonName: "Play animation B again",
         },
         {
           name: "C · The robot waves",
           sentence:
             "The assistant waves, blinks, and the question bubbles pop in one by one.",
-          playAgainName: "Play animation C again",
+          playAgainButtonName: "Play animation C again",
         },
       ],
     },

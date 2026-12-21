@@ -1,7 +1,8 @@
-import type { ComponentType } from "react";
 import "./AnimationPreviewPage.css";
 import AssistantIllustration from "./AssistantIllustration";
-import AnimationPreviewOption from "./AnimationPreviewOption";
+import AnimationPreviewOption, {
+  type AnimationPreviewIllustration,
+} from "./AnimationPreviewOption";
 import { IllustrationFrameClasses, SitePaths } from "./constants";
 import HeroIllustration from "./HeroIllustration";
 import LocalizedComponent from "./LocalizedComponent";
@@ -10,10 +11,7 @@ import ProcessRouteIllustration from "./ProcessRouteIllustration";
 /** Temporary page where the owner previews the animation options for the home page. */
 export default class AnimationPreviewPage extends LocalizedComponent {
   /** The real illustration each option animates, with the classes of the box that holds it, in the same order as the options. */
-  private static readonly ILLUSTRATIONS_IN_ORDER: readonly {
-    Illustration: ComponentType;
-    frameClassName: string;
-  }[] = [
+  private static readonly ILLUSTRATIONS_IN_ORDER: readonly AnimationPreviewIllustration[] = [
     { Illustration: HeroIllustration, frameClassName: IllustrationFrameClasses.FULL_WIDTH },
     { Illustration: ProcessRouteIllustration, frameClassName: IllustrationFrameClasses.FULL_WIDTH },
     { Illustration: AssistantIllustration, frameClassName: IllustrationFrameClasses.ASSISTANT },
@@ -24,12 +22,11 @@ export default class AnimationPreviewPage extends LocalizedComponent {
     return (
       <ul role="list" className="mt-12 flex flex-col gap-8">
         {AnimationPreviewPage.ILLUSTRATIONS_IN_ORDER.map(
-          ({ Illustration, frameClassName }, index) => (
+          (illustration, index) => (
             <AnimationPreviewOption
               key={index}
               index={index}
-              Illustration={Illustration}
-              frameClassName={frameClassName}
+              illustration={illustration}
             />
           ),
         )}

@@ -2,11 +2,16 @@ import type { ComponentType } from "react";
 import { AnimationPreviewOptionClasses } from "./constants";
 import LocalizedComponent from "./LocalizedComponent";
 
-/** What one animation option needs: its place in the page order, the illustration it animates and the classes of the box that holds it. */
-interface AnimationPreviewOptionProps {
-  index: number;
+/** The real illustration an animation option animates, with the classes of the box that holds it. */
+export interface AnimationPreviewIllustration {
   Illustration: ComponentType;
   frameClassName: string;
+}
+
+/** What one animation option needs: its place in the page order and the illustration it animates. */
+interface AnimationPreviewOptionProps {
+  index: number;
+  illustration: AnimationPreviewIllustration;
 }
 
 /** How many times the visitor has asked this option to play again. */
@@ -28,7 +33,10 @@ export default class AnimationPreviewOption extends LocalizedComponent<
 
   /** Render the option as a white card, with the play again button under the illustration. */
   render() {
-    const { index, Illustration, frameClassName } = this.props;
+    const {
+      index,
+      illustration: { Illustration, frameClassName },
+    } = this.props;
     const option = this.copy.animationPreviewOptions[index];
     return (
       <li
@@ -47,7 +55,7 @@ export default class AnimationPreviewOption extends LocalizedComponent<
         </div>
         <button
           type="button"
-          aria-label={option.playAgainName}
+          aria-label={option.playAgainButtonName}
           onClick={this.playAgain}
           className="inline-flex min-h-11 items-center gap-2 self-start rounded-full px-4 font-semibold text-persian-blue-600 ring-1 ring-persian-blue-200 hover:text-persian-blue-800 hover:ring-persian-blue-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-persian-blue-600"
         >
@@ -65,7 +73,7 @@ export default class AnimationPreviewOption extends LocalizedComponent<
             <path d="M3 12a9 9 0 1 0 3-6.7" />
             <path d="M3 4v5h5" />
           </svg>
-          {this.copy.animationPreviewPlayAgain}
+          {this.copy.animationPreviewPlayAgainButton}
         </button>
       </li>
     );

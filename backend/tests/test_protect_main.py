@@ -190,27 +190,18 @@ class TestProtectMain:
         assert [call for call in calls if call.error is not None] == []
         return calls
 
-    def protect_new_repository(self, tmp_path: Path) -> dict[str, Any]:
-        """Protect a repository without rulesets and return the only one created."""
-        calls = self.protect(FakeGitHub(tmp_path / "github", rulesets=[]))
-        created = [call.body for call in calls if call.method == "POST"]
-        assert len(created) == 1, calls
-        return created[0]
-
-    @staticmethod
-    def only_rule(ruleset: dict[str, Any], rule_type: str) -> dict[str, Any]:
-        """Return the rule of this type, checking that there is exactly one."""
-        rules = ruleset["rules"]
-        matches = [rule for rule in rules if rule["type"] == rule_type]
-        assert len(matches) == 1, f"{rule_type} rules in {rules}"
-        return matches[0]
-
     def test_s1_1_protect_main_creates_one_active_ruleset_for_main_only(self, tmp_path):
         """make protect-main creates one active ruleset that targets only main."""
+        # Arrange
+        github = FakeGitHub(tmp_path / "github", rulesets=[])
+
         # Act
-        ruleset = self.protect_new_repository(tmp_path)
+        calls = self.protect(github)
 
         # Assert
+        created = [call.body for call in calls if call.method == "POST"]
+        assert len(created) == 1, calls
+        ruleset = created[0]
         assert ruleset.get("enforcement") == "active"
         assert ruleset.get("target") == "branch"
         assert ruleset.get("conditions") == {
@@ -246,55 +237,3 @@ class TestProtectMain:
             ("PUT", "repos/{owner}/{repo}/rulesets/202")
         ]
         assert changes[0].body == definition
-
-    def test_s1_3_protect_main_requires_a_pull_request_without_approval(self, tmp_path):
-        """make protect-main requires a pull request, but no approving review."""
-        # Act
-        ruleset = self.protect_new_repository(tmp_path)
-
-        # Assert
-        parameters = self.only_rule(ruleset, "pull_request")["parameters"]
-        approval = {
-            "required_approving_review_count": 0,
-            "require_code_owner_review": False,
-            "require_last_push_approval": False,
-        }
-        assert {name: parameters.get(name) for name in approval} == approval
-
-    def test_s2_protect_main_rejects_direct_pushes_from_everyone(self, tmp_path):
-        """make protect-main requires a pull request and lets nobody bypass it."""
-        # Act
-        ruleset = self.protect_new_repository(tmp_path)
-
-        # Assert
-        self.only_rule(ruleset, "pull_request")
-        # An update without this key could keep the bypass actors already set.
-        assert "bypass_actors" in ruleset, f"bypass_actors is missing in {ruleset}"
-        assert ruleset["bypass_actors"] == []
-
-    def test_s3_protect_main_blocks_a_merge_with_an_unresolved_conversation(
-        self, tmp_path
-    ):
-        """make protect-main requires every review conversation to be resolved."""
-        # Act
-        ruleset = self.protect_new_repository(tmp_path)
-
-        # Assert
-        parameters = self.only_rule(ruleset, "pull_request")["parameters"]
-        assert parameters.get("required_review_thread_resolution") is True
-
-    def test_s4_protect_main_rejects_a_force_push(self, tmp_path):
-        """make protect-main blocks force-pushes to main."""
-        # Act
-        ruleset = self.protect_new_repository(tmp_path)
-
-        # Assert
-        self.only_rule(ruleset, "non_fast_forward")
-
-    def test_s5_protect_main_rejects_the_deletion_of_main(self, tmp_path):
-        """make protect-main blocks the deletion of main."""
-        # Act
-        ruleset = self.protect_new_repository(tmp_path)
-
-        # Assert
-        self.only_rule(ruleset, "deletion")

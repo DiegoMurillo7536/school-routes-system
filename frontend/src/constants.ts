@@ -14,7 +14,7 @@ export class IndexPageCopy {
 
 /** User-visible copy of the Trayo logo. */
 export class TrayoLogoCopy {
-  static readonly ACCESSIBLE_NAME = "Logotipo de Trayo";
+  static readonly ACCESSIBLE_NAME = `Logotipo de ${IndexPageCopy.SYSTEM_NAME}`;
 }
 
 /** Named colors of the Trayo logo. */

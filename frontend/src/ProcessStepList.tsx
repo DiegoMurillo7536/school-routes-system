@@ -26,7 +26,7 @@ export default class ProcessStepList extends Component {
     );
   }
 
-  /** Render the route and one list item per step: its island, then its card. */
+  /** Render the route and one list item per step: its island, then its card; the last step is highlighted as the destination. */
   render() {
     return (
       <div className="relative mt-12">
@@ -37,11 +37,20 @@ export default class ProcessStepList extends Component {
         >
           {ProcessStepCopy.STEPS.map((step, index) => {
             const Illustration = ProcessIslands.IN_ORDER[index];
+            const isDestination = index === ProcessStepCopy.STEPS.length - 1;
             return (
-              <li key={step.label} className="flex flex-col items-center">
+              <li
+                key={step.label}
+                className="flex flex-col items-center"
+                data-highlight={isDestination ? "destination" : undefined}
+              >
                 <Illustration label={step.illustration} number={index + 1} />
-                <div className="mt-3 w-full rounded-2xl bg-white p-[18px] shadow-[0_1px_0_var(--color-sea-foam)]">
-                  <p className="mb-1.5 text-xs font-semibold tracking-[0.08em] text-blue-700 uppercase">
+                <div
+                  className={`mt-3 w-full rounded-2xl bg-white p-[18px] ${isDestination ? "shadow-[0_0_0_2px_var(--color-treasure)]" : "shadow-[0_1px_0_var(--color-sea-foam)]"}`}
+                >
+                  <p
+                    className={`mb-1.5 text-xs font-semibold tracking-[0.08em] uppercase ${isDestination ? "text-treasure" : "text-blue-700"}`}
+                  >
                     {step.label}
                   </p>
                   <h3 className="text-base leading-[1.45] font-semibold text-persian-blue-950">

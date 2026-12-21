@@ -51,8 +51,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("S1 Introduce the system to a visitor without an account", () => {
-  it("S1 shows the system name as the main heading and its description", async () => {
+describe("S1 Introduce the system with an illustrated hero", () => {
+  it("S1 shows the system name as the main heading, its description and an illustration of the bus stop", async () => {
     // Arrange
     FetchStub.connectedApi();
 
@@ -70,6 +70,11 @@ describe("S1 Introduce the system to a visitor without an account", () => {
       screen.getByText(
         "Un sistema para organizar las rutas escolares y mantener informadas a las familias.",
       ),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("img", {
+        name: "Una monitora de ruta y un niño esperan en el paradero mientras llega el bus escolar",
+      }),
     ).toBeTruthy();
   });
 });

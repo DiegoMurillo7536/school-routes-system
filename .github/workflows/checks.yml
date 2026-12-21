@@ -1,0 +1,114 @@
+name: Checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  # The run ID is unique, so runs on main never cancel or replace each other.
+  group: checks-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+# Keep these the same as in the Dockerfiles.
+env:
+  PYTHON_VERSION: "3.14.10"
+  UV_VERSION: "0.11.26"
+  NODE_VERSION: "24.22.2"
+
+# GitHub reports each check by its job name, so a ruleset would refer to these names.
+jobs:
+  backend-tests:
+    name: Backend tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install the backend
+        working-directory: backend
+        run: |
+          pip install "uv==$UV_VERSION"
+          uv venv --python "$PYTHON_VERSION"
+          uv pip install -r pyproject.toml --group dev
+      - name: Run pytest
+        working-directory: backend
+        run: .venv/bin/python -m pytest
+
+  frontend-tests:
+    name: Frontend tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install the frontend
+        working-directory: frontend
+        run: npm ci
+      - name: Run Vitest
+        working-directory: frontend
+        run: npm test
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install the backend
+        working-directory: backend
+        run: |
+          pip install "uv==$UV_VERSION"
+          uv venv --python "$PYTHON_VERSION"
+          uv pip install -r pyproject.toml --group dev
+      - name: Install the frontend
+        working-directory: frontend
+        run: npm ci
+      - name: Run every linter
+        run: make lint
+
+  end-to-end-test:
+    name: End-to-end test
+    runs-on: ubuntu-24.04
+    # The test itself allows 20 minutes to build and start the stack.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install the backend
+        working-directory: backend
+        run: |
+          pip install "uv==$UV_VERSION"
+          uv venv --python "$PYTHON_VERSION"
+          uv pip install -r pyproject.toml --group dev
+      - name: Run the end-to-end test
+        working-directory: backend
+        run: .venv/bin/python -m pytest -m e2e

@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "jsx-a11y", "import", "typescript", "unicorn", "oxc"],
+  "rules": {
+    // role="list" is deliberate: Safari's screen reader drops the list role
+    // from lists without markers.
+    "jsx-a11y/no-redundant-roles": "off",
+    // The language switcher is a named group, and the suggested tags do not
+    // fit it.
+    "jsx-a11y/prefer-tag-over-role": "off"
+  }
+}

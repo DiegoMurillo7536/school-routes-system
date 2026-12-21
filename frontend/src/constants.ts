@@ -1,20 +1,35 @@
-/** User-visible copy shown on the index page. */
-export class IndexPageCopy {
-  static readonly SYSTEM_NAME = "Trayo";
+/** The product name, which is the same in every language. */
+export class ProductName {
+  static readonly FULL = "Trayo";
   /** The name without its last letter, which the wordmark shows in an accent color. */
-  static readonly WORDMARK_START = IndexPageCopy.SYSTEM_NAME.slice(0, -1);
-  static readonly WORDMARK_ACCENT = IndexPageCopy.SYSTEM_NAME.slice(-1);
-  static readonly DESCRIPTION =
-    "Un sistema para organizar las rutas escolares y mantener informadas a las familias.";
-  static readonly PROCESS_HEADING = "¿Cómo funciona nuestro proceso?";
-  static readonly PROCESS_INTRO =
-    "Así acompañamos a cada estudiante, desde el colegio hasta la puerta de su casa.";
-  static readonly FOOTER_NOTE = `${IndexPageCopy.SYSTEM_NAME} · Transporte escolar organizado`;
+  static readonly WORDMARK_START = ProductName.FULL.slice(0, -1);
+  static readonly WORDMARK_ACCENT = ProductName.FULL.slice(-1);
 }
 
-/** User-visible copy of the Trayo logo. */
-export class TrayoLogoCopy {
-  static readonly ACCESSIBLE_NAME = `Logotipo de ${IndexPageCopy.SYSTEM_NAME}`;
+/** The languages the page is available in, as the codes used in the page's lang attribute. */
+export type Language = "es" | "en";
+
+/** The languages offered in the header, the default one, how to recognize English in a browser and where the choice is saved. */
+export class LanguageOptions {
+  static readonly DEFAULT: Language = "es";
+  /** Matches the browser language tags for English, with or without a region, such as "en" and "en-US". */
+  static readonly ENGLISH_TAG = /^en(-|$)/i;
+  /** The localStorage key that holds the language the visitor chose. */
+  static readonly STORAGE_KEY = "trayo.language";
+  /** Each language with its visible label and its own name, which is the same in every page language. */
+  static readonly IN_ORDER: readonly {
+    language: Language;
+    label: string;
+    name: string;
+  }[] = [
+    { language: "es", label: "ES", name: "Español" },
+    { language: "en", label: "EN", name: "English" },
+  ];
+}
+
+/** Symbols drawn as text in the assistant illustration, which are the same in every language. */
+export class AssistantIllustrationSymbols {
+  static readonly QUESTION_MARK = "?";
 }
 
 /** Named colors of the Trayo logo. */
@@ -22,38 +37,6 @@ export class TrayoLogoPalette {
   static readonly BRAND_BLUE = "#3C3AF1";
   static readonly WHITE = "#FFFFFF";
   static readonly SCHOOL_YELLOW = "#F5B700";
-}
-
-/** User-visible copy of each process step, in order: its label, its sentence and the accessible name of its illustration. */
-export class ProcessStepCopy {
-  static readonly STEPS = [
-    {
-      label: "Paso 1",
-      text: "Las personas encargadas de las rutas se registran en el sistema",
-      illustration: "Un grupo de tutores se registra en el sistema",
-    },
-    {
-      label: "Paso 2",
-      text: "Los monitores recogen a los niños del colegio",
-      illustration: "Una monitora recoge a dos niños a la salida del colegio",
-    },
-    {
-      label: "Paso 3",
-      text: "El tutor llena la asistencia",
-      illustration: "Un tutor marca la asistencia en una lista",
-    },
-    {
-      label: "Paso 4",
-      text: "Se te manda una notificación a tu teléfono como padre",
-      illustration:
-        "Un padre recibe en su teléfono una notificación del bus escolar",
-    },
-    {
-      label: "Paso 5 · El tesoro",
-      text: "Tu hijo llegará a casa y se te enviará una notificación cuando llegue",
-      illustration: "Un niño llega a casa y su madre lo recibe",
-    },
-  ] as const;
 }
 
 /** Named colors of the process step islands, grouped by what they paint. */
@@ -99,13 +82,6 @@ export class ProcessIllustrationPalette {
   static readonly HEART = "#EF4444";
 }
 
-/** User-visible copy of the hero illustration. */
-export class HeroIllustrationCopy {
-  static readonly ACCESSIBLE_NAME =
-    "Una monitora de ruta y un niño esperan en el paradero mientras llega el bus escolar";
-  static readonly BUS_SIGN = "ESCOLAR";
-}
-
 /** Named colors of the hero illustration, grouped by what they paint. */
 export class HeroIllustrationPalette {
   static readonly SUN = "#FCD34D";
@@ -146,61 +122,6 @@ export class ProcessStepHighlightClasses {
   static readonly REGULAR_CARD = "shadow-[0_1px_0_var(--color-sea-foam)]";
   static readonly DESTINATION_LABEL = "text-treasure";
   static readonly REGULAR_LABEL = "text-blue-700";
-}
-
-/** User-visible copy of the section that introduces the AI assistant. */
-export class AssistantSectionCopy {
-  static readonly HEADING = "Pregúntale a tu asistente de rutas";
-  static readonly INTRO =
-    "Nuestro asistente con inteligencia artificial responde tus preguntas sobre la ruta, en tus propias palabras.";
-}
-
-/** User-visible copy of the topics the assistant can answer, in order: the name of each one and an example question. */
-export class AssistantTopicCopy {
-  static readonly LABEL = "Puedes preguntarle por";
-  static readonly TOPICS = [
-    {
-      name: "La ruta y sus paradas",
-      question: "“¿A qué hora pasa la ruta por mi casa?”",
-    },
-    {
-      name: "Asistencia y llegada",
-      question: "“¿Mi hijo ya llegó a casa?”",
-    },
-    {
-      name: "Quién está a cargo",
-      question: "“¿Quién es la monitora de la ruta de hoy?”",
-    },
-  ] as const;
-}
-
-/** User-visible copy of the people who can use the assistant, in order: who they are, what they can ask about and the accessible name of their avatar. */
-export class AssistantAudienceCopy {
-  static readonly HEADING = "¿Quién puede usarlo?";
-  static readonly PEOPLE = [
-    {
-      name: "Padres y acudientes",
-      scope: "Sobre la ruta de sus hijos.",
-      avatarName: "Un padre",
-    },
-    {
-      name: "Administradores de rutas",
-      scope: "Sobre las rutas que gestionan.",
-      avatarName: "Un administrador de rutas",
-    },
-    {
-      name: "Monitores y tutores",
-      scope: "Sobre la ruta en la que trabajan.",
-      avatarName: "Una monitora",
-    },
-  ] as const;
-}
-
-/** User-visible copy of the assistant illustration. */
-export class AssistantIllustrationCopy {
-  static readonly ACCESSIBLE_NAME =
-    "Un asistente robot sonriente responde las preguntas de un padre, una monitora y un administrador de rutas";
-  static readonly QUESTION_MARK = "?";
 }
 
 /** Named colors of the assistant illustration, grouped by what they paint. */

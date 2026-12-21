@@ -1,0 +1,16 @@
+import { Component, type ContextType } from "react";
+import { LanguageContext } from "./LanguageContext";
+import { type PageCopy } from "./translationConstants";
+
+/** Base of the components that depend on the language being shown, mostly to show page copy. */
+export default abstract class LocalizedComponent<
+  Props = object,
+> extends Component<Props> {
+  static contextType = LanguageContext;
+  declare context: ContextType<typeof LanguageContext>;
+
+  /** Return the page copy in the language being shown. */
+  protected get copy(): PageCopy {
+    return this.context.copy;
+  }
+}

@@ -1,9 +1,8 @@
-import { Component } from "react";
-import { IndexPageCopy } from "./constants";
+import LocalizedComponent from "./LocalizedComponent";
 import ProcessStepList from "./ProcessStepList";
 
 /** Section that introduces how our process works and shows its five steps as islands on a treasure map. */
-export default class ProcessSection extends Component {
+export default class ProcessSection extends LocalizedComponent {
   /** Render the wave that opens the sea, the process heading, its intro line and the steps. */
   render() {
     return (
@@ -21,10 +20,10 @@ export default class ProcessSection extends Component {
         </svg>
         <div className="mx-auto max-w-6xl px-6 pt-12 pb-24">
           <h2 className="text-center text-3xl font-bold tracking-tight text-sea-deep md:text-4xl">
-            {IndexPageCopy.PROCESS_HEADING}
+            {this.copy.processHeading}
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-center text-[17px] leading-relaxed text-sea-ink">
-            {IndexPageCopy.PROCESS_INTRO}
+            {this.copy.processIntro}
           </p>
           <ProcessStepList />
         </div>

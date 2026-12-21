@@ -1,8 +1,6 @@
 import { Component } from "react";
-import {
-  HeroIllustrationCopy,
-  HeroIllustrationPalette as Palette,
-} from "./constants";
+import { HeroIllustrationPalette as Palette } from "./constants";
+import LocalizedComponent from "./LocalizedComponent";
 import { Arm, Face, GroundShadow, Legs } from "./StorybookParts";
 
 /** The props of Tree: where the trunk stands and how big and green the canopy is. */
@@ -51,7 +49,7 @@ class Wheel extends Component<WheelProps> {
 }
 
 /** Storybook drawing of a route monitor holding a child's hand at a bus stop while the school bus arrives. */
-export default class HeroIllustration extends Component {
+export default class HeroIllustration extends LocalizedComponent {
   /** Render the sun and the clouds. */
   private renderSky() {
     return (
@@ -120,7 +118,7 @@ export default class HeroIllustration extends Component {
           <Wheel cx={100} cy={352} />
           <Wheel cx={284} cy={352} />
         </g>
-        <text x="1005" y="314" textAnchor="middle" fontFamily="Lexend, sans-serif" fontWeight="700" fontSize="20" fill={Palette.NAVY}>{HeroIllustrationCopy.BUS_SIGN}</text>
+        <text x="1005" y="314" textAnchor="middle" fontFamily="Lexend, sans-serif" fontWeight="700" fontSize="20" fill={Palette.NAVY}>{this.copy.busSign}</text>
       </>
     );
   }
@@ -177,7 +175,7 @@ export default class HeroIllustration extends Component {
       <svg
         viewBox="0 0 1120 420"
         role="img"
-        aria-label={HeroIllustrationCopy.ACCESSIBLE_NAME}
+        aria-label={this.copy.heroIllustrationName}
         className="block h-auto w-full"
       >
         {this.renderSky()}

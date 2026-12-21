@@ -1,0 +1,220 @@
+import { ProductName, type Language } from "./constants";
+
+/** User-visible copy of one process step: its label, its sentence and the accessible name of its illustration. */
+interface ProcessStepCopy {
+  label: string;
+  text: string;
+  illustration: string;
+}
+
+/** User-visible copy of one topic the assistant can answer: its name and an example question. */
+interface AssistantTopicCopy {
+  name: string;
+  question: string;
+}
+
+/** User-visible copy of one kind of person who can use the assistant: who they are, what they can ask about and the accessible name of their avatar. */
+interface AssistantPersonCopy {
+  name: string;
+  scope: string;
+  avatarName: string;
+}
+
+/** All the user-visible copy of the page in one language. Every language must provide every text, or the type check fails. */
+export interface PageCopy {
+  logoName: string;
+  languageSwitcherName: string;
+  description: string;
+  heroIllustrationName: string;
+  busSign: string;
+  processHeading: string;
+  processIntro: string;
+  processSteps: readonly [
+    ProcessStepCopy,
+    ProcessStepCopy,
+    ProcessStepCopy,
+    ProcessStepCopy,
+    ProcessStepCopy,
+  ];
+  assistantHeading: string;
+  assistantIntro: string;
+  assistantIllustrationName: string;
+  assistantTopicsLabel: string;
+  assistantTopics: readonly [
+    AssistantTopicCopy,
+    AssistantTopicCopy,
+    AssistantTopicCopy,
+  ];
+  assistantAudienceHeading: string;
+  assistantAudience: readonly [
+    AssistantPersonCopy,
+    AssistantPersonCopy,
+    AssistantPersonCopy,
+  ];
+  footerNote: string;
+}
+
+/** The copy of the page in each language. */
+export class Translations {
+  static readonly BY_LANGUAGE: Readonly<Record<Language, PageCopy>> = {
+    es: {
+      logoName: `Logotipo de ${ProductName.FULL}`,
+      languageSwitcherName: "Idioma",
+      description:
+        "Un sistema para organizar las rutas escolares y mantener informadas a las familias.",
+      heroIllustrationName:
+        "Una monitora de ruta y un niño esperan en el paradero mientras llega el bus escolar",
+      busSign: "ESCOLAR",
+      processHeading: "¿Cómo funciona nuestro proceso?",
+      processIntro:
+        "Así acompañamos a cada estudiante, desde el colegio hasta la puerta de su casa.",
+      processSteps: [
+        {
+          label: "Paso 1",
+          text: "Las personas encargadas de las rutas se registran en el sistema",
+          illustration: "Un grupo de tutores se registra en el sistema",
+        },
+        {
+          label: "Paso 2",
+          text: "Los monitores recogen a los niños del colegio",
+          illustration:
+            "Una monitora recoge a dos niños a la salida del colegio",
+        },
+        {
+          label: "Paso 3",
+          text: "El tutor llena la asistencia",
+          illustration: "Un tutor marca la asistencia en una lista",
+        },
+        {
+          label: "Paso 4",
+          text: "Se te manda una notificación a tu teléfono como padre",
+          illustration:
+            "Un padre recibe en su teléfono una notificación del bus escolar",
+        },
+        {
+          label: "Paso 5 · El tesoro",
+          text: "Tu hijo llegará a casa y se te enviará una notificación cuando llegue",
+          illustration: "Un niño llega a casa y su madre lo recibe",
+        },
+      ],
+      assistantHeading: "Pregúntale a tu asistente de rutas",
+      assistantIntro:
+        "Nuestro asistente con inteligencia artificial responde tus preguntas sobre la ruta, en tus propias palabras.",
+      assistantIllustrationName:
+        "Un asistente robot sonriente responde las preguntas de un padre, una monitora y un administrador de rutas",
+      assistantTopicsLabel: "Puedes preguntarle por",
+      assistantTopics: [
+        {
+          name: "La ruta y sus paradas",
+          question: "“¿A qué hora pasa la ruta por mi casa?”",
+        },
+        {
+          name: "Asistencia y llegada",
+          question: "“¿Mi hijo ya llegó a casa?”",
+        },
+        {
+          name: "Quién está a cargo",
+          question: "“¿Quién es la monitora de la ruta de hoy?”",
+        },
+      ],
+      assistantAudienceHeading: "¿Quién puede usarlo?",
+      assistantAudience: [
+        {
+          name: "Padres y acudientes",
+          scope: "Sobre la ruta de sus hijos.",
+          avatarName: "Un padre",
+        },
+        {
+          name: "Administradores de rutas",
+          scope: "Sobre las rutas que gestionan.",
+          avatarName: "Un administrador de rutas",
+        },
+        {
+          name: "Monitores y tutores",
+          scope: "Sobre la ruta en la que trabajan.",
+          avatarName: "Una monitora",
+        },
+      ],
+      footerNote: `${ProductName.FULL} · Transporte escolar organizado`,
+    },
+    en: {
+      logoName: `${ProductName.FULL} logo`,
+      languageSwitcherName: "Language",
+      description:
+        "A system to organize school routes and keep families informed.",
+      heroIllustrationName:
+        "A route monitor and a child wait at the bus stop as the school bus arrives",
+      busSign: "SCHOOL",
+      processHeading: "How does our process work?",
+      processIntro:
+        "This is how we accompany each student, from school to their front door.",
+      processSteps: [
+        {
+          label: "Step 1",
+          text: "The people in charge of the routes sign up in the system",
+          illustration: "A group of tutors signs up in the system",
+        },
+        {
+          label: "Step 2",
+          text: "The monitors pick up the children from school",
+          illustration: "A monitor picks up two children as they leave school",
+        },
+        {
+          label: "Step 3",
+          text: "The tutor takes attendance",
+          illustration: "A tutor marks attendance on a list",
+        },
+        {
+          label: "Step 4",
+          text: "As a parent, you get a notification on your phone",
+          illustration:
+            "A father gets a notification from the school bus on his phone",
+        },
+        {
+          label: "Step 5 · The treasure",
+          text: "Your child gets home, and you get a notification when they arrive",
+          illustration: "A child gets home and is welcomed by his mother",
+        },
+      ],
+      assistantHeading: "Ask your route assistant",
+      assistantIntro:
+        "Our AI assistant answers your questions about the route, asked in your own words.",
+      assistantIllustrationName:
+        "A smiling robot assistant answers questions from a father, a monitor and a route administrator",
+      assistantTopicsLabel: "You can ask about",
+      assistantTopics: [
+        {
+          name: "The route and its stops",
+          question: "“What time does the bus come by my house?”",
+        },
+        {
+          name: "Attendance and arrival",
+          question: "“Is my child home yet?”",
+        },
+        {
+          name: "Who is in charge",
+          question: "“Who is the monitor on today's route?”",
+        },
+      ],
+      assistantAudienceHeading: "Who can use it?",
+      assistantAudience: [
+        {
+          name: "Parents and guardians",
+          scope: "About their children's route.",
+          avatarName: "A father",
+        },
+        {
+          name: "Route administrators",
+          scope: "About the routes they manage.",
+          avatarName: "A route administrator",
+        },
+        {
+          name: "Monitors and tutors",
+          scope: "About the route they work on.",
+          avatarName: "A monitor",
+        },
+      ],
+      footerNote: `${ProductName.FULL} · Organized school transport`,
+    },
+  };
+}

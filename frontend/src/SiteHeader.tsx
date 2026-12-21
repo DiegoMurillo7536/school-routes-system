@@ -1,8 +1,9 @@
 import { Component } from "react";
-import { IndexPageCopy } from "./constants";
+import { ProductName } from "./constants";
+import LanguageSwitcher from "./LanguageSwitcher";
 import TrayoLogo from "./TrayoLogo";
 
-/** Top bar with the logo mark and the product name as a wordmark. */
+/** Top bar with the logo mark, the product name as a wordmark and the language switcher. */
 export default class SiteHeader extends Component {
   /** Render the header bar over the hero. */
   render() {
@@ -11,11 +12,12 @@ export default class SiteHeader extends Component {
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-4 sm:px-6">
           <TrayoLogo className="size-9 shrink-0" />
           <span className="font-display text-lg font-semibold tracking-tight">
-            {IndexPageCopy.WORDMARK_START}
+            {ProductName.WORDMARK_START}
             <span className="text-persian-blue-300">
-              {IndexPageCopy.WORDMARK_ACCENT}
+              {ProductName.WORDMARK_ACCENT}
             </span>
           </span>
+          <LanguageSwitcher />
         </div>
       </header>
     );

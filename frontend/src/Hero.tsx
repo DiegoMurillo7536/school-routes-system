@@ -1,9 +1,9 @@
-import { Component } from "react";
-import { IndexPageCopy } from "./constants";
+import { ProductName } from "./constants";
 import HeroIllustration from "./HeroIllustration";
+import LocalizedComponent from "./LocalizedComponent";
 
 /** Introduction with the system name, its description and the bus stop illustration. */
-export default class Hero extends Component {
+export default class Hero extends LocalizedComponent {
   /** Render the hero section: centered text above the illustration in a light-blue panel. */
   render() {
     return (
@@ -11,10 +11,10 @@ export default class Hero extends Component {
         <div className="mx-auto max-w-6xl px-6 pt-12 pb-18">
           <div className="mx-auto max-w-3xl text-center">
             <h1 className="text-4xl leading-tight font-bold tracking-tight text-balance text-persian-blue-950 sm:text-5xl md:text-6xl">
-              {IndexPageCopy.SYSTEM_NAME}
+              {ProductName.FULL}
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-lg text-slate-600 sm:text-xl">
-              {IndexPageCopy.DESCRIPTION}
+              {this.copy.description}
             </p>
           </div>
           <div className="mt-12 overflow-hidden rounded-[28px] bg-sky-100">

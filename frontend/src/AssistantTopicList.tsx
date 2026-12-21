@@ -1,5 +1,5 @@
 import { Component, type ReactNode } from "react";
-import { AssistantTopicCopy } from "./constants";
+import LocalizedComponent from "./LocalizedComponent";
 
 /** The props of TopicIcon: the classes that color its square and the shapes drawn in it. */
 interface TopicIconProps {
@@ -67,10 +67,10 @@ class PersonInChargeIcon extends Component {
 }
 
 /** List of the topics the assistant can answer, each a card with an icon, its name and an example question. */
-export default class AssistantTopicList extends Component {
+export default class AssistantTopicList extends LocalizedComponent {
   private static readonly LABEL_ID = "assistant-topics-label";
 
-  /** The icon of each topic, in the same order as the topics in AssistantTopicCopy. */
+  /** The icon of each topic, in the same order as the topics in the page copy. */
   private static readonly ICONS_IN_ORDER = [
     RouteIcon,
     AttendanceIcon,
@@ -85,18 +85,18 @@ export default class AssistantTopicList extends Component {
           id={AssistantTopicList.LABEL_ID}
           className="mb-4 text-[13px] font-semibold tracking-[0.08em] text-clay uppercase"
         >
-          {AssistantTopicCopy.LABEL}
+          {this.copy.assistantTopicsLabel}
         </p>
         <ul
           role="list"
           aria-labelledby={AssistantTopicList.LABEL_ID}
           className="flex flex-col gap-4"
         >
-          {AssistantTopicCopy.TOPICS.map((topic, index) => {
+          {this.copy.assistantTopics.map((topic, index) => {
             const Icon = AssistantTopicList.ICONS_IN_ORDER[index];
             return (
               <li
-                key={topic.name}
+                key={index}
                 className="flex items-start gap-4 rounded-[20px] bg-white p-5 shadow-[0_1px_0_var(--color-sand-edge)]"
               >
                 <Icon />

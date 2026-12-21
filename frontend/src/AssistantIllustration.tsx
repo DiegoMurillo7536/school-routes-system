@@ -1,8 +1,9 @@
 import { Component, type ReactNode } from "react";
 import {
-  AssistantIllustrationCopy,
+  AssistantIllustrationSymbols,
   AssistantIllustrationPalette as Palette,
 } from "./constants";
+import LocalizedComponent from "./LocalizedComponent";
 import { Arm, Face, GroundShadow, Legs } from "./StorybookParts";
 
 /** The props of Person: where they stand, their colors and where each hand reaches, relative to x. */
@@ -50,7 +51,7 @@ class Person extends Component<PersonProps> {
 }
 
 /** Storybook drawing of a friendly robot that answers a father, a route monitor and a route administrator. */
-export default class AssistantIllustration extends Component {
+export default class AssistantIllustration extends LocalizedComponent {
   /** Render the rounded backdrop and the floor. */
   private renderBackdrop() {
     return (
@@ -163,7 +164,7 @@ export default class AssistantIllustration extends Component {
         <rect x="44" y="160" width="76" height="46" rx="18" fill={Palette.WHITE} stroke={Palette.BRAND_BLUE} strokeWidth="2.5" />
         <path d="M86 205 L96 222 L100 205Z" fill={Palette.WHITE} stroke={Palette.BRAND_BLUE} strokeWidth="2.5" strokeLinejoin="round" />
         <rect x="85" y="200" width="16" height="6" fill={Palette.WHITE} />
-        <text x="82" y="194" textAnchor="middle" fontFamily="Lexend Variable, sans-serif" fontWeight="700" fontSize="28" fill={Palette.BRAND_BLUE}>{AssistantIllustrationCopy.QUESTION_MARK}</text>
+        <text x="82" y="194" textAnchor="middle" fontFamily="Lexend Variable, sans-serif" fontWeight="700" fontSize="28" fill={Palette.BRAND_BLUE}>{AssistantIllustrationSymbols.QUESTION_MARK}</text>
       </>
     );
   }
@@ -199,7 +200,7 @@ export default class AssistantIllustration extends Component {
       <svg
         viewBox="0 0 520 420"
         role="img"
-        aria-label={AssistantIllustrationCopy.ACCESSIBLE_NAME}
+        aria-label={this.copy.assistantIllustrationName}
         className="block h-auto w-full"
       >
         {this.renderBackdrop()}

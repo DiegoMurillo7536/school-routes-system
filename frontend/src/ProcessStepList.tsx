@@ -1,9 +1,9 @@
-import { Component } from "react";
-import { ProcessStepCopy, ProcessStepHighlightClasses } from "./constants";
+import { ProcessStepHighlightClasses } from "./constants";
+import LocalizedComponent from "./LocalizedComponent";
 import { ProcessIslands } from "./ProcessIslands";
 
 /** Ordered list of the five process steps, each an island illustration above a card with its label and sentence, joined by a treasure-map route. */
-export default class ProcessStepList extends Component {
+export default class ProcessStepList extends LocalizedComponent {
   /** Render the dashed route behind the islands; it only shows when the five steps share one row. */
   private renderRoute() {
     return (
@@ -28,7 +28,7 @@ export default class ProcessStepList extends Component {
 
   /** Tell whether the step at this index is the last one, the destination of the route. */
   private isDestination(index: number) {
-    return index === ProcessStepCopy.STEPS.length - 1;
+    return index === this.copy.processSteps.length - 1;
   }
 
   /** Render the route and one list item per step: its island, then its card; the last step is highlighted as the destination. */
@@ -40,12 +40,12 @@ export default class ProcessStepList extends Component {
           role="list"
           className="relative grid grid-cols-1 gap-5 min-[761px]:grid-cols-3 min-[1001px]:grid-cols-5"
         >
-          {ProcessStepCopy.STEPS.map((step, index) => {
+          {this.copy.processSteps.map((step, index) => {
             const Illustration = ProcessIslands.IN_ORDER[index];
             const isDestination = this.isDestination(index);
             return (
               <li
-                key={step.label}
+                key={index}
                 className="flex flex-col items-center"
                 data-highlight={isDestination ? "destination" : undefined}
               >

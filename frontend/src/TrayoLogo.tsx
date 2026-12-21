@@ -1,5 +1,5 @@
-import { Component } from "react";
-import { TrayoLogoCopy, TrayoLogoPalette as Palette } from "./constants";
+import { TrayoLogoPalette as Palette } from "./constants";
+import LocalizedComponent from "./LocalizedComponent";
 
 /** The props of TrayoLogo: extra classes that size the logo. */
 interface TrayoLogoProps {
@@ -7,14 +7,14 @@ interface TrayoLogoProps {
 }
 
 /** The Trayo logo: a dotted route from a yellow starting point to a house, on a round blue badge. */
-export default class TrayoLogo extends Component<TrayoLogoProps> {
+export default class TrayoLogo extends LocalizedComponent<TrayoLogoProps> {
   /** Render the logo as an accessible image. */
   render() {
     return (
       <svg
         viewBox="0 0 64 64"
         role="img"
-        aria-label={TrayoLogoCopy.ACCESSIBLE_NAME}
+        aria-label={this.copy.logoName}
         className={this.props.className}
       >
         <rect width="64" height="64" rx="32" fill={Palette.BRAND_BLUE} />

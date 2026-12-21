@@ -1,6 +1,7 @@
 import { Component } from "react";
 import AssistantSection from "./AssistantSection";
-import { LanguageOptions, type Language } from "./constants";
+import { BrowserLanguage } from "./BrowserLanguage";
+import { type Language } from "./constants";
 import { CopyContext } from "./CopyContext";
 import Hero from "./Hero";
 import ProcessSection from "./ProcessSection";
@@ -15,11 +16,25 @@ interface AppState {
 
 /** Index page: a landing page that introduces the system, how its process works and its AI assistant. */
 export default class App extends Component<object, AppState> {
-  state: AppState = { language: LanguageOptions.DEFAULT };
+  state: AppState = { language: BrowserLanguage.preferred() };
 
-  /** Show the page in the given language and declare it as the page's language. */
+  /** Declare the page's language once the page is first shown. */
+  componentDidMount() {
+    this.declareLanguage();
+  }
+
+  /** Declare the page's language again after it changes. */
+  componentDidUpdate() {
+    this.declareLanguage();
+  }
+
+  /** Make the page's lang attribute match the language being shown. */
+  private declareLanguage() {
+    document.documentElement.lang = this.state.language;
+  }
+
+  /** Show the page in the given language. */
   private readonly chooseLanguage = (language: Language) => {
-    document.documentElement.lang = language;
     this.setState({ language });
   };
 

@@ -9,9 +9,11 @@ export class ProductName {
 /** The languages the page is available in, as the codes used in the page's lang attribute. */
 export type Language = "es" | "en";
 
-/** The languages offered in the header and the one the page opens in. */
+/** The languages offered in the header, the default one and how to recognize English in a browser. */
 export class LanguageOptions {
   static readonly DEFAULT: Language = "es";
+  /** Matches the browser language tags for English, with or without a region, such as "en" and "en-US". */
+  static readonly ENGLISH_TAG = /^en(-|$)/i;
   static readonly IN_ORDER: readonly { language: Language; label: string }[] = [
     { language: "es", label: "ES" },
     { language: "en", label: "EN" },

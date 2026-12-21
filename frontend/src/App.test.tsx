@@ -177,6 +177,27 @@ describe("S4 Highlight the last step as the destination", () => {
   });
 });
 
+describe("S5 Do not show a status on the steps", () => {
+  it('S5 shows no "Planificada", "En progreso" or "Disponible" status on any step', async () => {
+    // Arrange
+    FetchStub.connectedApi();
+    const statusWords = [/Planificada/, /En progreso/, /Disponible/];
+
+    // Act
+    render(<App />);
+
+    // Assert
+    const stepList = await screen.findByRole("list");
+    const steps = within(stepList).getAllByRole("listitem");
+    expect(steps).toHaveLength(5);
+    for (const step of steps) {
+      for (const statusWord of statusWords) {
+        expect(within(step).queryByText(statusWord)).toBeNull();
+      }
+    }
+  });
+});
+
 describe("S4 Do not show the system status message", () => {
   it("S4 does not show a message about the API or database connection when both are connected", async () => {
     // Arrange

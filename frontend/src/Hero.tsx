@@ -14,7 +14,7 @@ export default class Hero extends LocalizedComponent {
               {ProductName.FULL}
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-lg text-slate-600 sm:text-xl">
-              {this.context.description}
+              {this.copy.description}
             </p>
           </div>
           <div className="mt-12 overflow-hidden rounded-[28px] bg-sky-100">

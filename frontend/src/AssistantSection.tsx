@@ -11,10 +11,10 @@ export default class AssistantSection extends LocalizedComponent {
       <section className="bg-cream">
         <div className="mx-auto max-w-6xl px-6 pt-20 pb-24">
           <h2 className="text-center text-3xl font-bold text-persian-blue-950 md:text-[40px] md:leading-tight">
-            {this.context.assistantHeading}
+            {this.copy.assistantHeading}
           </h2>
           <p className="mx-auto mt-3 max-w-[580px] text-center text-[17px] leading-relaxed text-slate-600">
-            {this.context.assistantIntro}
+            {this.copy.assistantIntro}
           </p>
           <div className="mt-12 grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
             <div className="mx-auto w-full max-w-[540px]">

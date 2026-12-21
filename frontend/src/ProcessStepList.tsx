@@ -28,7 +28,7 @@ export default class ProcessStepList extends LocalizedComponent {
 
   /** Tell whether the step at this index is the last one, the destination of the route. */
   private isDestination(index: number) {
-    return index === this.context.processSteps.length - 1;
+    return index === this.copy.processSteps.length - 1;
   }
 
   /** Render the route and one list item per step: its island, then its card; the last step is highlighted as the destination. */
@@ -40,7 +40,7 @@ export default class ProcessStepList extends LocalizedComponent {
           role="list"
           className="relative grid grid-cols-1 gap-5 min-[761px]:grid-cols-3 min-[1001px]:grid-cols-5"
         >
-          {this.context.processSteps.map((step, index) => {
+          {this.copy.processSteps.map((step, index) => {
             const Illustration = ProcessIslands.IN_ORDER[index];
             const isDestination = this.isDestination(index);
             return (

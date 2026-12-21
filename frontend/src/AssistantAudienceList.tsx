@@ -107,14 +107,14 @@ export default class AssistantAudienceList extends LocalizedComponent {
           id={AssistantAudienceList.HEADING_ID}
           className="text-center text-2xl font-semibold text-persian-blue-950"
         >
-          {this.context.assistantAudienceHeading}
+          {this.copy.assistantAudienceHeading}
         </h3>
         <ul
           role="list"
           aria-labelledby={AssistantAudienceList.HEADING_ID}
           className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-3"
         >
-          {this.context.assistantAudience.map((person, index) => {
+          {this.copy.assistantAudience.map((person, index) => {
             const PersonAvatar = AssistantAudienceList.AVATARS_IN_ORDER[index];
             return (
               <li

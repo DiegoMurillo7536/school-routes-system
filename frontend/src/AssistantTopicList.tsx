@@ -85,14 +85,14 @@ export default class AssistantTopicList extends LocalizedComponent {
           id={AssistantTopicList.LABEL_ID}
           className="mb-4 text-[13px] font-semibold tracking-[0.08em] text-clay uppercase"
         >
-          {this.context.assistantTopicsLabel}
+          {this.copy.assistantTopicsLabel}
         </p>
         <ul
           role="list"
           aria-labelledby={AssistantTopicList.LABEL_ID}
           className="flex flex-col gap-4"
         >
-          {this.context.assistantTopics.map((topic, index) => {
+          {this.copy.assistantTopics.map((topic, index) => {
             const Icon = AssistantTopicList.ICONS_IN_ORDER[index];
             return (
               <li

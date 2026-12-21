@@ -200,7 +200,7 @@ export default class AssistantIllustration extends LocalizedComponent {
       <svg
         viewBox="0 0 520 420"
         role="img"
-        aria-label={this.context.assistantIllustrationName}
+        aria-label={this.copy.assistantIllustrationName}
         className="block h-auto w-full"
       >
         {this.renderBackdrop()}

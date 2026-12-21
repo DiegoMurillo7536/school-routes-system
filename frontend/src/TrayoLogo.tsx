@@ -14,7 +14,7 @@ export default class TrayoLogo extends LocalizedComponent<TrayoLogoProps> {
       <svg
         viewBox="0 0 64 64"
         role="img"
-        aria-label={this.context.logoName}
+        aria-label={this.copy.logoName}
         className={this.props.className}
       >
         <rect width="64" height="64" rx="32" fill={Palette.BRAND_BLUE} />

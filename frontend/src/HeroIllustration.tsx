@@ -118,7 +118,7 @@ export default class HeroIllustration extends LocalizedComponent {
           <Wheel cx={100} cy={352} />
           <Wheel cx={284} cy={352} />
         </g>
-        <text x="1005" y="314" textAnchor="middle" fontFamily="Lexend, sans-serif" fontWeight="700" fontSize="20" fill={Palette.NAVY}>{this.context.busSign}</text>
+        <text x="1005" y="314" textAnchor="middle" fontFamily="Lexend, sans-serif" fontWeight="700" fontSize="20" fill={Palette.NAVY}>{this.copy.busSign}</text>
       </>
     );
   }
@@ -175,7 +175,7 @@ export default class HeroIllustration extends LocalizedComponent {
       <svg
         viewBox="0 0 1120 420"
         role="img"
-        aria-label={this.context.heroIllustrationName}
+        aria-label={this.copy.heroIllustrationName}
         className="block h-auto w-full"
       >
         {this.renderSky()}

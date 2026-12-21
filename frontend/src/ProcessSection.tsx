@@ -20,10 +20,10 @@ export default class ProcessSection extends LocalizedComponent {
         </svg>
         <div className="mx-auto max-w-6xl px-6 pt-12 pb-24">
           <h2 className="text-center text-3xl font-bold tracking-tight text-sea-deep md:text-4xl">
-            {this.context.processHeading}
+            {this.copy.processHeading}
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-center text-[17px] leading-relaxed text-sea-ink">
-            {this.context.processIntro}
+            {this.copy.processIntro}
           </p>
           <ProcessStepList />
         </div>

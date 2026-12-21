@@ -10,55 +10,79 @@ export class IndexPageCopy {
     "School Route System · Transporte escolar organizado";
 }
 
-/** The statuses a phase can have, as shown to visitors. */
-export class PhaseStatus {
-  static readonly PLANNED = "Planificada";
-  static readonly IN_PROGRESS = "En progreso";
-  static readonly AVAILABLE = "Disponible";
-}
-
-/** One of the values defined in PhaseStatus; any other string is a type error. */
-export type PhaseStatusValue = (typeof PhaseStatus)[Exclude<
-  keyof typeof PhaseStatus,
-  "prototype"
->];
-
-/** The copy and status of each phase listed on the index page, in order. */
-export class PhaseCopy {
-  static readonly PHASES = [
+/** User-visible copy of each process step, in order: its label, its sentence and the accessible name of its illustration. */
+export class ProcessStepCopy {
+  static readonly STEPS = [
     {
-      title: "Administradores de rutas",
-      description: "Registra a las personas que gestionarán las rutas.",
-      status: PhaseStatus.PLANNED,
+      label: "Paso 1",
+      text: "Las personas encargadas de las rutas se registran en el sistema",
+      illustration: "Un grupo de tutores se registra en el sistema",
     },
     {
-      title: "Estudiantes",
-      description: "Registra a los estudiantes que usan las rutas.",
-      status: PhaseStatus.PLANNED,
+      label: "Paso 2",
+      text: "Los monitores recogen a los niños del colegio",
+      illustration: "Una monitora recoge a dos niños a la salida del colegio",
     },
     {
-      title: "Padres y acudientes o tutores",
-      description:
-        "Registra a los padres y acudientes o tutores de cada estudiante.",
-      status: PhaseStatus.PLANNED,
+      label: "Paso 3",
+      text: "El tutor llena la asistencia",
+      illustration: "Un tutor marca la asistencia en una lista",
     },
     {
-      title: "Ejecución de rutas",
-      description:
-        "Pon en marcha las rutas con los administradores, estudiantes, padres y acudientes o tutores registrados.",
-      status: PhaseStatus.PLANNED,
+      label: "Paso 4",
+      text: "Se te manda una notificación a tu teléfono como padre",
+      illustration:
+        "Un padre recibe en su teléfono una notificación del bus escolar",
+    },
+    {
+      label: "Paso 5 · El tesoro",
+      text: "Tu hijo llegará a casa y se te enviará una notificación cuando llegue",
+      illustration: "Un niño llega a casa y su madre lo recibe",
     },
   ] as const;
 }
 
-/** Tailwind classes that color the status pill of a phase, one entry per status. */
-export class PhaseStatusStyle {
-  static readonly CLASSES: Readonly<Record<PhaseStatusValue, string>> = {
-    [PhaseStatus.PLANNED]:
-      "bg-persian-blue-50 text-persian-blue-700 ring-persian-blue-200",
-    [PhaseStatus.IN_PROGRESS]: "bg-amber-50 text-amber-800 ring-amber-200",
-    [PhaseStatus.AVAILABLE]: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-  };
+/** Named colors of the process step islands, grouped by what they paint. */
+export class ProcessIllustrationPalette {
+  static readonly SAND = "#F6D58E";
+  static readonly ISLAND_GRASS = "#6CBF73";
+  static readonly GRASS_TUFT = "#4CAF5E";
+  static readonly WHITE = "#FFFFFF";
+  static readonly BRAND_BLUE = "#3C3AF1";
+  static readonly NAVY = "#18174F";
+  static readonly SKETCH_LINE = "#94A3B8";
+  static readonly FAINT_LINE = "#CBD5E1";
+  static readonly OUTLINE = "#475569";
+  static readonly AMBER_OUTLINE = "#B45309";
+  static readonly DEEP_SKIN = "#8D5524";
+  static readonly TAN_SKIN = "#C68642";
+  static readonly MONITOR_SKIN = "#E0AC69";
+  static readonly LIGHT_SKIN = "#F1C27D";
+  static readonly BLACK_HAIR = "#111827";
+  static readonly BROWN_HAIR = "#7C4A1E";
+  static readonly MONITOR_HAIR = "#5B3A1A";
+  static readonly TUTOR_PURPLE = "#7C3AED";
+  static readonly SKY_SHIRT = "#0EA5E9";
+  static readonly GREEN_SHIRT = "#10B981";
+  static readonly PINK_SHIRT = "#EC4899";
+  static readonly SCHOOL_YELLOW = "#F5B700";
+  static readonly CHILD_TROUSERS = "#1E3A8A";
+  static readonly RED_BACKPACK = "#EF4444";
+  static readonly SAFETY_VEST = "#FB923C";
+  static readonly VEST_STRIPE = "#FEF3C7";
+  static readonly SCHOOL_WALL = "#FDE68A";
+  static readonly SCHOOL_ROOF = "#B5542B";
+  static readonly DOOR = "#8A5A2B";
+  static readonly WINDOW = "#CFE8F7";
+  static readonly CHECK_BACKGROUND = "#DCFCE7";
+  static readonly CHECK_GREEN = "#16A34A";
+  static readonly PHONE_SCREEN = "#EDF2FF";
+  static readonly PHONE_BAR = "#C3D2FF";
+  static readonly ALERT_RED = "#B42318";
+  static readonly BELL = "#FCD34D";
+  static readonly BELL_RING = "#F59E0B";
+  static readonly HOME_GREEN = "#15803D";
+  static readonly HEART = "#EF4444";
 }
 
 /** User-visible copy of the hero illustration. */

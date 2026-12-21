@@ -1,23 +1,25 @@
 import { Component } from "react";
 import { IndexPageCopy } from "./constants";
-import RouteIllustration from "./RouteIllustration";
+import HeroIllustration from "./HeroIllustration";
 
-/** Full-width introduction with the system name, its description and a route drawing. */
+/** Introduction with the system name, its description and the bus stop illustration. */
 export default class Hero extends Component {
-  /** Render the hero section on a deep persian-blue gradient. */
+  /** Render the hero section: centered text above the illustration in a light-blue panel. */
   render() {
     return (
-      <section className="overflow-hidden bg-linear-to-br from-persian-blue-950 via-persian-blue-800 to-persian-blue-600 text-white">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:py-24">
-          <div>
-            <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl md:text-6xl">
+      <section className="bg-white">
+        <div className="mx-auto max-w-6xl px-6 pt-12 pb-18">
+          <div className="mx-auto max-w-3xl text-center">
+            <h1 className="text-4xl leading-tight font-bold tracking-tight text-balance text-persian-blue-950 sm:text-5xl md:text-6xl">
               {IndexPageCopy.SYSTEM_NAME}
             </h1>
-            <p className="mt-6 max-w-xl text-lg text-persian-blue-100 sm:text-xl">
+            <p className="mx-auto mt-5 max-w-xl text-lg text-slate-600 sm:text-xl">
               {IndexPageCopy.DESCRIPTION}
             </p>
           </div>
-          <RouteIllustration className="mx-auto w-full max-w-md text-persian-blue-200" />
+          <div className="mt-12 overflow-hidden rounded-[28px] bg-sky-100">
+            <HeroIllustration />
+          </div>
         </div>
       </section>
     );

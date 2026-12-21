@@ -51,8 +51,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("S1 Introduce the system to a visitor without an account", () => {
-  it("S1 shows the system name as the main heading and its description", async () => {
+describe("S1 Introduce the system with an illustrated hero", () => {
+  it("S1 shows the system name as the main heading, its description and an illustration of the bus stop", async () => {
     // Arrange
     FetchStub.connectedApi();
 
@@ -71,36 +71,73 @@ describe("S1 Introduce the system to a visitor without an account", () => {
         "Un sistema para organizar las rutas escolares y mantener informadas a las familias.",
       ),
     ).toBeTruthy();
+    expect(
+      screen.getByRole("img", {
+        name: "Una monitora de ruta y un niño esperan en el paradero mientras llega el bus escolar",
+      }),
+    ).toBeTruthy();
   });
 });
 
-describe("S2 List the four phases in order", () => {
+describe("S2 Introduce the process section", () => {
+  it('S2 shows a section titled "¿Cómo funciona nuestro proceso?" with its introduction', async () => {
+    // Arrange
+    FetchStub.connectedApi();
+
+    // Act
+    render(<App />);
+
+    // Assert
+    expect(
+      await screen.findByRole("heading", {
+        level: 2,
+        name: "¿Cómo funciona nuestro proceso?",
+      }),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Así acompañamos a cada estudiante, desde el colegio hasta la puerta de su casa.",
+      ),
+    ).toBeTruthy();
+  });
+});
+
+describe("S3 Show the five process steps in order", () => {
   it.each([
     {
       number: 1,
-      title: "Administradores de rutas",
-      description: "Registra a las personas que gestionarán las rutas.",
+      label: "Paso 1",
+      text: "Las personas encargadas de las rutas se registran en el sistema",
+      illustration: "Un grupo de tutores se registra en el sistema",
     },
     {
       number: 2,
-      title: "Estudiantes",
-      description: "Registra a los estudiantes que usan las rutas.",
+      label: "Paso 2",
+      text: "Los monitores recogen a los niños del colegio",
+      illustration: "Una monitora recoge a dos niños a la salida del colegio",
     },
     {
       number: 3,
-      title: "Padres y acudientes o tutores",
-      description:
-        "Registra a los padres y acudientes o tutores de cada estudiante.",
+      label: "Paso 3",
+      text: "El tutor llena la asistencia",
+      illustration: "Un tutor marca la asistencia en una lista",
     },
     {
       number: 4,
-      title: "Ejecución de rutas",
-      description:
-        "Pon en marcha las rutas con los administradores, estudiantes, padres y acudientes o tutores registrados.",
+      label: "Paso 4",
+      text: "Se te manda una notificación a tu teléfono como padre",
+      illustration:
+        "Un padre recibe en su teléfono una notificación del bus escolar",
+    },
+    {
+      number: 5,
+      label: "Paso 5 · El tesoro",
+      text: "Tu hijo llegará a casa y se te enviará una notificación cuando llegue",
+      illustration: "Un niño llega a casa y su madre lo recibe",
     },
   ])(
-    'S2 shows phase $number "$title" in position $number with its description and status "Planificada"',
-    async ({ number, title, description }) => {
+    'S3 shows step $number labelled "$label" with its text and an illustration described as "$illustration"',
+    async ({ number, label, text, illustration }) => {
       // Arrange
       FetchStub.connectedApi();
 
@@ -108,22 +145,68 @@ describe("S2 List the four phases in order", () => {
       render(<App />);
 
       // Assert
-      const phaseList = await screen.findByRole("list");
-      const phases = within(phaseList).getAllByRole("listitem");
-      expect(phases).toHaveLength(4);
-      const phase = phases[number - 1];
-      expect(phase.textContent).toMatch(new RegExp(`\\b${number}\\b`));
-      expect(within(phase).getByRole("heading", { name: title })).toBeTruthy();
-      expect(within(phase).getByText(description)).toBeTruthy();
-      expect(within(phase).getByText("Planificada")).toBeTruthy();
+      const stepList = await screen.findByRole("list");
+      const steps = within(stepList).getAllByRole("listitem");
+      expect(steps).toHaveLength(5);
+      const step = steps[number - 1];
+      expect(within(step).getByText(label)).toBeTruthy();
+      expect(within(step).getByRole("heading", { name: text })).toBeTruthy();
+      expect(
+        within(step).getByRole("img", { name: illustration }),
+      ).toBeTruthy();
     },
   );
 });
 
-describe("S4 Do not show the system status message", () => {
-  it("S4 does not show a message about the API or database connection when both are connected", async () => {
+describe("S4 Highlight the last step as the destination", () => {
+  it("S4 highlights step 5 as the destination and leaves steps 1 to 4 unhighlighted", async () => {
     // Arrange
     FetchStub.connectedApi();
+
+    // Act
+    render(<App />);
+
+    // Assert
+    const stepList = await screen.findByRole("list");
+    const steps = within(stepList).getAllByRole("listitem");
+    expect(steps).toHaveLength(5);
+    expect(steps[4].getAttribute("data-highlight")).toBe("destination");
+    for (const step of steps.slice(0, 4)) {
+      expect(step.hasAttribute("data-highlight")).toBe(false);
+    }
+  });
+});
+
+describe("S5 Do not show a status on the steps", () => {
+  it('S5 shows no "Planificada", "En progreso" or "Disponible" status on any step', async () => {
+    // Arrange
+    FetchStub.connectedApi();
+    const statusWords = [/Planificada/, /En progreso/, /Disponible/];
+
+    // Act
+    render(<App />);
+
+    // Assert
+    const stepList = await screen.findByRole("list");
+    const steps = within(stepList).getAllByRole("listitem");
+    expect(steps).toHaveLength(5);
+    for (const step of steps) {
+      for (const statusWord of statusWords) {
+        expect(within(step).queryByText(statusWord)).toBeNull();
+      }
+    }
+  });
+});
+
+describe("S6 Do not show the system status message", () => {
+  it("S6 does not show a message about the API or database connection when both are connected", async () => {
+    // Arrange
+    FetchStub.connectedApi();
+    const statusMessages = [
+      /All systems connected/i,
+      /Database unavailable/i,
+      /API unreachable/i,
+    ];
 
     // Act
     render(<App />);
@@ -134,16 +217,23 @@ describe("S4 Do not show the system status message", () => {
     await PendingWork.settle();
 
     // Assert
-    expect(screen.queryByText("All systems connected")).toBeNull();
-    expect(screen.queryByText("Database unavailable")).toBeNull();
-    expect(screen.queryByText("API unreachable")).toBeNull();
+    for (const statusMessage of statusMessages) {
+      expect(screen.queryByText(statusMessage)).toBeNull();
+    }
   });
 });
 
-describe("S5 Show the overview when the API cannot be reached", () => {
-  it("S5 shows the system name and the four phases when the API cannot be reached", async () => {
+describe("S7 Show the overview when the API cannot be reached", () => {
+  it('S7 shows the "School Route System" heading and the 5 process steps when the API cannot be reached', async () => {
     // Arrange
     FetchStub.unreachableApi();
+    const stepTexts = [
+      "Las personas encargadas de las rutas se registran en el sistema",
+      "Los monitores recogen a los niños del colegio",
+      "El tutor llena la asistencia",
+      "Se te manda una notificación a tu teléfono como padre",
+      "Tu hijo llegará a casa y se te enviará una notificación cuando llegue",
+    ];
 
     // Act
     render(<App />);
@@ -153,15 +243,13 @@ describe("S5 Show the overview when the API cannot be reached", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "School Route System" }),
     ).toBeTruthy();
-    const phases = within(screen.getByRole("list")).getAllByRole("listitem");
-    expect(phases).toHaveLength(4);
-    expect(
-      phases.map((phase) => within(phase).getByRole("heading").textContent),
-    ).toEqual([
-      "Administradores de rutas",
-      "Estudiantes",
-      "Padres y acudientes o tutores",
-      "Ejecución de rutas",
-    ]);
+    const stepList = screen.getByRole("list");
+    const steps = within(stepList).getAllByRole("listitem");
+    expect(steps).toHaveLength(5);
+    steps.forEach((step, index) => {
+      expect(
+        within(step).getByRole("heading", { name: stepTexts[index] }),
+      ).toBeTruthy();
+    });
   });
 });

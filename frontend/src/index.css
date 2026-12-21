@@ -20,6 +20,14 @@
   --color-persian-blue-800: #2927ac;
   --color-persian-blue-900: #282987;
   --color-persian-blue-950: #18174f;
+
+  /* Treasure-map sea of the process section, used as bg-sea, text-sea-deep, etc. */
+  --color-sea: #cfe8f7;
+  --color-sea-foam: #9acdeb;
+  --color-sea-ink: #1f4e6e;
+  --color-sea-deep: #0c3d5e;
+  --color-map-route: #b42318;
+  --color-treasure: #15803d;
 }
 
 /* Page-wide defaults, so the page never falls back to browser styles.

@@ -12,6 +12,8 @@ class ExpectedAnimationPreview {
     heading: "Animaciones de prueba",
     intro: "Elige la animación que más te guste para la página principal.",
     backLink: "Volver al inicio",
+    reducedMotionNote:
+      "Tu dispositivo pide reducir el movimiento, así que las animaciones están detenidas.",
     playAgainButtons: [
       "Repetir la animación A",
       "Repetir la animación B",
@@ -56,6 +58,8 @@ class ExpectedAnimationPreview {
     heading: "Test animations",
     intro: "Choose the animation you like best for the home page.",
     backLink: "Back to the home page",
+    reducedMotionNote:
+      "Your device asks for reduced motion, so the animations are paused.",
     playAgainButtons: [
       "Play animation A again",
       "Play animation B again",
@@ -125,6 +129,16 @@ class AnimationPreviewQuery {
       .filter(
         (item) =>
           within(item).queryAllByRole("heading", { level: 2 }).length > 0,
+      );
+  }
+
+  /** Return the paragraphs of the main content, outside the option list items, whose text is exactly the given text. */
+  static pageParagraphs(text: string) {
+    return within(screen.getByRole("main"))
+      .queryAllByRole("paragraph")
+      .filter(
+        (paragraph) =>
+          paragraph.textContent === text && paragraph.closest("li") === null,
       );
   }
 
@@ -261,4 +275,39 @@ describe("#24 S3 Play one option again", () => {
       expect(image).toBe(imagesOfC[index]),
     );
   });
+});
+
+describe("#24 S4 Keep everything still when the device asks for reduced motion", () => {
+  it.each(ExpectedAnimationPreview.IN_EVERY_LANGUAGE)(
+    "#24 S4 tells the visitor the animations are paused when the device asks for reduced motion in $language",
+    ({ browserLanguage, reducedMotionNote }) => {
+      // Arrange
+      BrowserFake.prefer(browserLanguage);
+      BrowserFake.preferReducedMotion();
+      BrowserFake.openPath("/animations");
+
+      // Act
+      render(<App />);
+
+      // Assert
+      expect(
+        AnimationPreviewQuery.pageParagraphs(reducedMotionNote),
+      ).toHaveLength(1);
+    },
+  );
+
+  it.each(ExpectedAnimationPreview.IN_EVERY_LANGUAGE)(
+    "#24 S4 shows no reduced motion note when the device does not ask for reduced motion in $language",
+    ({ browserLanguage, reducedMotionNote }) => {
+      // Arrange
+      BrowserFake.prefer(browserLanguage);
+      BrowserFake.openPath("/animations");
+
+      // Act
+      render(<App />);
+
+      // Assert
+      expect(screen.queryByText(reducedMotionNote)).toBeNull();
+    },
+  );
 });

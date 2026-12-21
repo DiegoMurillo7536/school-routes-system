@@ -19,6 +19,7 @@
         "dismiss_stale_reviews_on_push": false,
         "required_review_thread_resolution": true
       }
-    }
+    },
+    { "type": "non_fast_forward" }
   ]
 }

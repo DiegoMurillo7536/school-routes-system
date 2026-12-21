@@ -7,7 +7,7 @@ import ProcessSection from "./ProcessSection";
 import SiteFooter from "./SiteFooter";
 import SiteHeader from "./SiteHeader";
 
-/** Index page: a landing page that introduces the system, how its process works and its AI assistant and how attendance is recorded. */
+/** Index page: a landing page that introduces the system, how its process works, its AI assistant and how attendance is recorded. */
 export default class App extends Component {
   /** Render the header, the hero, the process section, the assistant section, the attendance section and the footer in the visitor's language. */
   render() {

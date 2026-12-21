@@ -65,6 +65,58 @@ class TreasureMarker extends Component {
   }
 }
 
+/** A point on the island, such as where a hand ends. */
+type Point = readonly [number, number];
+
+/** The props of Adult: where it stands, its colors, where each hand ends and what it wears over its shirt or hair. */
+interface AdultProps {
+  /** The horizontal center of the figure. */
+  x: number;
+  /** The vertical center of the head; the rest of the body hangs from it. */
+  headY: number;
+  skinColor: string;
+  hairColor: string;
+  shirtColor: string;
+  leftHand: Point;
+  rightHand: Point;
+  /** Garments drawn over the shirt, such as a safety vest. */
+  outfit?: ReactNode;
+  /** Hair accessories drawn over the hair cap, such as long hair. */
+  hair?: ReactNode;
+}
+
+/** A full-size standing adult in navy trousers, laid out from the center of the head; the smaller figures are drawn from the parts directly. */
+class Adult extends Component<AdultProps> {
+  /** Render the shadow, the legs, both arms, the shirt and its outfit, then the face on top. */
+  render() {
+    const { x, headY, skinColor, hairColor, shirtColor, leftHand, rightHand, outfit, hair } = this.props;
+    const shoulderY = headY + 18;
+    const hairY = headY - 0.5;
+    const smileY = headY + 5.6;
+    return (
+      <g>
+        <GroundShadow cx={x} cy={headY + 61} rx={15} ry={3} />
+        <Legs xs={[x - 8, x + 2]} y={headY + 40} width={6} height={20} rx={3} color={Palette.NAVY} />
+        <Arm fromX={x - 9} fromY={shoulderY} toX={leftHand[0]} toY={leftHand[1]} thickness={6} sleeveColor={shirtColor} handRadius={3.2} skinColor={skinColor} />
+        <Arm fromX={x + 9} fromY={shoulderY} toX={rightHand[0]} toY={rightHand[1]} thickness={6} sleeveColor={shirtColor} handRadius={3.2} skinColor={skinColor} />
+        <rect x={x - 12} y={headY + 12} width="24" height="34" rx="11" fill={shirtColor} />
+        {outfit}
+        <Face
+          headX={x} headY={headY} headRadius={12} skinColor={skinColor}
+          hairPath={`M${x - 12} ${hairY} A12 12 0 0 1 ${x + 12} ${hairY} Q${x + 5.4} ${headY - 6.6} ${x} ${headY - 5.4} Q${x - 5.4} ${headY - 6.6} ${x - 12} ${hairY}Z`}
+          hairColor={hairColor}
+          eyeXs={[x - 4.2, x + 4.2]} eyeY={headY + 1.8} eyeRadius={1.5}
+          cheekXs={[x - 7.2, x + 7.2]} cheekY={headY + 5.5} cheekRadius={2.3}
+          smilePath={`M${x - 2.8} ${smileY} Q${x} ${headY + 8.6} ${x + 2.8} ${smileY}`}
+          smileWidth={1.2}
+        >
+          {hair}
+        </Face>
+      </g>
+    );
+  }
+}
+
 /** Step 1: two tutors and a route monitor with their badges register in the system. */
 class RegistrationIsland extends Component<IslandProps> {
   /** Render the registration card floating above the group. */
@@ -129,23 +181,17 @@ class RegistrationIsland extends Component<IslandProps> {
   /** Render the route monitor in the middle, in a safety vest. */
   private renderMonitor() {
     return (
-      <g>
-        <GroundShadow cx={110} cy={116} rx={15} ry={3} />
-        <Legs xs={[102, 112]} y={95} width={6} height={20} rx={3} color={Palette.NAVY} />
-        <Arm fromX={101} fromY={73} toX={96} toY={92} thickness={6} sleeveColor={Palette.BRAND_BLUE} handRadius={3.2} skinColor={Palette.MONITOR_SKIN} />
-        <Arm fromX={119} fromY={73} toX={124} toY={92} thickness={6} sleeveColor={Palette.BRAND_BLUE} handRadius={3.2} skinColor={Palette.MONITOR_SKIN} />
-        <rect x="98" y="67" width="24" height="34" rx="11" fill={Palette.BRAND_BLUE} />
-        <rect x="101" y="70" width="18" height="28" rx="8" fill={Palette.SAFETY_VEST} />
-        <rect x="101" y="82" width="18" height="3" fill={Palette.VEST_STRIPE} />
-        <Face
-          headX={110} headY={55} headRadius={12} skinColor={Palette.MONITOR_SKIN}
-          hairPath="M98 54.5 A12 12 0 0 1 122 54.5 Q115.4 48.4 110 49.6 Q104.6 48.4 98 54.5Z"
-          hairColor={Palette.MONITOR_HAIR}
-          eyeXs={[105.8, 114.2]} eyeY={56.8} eyeRadius={1.5}
-          cheekXs={[102.8, 117.2]} cheekY={60.5} cheekRadius={2.3}
-          smilePath="M107.2 60.6 Q110 63.6 112.8 60.6" smileWidth={1.2}
-        />
-      </g>
+      <Adult
+        x={110} headY={55}
+        skinColor={Palette.MONITOR_SKIN} hairColor={Palette.MONITOR_HAIR} shirtColor={Palette.BRAND_BLUE}
+        leftHand={[96, 92]} rightHand={[124, 92]}
+        outfit={
+          <>
+            <rect x="101" y="70" width="18" height="28" rx="8" fill={Palette.SAFETY_VEST} />
+            <rect x="101" y="82" width="18" height="3" fill={Palette.VEST_STRIPE} />
+          </>
+        }
+      />
     );
   }
 
@@ -265,21 +311,11 @@ class AttendanceIsland extends Component<IslandProps> {
   /** Render the tutor reaching towards the list. */
   private renderTutor() {
     return (
-      <g>
-        <GroundShadow cx={76} cy={114} rx={15} ry={3} />
-        <Legs xs={[68, 78]} y={93} width={6} height={20} rx={3} color={Palette.NAVY} />
-        <Arm fromX={67} fromY={71} toX={64} toY={94} thickness={6} sleeveColor={Palette.SKY_SHIRT} handRadius={3.2} skinColor={Palette.TAN_SKIN} />
-        <Arm fromX={85} fromY={71} toX={104} toY={80} thickness={6} sleeveColor={Palette.SKY_SHIRT} handRadius={3.2} skinColor={Palette.TAN_SKIN} />
-        <rect x="64" y="65" width="24" height="34" rx="11" fill={Palette.SKY_SHIRT} />
-        <Face
-          headX={76} headY={53} headRadius={12} skinColor={Palette.TAN_SKIN}
-          hairPath="M64 52.5 A12 12 0 0 1 88 52.5 Q81.4 46.4 76 47.6 Q70.6 46.4 64 52.5Z"
-          hairColor={Palette.BLACK_HAIR}
-          eyeXs={[71.8, 80.2]} eyeY={54.8} eyeRadius={1.5}
-          cheekXs={[68.8, 83.2]} cheekY={58.5} cheekRadius={2.3}
-          smilePath="M73.2 58.6 Q76 61.6 78.8 58.6" smileWidth={1.2}
-        />
-      </g>
+      <Adult
+        x={76} headY={53}
+        skinColor={Palette.TAN_SKIN} hairColor={Palette.BLACK_HAIR} shirtColor={Palette.SKY_SHIRT}
+        leftHand={[64, 94]} rightHand={[104, 80]}
+      />
     );
   }
 
@@ -326,21 +362,11 @@ class NotificationIsland extends Component<IslandProps> {
   /** Render the parent holding up the phone. */
   private renderParent() {
     return (
-      <g>
-        <GroundShadow cx={72} cy={114} rx={15} ry={3} />
-        <Legs xs={[64, 74]} y={93} width={6} height={20} rx={3} color={Palette.NAVY} />
-        <Arm fromX={63} fromY={71} toX={60} toY={94} thickness={6} sleeveColor={Palette.GREEN_SHIRT} handRadius={3.2} skinColor={Palette.LIGHT_SKIN} />
-        <Arm fromX={81} fromY={71} toX={104} toY={78} thickness={6} sleeveColor={Palette.GREEN_SHIRT} handRadius={3.2} skinColor={Palette.LIGHT_SKIN} />
-        <rect x="60" y="65" width="24" height="34" rx="11" fill={Palette.GREEN_SHIRT} />
-        <Face
-          headX={72} headY={53} headRadius={12} skinColor={Palette.LIGHT_SKIN}
-          hairPath="M60 52.5 A12 12 0 0 1 84 52.5 Q77.4 46.4 72 47.6 Q66.6 46.4 60 52.5Z"
-          hairColor={Palette.BROWN_HAIR}
-          eyeXs={[67.8, 76.2]} eyeY={54.8} eyeRadius={1.5}
-          cheekXs={[64.8, 79.2]} cheekY={58.5} cheekRadius={2.3}
-          smilePath="M69.2 58.6 Q72 61.6 74.8 58.6" smileWidth={1.2}
-        />
-      </g>
+      <Adult
+        x={72} headY={53}
+        skinColor={Palette.LIGHT_SKIN} hairColor={Palette.BROWN_HAIR} shirtColor={Palette.GREEN_SHIRT}
+        leftHand={[60, 94]} rightHand={[104, 78]}
+      />
     );
   }
 
@@ -423,24 +449,17 @@ class ArrivalIsland extends Component<IslandProps> {
   private renderMother() {
     return (
       <>
-        <g>
-          <GroundShadow cx={116} cy={114} rx={15} ry={3} />
-          <Legs xs={[108, 118]} y={93} width={6} height={20} rx={3} color={Palette.NAVY} />
-          <Arm fromX={107} fromY={71} toX={97} toY={85} thickness={6} sleeveColor={Palette.PINK_SHIRT} handRadius={3.2} skinColor={Palette.DEEP_SKIN} />
-          <Arm fromX={125} fromY={71} toX={128} toY={92} thickness={6} sleeveColor={Palette.PINK_SHIRT} handRadius={3.2} skinColor={Palette.DEEP_SKIN} />
-          <rect x="104" y="65" width="24" height="34" rx="11" fill={Palette.PINK_SHIRT} />
-          <Face
-            headX={116} headY={53} headRadius={12} skinColor={Palette.DEEP_SKIN}
-            hairPath="M104 52.5 A12 12 0 0 1 128 52.5 Q121.4 46.4 116 47.6 Q110.6 46.4 104 52.5Z"
-            hairColor={Palette.BLACK_HAIR}
-            eyeXs={[111.8, 120.2]} eyeY={54.8} eyeRadius={1.5}
-            cheekXs={[108.8, 123.2]} cheekY={58.5} cheekRadius={2.3}
-            smilePath="M113.2 58.6 Q116 61.6 118.8 58.6" smileWidth={1.2}
-          >
-            <rect x="102.8" y="51" width="5" height="18" rx="2.5" fill={Palette.BLACK_HAIR} />
-            <rect x="124.2" y="51" width="5" height="18" rx="2.5" fill={Palette.BLACK_HAIR} />
-          </Face>
-        </g>
+        <Adult
+          x={116} headY={53}
+          skinColor={Palette.DEEP_SKIN} hairColor={Palette.BLACK_HAIR} shirtColor={Palette.PINK_SHIRT}
+          leftHand={[97, 85]} rightHand={[128, 92]}
+          hair={
+            <>
+              <rect x="102.8" y="51" width="5" height="18" rx="2.5" fill={Palette.BLACK_HAIR} />
+              <rect x="124.2" y="51" width="5" height="18" rx="2.5" fill={Palette.BLACK_HAIR} />
+            </>
+          }
+        />
         <path d="M100 60 C95 53 104 50 100 57 C104 50 113 53 100 65Z" fill={Palette.HEART} transform="translate(-6 -12)" />
       </>
     );

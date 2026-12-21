@@ -3,7 +3,7 @@ import { IndexPageCopy } from "./constants";
 import ProcessStepList from "./ProcessStepList";
 
 /** Section that introduces how our process works and shows its five steps as islands on a treasure map. */
-export default class PhasesSection extends Component {
+export default class ProcessSection extends Component {
   /** Render the wave that opens the sea, the process heading, its intro line and the steps. */
   render() {
     return (

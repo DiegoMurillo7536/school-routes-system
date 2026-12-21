@@ -266,7 +266,35 @@ class LastVisit {
   }
 }
 
+/** Collects the errors the page leaves unhandled. React reports those thrown by event handlers to the window instead of throwing them from the click. */
+class UnhandledErrors {
+  private static reported: string[] = [];
+
+  /** Keep the reported error, and stop it from also being printed. */
+  private static readonly collect = (event: ErrorEvent) => {
+    event.preventDefault();
+    UnhandledErrors.reported.push(String(event.error));
+  };
+
+  /** Start collecting, with no errors yet. */
+  static watch() {
+    UnhandledErrors.reported = [];
+    window.addEventListener("error", UnhandledErrors.collect);
+  }
+
+  /** Stop collecting, so the test runner handles the errors of other tests again. */
+  static stop() {
+    window.removeEventListener("error", UnhandledErrors.collect);
+  }
+
+  /** Check that the page left no error unhandled since watch was called. */
+  static expectNone() {
+    expect(UnhandledErrors.reported, "unhandled page errors").toEqual([]);
+  }
+}
+
 afterEach(() => {
+  UnhandledErrors.stop();
   BrowserFake.reset();
   document.documentElement.removeAttribute("lang");
 });
@@ -388,4 +416,34 @@ describe("#14 S4 Change the language with a keyboard and a screen reader", () =>
     ShownPage.expectToBe(ExpectedPage.ENGLISH);
     AccessibleLanguageSwitcher.expectToAnnounce(ExpectedPage.ENGLISH);
   });
+});
+
+describe("#14 S5 Change the language when the choice cannot be saved", () => {
+  it.each([
+    {
+      reason: "the storage is blocked",
+      refuseToSave: BrowserFake.blockStorage,
+    },
+    {
+      reason: "the storage is full",
+      refuseToSave: BrowserFake.fillStorage,
+    },
+  ])(
+    "#14 S5 Change the language when the choice cannot be saved because $reason",
+    ({ refuseToSave }) => {
+      // Arrange
+      BrowserFake.prefer("es-CO");
+      refuseToSave();
+      UnhandledErrors.watch();
+      render(<App />);
+      ShownPage.expectToBe(ExpectedPage.SPANISH);
+
+      // Act
+      LanguageSwitcher.choose("EN");
+
+      // Assert
+      UnhandledErrors.expectNone();
+      ShownPage.expectToBe(ExpectedPage.ENGLISH);
+    },
+  );
 });

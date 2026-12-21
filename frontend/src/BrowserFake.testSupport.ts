@@ -12,10 +12,10 @@ export class BrowserFake {
     });
   }
 
-  /** Remove the faked languages, so the test browser's own ones show again, and clear the saved data if there is storage. */
+  /** Remove the faked languages, so the test browser's own ones show again, and clear the saved data. */
   static reset() {
     Reflect.deleteProperty(window.navigator, "languages");
     Reflect.deleteProperty(window.navigator, "language");
-    window.localStorage?.clear();
+    window.localStorage.clear();
   }
 }

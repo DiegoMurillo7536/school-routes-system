@@ -192,6 +192,28 @@ class PageCopy {
   }
 }
 
+/** Checks the whole rendered page against the expected one. */
+class ShownPage {
+  /** Check every text, every image description, the marked language option and the declared language. */
+  static expectToBe(page: typeof ExpectedPage.SPANISH) {
+    expect(PageCopy.texts()).toEqual(page.texts);
+    expect(PageCopy.imageDescriptions()).toEqual(page.imageDescriptions);
+    expect(LanguageSwitcher.pressedStates()).toEqual(page.pressedStates);
+    expect(document.documentElement.lang).toBe(page.lang);
+  }
+}
+
+/** Simulates a visit to the page that has already ended. */
+class LastVisit {
+  /** Open the page, choose the option and leave, so the next render starts from a page with no declared language. */
+  static choosing(option: string) {
+    const { unmount } = render(<App />);
+    LanguageSwitcher.choose(option);
+    unmount();
+    document.documentElement.removeAttribute("lang");
+  }
+}
+
 afterEach(() => {
   BrowserFake.reset();
   document.documentElement.removeAttribute("lang");
@@ -224,10 +246,7 @@ describe("#14 S1 Change the language of the whole page", () => {
       LanguageSwitcher.choose(option);
 
       // Assert
-      expect(PageCopy.texts()).toEqual(page.texts);
-      expect(PageCopy.imageDescriptions()).toEqual(page.imageDescriptions);
-      expect(document.documentElement.lang).toBe(page.lang);
-      expect(LanguageSwitcher.pressedStates()).toEqual(page.pressedStates);
+      ShownPage.expectToBe(page);
     },
   );
 });
@@ -264,10 +283,37 @@ describe("#14 S2 Open the first visit in the browser's language", () => {
       render(<App />);
 
       // Assert
-      expect(PageCopy.texts()).toEqual(page.texts);
-      expect(PageCopy.imageDescriptions()).toEqual(page.imageDescriptions);
-      expect(LanguageSwitcher.pressedStates()).toEqual(page.pressedStates);
-      expect(document.documentElement.lang).toBe(page.lang);
+      ShownPage.expectToBe(page);
+    },
+  );
+});
+
+describe("#14 S3 Remember the chosen language", () => {
+  it.each([
+    {
+      browserLanguage: "es-CO",
+      option: "EN",
+      chosen: "English",
+      page: ExpectedPage.ENGLISH,
+    },
+    {
+      browserLanguage: "en-US",
+      option: "ES",
+      chosen: "Spanish",
+      page: ExpectedPage.SPANISH,
+    },
+  ])(
+    "#14 S3 opens the next visit in $chosen after choosing $option in a browser that prefers $browserLanguage",
+    ({ browserLanguage, option, page }) => {
+      // Arrange
+      BrowserFake.prefer(browserLanguage);
+      LastVisit.choosing(option);
+
+      // Act
+      render(<App />);
+
+      // Assert
+      ShownPage.expectToBe(page);
     },
   );
 });

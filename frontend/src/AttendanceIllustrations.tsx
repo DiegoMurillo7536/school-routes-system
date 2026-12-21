@@ -1,9 +1,29 @@
-import { Component } from "react";
+import { Component, type ReactNode } from "react";
 import { AttendanceIllustrationPalette as Palette } from "./constants";
 
 /** The props of an attendance illustration: its accessible name. */
 interface AttendanceIllustrationProps {
   name: string;
+}
+
+/** The props of the shared illustration frame: its accessible name, the color of its floor shadow and the drawing on top. */
+interface AttendanceIllustrationFrameProps {
+  name: string;
+  floorColor: string;
+  children: ReactNode;
+}
+
+/** Accessible image that both attendance illustrations share: the same canvas, with a floor shadow under the drawing. */
+class AttendanceIllustrationFrame extends Component<AttendanceIllustrationFrameProps> {
+  /** Render the canvas, the floor shadow and then the drawing, back to front. */
+  render() {
+    return (
+      <svg viewBox="0 0 440 220" role="img" aria-label={this.props.name} className="block h-auto w-full">
+        <ellipse cx="220" cy="206" rx="150" ry="10" fill={this.props.floorColor} />
+        {this.props.children}
+      </svg>
+    );
+  }
 }
 
 /** One row of the route list on the phone: where it sits, how long the child's name line is and whether the child is present. */
@@ -23,11 +43,10 @@ export class WebAttendanceIllustration extends Component<AttendanceIllustrationP
     { y: 152, nameEnd: 218, present: true },
   ];
 
-  /** Render the floor shadow, the phone and its screen. */
+  /** Render the phone and its screen. */
   private renderPhone() {
     return (
       <>
-        <ellipse cx="220" cy="206" rx="150" ry="10" fill={Palette.INDIGO_FLOOR} />
         <rect x="140" y="8" width="160" height="196" rx="26" fill={Palette.NAVY} />
         <rect x="150" y="22" width="140" height="170" rx="16" fill={Palette.WHITE} />
         <rect x="196" y="12" width="48" height="6" rx="3" fill={Palette.SPEAKER} />
@@ -49,7 +68,7 @@ export class WebAttendanceIllustration extends Component<AttendanceIllustrationP
             <path d={`M262 ${markY} l3 3 l5 -6`} stroke={Palette.WHITE} strokeWidth="2" fill="none" strokeLinecap="round" />
           </>
         ) : (
-          <circle cx="266" cy={markY} r="8" fill={Palette.WHITE} stroke={Palette.ABSENT_OUTLINE} strokeWidth="2" />
+          <circle cx="266" cy={markY} r="8" fill={Palette.WHITE} stroke={Palette.LIGHT_SLATE} strokeWidth="2" />
         )}
       </g>
     );
@@ -59,39 +78,36 @@ export class WebAttendanceIllustration extends Component<AttendanceIllustrationP
   private renderDecorations() {
     return (
       <>
-        <circle cx="96" cy="70" r="28" fill={Palette.CHECK_BADGE} />
+        <circle cx="96" cy="70" r="28" fill={Palette.LIGHT_INDIGO} />
         <path d="M84 70 l9 9 l16 -18" stroke={Palette.BRAND_BLUE} strokeWidth="6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         <path d="M332 120 l5 12 l12 5 l-12 5 l-5 12 l-5 -12 l-12 -5 l12 -5z" fill={Palette.SCHOOL_YELLOW} />
       </>
     );
   }
 
-  /** Render the illustration as an accessible image, back to front. */
+  /** Render the drawing inside the shared frame, back to front. */
   render() {
     return (
-      <svg viewBox="0 0 440 220" role="img" aria-label={this.props.name} className="block h-auto w-full">
+      <AttendanceIllustrationFrame name={this.props.name} floorColor={Palette.LIGHT_INDIGO}>
         {this.renderPhone()}
         {WebAttendanceIllustration.ROWS.map((row) => this.renderRow(row))}
         {this.renderDecorations()}
-      </svg>
+      </AttendanceIllustrationFrame>
     );
   }
 }
 
 /** Drawing of a phone that takes a photo of a paper attendance list. It contains no words. */
 export class PhotoAttendanceIllustration extends Component<AttendanceIllustrationProps> {
-  /** Render the floor shadow and the tilted paper list, with handwritten scribbles and pen check marks. */
+  /** Render the tilted paper list, with handwritten scribbles and pen check marks. */
   private renderPaperList() {
     return (
-      <>
-        <ellipse cx="220" cy="206" rx="150" ry="10" fill={Palette.SAND_FLOOR} />
-        <g transform="rotate(-6 170 110)">
-          <rect x="96" y="20" width="150" height="180" rx="6" fill={Palette.WHITE} stroke={Palette.PAPER_EDGE} strokeWidth="2" />
-          <path d="M112 50 H230 M112 78 H230 M112 106 H230 M112 134 H230 M112 162 H230" stroke={Palette.PAPER_LINE} strokeWidth="2" />
-          <path d="M116 44 q10 -8 20 0 t20 0 M116 72 q8 -6 18 0 t26 0 M116 100 q10 -8 22 0 t14 0 M116 128 q10 -6 18 0 t24 0" stroke={Palette.HANDWRITING} strokeWidth="2" fill="none" strokeLinecap="round" />
-          <path d="M206 40 l5 6 l10 -12 M206 68 l5 6 l10 -12 M206 124 l5 6 l10 -12" stroke={Palette.PEN_CHECK} strokeWidth="3" fill="none" strokeLinecap="round" />
-        </g>
-      </>
+      <g transform="rotate(-6 170 110)">
+        <rect x="96" y="20" width="150" height="180" rx="6" fill={Palette.WHITE} stroke={Palette.PAPER_EDGE} strokeWidth="2" />
+        <path d="M112 50 H230 M112 78 H230 M112 106 H230 M112 134 H230 M112 162 H230" stroke={Palette.LIGHT_SLATE} strokeWidth="2" />
+        <path d="M116 44 q10 -8 20 0 t20 0 M116 72 q8 -6 18 0 t26 0 M116 100 q10 -8 22 0 t14 0 M116 128 q10 -6 18 0 t24 0" stroke={Palette.HANDWRITING} strokeWidth="2" fill="none" strokeLinecap="round" />
+        <path d="M206 40 l5 6 l10 -12 M206 68 l5 6 l10 -12 M206 124 l5 6 l10 -12" stroke={Palette.PEN_CHECK} strokeWidth="3" fill="none" strokeLinecap="round" />
+      </g>
     );
   }
 
@@ -108,13 +124,13 @@ export class PhotoAttendanceIllustration extends Component<AttendanceIllustratio
     );
   }
 
-  /** Render the illustration as an accessible image, back to front. */
+  /** Render the drawing inside the shared frame, back to front. */
   render() {
     return (
-      <svg viewBox="0 0 440 220" role="img" aria-label={this.props.name} className="block h-auto w-full">
+      <AttendanceIllustrationFrame name={this.props.name} floorColor={Palette.SAND_FLOOR}>
         {this.renderPaperList()}
         {this.renderCameraPhone()}
-      </svg>
+      </AttendanceIllustrationFrame>
     );
   }
 }

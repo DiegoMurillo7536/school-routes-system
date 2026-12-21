@@ -1,6 +1,7 @@
 import { ProcessStepHighlightClasses } from "./constants";
 import LocalizedComponent from "./LocalizedComponent";
 import { ProcessIslands } from "./ProcessIslands";
+import PlayWhenVisible from "./PlayWhenVisible";
 import ProcessRoute from "./ProcessRoute";
 
 /** Ordered list of the five process steps, each an island illustration above a card with its label and sentence, joined by a treasure-map route. */
@@ -13,8 +14,8 @@ export default class ProcessStepList extends LocalizedComponent {
   /** Render the route and one list item per step: its island, then its card; the last step is highlighted as the destination. */
   render() {
     return (
-      <div className="relative mt-12">
-        <ProcessRoute className="absolute top-0 left-0 hidden h-[150px] w-full min-[1001px]:block" />
+      <PlayWhenVisible className="home-process-animation relative mt-12">
+        <ProcessRoute className="home-process-route absolute top-0 left-0 hidden h-[150px] w-full min-[1001px]:block" />
         <ol
           role="list"
           className="relative grid grid-cols-1 gap-5 min-[761px]:grid-cols-3 min-[1001px]:grid-cols-5"
@@ -30,7 +31,7 @@ export default class ProcessStepList extends LocalizedComponent {
               >
                 <Illustration label={step.illustration} number={index + 1} />
                 <div
-                  className={`mt-3 w-full rounded-2xl bg-white p-[18px] ${isDestination ? ProcessStepHighlightClasses.DESTINATION_CARD : ProcessStepHighlightClasses.REGULAR_CARD}`}
+                  className={`home-process-card mt-3 w-full rounded-2xl bg-white p-[18px] ${isDestination ? ProcessStepHighlightClasses.DESTINATION_CARD : ProcessStepHighlightClasses.REGULAR_CARD}`}
                 >
                   <p
                     className={`mb-1.5 text-xs font-semibold tracking-[0.08em] uppercase ${isDestination ? ProcessStepHighlightClasses.DESTINATION_LABEL : ProcessStepHighlightClasses.REGULAR_LABEL}`}
@@ -45,7 +46,7 @@ export default class ProcessStepList extends LocalizedComponent {
             );
           })}
         </ol>
-      </div>
+      </PlayWhenVisible>
     );
   }
 }

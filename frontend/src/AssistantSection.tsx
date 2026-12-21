@@ -3,6 +3,7 @@ import AssistantIllustration from "./AssistantIllustration";
 import AssistantTopicList from "./AssistantTopicList";
 import { IllustrationFrameClasses } from "./constants";
 import LocalizedComponent from "./LocalizedComponent";
+import PlayWhenVisible from "./PlayWhenVisible";
 import SectionIntro from "./SectionIntro";
 
 /** Section that introduces the AI assistant that answers questions about the route. */
@@ -17,9 +18,11 @@ export default class AssistantSection extends LocalizedComponent {
             intro={this.copy.assistantIntro}
           />
           <div className="mt-12 grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
-            <div className={IllustrationFrameClasses.ASSISTANT}>
+            <PlayWhenVisible
+              className={`home-assistant-animation ${IllustrationFrameClasses.ASSISTANT}`}
+            >
               <AssistantIllustration />
-            </div>
+            </PlayWhenVisible>
             <AssistantTopicList />
           </div>
           <AssistantAudienceList />

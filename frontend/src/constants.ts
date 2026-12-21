@@ -242,4 +242,8 @@ export class HomeAnimationState {
   static readonly ATTRIBUTE = "data-animation";
   /** The animation runs, as the hero's does as soon as the page opens. */
   static readonly PLAYING = "playing";
+  /** The animation is ready but paused until its illustration scrolls into view. */
+  static readonly WAITING = "waiting";
+  /** How much of an illustration must be visible, from 0 to 1, before its animation starts. */
+  static readonly VISIBLE_THRESHOLD = 0.3;
 }

@@ -204,3 +204,10 @@ export class ContactWayLinks {
     "https://diegomurillo7536.github.io/DiegoMurillo7536/",
   ] as const;
 }
+
+/** The paths the site answers at. */
+export class SitePaths {
+  static readonly HOME = "/";
+  /** The temporary page that previews the animation options for the home page. */
+  static readonly ANIMATION_PREVIEW = "/animations";
+}

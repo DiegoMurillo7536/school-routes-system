@@ -75,6 +75,10 @@ export interface PageCopy {
   contactIllustrationName: string;
   contactWays: readonly [ContactWayCopy, ContactWayCopy, ContactWayCopy];
   footerNote: string;
+  animationPreviewLink: string;
+  animationPreviewHeading: string;
+  animationPreviewIntro: string;
+  animationPreviewBackLink: string;
 }
 
 /** The copy of the page in each language. */
@@ -190,6 +194,11 @@ export class Translations {
         { name: "Portafolio", line: "Otros proyectos que he hecho" },
       ],
       footerNote: `${ProductName.FULL} · Transporte escolar organizado`,
+      animationPreviewLink: "Ver animaciones de prueba",
+      animationPreviewHeading: "Animaciones de prueba",
+      animationPreviewIntro:
+        "Elige la animación que más te guste para la página principal.",
+      animationPreviewBackLink: "Volver al inicio",
     },
     en: {
       logoName: `${ProductName.FULL} logo`,
@@ -299,6 +308,11 @@ export class Translations {
         { name: "Portfolio", line: "Other projects I've built" },
       ],
       footerNote: `${ProductName.FULL} · Organized school transport`,
+      animationPreviewLink: "See test animations",
+      animationPreviewHeading: "Test animations",
+      animationPreviewIntro:
+        "Choose the animation you like best for the home page.",
+      animationPreviewBackLink: "Back to the home page",
     },
   };
 }

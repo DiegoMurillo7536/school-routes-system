@@ -164,7 +164,7 @@ export class AttendanceIllustrationPalette {
   static readonly WHITE = "#FFFFFF";
   static readonly ROW = "#F1F5F9";
   static readonly ROW_TEXT = "#334155";
-  static readonly PRESENT_GREEN = "#15803D";
+  static readonly GREEN = "#15803D";
   static readonly LIGHT_SLATE = "#CBD5E1";
   static readonly BRAND_BLUE = "#3C3AF1";
   static readonly SCHOOL_YELLOW = "#F5B700";
@@ -178,10 +178,4 @@ export class AttendanceIllustrationPalette {
 /** Tailwind classes that give each attendance way card its background, in the same order as the ways in the page copy. */
 export class AttendanceWayCardClasses {
   static readonly IN_ORDER = ["bg-indigo-50", "bg-cream"] as const;
-}
-
-/** Named colors of the spreadsheet icon in the attendance export band. */
-export class SpreadsheetIconPalette {
-  static readonly SHEET_GREEN = "#15803D";
-  static readonly WHITE = "#FFFFFF";
 }

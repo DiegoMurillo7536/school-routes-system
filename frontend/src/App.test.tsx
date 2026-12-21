@@ -273,3 +273,19 @@ describe("#10 S1 Show the name Trayo on the index page", () => {
     expect(document.body.textContent).not.toContain("School Route System");
   });
 });
+
+describe("#10 S2 Show the logo in the header", () => {
+  it('#10 S2 shows exactly one image named "Logotipo de Trayo" in the header', async () => {
+    // Arrange
+    FetchStub.connectedApi();
+
+    // Act
+    render(<App />);
+
+    // Assert
+    const header = await screen.findByRole("banner");
+    expect(
+      within(header).queryAllByRole("img", { name: "Logotipo de Trayo" }),
+    ).toHaveLength(1);
+  });
+});

@@ -1,6 +1,7 @@
 import AssistantAudienceList from "./AssistantAudienceList";
 import AssistantIllustration from "./AssistantIllustration";
 import AssistantTopicList from "./AssistantTopicList";
+import { IllustrationFrameClasses } from "./constants";
 import LocalizedComponent from "./LocalizedComponent";
 import SectionIntro from "./SectionIntro";
 
@@ -16,7 +17,7 @@ export default class AssistantSection extends LocalizedComponent {
             intro={this.copy.assistantIntro}
           />
           <div className="mt-12 grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
-            <div className="mx-auto w-full max-w-[540px]">
+            <div className={IllustrationFrameClasses.ASSISTANT}>
               <AssistantIllustration />
             </div>
             <AssistantTopicList />

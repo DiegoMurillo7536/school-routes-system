@@ -1,25 +1,34 @@
 import type { ComponentType } from "react";
+import "./AnimationPreviewPage.css";
 import AssistantIllustration from "./AssistantIllustration";
-import { AnimationPreviewOptionClasses, SitePaths } from "./constants";
+import {
+  AnimationPreviewOptionClasses,
+  IllustrationFrameClasses,
+  SitePaths,
+} from "./constants";
 import HeroIllustration from "./HeroIllustration";
 import LocalizedComponent from "./LocalizedComponent";
 import ProcessRouteIllustration from "./ProcessRouteIllustration";
 
 /** Temporary page where the owner previews the animation options for the home page. */
 export default class AnimationPreviewPage extends LocalizedComponent {
-  /** The real illustration each option animates, in the same order as the options. */
-  private static readonly ILLUSTRATIONS_IN_ORDER: readonly ComponentType[] = [
-    HeroIllustration,
-    ProcessRouteIllustration,
-    AssistantIllustration,
+  /** The real illustration each option animates, with the classes of the box that holds it, in the same order as the options. */
+  private static readonly ILLUSTRATIONS_IN_ORDER: readonly {
+    Illustration: ComponentType;
+    frameClassName: string;
+  }[] = [
+    { Illustration: HeroIllustration, frameClassName: IllustrationFrameClasses.FULL_WIDTH },
+    { Illustration: ProcessRouteIllustration, frameClassName: IllustrationFrameClasses.FULL_WIDTH },
+    { Illustration: AssistantIllustration, frameClassName: IllustrationFrameClasses.ASSISTANT },
   ];
 
-  /** Render the options one above the other, each a white card with its name, its sentence and its illustration. */
+  /** Render the options one above the other, each a white card with its name, its sentence and its illustration at the width it has on the home page. */
   private renderOptions() {
     return (
       <ul role="list" className="mt-12 flex flex-col gap-8">
         {this.copy.animationPreviewOptions.map((option, index) => {
-          const Illustration = AnimationPreviewPage.ILLUSTRATIONS_IN_ORDER[index];
+          const { Illustration, frameClassName } =
+            AnimationPreviewPage.ILLUSTRATIONS_IN_ORDER[index];
           return (
             <li
               key={index}
@@ -33,7 +42,9 @@ export default class AnimationPreviewPage extends LocalizedComponent {
                   {option.sentence}
                 </p>
               </div>
-              <Illustration />
+              <div className={frameClassName}>
+                <Illustration />
+              </div>
             </li>
           );
         })}

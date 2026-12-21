@@ -213,11 +213,19 @@ export class SitePaths {
   static readonly ANIMATION_PREVIEW = "/animations";
 }
 
-/** The class of each animation option on the test animations page, in page order; every animation rule in index.css is scoped under one of them, so the home page stays still. */
+/** The class of each animation option on the test animations page, in page order; every animation rule in AnimationPreviewPage.css is scoped under one of them, so the home page stays still. */
 export class AnimationPreviewOptionClasses {
   static readonly IN_ORDER = [
     "animation-preview-a",
     "animation-preview-b",
     "animation-preview-c",
   ] as const;
+}
+
+/** The classes of the box that holds an illustration, so it keeps the same width wherever the site shows it. */
+export class IllustrationFrameClasses {
+  /** The full width of its container, for the wide hero and process illustrations. */
+  static readonly FULL_WIDTH = "w-full";
+  /** The assistant illustration, centered and kept to the width it has on the home page. */
+  static readonly ASSISTANT = "mx-auto w-full max-w-[540px]";
 }

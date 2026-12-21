@@ -1,11 +1,8 @@
 import type { ComponentType } from "react";
 import "./AnimationPreviewPage.css";
 import AssistantIllustration from "./AssistantIllustration";
-import {
-  AnimationPreviewOptionClasses,
-  IllustrationFrameClasses,
-  SitePaths,
-} from "./constants";
+import AnimationPreviewOption from "./AnimationPreviewOption";
+import { IllustrationFrameClasses, SitePaths } from "./constants";
 import HeroIllustration from "./HeroIllustration";
 import LocalizedComponent from "./LocalizedComponent";
 import ProcessRouteIllustration from "./ProcessRouteIllustration";
@@ -22,32 +19,20 @@ export default class AnimationPreviewPage extends LocalizedComponent {
     { Illustration: AssistantIllustration, frameClassName: IllustrationFrameClasses.ASSISTANT },
   ];
 
-  /** Render the options one above the other, each a white card with its name, its sentence and its illustration at the width it has on the home page. */
+  /** Render the options one above the other, each with its illustration at the width it has on the home page. */
   private renderOptions() {
     return (
       <ul role="list" className="mt-12 flex flex-col gap-8">
-        {this.copy.animationPreviewOptions.map((option, index) => {
-          const { Illustration, frameClassName } =
-            AnimationPreviewPage.ILLUSTRATIONS_IN_ORDER[index];
-          return (
-            <li
+        {AnimationPreviewPage.ILLUSTRATIONS_IN_ORDER.map(
+          ({ Illustration, frameClassName }, index) => (
+            <AnimationPreviewOption
               key={index}
-              className={`flex flex-col gap-5 rounded-[28px] bg-white p-7 ${AnimationPreviewOptionClasses.IN_ORDER[index]}`}
-            >
-              <div>
-                <h2 className="text-[22px] font-semibold text-persian-blue-950">
-                  {option.name}
-                </h2>
-                <p className="mt-2 text-base leading-[1.55] text-slate-700">
-                  {option.sentence}
-                </p>
-              </div>
-              <div className={frameClassName}>
-                <Illustration />
-              </div>
-            </li>
-          );
-        })}
+              index={index}
+              Illustration={Illustration}
+              frameClassName={frameClassName}
+            />
+          ),
+        )}
       </ul>
     );
   }

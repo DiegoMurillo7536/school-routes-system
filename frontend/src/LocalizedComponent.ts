@@ -5,7 +5,8 @@ import { type PageCopy } from "./translationConstants";
 /** Base of the components that depend on the language being shown, mostly to show page copy. */
 export default abstract class LocalizedComponent<
   Props = object,
-> extends Component<Props> {
+  State = object,
+> extends Component<Props, State> {
   static contextType = LanguageContext;
   declare context: ContextType<typeof LanguageContext>;
 

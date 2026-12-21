@@ -1,4 +1,4 @@
-import { ProcessStepHighlightClasses } from "./constants";
+import { HomeAnimationClasses, ProcessStepHighlightClasses } from "./constants";
 import LocalizedComponent from "./LocalizedComponent";
 import { ProcessIslands } from "./ProcessIslands";
 import PlayWhenVisible from "./PlayWhenVisible";
@@ -14,7 +14,7 @@ export default class ProcessStepList extends LocalizedComponent {
   /** Render the route and one list item per step: its island, then its card; the last step is highlighted as the destination. */
   render() {
     return (
-      <PlayWhenVisible className="home-process-animation relative mt-12">
+      <PlayWhenVisible className={`${HomeAnimationClasses.PROCESS} relative mt-12`}>
         <ProcessRoute className="home-process-route absolute top-0 left-0 hidden h-[150px] w-full min-[1001px]:block" />
         <ol
           role="list"

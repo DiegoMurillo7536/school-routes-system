@@ -1,7 +1,7 @@
-import { HomeAnimationState, ProductName } from "./constants";
-import "./HomeAnimations.css";
+import { HomeAnimationClasses, ProductName } from "./constants";
 import HeroIllustration from "./HeroIllustration";
 import LocalizedComponent from "./LocalizedComponent";
+import PlayOnOpen from "./PlayOnOpen";
 
 /** Introduction with the system name, its description and the bus stop illustration. */
 export default class Hero extends LocalizedComponent {
@@ -18,12 +18,11 @@ export default class Hero extends LocalizedComponent {
               {this.copy.description}
             </p>
           </div>
-          <div
-            className="home-hero-animation mt-12 overflow-hidden rounded-[28px] bg-sky-100"
-            {...{ [HomeAnimationState.ATTRIBUTE]: HomeAnimationState.PLAYING }}
+          <PlayOnOpen
+            className={`${HomeAnimationClasses.HERO} mt-12 overflow-hidden rounded-[28px] bg-sky-100`}
           >
             <HeroIllustration />
-          </div>
+          </PlayOnOpen>
         </div>
       </section>
     );

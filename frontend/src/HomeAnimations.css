@@ -1,12 +1,13 @@
 /* Animations of the home page illustrations. Each illustration has its own
    section below, and every rule is scoped to the wrapper class of that
-   illustration (home-<illustration>-animation) and to the animation state in its
-   data-animation attribute (HomeAnimationState in constants.ts). Nothing moves
+   illustration (HomeAnimationClasses in constants.ts) and to the animation
+   state in its data-animation attribute (HomeAnimationState). Nothing moves
    when the device asks for reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
   /* ---- Hero ---------------------------------------------------------------
-     Wrapper set in Hero. The bus drives in from the right with turning wheels,
-     stops with a small bounce, then the monitor waves twice. */
+     Wrapper set in Hero through PlayOnOpen. The bus drives in from the right
+     with turning wheels, stops with a small bounce, then the monitor waves
+     twice. */
   .home-hero-animation[data-animation="playing"] .hero-bus {
     animation: home-hero-bus-arrives 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
   }

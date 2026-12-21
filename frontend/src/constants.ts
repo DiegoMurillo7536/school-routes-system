@@ -236,6 +236,16 @@ export class MediaQueries {
   static readonly REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 }
 
+/** The class of the wrapper around each animated home page illustration; every rule in HomeAnimations.css is scoped under one of them. */
+export class HomeAnimationClasses {
+  /** The hero's bus stop illustration, which plays as soon as the page opens. */
+  static readonly HERO = "home-hero-animation";
+  /** The process steps and their route, which play when they scroll into view. */
+  static readonly PROCESS = "home-process-animation";
+  /** The assistant illustration, which plays when it scrolls into view. */
+  static readonly ASSISTANT = "home-assistant-animation";
+}
+
 /** The attribute on the wrapper of an animated home page illustration that tells the state of its animation, and the values it takes. */
 export class HomeAnimationState {
   /** The name of the attribute that HomeAnimations.css reads to decide whether an illustration moves. */

@@ -1,7 +1,7 @@
 import AssistantAudienceList from "./AssistantAudienceList";
 import AssistantIllustration from "./AssistantIllustration";
 import AssistantTopicList from "./AssistantTopicList";
-import { IllustrationFrameClasses } from "./constants";
+import { HomeAnimationClasses, IllustrationFrameClasses } from "./constants";
 import LocalizedComponent from "./LocalizedComponent";
 import PlayWhenVisible from "./PlayWhenVisible";
 import SectionIntro from "./SectionIntro";
@@ -19,7 +19,7 @@ export default class AssistantSection extends LocalizedComponent {
           />
           <div className="mt-12 grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
             <PlayWhenVisible
-              className={`home-assistant-animation ${IllustrationFrameClasses.ASSISTANT}`}
+              className={`${HomeAnimationClasses.ASSISTANT} ${IllustrationFrameClasses.ASSISTANT}`}
             >
               <AssistantIllustration />
             </PlayWhenVisible>

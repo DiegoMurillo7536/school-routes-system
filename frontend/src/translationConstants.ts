@@ -23,6 +23,7 @@ interface AssistantPersonCopy {
 /** All the user-visible copy of the page in one language. Every language must provide every text, or the type check fails. */
 export interface PageCopy {
   logoName: string;
+  languageSwitcherName: string;
   description: string;
   heroIllustrationName: string;
   busSign: string;
@@ -58,6 +59,7 @@ export class Translations {
   static readonly BY_LANGUAGE: Readonly<Record<Language, PageCopy>> = {
     es: {
       logoName: `Logotipo de ${ProductName.FULL}`,
+      languageSwitcherName: "Idioma",
       description:
         "Un sistema para organizar las rutas escolares y mantener informadas a las familias.",
       heroIllustrationName:
@@ -137,6 +139,7 @@ export class Translations {
     },
     en: {
       logoName: `${ProductName.FULL} logo`,
+      languageSwitcherName: "Language",
       description:
         "A system to organize school routes and keep families informed.",
       heroIllustrationName:

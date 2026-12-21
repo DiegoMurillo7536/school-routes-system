@@ -16,9 +16,14 @@ export class LanguageOptions {
   static readonly ENGLISH_TAG = /^en(-|$)/i;
   /** The localStorage key that holds the language the visitor chose. */
   static readonly STORAGE_KEY = "trayo.language";
-  static readonly IN_ORDER: readonly { language: Language; label: string }[] = [
-    { language: "es", label: "ES" },
-    { language: "en", label: "EN" },
+  /** Each language with its visible label and its own name, which is the same in every page language. */
+  static readonly IN_ORDER: readonly {
+    language: Language;
+    label: string;
+    name: string;
+  }[] = [
+    { language: "es", label: "ES", name: "Español" },
+    { language: "en", label: "EN", name: "English" },
   ];
 }
 

@@ -7,8 +7,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-MAKE_TIMEOUT_SECONDS = 60
+from tests.constants import ProtectMainConstants
 
 # Runs as the "gh" executable. It keeps its state next to itself: it answers from
 # rulesets.json and appends every call to calls.jsonl.
@@ -175,12 +174,12 @@ class TestProtectMain:
         env["GH_TOKEN"] = "not-a-real-token"
         return subprocess.run(
             ["make", "protect-main"],
-            cwd=REPO_ROOT,
+            cwd=ProtectMainConstants.REPO_ROOT,
             env=env,
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
-            timeout=MAKE_TIMEOUT_SECONDS,
+            timeout=ProtectMainConstants.MAKE_TIMEOUT_SECONDS,
         )
 
     def protect(self, github: FakeGitHub) -> list[GhCall]:
@@ -236,7 +235,7 @@ class TestProtectMain:
             "enforcement": "disabled",
         }
         github = FakeGitHub(tmp_path / "github", rulesets=[unrelated, stale])
-        definition = json.loads((REPO_ROOT / ".github/rulesets/main.json").read_text())
+        definition = json.loads(ProtectMainConstants.RULESET_DEFINITION.read_text())
 
         # Act
         calls = self.protect(github)

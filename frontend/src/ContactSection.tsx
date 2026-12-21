@@ -1,7 +1,7 @@
 import ContactIllustration from "./ContactIllustration";
 import LocalizedComponent from "./LocalizedComponent";
 
-/** Section that introduces the person who built the system and invites visitors to contact him. */
+/** Section that introduces the person who built the system and invites visitors to get in touch with that person. */
 export default class ContactSection extends LocalizedComponent {
   /** Render the illustration and, beside it on wide screens or below it on narrow ones, the contact heading and its intro on a light green background. */
   render() {

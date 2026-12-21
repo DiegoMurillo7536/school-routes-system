@@ -108,13 +108,17 @@ class PageSectionQuery {
     return section;
   }
 
+  /** Return whether the first node comes before the second one in document order. */
+  static comesBefore(first: Node, second: Node) {
+    return Boolean(
+      first.compareDocumentPosition(second) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  }
+
   /** Return whether the element comes before the page footer in document order. */
   static isBeforeFooter(element: HTMLElement) {
-    const footer = screen.getByRole("contentinfo");
-    return Boolean(
-      element.compareDocumentPosition(footer) &
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
+    return this.comesBefore(element, screen.getByRole("contentinfo"));
   }
 }
 
@@ -134,11 +138,7 @@ class AttendanceSectionQuery extends PageSectionQuery {
 
   /** Return whether the element comes after the list of ways in the section, in document order. */
   static isAfterWays(section: HTMLElement, element: HTMLElement) {
-    const waysList = within(section).getByRole("list");
-    return Boolean(
-      waysList.compareDocumentPosition(element) &
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
+    return this.comesBefore(within(section).getByRole("list"), element);
   }
 
   /** Return every button and link inside the section, which a visitor could click. */

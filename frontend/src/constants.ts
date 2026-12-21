@@ -180,20 +180,18 @@ export class AttendanceWayCardClasses {
   static readonly IN_ORDER = ["bg-indigo-50", "bg-cream"] as const;
 }
 
-/** Named colors of the contact illustration, named by what they paint. */
+/** Named colors of the contact illustration, named by what they paint, or by their tone when several parts share them or other palettes already name it. */
 export class ContactIllustrationPalette {
   static readonly SKY = "#CFE8F7";
   static readonly FAR_HILL = "#9ED39A";
   static readonly NEAR_HILL = "#6DBE6B";
   static readonly SUN = "#FCD34D";
-  static readonly ROAD = "#FFFFFF";
+  static readonly WHITE = "#FFFFFF";
+  static readonly NAVY = "#18174F";
   static readonly ROUTE_LINE = "#B42318";
-  static readonly EMAIL_STOP = "#18174F";
-  static readonly LINKEDIN_STOP = "#3C3AF1";
-  static readonly PORTFOLIO_STOP = "#15803D";
+  static readonly BRAND_BLUE = "#3C3AF1";
+  static readonly GREEN = "#15803D";
   static readonly POLE = "#475569";
-  static readonly SIGN = "#18174F";
-  static readonly SIGN_FIRST_WORD = "#FFFFFF";
-  static readonly SIGN_SECOND_WORD = "#F5B700";
+  static readonly SCHOOL_YELLOW = "#F5B700";
   static readonly POLE_SHADOW = "#0F172A";
 }

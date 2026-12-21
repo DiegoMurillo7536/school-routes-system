@@ -8,5 +8,16 @@
       "exclude": []
     }
   },
-  "rules": []
+  "rules": [
+    {
+      "type": "pull_request",
+      "parameters": {
+        "required_approving_review_count": 0,
+        "require_code_owner_review": false,
+        "require_last_push_approval": false,
+        "dismiss_stale_reviews_on_push": false,
+        "required_review_thread_resolution": false
+      }
+    }
+  ]
 }

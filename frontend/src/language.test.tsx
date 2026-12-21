@@ -175,7 +175,7 @@ class LanguageSwitcher {
   }
 }
 
-/** Finds and uses the language options as a screen reader or a keyboard does: by accessible name, inside their named group. */
+/** Finds, checks and uses the language options as a screen reader or a keyboard does: by accessible name, inside their named group. */
 class AccessibleLanguageSwitcher {
   private static readonly OPTION_NAMES = ["Español", "English"];
 
@@ -187,7 +187,7 @@ class AccessibleLanguageSwitcher {
   }
 
   /** Return the accessible name, declared language and aria-pressed value of each option in the group, in page order. */
-  static announcedOptions(groupName: string) {
+  private static announcedOptions(groupName: string) {
     return AccessibleLanguageSwitcher.options(groupName).map((option) => ({
       name: AccessibleLanguageSwitcher.OPTION_NAMES.find((name) =>
         AccessibleLanguageSwitcher.options(groupName, name).includes(option),
@@ -195,6 +195,14 @@ class AccessibleLanguageSwitcher {
       lang: option.getAttribute("lang"),
       pressed: option.getAttribute("aria-pressed"),
     }));
+  }
+
+  /** Check the name of the group and the name, language and selection of each of its options against the expected page. */
+  static expectToAnnounce(page: typeof ExpectedPage.SPANISH) {
+    expect(
+      AccessibleLanguageSwitcher.announcedOptions(page.switcherName),
+      `options announced in the header group named "${page.switcherName}"`,
+    ).toEqual(page.announcedOptions);
   }
 
   /** Check that the option is an enabled native button in the tab order, move the focus to it and return it. */
@@ -244,17 +252,6 @@ class ShownPage {
     expect(PageCopy.imageDescriptions()).toEqual(page.imageDescriptions);
     expect(LanguageSwitcher.pressedStates()).toEqual(page.pressedStates);
     expect(document.documentElement.lang).toBe(page.lang);
-  }
-}
-
-/** Checks what a screen reader announces for the language switcher against the expected page. */
-class AnnouncedSwitcher {
-  /** Check the name of the group and the name, language and selection of each of its options. */
-  static expectToBe(page: typeof ExpectedPage.SPANISH) {
-    expect(
-      AccessibleLanguageSwitcher.announcedOptions(page.switcherName),
-      `options announced in the header group named "${page.switcherName}"`,
-    ).toEqual(page.announcedOptions);
   }
 }
 
@@ -379,7 +376,7 @@ describe("#14 S4 Change the language with a keyboard and a screen reader", () =>
     const { switcherName } = ExpectedPage.SPANISH;
     BrowserFake.prefer("es-CO");
     render(<App />);
-    AnnouncedSwitcher.expectToBe(ExpectedPage.SPANISH);
+    AccessibleLanguageSwitcher.expectToAnnounce(ExpectedPage.SPANISH);
     AccessibleLanguageSwitcher.focus(switcherName, "Español");
     const english = AccessibleLanguageSwitcher.focus(switcherName, "English");
 
@@ -389,6 +386,6 @@ describe("#14 S4 Change the language with a keyboard and a screen reader", () =>
 
     // Assert
     ShownPage.expectToBe(ExpectedPage.ENGLISH);
-    AnnouncedSwitcher.expectToBe(ExpectedPage.ENGLISH);
+    AccessibleLanguageSwitcher.expectToAnnounce(ExpectedPage.ENGLISH);
   });
 });

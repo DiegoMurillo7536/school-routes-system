@@ -1,0 +1,300 @@
+/* Animations of the home page illustrations. Each illustration has its own
+   section below, and every rule is scoped to the wrapper class of that
+   illustration (HomeAnimationClasses in constants.ts) and to the animation
+   state in its data-animation attribute (HomeAnimationState). Nothing moves
+   when the device asks for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  /* ---- Hero ---------------------------------------------------------------
+     Wrapper set in Hero through PlayOnOpen. The bus drives in from the right
+     with turning wheels, stops with a small bounce, then the monitor waves
+     twice. */
+  .home-hero-animation[data-animation="playing"] .hero-bus {
+    animation: home-hero-bus-arrives 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .home-hero-animation[data-animation="playing"] .hero-bus-wheel {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: home-hero-wheel-turns 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* The spokes are hidden while the hero is still; here they show the wheels turning. */
+  .home-hero-animation[data-animation="playing"] .hero-bus-wheel-spokes {
+    opacity: 1;
+  }
+
+  /* The monitor waves once the bus has stopped. */
+  .home-hero-animation[data-animation="playing"] .hero-waving-arm {
+    transform-box: fill-box;
+    transform-origin: left bottom;
+    animation: home-hero-monitor-waves 1.2s ease-in-out 1.9s both;
+  }
+
+  @keyframes home-hero-bus-arrives {
+    0% {
+      transform: translateX(480px);
+    }
+    70% {
+      transform: translateX(-14px);
+    }
+    85% {
+      transform: translateX(5px);
+    }
+    100% {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes home-hero-wheel-turns {
+    from {
+      transform: rotate(-720deg);
+    }
+    to {
+      transform: rotate(0);
+    }
+  }
+
+  @keyframes home-hero-monitor-waves {
+    0%,
+    50%,
+    100% {
+      transform: rotate(0);
+    }
+    25%,
+    75% {
+      transform: rotate(-22deg);
+    }
+  }
+
+  /* ---- Process ------------------------------------------------------------
+     Wrapper set in ProcessStepList through PlayWhenVisible. The dashed route
+     (shown only on wide screens) is revealed from left to right, and each
+     island pops in, with its card sliding up below it, as the route reaches
+     it. Where the route is hidden and the steps stack, they still come in one
+     by one. The parts get their animation while waiting too, paused, so the
+     final picture never flashes before the animation starts. */
+  .home-process-animation:is(
+      [data-animation="waiting"],
+      [data-animation="playing"]
+    )
+    .home-process-route {
+    animation: home-process-route-draws 3s linear both;
+  }
+
+  .home-process-animation:is(
+      [data-animation="waiting"],
+      [data-animation="playing"]
+    )
+    .process-island {
+    transform-origin: center bottom;
+    animation: home-process-island-pops 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)
+      both;
+  }
+
+  .home-process-animation:is(
+      [data-animation="waiting"],
+      [data-animation="playing"]
+    )
+    .home-process-card {
+    animation: home-process-card-rises 0.5s ease-out both;
+  }
+
+  /* Each step comes in 0.6s after the one before, as the 3s reveal reaches it. */
+  .home-process-animation:is(
+      [data-animation="waiting"],
+      [data-animation="playing"]
+    )
+    li:nth-child(1)
+    :is(.process-island, .home-process-card) {
+    animation-delay: 0.15s;
+  }
+
+  .home-process-animation:is(
+      [data-animation="waiting"],
+      [data-animation="playing"]
+    )
+    li:nth-child(2)
+    :is(.process-island, .home-process-card) {
+    animation-delay: 0.75s;
+  }
+
+  .home-process-animation:is(
+      [data-animation="waiting"],
+      [data-animation="playing"]
+    )
+    li:nth-child(3)
+    :is(.process-island, .home-process-card) {
+    animation-delay: 1.35s;
+  }
+
+  .home-process-animation:is(
+      [data-animation="waiting"],
+      [data-animation="playing"]
+    )
+    li:nth-child(4)
+    :is(.process-island, .home-process-card) {
+    animation-delay: 1.95s;
+  }
+
+  .home-process-animation:is(
+      [data-animation="waiting"],
+      [data-animation="playing"]
+    )
+    li:nth-child(5)
+    :is(.process-island, .home-process-card) {
+    animation-delay: 2.55s;
+  }
+
+  .home-process-animation[data-animation="waiting"]
+    :is(.home-process-route, .process-island, .home-process-card) {
+    animation-play-state: paused;
+  }
+
+  .home-process-animation[data-animation="playing"]
+    :is(.home-process-route, .process-island, .home-process-card) {
+    animation-play-state: running;
+  }
+
+  @keyframes home-process-route-draws {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  @keyframes home-process-island-pops {
+    from {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes home-process-card-rises {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* ---- Assistant ----------------------------------------------------------
+     Wrapper set in AssistantSection through PlayWhenVisible. The robot waves
+     three times, blinks twice, and the question bubbles pop in one by one. As
+     in the process, the parts stay paused at their first frame while waiting. */
+  .home-assistant-animation:is(
+      [data-animation="waiting"],
+      [data-animation="playing"]
+    )
+    .assistant-robot-waving-arm {
+    transform-box: fill-box;
+    transform-origin: right bottom;
+    animation: home-assistant-robot-waves 2.1s ease-in-out 0.2s both;
+  }
+
+  .home-assistant-animation:is(
+      [data-animation="waiting"],
+      [data-animation="playing"]
+    )
+    .assistant-robot-eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: home-assistant-robot-blinks 3.4s linear both;
+  }
+
+  .home-assistant-animation:is(
+      [data-animation="waiting"],
+      [data-animation="playing"]
+    )
+    .assistant-bubble {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: home-assistant-bubble-pops 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)
+      both;
+  }
+
+  /* The bubbles pop in 0.7s apart: the question, the typing robot, then the answer. */
+  .home-assistant-animation:is(
+      [data-animation="waiting"],
+      [data-animation="playing"]
+    )
+    .assistant-bubble-question {
+    animation-delay: 0.6s;
+  }
+
+  .home-assistant-animation:is(
+      [data-animation="waiting"],
+      [data-animation="playing"]
+    )
+    .assistant-bubble-typing {
+    animation-delay: 1.3s;
+  }
+
+  .home-assistant-animation:is(
+      [data-animation="waiting"],
+      [data-animation="playing"]
+    )
+    .assistant-bubble-answered {
+    animation-delay: 2s;
+  }
+
+  .home-assistant-animation[data-animation="waiting"]
+    :is(.assistant-robot-waving-arm, .assistant-robot-eye, .assistant-bubble) {
+    animation-play-state: paused;
+  }
+
+  .home-assistant-animation[data-animation="playing"]
+    :is(.assistant-robot-waving-arm, .assistant-robot-eye, .assistant-bubble) {
+    animation-play-state: running;
+  }
+
+  @keyframes home-assistant-robot-waves {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    16.6%,
+    50%,
+    83.3% {
+      transform: rotate(18deg);
+    }
+    33.3%,
+    66.6% {
+      transform: rotate(-8deg);
+    }
+  }
+
+  @keyframes home-assistant-robot-blinks {
+    0%,
+    27%,
+    33%,
+    67%,
+    73%,
+    100% {
+      transform: scaleY(1);
+    }
+    30%,
+    70% {
+      transform: scaleY(0.1);
+    }
+  }
+
+  @keyframes home-assistant-bubble-pops {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}

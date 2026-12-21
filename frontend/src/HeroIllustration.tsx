@@ -34,16 +34,23 @@ interface WheelProps {
   cy: number;
 }
 
-/** A bus wheel: a dark tire around a light hubcap. */
+/** A bus wheel: a dark tire around a light hubcap, with spokes that stay hidden unless an animation shows them turning. */
 class Wheel extends Component<WheelProps> {
-  /** Render the tire and its hubcap. */
+  /** Render the tire, its hubcap and the hidden spokes. */
   render() {
     const { cx, cy } = this.props;
     return (
-      <>
+      <g className="hero-bus-wheel">
         <circle cx={cx} cy={cy} r="27" fill={Palette.INK} />
         <circle cx={cx} cy={cy} r="11" fill={Palette.HUBCAP} />
-      </>
+        <path
+          className="hero-bus-wheel-spokes"
+          d={`M${cx - 11} ${cy} H${cx + 11} M${cx} ${cy - 11} V${cy + 11}`}
+          stroke={Palette.INK}
+          strokeWidth="3"
+          opacity="0"
+        />
+      </g>
     );
   }
 }
@@ -101,7 +108,7 @@ export default class HeroIllustration extends LocalizedComponent {
   /** Render the school bus, mirrored so it drives in from the right, and its sign. */
   private renderSchoolBus() {
     return (
-      <>
+      <g className="hero-bus">
         <g transform="translate(1150 -8) scale(-1 1)">
           <ellipse cx="190" cy="378" rx="160" ry="8" fill={Palette.SHADOW} opacity="0.15" />
           <rect x="40" y="196" width="300" height="152" rx="40" fill={Palette.SCHOOL_YELLOW} />
@@ -119,7 +126,7 @@ export default class HeroIllustration extends LocalizedComponent {
           <Wheel cx={284} cy={352} />
         </g>
         <text x="1005" y="314" textAnchor="middle" fontFamily="Lexend, sans-serif" fontWeight="700" fontSize="20" fill={Palette.NAVY}>{this.copy.busSign}</text>
-      </>
+      </g>
     );
   }
 
@@ -151,7 +158,9 @@ export default class HeroIllustration extends LocalizedComponent {
         <GroundShadow cx={272} cy={341.5} rx={37.5} ry={7.5} />
         <Legs xs={[252, 277]} y={289} width={15} height={50} rx={7.5} color={Palette.NAVY} />
         <Arm fromX={249.5} fromY={234} toX={226} toY={270} thickness={15} sleeveColor={Palette.MONITOR_UNIFORM} handRadius={8} skinColor={Palette.MONITOR_SKIN} />
-        <Arm fromX={294.5} fromY={234} toX={330} toY={168} thickness={15} sleeveColor={Palette.MONITOR_UNIFORM} handRadius={8} skinColor={Palette.MONITOR_SKIN} />
+        <g className="hero-waving-arm">
+          <Arm fromX={294.5} fromY={234} toX={330} toY={168} thickness={15} sleeveColor={Palette.MONITOR_UNIFORM} handRadius={8} skinColor={Palette.MONITOR_SKIN} />
+        </g>
         <rect x="242" y="219" width="60" height="85" rx="27.5" fill={Palette.MONITOR_UNIFORM} />
         <rect x="249.5" y="226.5" width="45" height="70" rx="20" fill={Palette.SAFETY_VEST} />
         <rect x="249.5" y="256.5" width="45" height="7.5" fill={Palette.VEST_STRIPE} />

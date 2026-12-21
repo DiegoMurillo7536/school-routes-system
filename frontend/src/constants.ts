@@ -204,3 +204,33 @@ export class ContactWayLinks {
     "https://diegomurillo7536.github.io/DiegoMurillo7536/",
   ] as const;
 }
+
+/** The media queries the site asks the browser about. */
+export class MediaQueries {
+  /** Matches when the visitor's device asks for reduced motion. */
+  static readonly REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+}
+
+/** The class of the wrapper around each animated home page illustration; every rule in HomeAnimations.css is scoped under one of them. */
+export class HomeAnimationClasses {
+  /** The hero's bus stop illustration, which plays as soon as the page opens. */
+  static readonly HERO = "home-hero-animation";
+  /** The process steps and their route, which play when they scroll into view. */
+  static readonly PROCESS = "home-process-animation";
+  /** The assistant illustration, which plays when it scrolls into view. */
+  static readonly ASSISTANT = "home-assistant-animation";
+}
+
+/** The attribute on the wrapper of an animated home page illustration that tells the state of its animation, and the values it takes. */
+export class HomeAnimationState {
+  /** The name of the attribute that HomeAnimations.css reads to decide whether an illustration moves. */
+  static readonly ATTRIBUTE = "data-animation";
+  /** The animation runs, as the hero's does as soon as the page opens. */
+  static readonly PLAYING = "playing";
+  /** The animation is ready but paused until its illustration scrolls into view. */
+  static readonly WAITING = "waiting";
+  /** The animation never runs, because the device asks for reduced motion, and the illustration shows in its final place. */
+  static readonly STILL = "still";
+  /** How much of an illustration must be visible, from 0 to 1, before its animation starts. */
+  static readonly VISIBLE_THRESHOLD = 0.3;
+}

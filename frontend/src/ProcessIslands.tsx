@@ -21,7 +21,7 @@ class Island extends Component<IslandFrameProps> {
   render() {
     const { label, marker, children } = this.props;
     return (
-      <svg viewBox="0 0 220 150" role="img" aria-label={label} className="h-auto w-full max-w-[220px]">
+      <svg viewBox="0 0 220 150" role="img" aria-label={label} className="process-island h-auto w-full max-w-[220px]">
         <ellipse cx="110" cy="124" rx="102" ry="22" fill={Palette.SAND} />
         <ellipse cx="110" cy="115" rx="84" ry="15" fill={Palette.ISLAND_GRASS} />
         <path d="M44 113 Q52 109 60 113 M156 117 Q164 113 172 117" stroke={Palette.GRASS_TUFT} strokeWidth="2" fill="none" strokeLinecap="round" />

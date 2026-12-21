@@ -179,3 +179,28 @@ export class AttendanceIllustrationPalette {
 export class AttendanceWayCardClasses {
   static readonly IN_ORDER = ["bg-indigo-50", "bg-cream"] as const;
 }
+
+/** Named colors of the contact illustration, named by what they paint, or by their tone when several parts share them or other palettes already name it. */
+export class ContactIllustrationPalette {
+  static readonly SKY = "#CFE8F7";
+  static readonly FAR_HILL = "#9ED39A";
+  static readonly NEAR_HILL = "#6DBE6B";
+  static readonly SUN = "#FCD34D";
+  static readonly WHITE = "#FFFFFF";
+  static readonly NAVY = "#18174F";
+  static readonly ROUTE_LINE = "#B42318";
+  static readonly BRAND_BLUE = "#3C3AF1";
+  static readonly GREEN = "#15803D";
+  static readonly POLE = "#475569";
+  static readonly SCHOOL_YELLOW = "#F5B700";
+  static readonly POLE_SHADOW = "#0F172A";
+}
+
+/** Where each way to make contact goes, in the same order as the ways in the page copy. These addresses are the same in every language. */
+export class ContactWayLinks {
+  static readonly IN_ORDER = [
+    "mailto:trabajo.dams@gmail.com",
+    "https://www.linkedin.com/in/diego-murillo-backend/",
+    "https://diegomurillo7536.github.io/DiegoMurillo7536/",
+  ] as const;
+}

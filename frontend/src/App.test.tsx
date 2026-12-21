@@ -93,9 +93,9 @@ class AssistantAudienceQuery {
   }
 }
 
-/** Finds the attendance section on the rendered page and tells where it sits. */
-class AttendanceSectionQuery {
-  /** Wait for the level-2 attendance heading with the given text and return the section that contains it. */
+/** Finds a section of the rendered page by its heading and tells where it sits. */
+class PageSectionQuery {
+  /** Wait for the level-2 heading with the given text and return the section that contains it. */
   static async findSection(heading: string) {
     const sectionHeading = await screen.findByRole("heading", {
       level: 2,
@@ -103,11 +103,27 @@ class AttendanceSectionQuery {
     });
     const section = sectionHeading.closest("section");
     if (!section) {
-      throw new Error("The attendance heading is not inside a section");
+      throw new Error(`The heading "${heading}" is not inside a section`);
     }
     return section;
   }
 
+  /** Return whether the first node comes before the second one in document order. */
+  static comesBefore(first: Node, second: Node) {
+    return Boolean(
+      first.compareDocumentPosition(second) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  }
+
+  /** Return whether the element comes before the page footer in document order. */
+  static isBeforeFooter(element: HTMLElement) {
+    return this.comesBefore(element, screen.getByRole("contentinfo"));
+  }
+}
+
+/** Finds the attendance section on the rendered page and reads its parts. */
+class AttendanceSectionQuery extends PageSectionQuery {
   /** Return each way to record attendance listed in the section, with its title, sentence and the name of its illustration, in page order. */
   static listedWays(section: HTMLElement) {
     return within(section)
@@ -122,11 +138,7 @@ class AttendanceSectionQuery {
 
   /** Return whether the element comes after the list of ways in the section, in document order. */
   static isAfterWays(section: HTMLElement, element: HTMLElement) {
-    const waysList = within(section).getByRole("list");
-    return Boolean(
-      waysList.compareDocumentPosition(element) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    );
+    return this.comesBefore(within(section).getByRole("list"), element);
   }
 
   /** Return every button and link inside the section, which a visitor could click. */
@@ -136,14 +148,48 @@ class AttendanceSectionQuery {
       ...within(section).queryAllByRole("link"),
     ];
   }
+}
 
-  /** Return whether the element comes before the page footer in document order. */
-  static isBeforeFooter(element: HTMLElement) {
-    const footer = screen.getByRole("contentinfo");
-    return Boolean(
-      element.compareDocumentPosition(footer) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    );
+/** Finds the contact section on the rendered page and reads the ways it offers to make contact. */
+class ContactSectionQuery extends PageSectionQuery {
+  /** Return the text written directly in an element, without the text of its children. */
+  private static ownText(element: Element) {
+    return [...element.childNodes]
+      .filter((node) => node.nodeType === Node.TEXT_NODE)
+      .map((node) => node.textContent)
+      .join("")
+      .trim();
+  }
+
+  /** Return the visible texts inside a link, one per element, in page order. */
+  private static visibleTexts(link: HTMLElement) {
+    return [link, ...link.querySelectorAll("*")]
+      .map((element) => this.ownText(element))
+      .filter((text) => text !== "");
+  }
+
+  /** Return each link in the section with its name, its line, where it goes and the tab it opens in, in page order. */
+  static listedWays(section: HTMLElement) {
+    return within(section)
+      .queryAllByRole("link")
+      .map((link) => {
+        const [name, line, ...otherTexts] = this.visibleTexts(link);
+        return {
+          name,
+          line,
+          otherTexts,
+          href: link.getAttribute("href"),
+          target: link.getAttribute("target"),
+        };
+      });
+  }
+
+  /** Return every form inside the section, found by its role or by its element. */
+  static forms(section: HTMLElement) {
+    return [
+      ...within(section).queryAllByRole("form"),
+      ...section.querySelectorAll("form"),
+    ];
   }
 }
 
@@ -520,9 +566,9 @@ describe("#20 S1 Introduce the attendance section", () => {
 
       // Assert
       const headings = await screen.findAllByRole("heading", { level: 2 });
-      expect(headings.map((heading) => heading.textContent)).toEqual(
-        sectionHeadings,
-      );
+      expect(
+        headings.slice(0, 3).map((heading) => heading.textContent),
+      ).toEqual(sectionHeadings);
       const section = await AttendanceSectionQuery.findSection(
         sectionHeadings[2],
       );
@@ -630,6 +676,136 @@ describe("#20 S3 Present the export to Excel", () => {
       expect(AttendanceSectionQuery.isAfterWays(section, title)).toBe(true);
       expect(AttendanceSectionQuery.isAfterWays(section, sentence)).toBe(true);
       expect(AttendanceSectionQuery.clickableElements(section)).toEqual([]);
+    },
+  );
+});
+
+describe("#22 S1 Introduce the contact section", () => {
+  it.each([
+    {
+      language: "Spanish",
+      browserLanguage: "es-CO",
+      lastSectionHeadings: [
+        "La asistencia, sin papeles perdidos",
+        "La última parada: hablemos",
+      ],
+      intro:
+        "Soy Diego Murillo, quien construyó Trayo. Escoge por dónde quieres contactarme.",
+      illustration:
+        "Un letrero de paradero dice Última parada junto a un camino que lleva a tres paradas: correo, LinkedIn y portafolio",
+    },
+    {
+      language: "English",
+      browserLanguage: "en-US",
+      lastSectionHeadings: [
+        "Attendance, with no lost papers",
+        "Last stop: let's talk",
+      ],
+      intro:
+        "I'm Diego Murillo, and I built Trayo. Choose how you'd like to reach me.",
+      illustration:
+        "A bus stop sign reads Last stop beside a road that leads to three stops: email, LinkedIn and portfolio",
+    },
+  ])(
+    "#22 S1 shows the contact heading, intro and illustration in $language after the attendance section and before the footer",
+    async ({ browserLanguage, lastSectionHeadings, intro, illustration }) => {
+      // Arrange
+      BrowserFake.prefer(browserLanguage);
+      FetchStub.connectedApi();
+
+      // Act
+      render(<App />);
+
+      // Assert
+      const headings = await screen.findAllByRole("heading", { level: 2 });
+      expect(headings.slice(-2).map((heading) => heading.textContent)).toEqual(
+        lastSectionHeadings,
+      );
+      const section = await PageSectionQuery.findSection(
+        lastSectionHeadings[1],
+      );
+      expect(within(section).getByText(intro)).toBeTruthy();
+      expect(
+        within(section).getByRole("img", { name: illustration }),
+      ).toBeTruthy();
+      expect(PageSectionQuery.isBeforeFooter(section)).toBe(true);
+    },
+  );
+});
+
+describe("#22 S2 Offer three ways to make contact", () => {
+  it.each([
+    {
+      language: "Spanish",
+      browserLanguage: "es-CO",
+      heading: "La última parada: hablemos",
+      ways: [
+        {
+          name: "Correo",
+          line: "Escríbeme un mensaje",
+          otherTexts: [],
+          href: "mailto:trabajo.dams@gmail.com",
+          target: null,
+        },
+        {
+          name: "LinkedIn",
+          line: "Mi experiencia profesional",
+          otherTexts: [],
+          href: "https://www.linkedin.com/in/diego-murillo-backend/",
+          target: null,
+        },
+        {
+          name: "Portafolio",
+          line: "Otros proyectos que he hecho",
+          otherTexts: [],
+          href: "https://diegomurillo7536.github.io/DiegoMurillo7536/",
+          target: null,
+        },
+      ],
+    },
+    {
+      language: "English",
+      browserLanguage: "en-US",
+      heading: "Last stop: let's talk",
+      ways: [
+        {
+          name: "Email",
+          line: "Send me a message",
+          otherTexts: [],
+          href: "mailto:trabajo.dams@gmail.com",
+          target: null,
+        },
+        {
+          name: "LinkedIn",
+          line: "My professional experience",
+          otherTexts: [],
+          href: "https://www.linkedin.com/in/diego-murillo-backend/",
+          target: null,
+        },
+        {
+          name: "Portfolio",
+          line: "Other projects I've built",
+          otherTexts: [],
+          href: "https://diegomurillo7536.github.io/DiegoMurillo7536/",
+          target: null,
+        },
+      ],
+    },
+  ])(
+    "#22 S2 shows the email, LinkedIn and portfolio links in $language, in order, each with its name and line, opening in the same tab, with no visible email address and no form",
+    async ({ browserLanguage, heading, ways }) => {
+      // Arrange
+      BrowserFake.prefer(browserLanguage);
+      FetchStub.connectedApi();
+
+      // Act
+      render(<App />);
+      const section = await ContactSectionQuery.findSection(heading);
+
+      // Assert
+      expect(ContactSectionQuery.listedWays(section)).toEqual(ways);
+      expect(section.textContent).not.toContain("trabajo.dams@gmail.com");
+      expect(ContactSectionQuery.forms(section)).toEqual([]);
     },
   );
 });

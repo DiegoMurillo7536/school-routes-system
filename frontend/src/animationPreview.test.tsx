@@ -22,6 +22,11 @@ class ExpectedAnimationPreview {
     intro: "Choose the animation you like best for the home page.",
     backLink: "Back to the home page",
   };
+
+  static readonly IN_EVERY_LANGUAGE = [
+    ExpectedAnimationPreview.SPANISH,
+    ExpectedAnimationPreview.ENGLISH,
+  ];
 }
 
 /** Finds the parts of the site that link to and from the test animations page. */
@@ -38,7 +43,7 @@ afterEach(() => {
 });
 
 describe("#24 S1 Open the test page from the home page", () => {
-  it.each([ExpectedAnimationPreview.SPANISH, ExpectedAnimationPreview.ENGLISH])(
+  it.each(ExpectedAnimationPreview.IN_EVERY_LANGUAGE)(
     "#24 S1 links the home page footer to /animations in $language",
     ({ browserLanguage, footerLink }) => {
       // Arrange
@@ -54,7 +59,7 @@ describe("#24 S1 Open the test page from the home page", () => {
     },
   );
 
-  it.each([ExpectedAnimationPreview.SPANISH, ExpectedAnimationPreview.ENGLISH])(
+  it.each(ExpectedAnimationPreview.IN_EVERY_LANGUAGE)(
     "#24 S1 opens the test page at /animations with its heading, intro and a link back home in $language",
     ({ browserLanguage, heading, intro, backLink }) => {
       // Arrange

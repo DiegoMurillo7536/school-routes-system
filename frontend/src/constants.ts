@@ -207,6 +207,7 @@ export class ContactWayLinks {
 
 /** The paths the site answers at. */
 export class SitePaths {
+  /** The home page, with every section of the site. */
   static readonly HOME = "/";
   /** The temporary page that previews the animation options for the home page. */
   static readonly ANIMATION_PREVIEW = "/animations";

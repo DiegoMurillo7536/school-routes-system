@@ -1,11 +1,12 @@
 import { Component } from "react";
+import AssistantAudienceList from "./AssistantAudienceList";
 import AssistantIllustration from "./AssistantIllustration";
 import AssistantTopicList from "./AssistantTopicList";
 import { AssistantSectionCopy } from "./constants";
 
 /** Section that introduces the AI assistant that answers questions about the route. */
 export default class AssistantSection extends Component {
-  /** Render the assistant heading and its intro line, then the illustration beside the topics, or above them on narrow screens. */
+  /** Render the assistant heading and its intro line, then the illustration beside the topics, or above them on narrow screens, and who can use it below. */
   render() {
     return (
       <section className="bg-cream">
@@ -22,6 +23,7 @@ export default class AssistantSection extends Component {
             </div>
             <AssistantTopicList />
           </div>
+          <AssistantAudienceList />
         </div>
       </section>
     );

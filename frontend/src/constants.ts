@@ -174,6 +174,28 @@ export class AssistantTopicCopy {
   ] as const;
 }
 
+/** User-visible copy of the people who can use the assistant, in order: who they are, what they can ask about and the accessible name of their avatar. */
+export class AssistantAudienceCopy {
+  static readonly HEADING = "¿Quién puede usarlo?";
+  static readonly PEOPLE = [
+    {
+      name: "Padres y acudientes",
+      scope: "Sobre la ruta de sus hijos.",
+      avatarName: "Un padre",
+    },
+    {
+      name: "Administradores de rutas",
+      scope: "Sobre las rutas que gestionan.",
+      avatarName: "Un administrador de rutas",
+    },
+    {
+      name: "Monitores y tutores",
+      scope: "Sobre la ruta en la que trabajan.",
+      avatarName: "Una monitora",
+    },
+  ] as const;
+}
+
 /** User-visible copy of the assistant illustration. */
 export class AssistantIllustrationCopy {
   static readonly ACCESSIBLE_NAME =

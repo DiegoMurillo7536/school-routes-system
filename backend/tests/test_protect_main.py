@@ -261,3 +261,14 @@ class TestProtectMain:
             "require_last_push_approval": False,
         }
         assert {name: parameters.get(name) for name in approval} == approval
+
+    def test_s2_protect_main_rejects_direct_pushes_from_everyone(self, tmp_path):
+        """make protect-main requires a pull request and lets nobody bypass it."""
+        # Act
+        ruleset = self.protect_new_repository(tmp_path)
+
+        # Assert
+        self.only_rule(ruleset, "pull_request")
+        # An update without this key could keep the bypass actors already set.
+        assert "bypass_actors" in ruleset, f"bypass_actors is missing in {ruleset}"
+        assert ruleset["bypass_actors"] == []

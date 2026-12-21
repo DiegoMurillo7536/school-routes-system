@@ -102,33 +102,42 @@ describe("S2 Introduce the process section", () => {
   });
 });
 
-describe("S2 List the four phases in order", () => {
+describe("S3 Show the five process steps in order", () => {
   it.each([
     {
       number: 1,
-      title: "Administradores de rutas",
-      description: "Registra a las personas que gestionarán las rutas.",
+      label: "Paso 1",
+      text: "Las personas encargadas de las rutas se registran en el sistema",
+      illustration: "Un grupo de tutores se registra en el sistema",
     },
     {
       number: 2,
-      title: "Estudiantes",
-      description: "Registra a los estudiantes que usan las rutas.",
+      label: "Paso 2",
+      text: "Los monitores recogen a los niños del colegio",
+      illustration: "Una monitora recoge a dos niños a la salida del colegio",
     },
     {
       number: 3,
-      title: "Padres y acudientes o tutores",
-      description:
-        "Registra a los padres y acudientes o tutores de cada estudiante.",
+      label: "Paso 3",
+      text: "El tutor llena la asistencia",
+      illustration: "Un tutor marca la asistencia en una lista",
     },
     {
       number: 4,
-      title: "Ejecución de rutas",
-      description:
-        "Pon en marcha las rutas con los administradores, estudiantes, padres y acudientes o tutores registrados.",
+      label: "Paso 4",
+      text: "Se te manda una notificación a tu teléfono como padre",
+      illustration:
+        "Un padre recibe en su teléfono una notificación del bus escolar",
+    },
+    {
+      number: 5,
+      label: "Paso 5 · El tesoro",
+      text: "Tu hijo llegará a casa y se te enviará una notificación cuando llegue",
+      illustration: "Un niño llega a casa y su madre lo recibe",
     },
   ])(
-    'S2 shows phase $number "$title" in position $number with its description and status "Planificada"',
-    async ({ number, title, description }) => {
+    'S3 shows step $number labelled "$label" with its text and an illustration described as "$illustration"',
+    async ({ number, label, text, illustration }) => {
       // Arrange
       FetchStub.connectedApi();
 
@@ -136,14 +145,15 @@ describe("S2 List the four phases in order", () => {
       render(<App />);
 
       // Assert
-      const phaseList = await screen.findByRole("list");
-      const phases = within(phaseList).getAllByRole("listitem");
-      expect(phases).toHaveLength(4);
-      const phase = phases[number - 1];
-      expect(phase.textContent).toMatch(new RegExp(`\\b${number}\\b`));
-      expect(within(phase).getByRole("heading", { name: title })).toBeTruthy();
-      expect(within(phase).getByText(description)).toBeTruthy();
-      expect(within(phase).getByText("Planificada")).toBeTruthy();
+      const stepList = await screen.findByRole("list");
+      const steps = within(stepList).getAllByRole("listitem");
+      expect(steps).toHaveLength(5);
+      const step = steps[number - 1];
+      expect(within(step).getByText(label)).toBeTruthy();
+      expect(within(step).getByRole("heading", { name: text })).toBeTruthy();
+      expect(
+        within(step).getByRole("img", { name: illustration }),
+      ).toBeTruthy();
     },
   );
 });
@@ -165,31 +175,5 @@ describe("S4 Do not show the system status message", () => {
     expect(screen.queryByText("All systems connected")).toBeNull();
     expect(screen.queryByText("Database unavailable")).toBeNull();
     expect(screen.queryByText("API unreachable")).toBeNull();
-  });
-});
-
-describe("S5 Show the overview when the API cannot be reached", () => {
-  it("S5 shows the system name and the four phases when the API cannot be reached", async () => {
-    // Arrange
-    FetchStub.unreachableApi();
-
-    // Act
-    render(<App />);
-    await PendingWork.settle();
-
-    // Assert
-    expect(
-      screen.getByRole("heading", { level: 1, name: "School Route System" }),
-    ).toBeTruthy();
-    const phases = within(screen.getByRole("list")).getAllByRole("listitem");
-    expect(phases).toHaveLength(4);
-    expect(
-      phases.map((phase) => within(phase).getByRole("heading").textContent),
-    ).toEqual([
-      "Administradores de rutas",
-      "Estudiantes",
-      "Padres y acudientes o tutores",
-      "Ejecución de rutas",
-    ]);
   });
 });

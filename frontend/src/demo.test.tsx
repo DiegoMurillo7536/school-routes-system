@@ -27,6 +27,7 @@ class ExpectedDemoPage {
   static readonly SUBMIT = "Registrar empresa";
   static readonly CONFIRMATION =
     '"Rutas del Valle" fue creada y es la empresa seleccionada para la demo.';
+  static readonly REPEATED_NAME_ERROR = "Ya existe una empresa con este nombre";
 
   /** Return the accessible name of the bus painted with that company name. */
   static busName(companyName: string) {
@@ -85,6 +86,9 @@ class RutasDelValle {
     },
   };
   static readonly CREATED = { id: 1, name: "Rutas del Valle" };
+  static readonly ALREADY_REGISTERED = {
+    detail: "A company with this name is already registered.",
+  };
 }
 
 /** One case of the name on the bus: what the visitor types under each label, if anything, and the text painted. */
@@ -208,6 +212,35 @@ class CompanyForm {
         label,
         screen.getByLabelText<HTMLInputElement>(label).value,
       ]),
+    );
+  }
+
+  /** Return the error of each field with one of those labels, by label: the text that describes the field to a screen reader if it is marked as invalid ("" if nothing describes it), or null if it is not marked. */
+  static errorsOf(labels: string[]): Record<string, string | null> {
+    return Object.fromEntries(
+      labels.map((label) => {
+        const field = screen.getByLabelText(label);
+        const isInvalid = field.getAttribute("aria-invalid") === "true";
+        return [label, isInvalid ? CompanyForm.descriptionOf(field) : null];
+      }),
+    );
+  }
+
+  /** Return the text of the elements that aria-describedby names, or "" if there are none. */
+  private static descriptionOf(field: HTMLElement) {
+    return (field.getAttribute("aria-describedby") ?? "")
+      .split(/\s+/)
+      .map((id) => document.getElementById(id)?.textContent ?? "")
+      .join(" ")
+      .trim();
+  }
+
+  /** Return which of those labels names the field with the keyboard focus, or null if none does. */
+  static focusedLabel(labels: string[]) {
+    return (
+      labels.find(
+        (label) => screen.getByLabelText(label) === document.activeElement,
+      ) ?? null
     );
   }
 
@@ -356,5 +389,35 @@ describe("#27 S4 Show the demo page in English", () => {
     expect(CompanyForm.valuesOf(["Address"])).toEqual({
       Address: typedAddress,
     });
+  });
+});
+
+describe("#27 S5 Reject a company name that is already registered", () => {
+  it("#27 S5.2 shows the repeated name error on the company name, moves the focus there and keeps everything the visitor typed", async () => {
+    // Arrange
+    const [nameField, ...otherFields] = ExpectedDemoPage.FIELDS;
+    BrowserFake.prefer("es-CO");
+    BrowserFake.openPath(ExpectedDemoPage.PATH);
+    ServerFake.answer(409, RutasDelValle.ALREADY_REGISTERED);
+    render(<App />);
+    CompanyForm.fillIn(RutasDelValle.TYPED);
+
+    // Act
+    CompanyForm.submit();
+
+    // Assert
+    await Eventually.passes(() =>
+      expect(CompanyForm.errorsOf(ExpectedDemoPage.FIELDS)).toEqual({
+        [nameField]: ExpectedDemoPage.REPEATED_NAME_ERROR,
+        ...Object.fromEntries(otherFields.map((label) => [label, null])),
+      }),
+    );
+    await Eventually.passes(() =>
+      expect(CompanyForm.focusedLabel(ExpectedDemoPage.FIELDS)).toBe(nameField),
+    );
+    expect(OpenPage.statusText() ?? "").toBe("");
+    expect(CompanyForm.valuesOf(ExpectedDemoPage.FIELDS)).toEqual(
+      RutasDelValle.TYPED,
+    );
   });
 });

@@ -55,6 +55,44 @@ class RutasDelValle {
   static readonly CREATED = { id: 1, name: "Rutas del Valle" };
 }
 
+/** One case of the name on the bus: what the visitor types under each label, if anything, and the text painted. */
+interface PaintedNameRow {
+  situation: string;
+  typed: Record<string, string>;
+  painted: string;
+}
+
+/** The names that the bus shows as typed, shortened or replaced by the default one. */
+class PaintedNameExample {
+  static readonly ROWS: PaintedNameRow[] = [
+    {
+      situation: "nothing is typed yet",
+      typed: {},
+      painted: "Tu empresa",
+    },
+    {
+      situation: "only spaces are typed",
+      typed: { "Nombre de la empresa": "   " },
+      painted: "Tu empresa",
+    },
+    {
+      situation: "the name has exactly 24 characters",
+      typed: { "Nombre de la empresa": "Rutas Escolares El Valle" },
+      painted: "Rutas Escolares El Valle",
+    },
+    {
+      situation: "the name has 25 characters",
+      typed: { "Nombre de la empresa": "Rutas Escolares El Bosque" },
+      painted: "Rutas Escolares El Bosq…",
+    },
+    {
+      situation: "a longer name is cut after a space",
+      typed: { "Nombre de la empresa": "Rutas Escolares Unidas del Norte" },
+      painted: "Rutas Escolares Unidas…",
+    },
+  ];
+}
+
 /** Finds the link to the demo in the site header and follows it. */
 class HeaderDemoLink {
   /** Return where the header's demo link leads, or null if the header has no such link. */
@@ -94,6 +132,16 @@ class CompanyForm {
   static fillIn(valuesByLabel: Record<string, string>) {
     Object.entries(valuesByLabel).forEach(([label, value]) =>
       fireEvent.change(screen.getByLabelText(label), { target: { value } }),
+    );
+  }
+
+  /** Return the value that each field with one of those labels holds now, by label. */
+  static valuesOf(labels: string[]) {
+    return Object.fromEntries(
+      labels.map((label) => [
+        label,
+        screen.getByLabelText<HTMLInputElement>(label).value,
+      ]),
     );
   }
 
@@ -205,4 +253,21 @@ describe("#27 S3 Preview the company name on the bus", () => {
     expect(secondTexts).not.toContain(firstName);
     expect(await ServerFake.receivedRequests()).toEqual([]);
   });
+
+  it.each(PaintedNameExample.ROWS)(
+    '#27 S3.2 paints "$painted" on the bus when $situation, and leaves the field as typed',
+    ({ typed, painted }) => {
+      // Arrange
+      BrowserFake.prefer("es-CO");
+      BrowserFake.openPath(ExpectedDemoPage.PATH);
+      render(<App />);
+
+      // Act
+      CompanyForm.fillIn(typed);
+
+      // Assert
+      expect(PreviewBus.textsPaintedFor(painted)).toEqual([painted]);
+      expect(CompanyForm.valuesOf(Object.keys(typed))).toEqual(typed);
+    },
+  );
 });

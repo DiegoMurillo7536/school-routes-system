@@ -34,6 +34,38 @@ class ExpectedDemoPage {
   }
 }
 
+/** What the whole demo page shows in English with no company name typed, in page order: the approved copy, written out independently of the production constants. */
+class ExpectedEnglishDemoPage {
+  static readonly COPY = {
+    texts: [
+      "Tray",
+      "o",
+      "Try demo",
+      "ES",
+      "EN",
+      "Register your fake route company",
+      "This is a demo: use made-up data, because other visitors will be able to see it.",
+      "Company name",
+      "Address",
+      "Administrator's name",
+      "Role",
+      "Register company",
+      "Your company",
+      "Trayo · Organized school transport",
+    ],
+    placeholders: [
+      "E.g. Valley Routes",
+      "E.g. 45 Oak Street",
+      "E.g. Laura Gomez",
+      "E.g. Coordinator",
+    ],
+    imageDescriptions: [
+      "Trayo logo",
+      'School bus with the name "Your company" painted on it',
+    ],
+  };
+}
+
 /** The company the visitor registers: what they type under each label, the request it must become and the server's answer. */
 class RutasDelValle {
   static readonly TYPED = {
@@ -111,8 +143,42 @@ class HeaderDemoLink {
   }
 }
 
+/** Uses the language buttons in the site header. */
+class HeaderLanguage {
+  /** Click the language option with that accessible name. */
+  static choose(name: string) {
+    fireEvent.click(
+      within(screen.getByRole("banner")).getByRole("button", { name }),
+    );
+  }
+}
+
 /** Reads what the open page shows to the visitor. */
 class OpenPage {
+  /** Return all the copy on the page, in page order: the text written directly in each element, the placeholders and the image descriptions. */
+  static copy() {
+    return {
+      texts: [...document.body.querySelectorAll("*")]
+        .map(OpenPage.ownText)
+        .filter((text) => text !== ""),
+      placeholders: screen
+        .getAllByRole("textbox")
+        .map((field) => field.getAttribute("placeholder")),
+      imageDescriptions: screen
+        .getAllByRole("img")
+        .map((image) => image.getAttribute("aria-label")),
+    };
+  }
+
+  /** Return the text written directly in an element, without the text of its children. */
+  private static ownText(element: Element) {
+    return [...element.childNodes]
+      .filter((node) => node.nodeType === Node.TEXT_NODE)
+      .map((node) => node.textContent)
+      .join("")
+      .trim();
+  }
+
   /** Return the text of every main heading. */
   static mainHeadings() {
     return screen
@@ -270,4 +336,25 @@ describe("#27 S3 Preview the company name on the bus", () => {
       expect(CompanyForm.valuesOf(Object.keys(typed))).toEqual(typed);
     },
   );
+});
+
+describe("#27 S4 Show the demo page in English", () => {
+  it("#27 S4 changes every text, placeholder and image description from Spanish to English, and keeps what the visitor typed", () => {
+    // Arrange
+    const typedAddress = "Calle 45 # 12-30";
+    BrowserFake.prefer("es-CO");
+    BrowserFake.openPath(ExpectedDemoPage.PATH);
+    render(<App />);
+    expect(OpenPage.mainHeadings()).toEqual([ExpectedDemoPage.HEADING]);
+    CompanyForm.fillIn({ Dirección: typedAddress });
+
+    // Act
+    HeaderLanguage.choose("English");
+
+    // Assert
+    expect(OpenPage.copy()).toEqual(ExpectedEnglishDemoPage.COPY);
+    expect(CompanyForm.valuesOf(["Address"])).toEqual({
+      Address: typedAddress,
+    });
+  });
 });

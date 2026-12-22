@@ -10,9 +10,12 @@ interface CompanyFormProps {
   onRegistered: (company: RegisteredCompany) => void;
 }
 
-/** The state of CompanyForm: why the company name was rejected, or undefined while it is not. It is the reason and not its text, so the error follows the language of the page. */
+/** The name that identifies each field in the form and in the page copy. */
+type FieldName = keyof PageCopy["demoFields"];
+
+/** The state of CompanyForm: why each rejected field was rejected, by field name. It holds the reasons and not their texts, so the errors follow the language of the page. */
 interface CompanyFormState {
-  companyNameError?: keyof PageCopy["demoFieldErrors"];
+  fieldErrors: Partial<Record<FieldName, keyof PageCopy["demoFieldErrors"]>>;
 }
 
 /** Form to register a fake route company with its administrator. */
@@ -20,7 +23,7 @@ export default class CompanyForm extends LocalizedComponent<
   CompanyFormProps,
   CompanyFormState
 > {
-  state: CompanyFormState = {};
+  state: CompanyFormState = { fieldErrors: {} };
 
   /** The company name input, to move the focus there when the name is rejected. */
   private readonly companyNameInput = createRef<HTMLInputElement>();
@@ -37,7 +40,7 @@ export default class CompanyForm extends LocalizedComponent<
       return;
     }
     this.isRegistering = true;
-    this.setState({ companyNameError: undefined });
+    this.setState({ fieldErrors: {} });
     const form = new FormData(event.currentTarget);
     const result = await CompaniesApi.register({
       name: String(form.get("companyName")),
@@ -51,7 +54,10 @@ export default class CompanyForm extends LocalizedComponent<
     if (result.status === "created") {
       this.props.onRegistered(result.company);
     } else if (result.status === "nameTaken") {
-      this.setState({ companyNameError: "nameTaken" }, this.focusCompanyName);
+      this.setState(
+        { fieldErrors: { companyName: "nameTaken" } },
+        this.focusCompanyName,
+      );
     }
   };
 
@@ -62,39 +68,45 @@ export default class CompanyForm extends LocalizedComponent<
 
   /** Remove the error of the company name, which was about the previous one, and pass on the new name. */
   private readonly changeCompanyName = (companyName: string) => {
-    this.setState({ companyNameError: undefined });
+    this.setState(({ fieldErrors }) => ({
+      fieldErrors: { ...fieldErrors, companyName: undefined },
+    }));
     this.props.onCompanyNameChange(companyName);
   };
 
+  /** Return what every field needs: its name, its copy and the text of its error, if it was rejected. */
+  private fieldProps(name: FieldName) {
+    const { demoFields, demoFieldErrors } = this.copy;
+    const reason = this.state.fieldErrors[name];
+    return {
+      name,
+      copy: demoFields[name],
+      error: reason && demoFieldErrors[reason],
+    };
+  }
+
   /** Render the fields and the submit button. */
   render() {
-    const { demoFields, demoFieldErrors, demoSubmit } = this.copy;
-    const { companyNameError } = this.state;
     return (
       <form
         onSubmit={this.registerCompany}
         className="mt-6 flex flex-col gap-4.5"
       >
         <DemoTextField
-          name="companyName"
-          copy={demoFields.companyName}
-          error={companyNameError && demoFieldErrors[companyNameError]}
+          {...this.fieldProps("companyName")}
           inputRef={this.companyNameInput}
           onValueChange={this.changeCompanyName}
         />
-        <DemoTextField name="address" copy={demoFields.address} />
+        <DemoTextField {...this.fieldProps("address")} />
         <div className="grid gap-4.5 sm:grid-cols-2 sm:gap-4">
-          <DemoTextField
-            name="administratorName"
-            copy={demoFields.administratorName}
-          />
-          <DemoTextField name="role" copy={demoFields.role} />
+          <DemoTextField {...this.fieldProps("administratorName")} />
+          <DemoTextField {...this.fieldProps("role")} />
         </div>
         <button
           type="submit"
           className="mt-1.5 min-h-13 w-full cursor-pointer rounded-[14px] bg-persian-blue-600 px-6 font-display text-[17px] font-semibold text-white hover:bg-persian-blue-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-persian-blue-400"
         >
-          {demoSubmit}
+          {this.copy.demoSubmit}
         </button>
       </form>
     );

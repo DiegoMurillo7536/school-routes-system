@@ -1,4 +1,6 @@
 import asyncio
+import os
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -26,15 +28,21 @@ class MigratedDatabase(BaseModel):
         return f"sqlite:///{self.path}"
 
     def migrate(self) -> None:
-        """Run the real alembic upgrade head, using the current DATABASE_URL."""
+        """Run the real alembic upgrade head on this database."""
         result = subprocess.run(
             [sys.executable, "-m", "alembic", "upgrade", "head"],
             cwd=MigrationConstants.BACKEND_DIR,
+            env={**os.environ, "DATABASE_URL": self.url},
             capture_output=True,
             text=True,
             timeout=MigrationConstants.MIGRATION_TIMEOUT_SECONDS,
         )
         assert result.returncode == 0, result.stdout + result.stderr
+
+    def copy_to(self, path: Path) -> MigratedDatabase:
+        """Copy this database to path and return the copy."""
+        shutil.copyfile(self.path, path)
+        return MigratedDatabase(path=path)
 
     def rows(self, table: str) -> list[dict[str, Any]]:
         """Return every row of table, failing the test if the table is missing."""
@@ -48,12 +56,21 @@ class MigratedDatabase(BaseModel):
             return [dict(row) for row in connection.execute(f"SELECT * FROM {table}")]
 
 
+@pytest.fixture(scope="session")
+def database_template(tmp_path_factory) -> MigratedDatabase:
+    """Migrate one empty database per session, for each test to copy."""
+    template = MigratedDatabase(
+        path=tmp_path_factory.mktemp("template") / "template.db"
+    )
+    template.migrate()
+    return template
+
+
 @pytest.fixture
-def database(tmp_path, monkeypatch) -> MigratedDatabase:
+def database(database_template, tmp_path, monkeypatch) -> MigratedDatabase:
     """Provide a migrated, empty database that DATABASE_URL points to."""
-    migrated = MigratedDatabase(path=tmp_path / "companies.db")
+    migrated = database_template.copy_to(tmp_path / "companies.db")
     monkeypatch.setenv("DATABASE_URL", migrated.url)
-    migrated.migrate()
     return migrated
 
 

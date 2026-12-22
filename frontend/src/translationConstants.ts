@@ -90,7 +90,9 @@ export interface PageCopy {
     >
   >;
   /** What a field of the demo form says when its value is rejected, by reason. */
-  demoFieldErrors: Readonly<Record<"nameTaken", string>>;
+  demoFieldErrors: Readonly<Record<"required" | "nameTaken", string>>;
+  /** What a field of the demo form says when its value has more characters than it accepts. */
+  demoFieldTooLong: (maxCharacters: number) => string;
   demoSubmit: string;
   /** What the confirmation says after the quoted name of the company. */
   demoCompanyCreated: string;
@@ -236,8 +238,11 @@ export class Translations {
         },
       },
       demoFieldErrors: {
+        required: "Este campo es obligatorio",
         nameTaken: "Ya existe una empresa con este nombre",
       },
+      /** Tell the most characters a field accepts in Spanish. */
+      demoFieldTooLong: (maxCharacters) => `Máximo ${maxCharacters} caracteres`,
       demoSubmit: "Registrar empresa",
       demoCompanyCreated:
         "fue creada y es la empresa seleccionada para la demo.",
@@ -377,8 +382,11 @@ export class Translations {
         },
       },
       demoFieldErrors: {
+        required: "This field is required",
         nameTaken: "A company with this name already exists",
       },
+      /** Tell the most characters a field accepts in English. */
+      demoFieldTooLong: (maxCharacters) => `Maximum ${maxCharacters} characters`,
       demoSubmit: "Register company",
       demoCompanyCreated:
         "was created and is the company selected for the demo.",

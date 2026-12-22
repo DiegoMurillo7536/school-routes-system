@@ -22,6 +22,16 @@ export class HttpStatus {
   static readonly CONFLICT = 409;
 }
 
+/** The most characters each field of the company form accepts, which are the server's own limits. */
+export class CompanyFieldLimits {
+  static readonly MAX_CHARACTERS = {
+    companyName: 100,
+    address: 200,
+    administratorName: 100,
+    role: 100,
+  } as const;
+}
+
 /** The languages the page is available in, as the codes used in the page's lang attribute. */
 export type Language = "es" | "en";
 

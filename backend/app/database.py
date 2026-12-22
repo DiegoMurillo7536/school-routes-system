@@ -19,6 +19,8 @@ class Database:
                 url.get_driver_name(), {}
             ),
             poolclass=NullPool,
+            # Error messages reach the log, and the values can be personal data.
+            hide_parameters=True,
         )
 
     def is_reachable(self) -> bool:

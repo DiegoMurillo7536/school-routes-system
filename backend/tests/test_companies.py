@@ -1,10 +1,6 @@
-import asyncio
-from typing import Any
-
-import httpx
 import pytest
 
-from app.asgi import app
+from tests.api_support import ApiSupport
 from tests.company_support import CompanySupport
 from tests.constants import CompanyConstants
 
@@ -12,34 +8,12 @@ from tests.constants import CompanyConstants
 class TestCompanies:
     """Scenarios for registering companies through the real API and database."""
 
-    @staticmethod
-    def register(
-        company: dict[str, Any], *, raise_app_exceptions: bool = True
-    ) -> httpx.Response:
-        """Send company to the registration endpoint in process.
-
-        Without raise_app_exceptions, an unhandled error is answered with a 500,
-        as a real server does.
-        """
-
-        async def send_request() -> httpx.Response:
-            """Post the company to the app through an ASGI transport."""
-            async with httpx.AsyncClient(
-                transport=httpx.ASGITransport(
-                    app=app, raise_app_exceptions=raise_app_exceptions
-                ),
-                base_url=CompanyConstants.BASE_URL,
-            ) as client:
-                return await client.post(CompanyConstants.COMPANIES_PATH, json=company)
-
-        return asyncio.run(send_request())
-
     def test_s2_1_registering_saves_the_company_and_its_admin_with_their_dates(
         self, database
     ):
         """Registering a company saves it and its administrator with their dates."""
         # Act
-        response = self.register(CompanySupport.registration())
+        response = ApiSupport.register(CompanySupport.registration())
 
         # Assert
         assert response.status_code == 201, response.text
@@ -63,14 +37,14 @@ class TestCompanies:
     def test_s5_1_a_company_with_a_registered_name_is_not_saved(self, database, name):
         """Repeating a registered name answers 409 and saves nothing new."""
         # Arrange
-        first = self.register(CompanySupport.registration())
+        first = ApiSupport.register(CompanySupport.registration())
         assert first.status_code == 201, first.text
         companies = database.rows(CompanyConstants.COMPANIES_TABLE)
         administrators = database.rows(CompanyConstants.ADMINISTRATORS_TABLE)
         assert (len(companies), len(administrators)) == (1, 1)
 
         # Act
-        response = self.register(CompanySupport.other_registration(name))
+        response = ApiSupport.register(CompanySupport.other_registration(name))
 
         # Assert
         assert response.status_code == 409, response.text
@@ -83,7 +57,7 @@ class TestCompanies:
     ):
         """Sending one invalid field answers 422 and saves nothing."""
         # Act
-        response = self.register(CompanySupport.registration_with({field: value}))
+        response = ApiSupport.register(CompanySupport.registration_with({field: value}))
 
         # Assert
         assert response.status_code == 422, response.text
@@ -102,7 +76,7 @@ class TestCompanies:
         }
 
         # Act
-        response = self.register(CompanySupport.registration_with(padded))
+        response = ApiSupport.register(CompanySupport.registration_with(padded))
 
         # Assert
         assert response.status_code == 201, response.text
@@ -126,7 +100,7 @@ class TestCompanies:
         """Registering without a database answers 503 and saves nothing."""
         # Act
         with database.unavailable():
-            response = self.register(
+            response = ApiSupport.register(
                 CompanySupport.registration(), raise_app_exceptions=False
             )
 

@@ -84,3 +84,27 @@ class ComposeDatabaseConstants:
     ROWS_AS_JSON_QUERY = (
         "SELECT coalesce(json_agg(saved), '[]'::json) FROM {table} AS saved"
     )
+
+
+class RequestLoggingConstants:
+    """Fixed settings for testing the log records of every request."""
+
+    LOGGER_NAME = "app.request_logging"
+    HEALTH_PATH = "/health"
+    # One line per message. The status and the duration are only in responses.
+    MESSAGE_PATTERN = (
+        r"(?:(?P<request>Request) (?P<request_target>[A-Z]+ \S+)"
+        r"|(?P<response>Response) (?P<response_target>[A-Z]+ \S+)"
+        r" status=(?P<status>\d+) duration_ms=\d+(?:\.\d+)?)"
+        r" body=(?P<body>.*)"
+    )
+    HIDDEN = "***"
+    NO_BODY = "-"
+    NOT_JSON = "<not JSON>"
+    MALFORMED_BODY = "{Laura Gómez"
+    JSON_HEADERS = {"Content-Type": "application/json"}
+    # Longer than the 100 characters that an administrator's name accepts.
+    LONG_ADMINISTRATOR_NAME = "Laura" * 21
+    SERVED_APP = "app.asgi:app"
+    SERVE_ONE_REQUEST_MODULE = "tests.serve_one_request"
+    SERVE_TIMEOUT_SECONDS = 30

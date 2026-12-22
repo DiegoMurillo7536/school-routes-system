@@ -201,6 +201,16 @@ class PostgresDatabase(BaseModel):
                 "ALTER DATABASE {} ALLOW_CONNECTIONS true", self.name
             )
 
+    def fail_inserts(self, table: str) -> None:
+        """Make every insert into table fail as if the disk were full."""
+        script = sql.SQL(PostgresConstants.FAIL_INSERTS_SCRIPT).format(
+            code=sql.Literal(PostgresConstants.DISK_FULL_CODE),
+            message=sql.Literal(PostgresConstants.DISK_FULL_MESSAGE),
+            table=sql.Identifier(table),
+        )
+        with self.connect() as connection:
+            connection.execute(script)
+
     def rows(self, table: str) -> list[dict[str, Any]]:
         """Return every row of table, failing the test if the table is missing."""
         with self.connect(row_factory=dict_row) as connection:

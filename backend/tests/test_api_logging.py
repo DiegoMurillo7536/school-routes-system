@@ -15,6 +15,7 @@ from tests.company_support import CompanySupport
 from tests.constants import (
     CompanyConstants,
     MigrationConstants,
+    PostgresConstants,
     RequestLoggingConstants,
 )
 
@@ -193,6 +194,37 @@ class TestApiLogging:
         assert LoggedMessage.from_records(caplog) == LoggedMessage.exchange(
             self.REGISTER, self.without_administrator(company), 503, response.json()
         )
+
+    def test_a_failed_insert_is_logged_without_the_administrator(
+        self, database, caplog
+    ):
+        """A 503 while saving logs its cause, but not the administrator's data."""
+        # Arrange
+        company = CompanySupport.registration()
+        database.fail_inserts(CompanyConstants.ADMINISTRATORS_TABLE)
+
+        # Act
+        response = ApiSupport.register(company, raise_app_exceptions=False)
+
+        # Assert
+        assert response.status_code == 503, response.text
+        assert database.rows(CompanyConstants.COMPANIES_TABLE) == []
+        assert database.rows(CompanyConstants.ADMINISTRATORS_TABLE) == []
+        failures = [
+            record
+            for record in caplog.records
+            if record.getMessage()
+            == RequestLoggingConstants.REGISTRATION_FAILED_MESSAGE
+        ]
+        assert [bool(record.exc_info) for record in failures] == [True]
+        assert PostgresConstants.DISK_FULL_MESSAGE in caplog.text
+        # The captured text includes the tracebacks.
+        leaked = [
+            value
+            for value in company["administrator"].values()
+            if value in caplog.text
+        ]
+        assert leaked == [], "the log contains the administrator's data"
 
     @pytest.mark.parametrize(
         ("reachable", "status", "database_status"),

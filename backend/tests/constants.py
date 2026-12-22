@@ -41,6 +41,19 @@ class PostgresConstants:
     READY_TIMEOUT_SECONDS = 60
     CONNECT_TIMEOUT_SECONDS = 2
     POLL_INTERVAL_SECONDS = 0.1
+    # psycopg raises an OperationalError for this code, disk_full.
+    DISK_FULL_CODE = "53100"
+    DISK_FULL_MESSAGE = "could not extend file: No space left on device"
+    # Runs before each insert, so the statement fails on a working connection.
+    FAIL_INSERTS_SCRIPT = """
+        CREATE FUNCTION fail_insert() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            RAISE EXCEPTION USING ERRCODE = {code}, MESSAGE = {message};
+        END
+        $$;
+        CREATE TRIGGER fail_insert BEFORE INSERT ON {table}
+        FOR EACH ROW EXECUTE FUNCTION fail_insert();
+    """
     DOCKER_REQUIRED_MESSAGE = (
         "Could not start PostgreSQL for the tests. They need Docker: check that it "
         "is installed and running."
@@ -98,6 +111,7 @@ class RequestLoggingConstants:
         r" status=(?P<status>\d+) duration_ms=\d+(?:\.\d+)?)"
         r" body=(?P<body>.*)"
     )
+    REGISTRATION_FAILED_MESSAGE = "Could not register a company"
     HIDDEN = "***"
     NO_BODY = "-"
     NOT_JSON = "<not JSON>"

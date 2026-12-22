@@ -19,6 +19,7 @@ export class ApiPaths {
 /** The HTTP status codes of the server's answers that the site tells apart. */
 export class HttpStatus {
   static readonly CREATED = 201;
+  static readonly CONFLICT = 409;
 }
 
 /** The languages the page is available in, as the codes used in the page's lang attribute. */

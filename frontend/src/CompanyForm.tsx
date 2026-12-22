@@ -1,7 +1,8 @@
-import { type SubmitEvent } from "react";
+import { createRef, type SubmitEvent } from "react";
 import { CompaniesApi, type RegisteredCompany } from "./CompaniesApi";
 import DemoTextField from "./DemoTextField";
 import LocalizedComponent from "./LocalizedComponent";
+import { type PageCopy } from "./translationConstants";
 
 /** What the form needs: whom to tell about the company name on every change, and about the company once the server has created it. */
 interface CompanyFormProps {
@@ -9,12 +10,25 @@ interface CompanyFormProps {
   onRegistered: (company: RegisteredCompany) => void;
 }
 
+/** The state of CompanyForm: why the company name was rejected, or undefined while it is not. It is the reason and not its text, so the error follows the language of the page. */
+interface CompanyFormState {
+  companyNameError?: keyof PageCopy["demoFieldErrors"];
+}
+
 /** Form to register a fake route company with its administrator. */
-export default class CompanyForm extends LocalizedComponent<CompanyFormProps> {
+export default class CompanyForm extends LocalizedComponent<
+  CompanyFormProps,
+  CompanyFormState
+> {
+  state: CompanyFormState = {};
+
+  /** The company name input, to move the focus there when the name is rejected. */
+  private readonly companyNameInput = createRef<HTMLInputElement>();
+
   /** Whether a registration is waiting for the server's answer. It is not state because a second submit must see it at once. */
   private isRegistering = false;
 
-  /** Register the company in the form without reloading the page, unless a registration is already on its way. If it is not created, the form stays as the visitor left it. */
+  /** Register the company in the form without reloading the page, unless a registration is already on its way. If it is not created, the form stays as the visitor left it, with the error on the company name if another company has it. */
   private readonly registerCompany = async (
     event: SubmitEvent<HTMLFormElement>,
   ) => {
@@ -23,8 +37,9 @@ export default class CompanyForm extends LocalizedComponent<CompanyFormProps> {
       return;
     }
     this.isRegistering = true;
+    this.setState({ companyNameError: undefined });
     const form = new FormData(event.currentTarget);
-    const company = await CompaniesApi.register({
+    const result = await CompaniesApi.register({
       name: String(form.get("companyName")),
       address: String(form.get("address")),
       administrator: {
@@ -33,14 +48,28 @@ export default class CompanyForm extends LocalizedComponent<CompanyFormProps> {
       },
     });
     this.isRegistering = false;
-    if (company) {
-      this.props.onRegistered(company);
+    if (result.status === "created") {
+      this.props.onRegistered(result.company);
+    } else if (result.status === "nameTaken") {
+      this.setState({ companyNameError: "nameTaken" }, this.focusCompanyName);
     }
+  };
+
+  /** Move the keyboard focus to the company name. */
+  private readonly focusCompanyName = () => {
+    this.companyNameInput.current?.focus();
+  };
+
+  /** Remove the error of the company name, which was about the previous one, and pass on the new name. */
+  private readonly changeCompanyName = (companyName: string) => {
+    this.setState({ companyNameError: undefined });
+    this.props.onCompanyNameChange(companyName);
   };
 
   /** Render the fields and the submit button. */
   render() {
-    const { demoFields, demoSubmit } = this.copy;
+    const { demoFields, demoFieldErrors, demoSubmit } = this.copy;
+    const { companyNameError } = this.state;
     return (
       <form
         onSubmit={this.registerCompany}
@@ -49,7 +78,9 @@ export default class CompanyForm extends LocalizedComponent<CompanyFormProps> {
         <DemoTextField
           name="companyName"
           copy={demoFields.companyName}
-          onValueChange={this.props.onCompanyNameChange}
+          error={companyNameError && demoFieldErrors[companyNameError]}
+          inputRef={this.companyNameInput}
+          onValueChange={this.changeCompanyName}
         />
         <DemoTextField name="address" copy={demoFields.address} />
         <div className="grid gap-4.5 sm:grid-cols-2 sm:gap-4">

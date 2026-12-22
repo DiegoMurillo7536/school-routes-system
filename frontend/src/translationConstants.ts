@@ -89,6 +89,8 @@ export interface PageCopy {
       DemoFieldCopy
     >
   >;
+  /** What a field of the demo form says when its value is rejected, by reason. */
+  demoFieldErrors: Readonly<Record<"nameTaken", string>>;
   demoSubmit: string;
   /** What the confirmation says after the quoted name of the company. */
   demoCompanyCreated: string;
@@ -233,6 +235,9 @@ export class Translations {
           placeholder: "Ej.: Coordinadora",
         },
       },
+      demoFieldErrors: {
+        nameTaken: "Ya existe una empresa con este nombre",
+      },
       demoSubmit: "Registrar empresa",
       demoCompanyCreated:
         "fue creada y es la empresa seleccionada para la demo.",
@@ -370,6 +375,9 @@ export class Translations {
           label: "Role",
           placeholder: "E.g. Coordinator",
         },
+      },
+      demoFieldErrors: {
+        nameTaken: "A company with this name already exists",
       },
       demoSubmit: "Register company",
       demoCompanyCreated:

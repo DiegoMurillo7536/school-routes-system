@@ -1,7 +1,15 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import App from "./App";
 import { BrowserFake } from "./BrowserFake.testSupport";
+import { ServerFake } from "./ServerFake.testSupport";
 
 /** What the demo page shows in Spanish, written out independently of the production constants. */
 class ExpectedDemoPage {
@@ -17,6 +25,29 @@ class ExpectedDemoPage {
     "Cargo",
   ];
   static readonly SUBMIT = "Registrar empresa";
+  static readonly CONFIRMATION =
+    '"Rutas del Valle" fue creada y es la empresa seleccionada para la demo.';
+}
+
+/** The company the visitor registers: what they type under each label, the request it must become and the server's answer. */
+class RutasDelValle {
+  static readonly TYPED = {
+    "Nombre de la empresa": "Rutas del Valle",
+    Dirección: "Calle 45 # 12-30",
+    "Nombre del administrador": "Laura Gómez",
+    Cargo: "Coordinadora",
+  };
+  static readonly REQUEST = {
+    method: "POST",
+    path: "/api/companies",
+    contentType: expect.stringMatching(/^application\/json\b/),
+    body: {
+      name: "Rutas del Valle",
+      address: "Calle 45 # 12-30",
+      administrator: { name: "Laura Gómez", role: "Coordinadora" },
+    },
+  };
+  static readonly CREATED = { id: 1, name: "Rutas del Valle" };
 }
 
 /** Finds the link to the demo in the site header and follows it. */
@@ -45,9 +76,40 @@ class OpenPage {
       .getAllByRole("heading", { level: 1 })
       .map((heading) => heading.textContent);
   }
+
+  /** Return the whole text announced as a status, or null if the page announces none. */
+  static statusText() {
+    return screen.queryByRole("status")?.textContent ?? null;
+  }
+}
+
+/** Uses the company form as a visitor does. */
+class CompanyForm {
+  /** Type each value in the field with that label. */
+  static fillIn(valuesByLabel: Record<string, string>) {
+    Object.entries(valuesByLabel).forEach(([label, value]) =>
+      fireEvent.change(screen.getByLabelText(label), { target: { value } }),
+    );
+  }
+
+  /** Press the button that registers the company. */
+  static submit() {
+    fireEvent.click(
+      screen.getByRole("button", { name: ExpectedDemoPage.SUBMIT }),
+    );
+  }
+}
+
+/** Waits for what the page does after the server is involved. */
+class Eventually {
+  /** Retry the check until it passes; if it never does, fail with the check's own assertion error instead of a page dump. */
+  static async passes(check: () => void | Promise<void>) {
+    await waitFor(check, { onTimeout: (error) => error });
+  }
 }
 
 afterEach(() => {
+  ServerFake.reset();
   BrowserFake.reset();
 });
 
@@ -70,5 +132,33 @@ describe("#27 S1 Open the demo page from the header", () => {
     expect(
       screen.getByRole("button", { name: ExpectedDemoPage.SUBMIT }),
     ).toBeTruthy();
+  });
+});
+
+describe("#27 S2 Register a company with its administrator", () => {
+  it("#27 S2.2 sends the company to the server and replaces the form with the confirmation that it was created and selected", async () => {
+    // Arrange
+    BrowserFake.prefer("es-CO");
+    BrowserFake.openPath(ExpectedDemoPage.PATH);
+    ServerFake.answer(201, RutasDelValle.CREATED);
+    render(<App />);
+    CompanyForm.fillIn(RutasDelValle.TYPED);
+
+    // Act
+    CompanyForm.submit();
+
+    // Assert
+    await Eventually.passes(async () =>
+      expect(await ServerFake.receivedRequests()).toEqual([
+        RutasDelValle.REQUEST,
+      ]),
+    );
+    await Eventually.passes(() =>
+      expect(OpenPage.statusText()).toBe(ExpectedDemoPage.CONFIRMATION),
+    );
+    expect(screen.queryAllByRole("textbox")).toEqual([]);
+    expect(
+      screen.queryByRole("button", { name: ExpectedDemoPage.SUBMIT }),
+    ).toBeNull();
   });
 });

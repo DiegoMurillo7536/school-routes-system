@@ -31,10 +31,3 @@ def database(
     with postgres_server.new_database(database_template.name) as migrated:
         monkeypatch.setenv("DATABASE_URL", migrated.url)
         yield migrated
-
-
-@pytest.fixture
-def unmigrated_database(postgres_server) -> Iterator[PostgresDatabase]:
-    """Provide a new database without any tables."""
-    with postgres_server.new_database() as empty:
-        yield empty

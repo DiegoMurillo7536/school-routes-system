@@ -169,18 +169,8 @@ class PostgresDatabase(BaseModel):
     @property
     def url(self) -> str:
         """Return the DATABASE_URL that points to this database."""
-        return f"postgresql+psycopg://{self.address}"
-
-    @property
-    def psycopg_url(self) -> str:
-        """Return the URL for connecting with psycopg, without SQLAlchemy."""
-        return f"postgresql://{self.address}"
-
-    @property
-    def address(self) -> str:
-        """Return the credentials, host, port and name shared by both URLs."""
         return (
-            f"{PostgresConstants.USER}:{PostgresConstants.PASSWORD}"
+            f"postgresql+psycopg://{PostgresConstants.USER}:{PostgresConstants.PASSWORD}"
             f"@{PostgresConstants.HOST}:{self.server.port}/{self.name}"
         )
 

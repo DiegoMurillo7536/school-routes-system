@@ -32,6 +32,14 @@ class CompanyConstants:
     # Outside ASCII, ignoring capitals depends on the database.
     ACCENTED_NAME = "Transporte Arcoíris"
     ACCENTED_NAME_IN_CAPITALS = "TRANSPORTE ARCOÍRIS"
+    # The most characters each field accepts, by its path in the request body.
+    FIELD_LIMITS = {
+        "name": 100,
+        "address": 200,
+        "administrator.name": 100,
+        "administrator.role": 100,
+    }
+    OUTER_SPACES = "   "
 
 
 class ComposeDatabaseConstants:

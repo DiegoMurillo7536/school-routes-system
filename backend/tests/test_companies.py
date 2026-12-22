@@ -116,3 +116,48 @@ class TestCompanies:
         assert response.status_code == 409, response.text
         assert database.rows(CompanyConstants.COMPANIES_TABLE) == companies
         assert database.rows(CompanyConstants.ADMINISTRATORS_TABLE) == administrators
+
+    @pytest.mark.parametrize(("field", "value"), CompanySupport.invalid_values())
+    def test_s6_1_a_company_with_an_invalid_field_is_not_saved(
+        self, database, field, value
+    ):
+        """Sending one invalid field answers 422 and saves nothing."""
+        # Act
+        response = self.register(CompanySupport.registration_with({field: value}))
+
+        # Assert
+        assert response.status_code == 422, response.text
+        assert database.rows(CompanyConstants.COMPANIES_TABLE) == []
+        assert database.rows(CompanyConstants.ADMINISTRATORS_TABLE) == []
+
+    def test_s6_1_values_at_their_limit_are_saved_without_outer_spaces(self, database):
+        """Outer spaces do not count towards the limits and are not saved."""
+        # Arrange
+        longest = {
+            field: "x" * limit for field, limit in CompanyConstants.FIELD_LIMITS.items()
+        }
+        spaces = CompanyConstants.OUTER_SPACES
+        padded = {
+            field: f"{spaces}{value}{spaces}" for field, value in longest.items()
+        }
+
+        # Act
+        response = self.register(CompanySupport.registration_with(padded))
+
+        # Assert
+        assert response.status_code == 201, response.text
+        companies = database.rows(CompanyConstants.COMPANIES_TABLE)
+        assert len(companies) == 1, companies
+        CompanySupport.assert_saved(
+            companies[0], {"name": longest["name"], "address": longest["address"]}
+        )
+        administrators = database.rows(CompanyConstants.ADMINISTRATORS_TABLE)
+        assert len(administrators) == 1, administrators
+        CompanySupport.assert_saved(
+            administrators[0],
+            {
+                "company_id": companies[0]["id"],
+                "name": longest["administrator.name"],
+                "role": longest["administrator.role"],
+            },
+        )

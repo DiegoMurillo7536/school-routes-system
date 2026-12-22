@@ -1,10 +1,13 @@
+import logging
 from collections.abc import Callable
 
 from fastapi import FastAPI, HTTPException, Response, status
 
 from app.constants import CompanyConstants
-from app.exceptions import CompanyNameTakenError
+from app.exceptions import CompanyNameTakenError, DatabaseUnavailableError
 from app.schemas import CompanyRequest, CompanyResponse
+
+logger = logging.getLogger(__name__)
 
 
 class SchoolRouteApi:
@@ -37,10 +40,20 @@ class SchoolRouteApi:
         return {"api": "ok", "database": "unavailable"}
 
     def register_company(self, company: CompanyRequest) -> CompanyResponse:
-        """Return the saved company, answering 409 when its name is taken."""
+        """Return the saved company.
+
+        Answers 409 when its name is taken and 503 when the database is unavailable.
+        """
         try:
             return self.company_registration(company)
         except CompanyNameTakenError as error:
             raise HTTPException(
                 status.HTTP_409_CONFLICT, CompanyConstants.NAME_TAKEN_MESSAGE
+            ) from error
+        except DatabaseUnavailableError as error:
+            # The cause can contain connection details, so it is only logged.
+            logger.exception("Could not register a company")
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE,
+                CompanyConstants.DATABASE_UNAVAILABLE_MESSAGE,
             ) from error

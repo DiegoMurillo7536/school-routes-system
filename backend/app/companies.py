@@ -1,9 +1,9 @@
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 
 from app.constants import CompanyConstants
 from app.database import Database
-from app.exceptions import CompanyNameTakenError
+from app.exceptions import CompanyNameTakenError, DatabaseUnavailableError
 from app.models import Administrator, Company
 from app.schemas import CompanyRequest, CompanyResponse
 
@@ -18,7 +18,8 @@ class CompanyRepository:
     def register(self, request: CompanyRequest) -> CompanyResponse:
         """Save the company and its administrator in one transaction.
 
-        Raises CompanyNameTakenError if another company has the same name.
+        Raises CompanyNameTakenError if another company has the same name, and
+        DatabaseUnavailableError if the database cannot be used.
         """
         company = Company(name=request.name, address=request.address)
         administrator = Administrator(
@@ -36,6 +37,8 @@ class CompanyRepository:
             if self.is_name_taken(error):
                 raise CompanyNameTakenError from error
             raise
+        except OperationalError as error:
+            raise DatabaseUnavailableError from error
 
     @staticmethod
     def is_name_taken(error: IntegrityError) -> bool:

@@ -1,4 +1,9 @@
+from app.companies import CompanyRepository
 from app.database import Database
 from app.main import SchoolRouteApi
 
-app = SchoolRouteApi(Database().is_reachable).build()
+database = Database()
+app = SchoolRouteApi(
+    database_check=database.is_reachable,
+    company_registration=CompanyRepository(database).register,
+).build()

@@ -1,19 +1,31 @@
 from collections.abc import Callable
 
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, Response, status
+
+from app.constants import CompanyConstants
+from app.schemas import CompanyRequest, CompanyResponse
 
 
 class SchoolRouteApi:
-    """The HTTP API, which probes the database through an injected check."""
+    """The HTTP API, which reaches the database through injected collaborators."""
 
-    def __init__(self, database_check: Callable[[], bool]) -> None:
-        """Keep database_check to probe the database for /health."""
+    def __init__(
+        self,
+        database_check: Callable[[], bool],
+        company_registration: Callable[[CompanyRequest], CompanyResponse] | None = None,
+    ) -> None:
+        """Keep the health probe and, if given, the company registration."""
         self.database_check = database_check
+        self.company_registration = company_registration
 
     def build(self) -> FastAPI:
-        """Build the FastAPI app, with health as the /health route handler."""
+        """Build the FastAPI app with a route for each collaborator it was given."""
         app = FastAPI()
         app.get("/health")(self.health)
+        if self.company_registration is not None:
+            app.post(
+                CompanyConstants.COMPANIES_PATH, status_code=status.HTTP_201_CREATED
+            )(self.register_company)
         return app
 
     def health(self, response: Response) -> dict[str, str]:
@@ -22,3 +34,7 @@ class SchoolRouteApi:
             return {"api": "ok", "database": "ok"}
         response.status_code = 503
         return {"api": "ok", "database": "unavailable"}
+
+    def register_company(self, company: CompanyRequest) -> CompanyResponse:
+        """Register company with its administrator and return the saved company."""
+        return self.company_registration(company)

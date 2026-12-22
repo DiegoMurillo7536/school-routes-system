@@ -1,8 +1,10 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class AdministratorRequest(BaseModel):
     """The administrator sent when registering a company."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
 
     name: str
     role: str
@@ -10,6 +12,8 @@ class AdministratorRequest(BaseModel):
 
 class CompanyRequest(BaseModel):
     """The company to register, with its administrator."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
 
     name: str
     address: str

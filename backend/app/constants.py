@@ -18,3 +18,5 @@ class CompanyConstants:
     NAME_MAX_LENGTH = 100
     ADDRESS_MAX_LENGTH = 200
     ROLE_MAX_LENGTH = 100
+    UNIQUE_NAME_INDEX = "uq_companies_lower_name"
+    NAME_TAKEN_MESSAGE = "A company with this name is already registered."

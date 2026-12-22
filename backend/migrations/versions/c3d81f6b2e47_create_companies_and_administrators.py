@@ -40,6 +40,10 @@ def upgrade() -> None:
         sa.Column("address", sa.String(200), nullable=False),
         *date_columns(),
     )
+    # Two companies cannot have the same name, ignoring capital letters.
+    op.create_index(
+        "uq_companies_lower_name", "companies", [sa.text("lower(name)")], unique=True
+    )
     op.create_table(
         "administrators",
         sa.Column("id", ID_TYPE, primary_key=True),
@@ -55,4 +59,5 @@ def upgrade() -> None:
 def downgrade() -> None:
     """Drop the administrators and companies tables."""
     op.drop_table("administrators")
+    op.drop_index("uq_companies_lower_name", table_name="companies")
     op.drop_table("companies")

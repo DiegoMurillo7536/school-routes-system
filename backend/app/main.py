@@ -1,8 +1,9 @@
 from collections.abc import Callable
 
-from fastapi import FastAPI, Response, status
+from fastapi import FastAPI, HTTPException, Response, status
 
 from app.constants import CompanyConstants
+from app.exceptions import CompanyNameTakenError
 from app.schemas import CompanyRequest, CompanyResponse
 
 
@@ -36,5 +37,10 @@ class SchoolRouteApi:
         return {"api": "ok", "database": "unavailable"}
 
     def register_company(self, company: CompanyRequest) -> CompanyResponse:
-        """Register company with its administrator and return the saved company."""
-        return self.company_registration(company)
+        """Return the saved company, answering 409 when its name is taken."""
+        try:
+            return self.company_registration(company)
+        except CompanyNameTakenError as error:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT, CompanyConstants.NAME_TAKEN_MESSAGE
+            ) from error

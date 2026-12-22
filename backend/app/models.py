@@ -1,6 +1,14 @@
 from datetime import UTC, datetime
 
-from sqlalchemy import BigInteger, DateTime, ForeignKey, Integer, String, func
+from sqlalchemy import (
+    BigInteger,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    func,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 from app.constants import CompanyConstants
@@ -30,6 +38,11 @@ class Company(Base):
 
     name: Mapped[str] = mapped_column(String(CompanyConstants.NAME_MAX_LENGTH))
     address: Mapped[str] = mapped_column(String(CompanyConstants.ADDRESS_MAX_LENGTH))
+
+    # Two companies cannot have the same name, ignoring capital letters.
+    __table_args__ = (
+        Index(CompanyConstants.UNIQUE_NAME_INDEX, func.lower(name), unique=True),
+    )
 
 
 class Administrator(Base):

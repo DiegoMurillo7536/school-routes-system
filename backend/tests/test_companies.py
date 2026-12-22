@@ -4,7 +4,8 @@ import shutil
 import sqlite3
 import subprocess
 import sys
-from contextlib import closing
+from collections.abc import Iterator
+from contextlib import closing, contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -44,6 +45,17 @@ class MigratedDatabase(BaseModel):
         shutil.copyfile(self.path, path)
         return MigratedDatabase(path=path)
 
+    @contextmanager
+    def unavailable(self) -> Iterator[None]:
+        """Move this database's folder away for a while, so it cannot be opened."""
+        folder = self.path.parent
+        # Moving only the file would let SQLite create a new, empty database.
+        moved = folder.rename(folder.with_name(f"{folder.name}-unavailable"))
+        try:
+            yield
+        finally:
+            moved.rename(folder)
+
     def rows(self, table: str) -> list[dict[str, Any]]:
         """Return every row of table, failing the test if the table is missing."""
         with closing(sqlite3.connect(self.path)) as connection:
@@ -78,13 +90,21 @@ class TestCompanies:
     """Scenarios for registering companies through the real API and database."""
 
     @staticmethod
-    def register(company: dict[str, Any]) -> httpx.Response:
-        """Send company to the registration endpoint in process."""
+    def register(
+        company: dict[str, Any], *, raise_app_exceptions: bool = True
+    ) -> httpx.Response:
+        """Send company to the registration endpoint in process.
+
+        Without raise_app_exceptions, an unhandled error is answered with a 500,
+        as a real server does.
+        """
 
         async def send_request() -> httpx.Response:
             """Post the company to the app through an ASGI transport."""
             async with httpx.AsyncClient(
-                transport=httpx.ASGITransport(app=app),
+                transport=httpx.ASGITransport(
+                    app=app, raise_app_exceptions=raise_app_exceptions
+                ),
                 base_url=CompanyConstants.BASE_URL,
             ) as client:
                 return await client.post(CompanyConstants.COMPANIES_PATH, json=company)
@@ -178,3 +198,16 @@ class TestCompanies:
                 "role": longest["administrator.role"],
             },
         )
+
+    def test_s7_1_nothing_is_saved_when_the_database_is_unavailable(self, database):
+        """Registering without a database answers 503 and saves nothing."""
+        # Act
+        with database.unavailable():
+            response = self.register(
+                CompanySupport.registration(), raise_app_exceptions=False
+            )
+
+        # Assert
+        assert response.status_code == 503, response.text
+        assert database.rows(CompanyConstants.COMPANIES_TABLE) == []
+        assert database.rows(CompanyConstants.ADMINISTRATORS_TABLE) == []

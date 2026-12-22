@@ -1,89 +1,12 @@
 import asyncio
-import os
-import shutil
-import sqlite3
-import subprocess
-import sys
-from collections.abc import Iterator
-from contextlib import closing, contextmanager
-from pathlib import Path
 from typing import Any
 
 import httpx
 import pytest
-from pydantic import BaseModel
 
 from app.asgi import app
 from tests.company_support import CompanySupport
-from tests.constants import CompanyConstants, MigrationConstants
-
-
-class MigratedDatabase(BaseModel):
-    """A temporary SQLite database with the project's real migrations."""
-
-    path: Path
-
-    @property
-    def url(self) -> str:
-        """Return the DATABASE_URL that points to this database."""
-        return f"sqlite:///{self.path}"
-
-    def migrate(self) -> None:
-        """Run the real alembic upgrade head on this database."""
-        result = subprocess.run(
-            [sys.executable, "-m", "alembic", "upgrade", "head"],
-            cwd=MigrationConstants.BACKEND_DIR,
-            env={**os.environ, "DATABASE_URL": self.url},
-            capture_output=True,
-            text=True,
-            timeout=MigrationConstants.MIGRATION_TIMEOUT_SECONDS,
-        )
-        assert result.returncode == 0, result.stdout + result.stderr
-
-    def copy_to(self, path: Path) -> MigratedDatabase:
-        """Copy this database to path and return the copy."""
-        shutil.copyfile(self.path, path)
-        return MigratedDatabase(path=path)
-
-    @contextmanager
-    def unavailable(self) -> Iterator[None]:
-        """Move this database's folder away for a while, so it cannot be opened."""
-        folder = self.path.parent
-        # Moving only the file would let SQLite create a new, empty database.
-        moved = folder.rename(folder.with_name(f"{folder.name}-unavailable"))
-        try:
-            yield
-        finally:
-            moved.rename(folder)
-
-    def rows(self, table: str) -> list[dict[str, Any]]:
-        """Return every row of table, failing the test if the table is missing."""
-        with closing(sqlite3.connect(self.path)) as connection:
-            connection.row_factory = sqlite3.Row
-            found = connection.execute(
-                "SELECT name FROM sqlite_master WHERE type = 'table'"
-            ).fetchall()
-            tables = [row["name"] for row in found]
-            assert table in tables, f"no {table} table after migrating, only {tables}"
-            return [dict(row) for row in connection.execute(f"SELECT * FROM {table}")]
-
-
-@pytest.fixture(scope="session")
-def database_template(tmp_path_factory) -> MigratedDatabase:
-    """Migrate one empty database per session, for each test to copy."""
-    template = MigratedDatabase(
-        path=tmp_path_factory.mktemp("template") / "template.db"
-    )
-    template.migrate()
-    return template
-
-
-@pytest.fixture
-def database(database_template, tmp_path, monkeypatch) -> MigratedDatabase:
-    """Provide a migrated, empty database that DATABASE_URL points to."""
-    migrated = database_template.copy_to(tmp_path / "companies.db")
-    monkeypatch.setenv("DATABASE_URL", migrated.url)
-    return migrated
+from tests.constants import CompanyConstants
 
 
 class TestCompanies:

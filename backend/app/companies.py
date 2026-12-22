@@ -43,6 +43,6 @@ class CompanyRepository:
     @staticmethod
     def is_name_taken(error: IntegrityError) -> bool:
         """Tell whether error comes from the rule that keeps names unique."""
-        # Both drivers name the broken index in the first line of the message.
-        # PostgreSQL adds the rejected values, sent by the user, in later lines.
+        # PostgreSQL names the broken index in the first line of the message. The
+        # later lines are skipped because they repeat values sent by the user.
         return CompanyConstants.UNIQUE_NAME_INDEX in str(error.orig).split("\n")[0]

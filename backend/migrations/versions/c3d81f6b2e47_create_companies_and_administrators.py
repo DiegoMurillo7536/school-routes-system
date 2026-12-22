@@ -14,8 +14,7 @@ down_revision = 'aa5206a3a4fc'
 branch_labels = None
 depends_on = None
 
-# SQLite only autoincrements a primary key declared as INTEGER.
-ID_TYPE = sa.BigInteger().with_variant(sa.Integer(), "sqlite")
+ID_TYPE = sa.BigInteger()
 
 
 def date_columns() -> list[sa.Column]:

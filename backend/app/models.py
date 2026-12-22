@@ -5,7 +5,6 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
-    Integer,
     String,
     func,
 )
@@ -17,8 +16,7 @@ from app.constants import CompanyConstants
 class Base(DeclarativeBase):
     """The base of every table, with its id and its dates."""
 
-    # SQLite only autoincrements a primary key declared as INTEGER.
-    type_annotation_map = {int: BigInteger().with_variant(Integer, "sqlite")}
+    type_annotation_map = {int: BigInteger}
 
     id: Mapped[int] = mapped_column(primary_key=True)
     created_at: Mapped[datetime] = mapped_column(

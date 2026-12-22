@@ -16,6 +16,37 @@ class MigrationConstants:
     MIGRATION_TIMEOUT_SECONDS = 30
 
 
+class PostgresConstants:
+    """Fixed settings for the throwaway PostgreSQL that the tests start."""
+
+    REPO_ROOT = Path(__file__).resolve().parents[2]
+    COMPOSE_FILE = REPO_ROOT / "compose.yaml"
+    ENV_EXAMPLE_FILE = REPO_ROOT / ".env.example"
+    COMPOSE_SERVICE = "db"
+    NAME_PREFIX = "school-route-tests-"
+    HOST = "127.0.0.1"
+    CONTAINER_PORT = 5432
+    USER = "tests"
+    PASSWORD = "throwaway"
+    ADMIN_DATABASE = "postgres"
+    # The database that PostgreSQL copies when no other template is given.
+    EMPTY_TEMPLATE = "template1"
+    # The postgres:18 image keeps its data in a folder below this one.
+    DATA_FOLDER = "/var/lib/postgresql"
+    # Unsafe for real data, but nothing here has to survive a crash.
+    FAST_SETTINGS = ("fsync=off", "synchronous_commit=off", "full_page_writes=off")
+    # The first run may have to download the image.
+    RUN_TIMEOUT_SECONDS = 300
+    COMMAND_TIMEOUT_SECONDS = 30
+    READY_TIMEOUT_SECONDS = 60
+    CONNECT_TIMEOUT_SECONDS = 2
+    POLL_INTERVAL_SECONDS = 0.1
+    DOCKER_REQUIRED_MESSAGE = (
+        "Could not start PostgreSQL for the tests. They need Docker: check that it "
+        "is installed and running."
+    )
+
+
 class CompanyConstants:
     """Fixed settings for testing the companies API."""
 

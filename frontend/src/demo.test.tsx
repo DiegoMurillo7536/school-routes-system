@@ -29,6 +29,8 @@ class ExpectedDemoPage {
     '"Rutas del Valle" fue creada y es la empresa seleccionada para la demo.';
   static readonly REPEATED_NAME_ERROR = "Ya existe una empresa con este nombre";
   static readonly REQUIRED_ERROR = "Este campo es obligatorio";
+  static readonly SAVING_ERROR =
+    "No pudimos guardar la empresa. Inténtalo de nuevo.";
 
   /** Return the errors expected when every field has the same one, or none if it is null, by label. */
   static sameErrorOnEveryField(
@@ -201,6 +203,28 @@ class InvalidValueExample {
   ];
 }
 
+/** One case of a company that cannot be saved: what goes wrong and how to make the server fake do it. */
+interface SavingFailureRow {
+  situation: string;
+  arrangeFailure: () => void;
+}
+
+/** The ways in which saving the company fails without any field being wrong. */
+class SavingFailureExample {
+  static readonly ROWS: SavingFailureRow[] = [
+    {
+      situation: "the server answers 503",
+      /** Make the server answer that it is unavailable. */
+      arrangeFailure: () => ServerFake.answer(503, {}),
+    },
+    {
+      situation: "the connection is lost",
+      /** Make every request fail before it reaches the server. */
+      arrangeFailure: () => ServerFake.loseConnection(),
+    },
+  ];
+}
+
 /** Finds the link to the demo in the site header and follows it. */
 class HeaderDemoLink {
   /** Return where the header's demo link leads, or null if the header has no such link. */
@@ -272,6 +296,14 @@ class OpenPage {
   /** Return the whole text announced as a status, or null if the page announces none. */
   static statusText() {
     return screen.queryByRole("status")?.textContent ?? null;
+  }
+
+  /** Return the whole text of every alert that says something, in page order. */
+  static alertTexts() {
+    return screen
+      .queryAllByRole("alert")
+      .map((alert) => alert.textContent)
+      .filter((text) => text !== "");
   }
 }
 
@@ -553,5 +585,57 @@ describe("#27 S6 Reject invalid company data", () => {
         Dirección: null,
       }),
     );
+  });
+});
+
+describe("#27 S7 Keep the visitor's data when saving fails", () => {
+  it.each(SavingFailureExample.ROWS)(
+    "#27 S7.2 tells the visitor to try again when $situation, blames no field and keeps everything the visitor typed",
+    async ({ arrangeFailure }) => {
+      // Arrange
+      arrangeFailure();
+      OpenPage.openDemoInSpanish();
+      CompanyForm.fillIn(RutasDelValle.TYPED);
+
+      // Act
+      CompanyForm.submit();
+
+      // Assert
+      await Eventually.passes(() =>
+        expect(OpenPage.alertTexts()).toEqual([ExpectedDemoPage.SAVING_ERROR]),
+      );
+      expect(OpenPage.statusText() ?? "").toBe("");
+      expect(CompanyForm.errorsOf(ExpectedDemoPage.FIELDS)).toEqual(
+        ExpectedDemoPage.sameErrorOnEveryField(null),
+      );
+      expect(CompanyForm.valuesOf(ExpectedDemoPage.FIELDS)).toEqual(
+        RutasDelValle.TYPED,
+      );
+    },
+  );
+
+  it("#27 S7.2 sends the same data when the visitor tries again without retyping, and replaces the alert with the confirmation", async () => {
+    // Arrange
+    ServerFake.answer(503, {});
+    OpenPage.openDemoInSpanish();
+    CompanyForm.fillIn(RutasDelValle.TYPED);
+    CompanyForm.submit();
+    await Eventually.passes(() =>
+      expect(OpenPage.alertTexts()).toEqual([ExpectedDemoPage.SAVING_ERROR]),
+    );
+    ServerFake.answer(201, RutasDelValle.CREATED);
+
+    // Act
+    CompanyForm.submit();
+
+    // Assert
+    await Eventually.passes(() =>
+      expect(OpenPage.statusText()).toBe(ExpectedDemoPage.CONFIRMATION),
+    );
+    expect(OpenPage.alertTexts()).toEqual([]);
+    expect(await ServerFake.receivedRequests()).toEqual([
+      RutasDelValle.REQUEST,
+      RutasDelValle.REQUEST,
+    ]);
   });
 });

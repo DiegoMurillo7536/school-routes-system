@@ -1,4 +1,6 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.constants import CompanyConstants
 
 
 class AdministratorRequest(BaseModel):
@@ -6,8 +8,8 @@ class AdministratorRequest(BaseModel):
 
     model_config = ConfigDict(str_strip_whitespace=True)
 
-    name: str
-    role: str
+    name: str = Field(min_length=1, max_length=CompanyConstants.NAME_MAX_LENGTH)
+    role: str = Field(min_length=1, max_length=CompanyConstants.ROLE_MAX_LENGTH)
 
 
 class CompanyRequest(BaseModel):
@@ -15,8 +17,8 @@ class CompanyRequest(BaseModel):
 
     model_config = ConfigDict(str_strip_whitespace=True)
 
-    name: str
-    address: str
+    name: str = Field(min_length=1, max_length=CompanyConstants.NAME_MAX_LENGTH)
+    address: str = Field(min_length=1, max_length=CompanyConstants.ADDRESS_MAX_LENGTH)
     administrator: AdministratorRequest
 
 

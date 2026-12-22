@@ -1,0 +1,110 @@
+import pytest
+
+from tests.api_support import ApiSupport
+from tests.company_support import CompanySupport
+from tests.constants import CompanyConstants
+
+
+class TestCompanies:
+    """Scenarios for registering companies through the real API and database."""
+
+    def test_s2_1_registering_saves_the_company_and_its_admin_with_their_dates(
+        self, database
+    ):
+        """Registering a company saves it and its administrator with their dates."""
+        # Act
+        response = ApiSupport.register(CompanySupport.registration())
+
+        # Assert
+        assert response.status_code == 201, response.text
+        companies = database.rows(CompanyConstants.COMPANIES_TABLE)
+        assert len(companies) == 1, companies
+        CompanySupport.assert_saved(companies[0], CompanyConstants.COMPANY)
+        company_id = companies[0]["id"]
+        assert response.json() == {
+            "id": company_id,
+            "name": CompanyConstants.COMPANY["name"],
+        }
+
+        administrators = database.rows(CompanyConstants.ADMINISTRATORS_TABLE)
+        assert len(administrators) == 1, administrators
+        CompanySupport.assert_saved(
+            administrators[0],
+            {**CompanyConstants.ADMINISTRATOR, "company_id": company_id},
+        )
+
+    @pytest.mark.parametrize("name", CompanyConstants.REPEATED_NAMES)
+    def test_s5_1_a_company_with_a_registered_name_is_not_saved(self, database, name):
+        """Repeating a registered name answers 409 and saves nothing new."""
+        # Arrange
+        first = ApiSupport.register(CompanySupport.registration())
+        assert first.status_code == 201, first.text
+        companies = database.rows(CompanyConstants.COMPANIES_TABLE)
+        administrators = database.rows(CompanyConstants.ADMINISTRATORS_TABLE)
+        assert (len(companies), len(administrators)) == (1, 1)
+
+        # Act
+        response = ApiSupport.register(CompanySupport.other_registration(name))
+
+        # Assert
+        assert response.status_code == 409, response.text
+        assert database.rows(CompanyConstants.COMPANIES_TABLE) == companies
+        assert database.rows(CompanyConstants.ADMINISTRATORS_TABLE) == administrators
+
+    @pytest.mark.parametrize(("field", "value"), CompanySupport.invalid_values())
+    def test_s6_1_a_company_with_an_invalid_field_is_not_saved(
+        self, database, field, value
+    ):
+        """Sending one invalid field answers 422 and saves nothing."""
+        # Act
+        response = ApiSupport.register(CompanySupport.registration_with({field: value}))
+
+        # Assert
+        assert response.status_code == 422, response.text
+        assert database.rows(CompanyConstants.COMPANIES_TABLE) == []
+        assert database.rows(CompanyConstants.ADMINISTRATORS_TABLE) == []
+
+    def test_s6_1_values_at_their_limit_are_saved_without_outer_spaces(self, database):
+        """Outer spaces do not count towards the limits and are not saved."""
+        # Arrange
+        longest = {
+            field: "x" * limit for field, limit in CompanyConstants.FIELD_LIMITS.items()
+        }
+        spaces = CompanyConstants.OUTER_SPACES
+        padded = {
+            field: f"{spaces}{value}{spaces}" for field, value in longest.items()
+        }
+
+        # Act
+        response = ApiSupport.register(CompanySupport.registration_with(padded))
+
+        # Assert
+        assert response.status_code == 201, response.text
+        companies = database.rows(CompanyConstants.COMPANIES_TABLE)
+        assert len(companies) == 1, companies
+        CompanySupport.assert_saved(
+            companies[0], {"name": longest["name"], "address": longest["address"]}
+        )
+        administrators = database.rows(CompanyConstants.ADMINISTRATORS_TABLE)
+        assert len(administrators) == 1, administrators
+        CompanySupport.assert_saved(
+            administrators[0],
+            {
+                "company_id": companies[0]["id"],
+                "name": longest["administrator.name"],
+                "role": longest["administrator.role"],
+            },
+        )
+
+    def test_s7_1_nothing_is_saved_when_the_database_is_unavailable(self, database):
+        """Registering without a database answers 503 and saves nothing."""
+        # Act
+        with database.unavailable():
+            response = ApiSupport.register(
+                CompanySupport.registration(), raise_app_exceptions=False
+            )
+
+        # Assert
+        assert response.status_code == 503, response.text
+        assert database.rows(CompanyConstants.COMPANIES_TABLE) == []
+        assert database.rows(CompanyConstants.ADMINISTRATORS_TABLE) == []

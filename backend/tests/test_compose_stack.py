@@ -5,10 +5,14 @@ import subprocess
 import time
 import uuid
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
 from pydantic import BaseModel
+
+from tests.company_support import CompanySupport
+from tests.constants import CompanyConstants, ComposeDatabaseConstants
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 FRONTEND_URL = "http://localhost:8080"
@@ -85,6 +89,40 @@ class ComposeStack(BaseModel):
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, target, follow_symlinks=False)
 
+    def start_fresh_checkout(self) -> None:
+        """Start the stack from a fresh checkout with .env copied from .env.example."""
+        self.copy_fresh_checkout()
+        env_example = self.folder / ".env.example"
+        assert env_example.is_file(), (
+            ".env.example is missing from the repository, so a fresh checkout "
+            "has nothing to copy to .env"
+        )
+        shutil.copy(env_example, self.folder / ".env")
+        started = self.up()
+        assert started.returncode == 0, (
+            f"docker compose up failed\n"
+            f"{(started.stdout + started.stderr)[-DIAGNOSTIC_CHARACTERS:]}\n"
+            f"{self.logs()}"
+        )
+
+    def rows(self, table: str) -> list[dict[str, Any]]:
+        """Return every row of table, read from PostgreSQL in the db container."""
+        query = ComposeDatabaseConstants.ROWS_AS_JSON_QUERY.format(table=table)
+        result = self.compose(
+            "exec",
+            "-T",
+            "db",
+            "sh",
+            "-c",
+            ComposeDatabaseConstants.PSQL_SCRIPT,
+            "sh",
+            query,
+        )
+        assert result.returncode == 0, (
+            f"could not read {table}\n{result.stderr}\n{self.logs()}"
+        )
+        return json.loads(result.stdout)
+
     @staticmethod
     def image_id(container_id: str) -> str:
         """Return the ID of the image a container runs from."""
@@ -98,6 +136,15 @@ class ComposeStack(BaseModel):
         )
         assert result.returncode == 0, result.stderr
         return result.stdout.strip()
+
+    @staticmethod
+    def post(path: str, body: dict[str, Any]) -> httpx.Response:
+        """Post body as JSON to a path through the frontend."""
+        # trust_env=False keeps a developer's proxy settings away from localhost.
+        with httpx.Client(
+            trust_env=False, timeout=HTTP_REQUEST_TIMEOUT_SECONDS
+        ) as client:
+            return client.post(f"{FRONTEND_URL}{path}", json=body)
 
     def wait_for_status(self, path: str, status: int) -> httpx.Response:
         """Poll a path through the frontend until it answers status, or fail the test."""
@@ -159,24 +206,10 @@ class TestComposeStack:
     @pytest.mark.e2e
     def test_s1_one_command_starts_the_connected_system_from_three_images(self, stack):
         """A fresh checkout starts three connected services, each from its own image."""
-        # Arrange: a fresh checkout with .env copied from .env.example.
-        stack.copy_fresh_checkout()
-        env_example = stack.folder / ".env.example"
-        assert env_example.is_file(), (
-            ".env.example is missing from the repository, so a fresh checkout "
-            "has nothing to copy to .env"
-        )
-        shutil.copy(env_example, stack.folder / ".env")
-
-        # Act
-        started = stack.up()
+        # Arrange and act: a fresh checkout started with one command.
+        stack.start_fresh_checkout()
 
         # Assert: the three services are running.
-        assert started.returncode == 0, (
-            f"docker compose up failed\n"
-            f"{(started.stdout + started.stderr)[-DIAGNOSTIC_CHARACTERS:]}\n"
-            f"{stack.logs()}"
-        )
         containers = stack.containers()
         assert sorted(c["Service"] for c in containers) == EXPECTED_SERVICES
         assert {c["Service"]: c["State"] for c in containers} == dict.fromkeys(
@@ -210,3 +243,68 @@ class TestComposeStack:
         assert stopped.returncode == 0, stopped.stderr
         unavailable = stack.wait_for_status("/health", 503)
         self.assert_health_body(unavailable, {"api": "ok", "database": "unavailable"})
+
+    @pytest.mark.e2e
+    def test_s2_3_s5_1_registering_through_the_site_saves_each_name_once_in_postgresql(
+        self, stack
+    ):
+        """Registering through the site saves a company and rejects a repeated name."""
+        # Arrange
+        stack.start_fresh_checkout()
+        stack.wait_for_status("/health", 200)
+
+        # Act
+        response = stack.post(
+            CompanyConstants.COMPANIES_PATH, CompanySupport.registration()
+        )
+
+        # Assert: the API confirms the company.
+        diagnostics = (
+            f"POST {CompanyConstants.COMPANIES_PATH} answered "
+            f"{response.status_code}: {response.text[:500]}\n{stack.logs()}"
+        )
+        assert response.status_code == 201, diagnostics
+        content_type = response.headers.get("content-type", "")
+        assert "application/json" in content_type, diagnostics
+
+        # Assert: PostgreSQL has the company and its administrator.
+        companies = stack.rows(CompanyConstants.COMPANIES_TABLE)
+        assert len(companies) == 1, f"{companies}\n{diagnostics}"
+        CompanySupport.assert_saved(companies[0], CompanyConstants.COMPANY)
+        company_id = companies[0]["id"]
+        assert response.json() == {
+            "id": company_id,
+            "name": CompanyConstants.COMPANY["name"],
+        }, diagnostics
+
+        administrators = stack.rows(CompanyConstants.ADMINISTRATORS_TABLE)
+        assert len(administrators) == 1, f"{administrators}\n{diagnostics}"
+        CompanySupport.assert_saved(
+            administrators[0],
+            {**CompanyConstants.ADMINISTRATOR, "company_id": company_id},
+        )
+
+        # Act: register an accented name, then repeat it in capitals.
+        accented = stack.post(
+            CompanyConstants.COMPANIES_PATH,
+            CompanySupport.other_registration(CompanyConstants.ACCENTED_NAME),
+        )
+        repeated = stack.post(
+            CompanyConstants.COMPANIES_PATH,
+            CompanySupport.other_registration(
+                CompanyConstants.ACCENTED_NAME_IN_CAPITALS
+            ),
+        )
+
+        # Assert: only the first of the two is saved, with its administrator.
+        assert accented.status_code == 201, f"{accented.text[:500]}\n{stack.logs()}"
+        assert repeated.status_code == 409, f"{repeated.text[:500]}\n{stack.logs()}"
+        companies = stack.rows(CompanyConstants.COMPANIES_TABLE)
+        assert sorted(company["name"] for company in companies) == [
+            CompanyConstants.COMPANY["name"],
+            CompanyConstants.ACCENTED_NAME,
+        ]
+        administrators = stack.rows(CompanyConstants.ADMINISTRATORS_TABLE)
+        assert sorted(admin["company_id"] for admin in administrators) == sorted(
+            company["id"] for company in companies
+        )

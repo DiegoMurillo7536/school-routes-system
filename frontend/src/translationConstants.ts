@@ -33,6 +33,12 @@ interface ContactWayCopy {
   line: string;
 }
 
+/** User-visible copy of one field of the demo form: its label and the example shown while it is empty. */
+export interface DemoFieldCopy {
+  label: string;
+  placeholder: string;
+}
+
 /** All the user-visible copy of the page in one language. Every language must provide every text, or the type check fails. */
 export interface PageCopy {
   logoName: string;
@@ -74,6 +80,28 @@ export interface PageCopy {
   contactIntro: string;
   contactIllustrationName: string;
   contactWays: readonly [ContactWayCopy, ContactWayCopy, ContactWayCopy];
+  demoLink: string;
+  demoHeading: string;
+  demoNotice: string;
+  demoFields: Readonly<
+    Record<
+      "companyName" | "address" | "administratorName" | "role",
+      DemoFieldCopy
+    >
+  >;
+  /** What a field of the demo form says when its value is rejected, by reason. */
+  demoFieldErrors: Readonly<Record<"required" | "nameTaken", string>>;
+  /** What a field of the demo form says when its value has more characters than it accepts. */
+  demoFieldTooLong: (maxCharacters: number) => string;
+  demoSubmit: string;
+  /** What the demo form says when the company could not be saved and no field is to blame. */
+  demoSavingFailed: string;
+  /** What the confirmation says after the quoted name of the company. */
+  demoCompanyCreated: string;
+  /** What the bus shows while the company has no name. */
+  defaultCompanyName: string;
+  /** Return the accessible name of the bus that has that company name painted on it. */
+  companyBusName: (companyName: string) => string;
   footerNote: string;
 }
 
@@ -189,6 +217,42 @@ export class Translations {
         { name: "LinkedIn", line: "Mi experiencia profesional" },
         { name: "Portafolio", line: "Otros proyectos que he hecho" },
       ],
+      demoLink: "Probar demo",
+      demoHeading: "Registra tu empresa de rutas ficticia",
+      demoNotice:
+        "Es una prueba: usa datos inventados, porque otros visitantes podrán verlos.",
+      demoFields: {
+        companyName: {
+          label: "Nombre de la empresa",
+          placeholder: "Ej.: Rutas del Valle",
+        },
+        address: {
+          label: "Dirección",
+          placeholder: "Ej.: Calle 45 # 12-30",
+        },
+        administratorName: {
+          label: "Nombre del administrador",
+          placeholder: "Ej.: Laura Gómez",
+        },
+        role: {
+          label: "Cargo",
+          placeholder: "Ej.: Coordinadora",
+        },
+      },
+      demoFieldErrors: {
+        required: "Este campo es obligatorio",
+        nameTaken: "Ya existe una empresa con este nombre",
+      },
+      /** Tell the most characters a field accepts in Spanish. */
+      demoFieldTooLong: (maxCharacters) => `Máximo ${maxCharacters} caracteres`,
+      demoSubmit: "Registrar empresa",
+      demoSavingFailed: "No pudimos guardar la empresa. Inténtalo de nuevo.",
+      demoCompanyCreated:
+        "fue creada y es la empresa seleccionada para la demo.",
+      defaultCompanyName: "Tu empresa",
+      /** Name the bus in Spanish. */
+      companyBusName: (companyName) =>
+        `Bus escolar con el nombre "${companyName}" pintado`,
       footerNote: `${ProductName.FULL} · Transporte escolar organizado`,
     },
     en: {
@@ -298,6 +362,42 @@ export class Translations {
         { name: "LinkedIn", line: "My professional experience" },
         { name: "Portfolio", line: "Other projects I've built" },
       ],
+      demoLink: "Try demo",
+      demoHeading: "Register your fake route company",
+      demoNotice:
+        "This is a demo: use made-up data, because other visitors will be able to see it.",
+      demoFields: {
+        companyName: {
+          label: "Company name",
+          placeholder: "E.g. Valley Routes",
+        },
+        address: {
+          label: "Address",
+          placeholder: "E.g. 45 Oak Street",
+        },
+        administratorName: {
+          label: "Administrator's name",
+          placeholder: "E.g. Laura Gomez",
+        },
+        role: {
+          label: "Role",
+          placeholder: "E.g. Coordinator",
+        },
+      },
+      demoFieldErrors: {
+        required: "This field is required",
+        nameTaken: "A company with this name already exists",
+      },
+      /** Tell the most characters a field accepts in English. */
+      demoFieldTooLong: (maxCharacters) => `Maximum ${maxCharacters} characters`,
+      demoSubmit: "Register company",
+      demoSavingFailed: "We couldn't save the company. Please try again.",
+      demoCompanyCreated:
+        "was created and is the company selected for the demo.",
+      defaultCompanyName: "Your company",
+      /** Name the bus in English. */
+      companyBusName: (companyName) =>
+        `School bus with the name "${companyName}" painted on it`,
       footerNote: `${ProductName.FULL} · Organized school transport`,
     },
   };

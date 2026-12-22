@@ -1,0 +1,50 @@
+import asyncio
+from typing import Any
+
+import httpx
+from fastapi import FastAPI
+
+from app.asgi import app
+from tests.constants import CompanyConstants
+
+
+class ApiSupport:
+    """Requests to the API in process, shared by the tests that need no server."""
+
+    @staticmethod
+    def send(
+        api: FastAPI,
+        method: str,
+        path: str,
+        *,
+        raise_app_exceptions: bool = True,
+        **content: Any,
+    ) -> httpx.Response:
+        """Send one request to api, with content as httpx's own body options.
+
+        Without raise_app_exceptions, an unhandled error is answered with a 500,
+        as a real server does.
+        """
+
+        async def send_request() -> httpx.Response:
+            """Send the request to the app through an ASGI transport."""
+            async with httpx.AsyncClient(
+                transport=httpx.ASGITransport(
+                    app=api, raise_app_exceptions=raise_app_exceptions
+                ),
+                base_url=CompanyConstants.BASE_URL,
+            ) as client:
+                return await client.request(method, path, **content)
+
+        return asyncio.run(send_request())
+
+    @staticmethod
+    def register(company: Any, *, raise_app_exceptions: bool = True) -> httpx.Response:
+        """Send company to the registration endpoint of the real app."""
+        return ApiSupport.send(
+            app,
+            "POST",
+            CompanyConstants.COMPANIES_PATH,
+            raise_app_exceptions=raise_app_exceptions,
+            json=company,
+        )

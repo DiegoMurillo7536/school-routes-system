@@ -1,0 +1,641 @@
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import App from "./App";
+import { BrowserFake } from "./BrowserFake.testSupport";
+import { ServerFake } from "./ServerFake.testSupport";
+
+/** What the demo page shows in Spanish, written out independently of the production constants. */
+class ExpectedDemoPage {
+  static readonly LINK = "Probar demo";
+  static readonly PATH = "/demo";
+  static readonly HEADING = "Registra tu empresa de rutas ficticia";
+  static readonly NOTICE =
+    "Es una prueba: usa datos inventados, porque otros visitantes podrán verlos.";
+  static readonly FIELDS = [
+    "Nombre de la empresa",
+    "Dirección",
+    "Nombre del administrador",
+    "Cargo",
+  ];
+  static readonly SUBMIT = "Registrar empresa";
+  static readonly CONFIRMATION =
+    '"Rutas del Valle" fue creada y es la empresa seleccionada para la demo.';
+  static readonly REPEATED_NAME_ERROR = "Ya existe una empresa con este nombre";
+  static readonly REQUIRED_ERROR = "Este campo es obligatorio";
+  static readonly SAVING_ERROR =
+    "No pudimos guardar la empresa. Inténtalo de nuevo.";
+
+  /** Return the errors expected when every field has the same one, or none if it is null, by label. */
+  static sameErrorOnEveryField(
+    error: string | null,
+  ): Record<string, string | null> {
+    return Object.fromEntries(
+      ExpectedDemoPage.FIELDS.map((label) => [label, error]),
+    );
+  }
+
+  /** Return the accessible name of the bus painted with that company name. */
+  static busName(companyName: string) {
+    return `Bus escolar con el nombre "${companyName}" pintado`;
+  }
+}
+
+/** What the whole demo page shows in English with no company name typed, in page order: the approved copy, written out independently of the production constants. */
+class ExpectedEnglishDemoPage {
+  static readonly COPY = {
+    texts: [
+      "Tray",
+      "o",
+      "Try demo",
+      "ES",
+      "EN",
+      "Register your fake route company",
+      "This is a demo: use made-up data, because other visitors will be able to see it.",
+      "Company name",
+      "Address",
+      "Administrator's name",
+      "Role",
+      "Register company",
+      "Your company",
+      "Trayo · Organized school transport",
+    ],
+    placeholders: [
+      "E.g. Valley Routes",
+      "E.g. 45 Oak Street",
+      "E.g. Laura Gomez",
+      "E.g. Coordinator",
+    ],
+    imageDescriptions: [
+      "Trayo logo",
+      'School bus with the name "Your company" painted on it',
+    ],
+  };
+}
+
+/** The company the visitor registers: what they type under each label, the request it must become and the server's answer. */
+class RutasDelValle {
+  static readonly TYPED = {
+    "Nombre de la empresa": "Rutas del Valle",
+    Dirección: "Calle 45 # 12-30",
+    "Nombre del administrador": "Laura Gómez",
+    Cargo: "Coordinadora",
+  };
+  static readonly REQUEST = {
+    method: "POST",
+    path: "/api/companies",
+    contentType: expect.stringMatching(/^application\/json\b/),
+    body: {
+      name: "Rutas del Valle",
+      address: "Calle 45 # 12-30",
+      administrator: { name: "Laura Gómez", role: "Coordinadora" },
+    },
+  };
+  static readonly CREATED = { id: 1, name: "Rutas del Valle" };
+  static readonly ALREADY_REGISTERED = {
+    detail: "A company with this name is already registered.",
+  };
+}
+
+/** One case of the name on the bus: what the visitor types under each label, if anything, and the text painted. */
+interface PaintedNameRow {
+  situation: string;
+  typed: Record<string, string>;
+  painted: string;
+}
+
+/** The names that the bus shows as typed, shortened or replaced by the default one. */
+class PaintedNameExample {
+  static readonly ROWS: PaintedNameRow[] = [
+    {
+      situation: "nothing is typed yet",
+      typed: {},
+      painted: "Tu empresa",
+    },
+    {
+      situation: "only spaces are typed",
+      typed: { "Nombre de la empresa": "   " },
+      painted: "Tu empresa",
+    },
+    {
+      situation: "the name has exactly 24 characters",
+      typed: { "Nombre de la empresa": "Rutas Escolares El Valle" },
+      painted: "Rutas Escolares El Valle",
+    },
+    {
+      situation: "the name has 25 characters",
+      typed: { "Nombre de la empresa": "Rutas Escolares El Bosque" },
+      painted: "Rutas Escolares El Bosq…",
+    },
+    {
+      situation: "a longer name is cut after a space",
+      typed: { "Nombre de la empresa": "Rutas Escolares Unidas del Norte" },
+      painted: "Rutas Escolares Unidas…",
+    },
+  ];
+}
+
+/** One case of a value the form rejects: the label of its field, what is wrong with it, the value itself and the error shown. */
+interface InvalidValueRow {
+  field: string;
+  situation: string;
+  value: string;
+  error: string;
+}
+
+/** The values that the form rejects, with the error each one gets. */
+class InvalidValueExample {
+  static readonly ROWS: InvalidValueRow[] = [
+    {
+      field: "Nombre de la empresa",
+      situation: "left empty",
+      value: "",
+      error: ExpectedDemoPage.REQUIRED_ERROR,
+    },
+    {
+      field: "Nombre de la empresa",
+      situation: "of 101 characters",
+      value: "a".repeat(101),
+      error: "Máximo 100 caracteres",
+    },
+    {
+      field: "Dirección",
+      situation: "with only spaces",
+      value: "   ",
+      error: ExpectedDemoPage.REQUIRED_ERROR,
+    },
+    {
+      field: "Dirección",
+      situation: "of 201 characters",
+      value: "a".repeat(201),
+      error: "Máximo 200 caracteres",
+    },
+    {
+      field: "Nombre del administrador",
+      situation: "left empty",
+      value: "",
+      error: ExpectedDemoPage.REQUIRED_ERROR,
+    },
+    {
+      field: "Nombre del administrador",
+      situation: "of 101 characters",
+      value: "a".repeat(101),
+      error: "Máximo 100 caracteres",
+    },
+    {
+      field: "Cargo",
+      situation: "left empty",
+      value: "",
+      error: ExpectedDemoPage.REQUIRED_ERROR,
+    },
+    {
+      field: "Cargo",
+      situation: "of 101 characters",
+      value: "a".repeat(101),
+      error: "Máximo 100 caracteres",
+    },
+  ];
+}
+
+/** One case of a company that cannot be saved: what goes wrong and how to make the server fake do it. */
+interface SavingFailureRow {
+  situation: string;
+  arrangeFailure: () => void;
+}
+
+/** The ways in which saving the company fails without any field being wrong. */
+class SavingFailureExample {
+  static readonly ROWS: SavingFailureRow[] = [
+    {
+      situation: "the server answers 503",
+      /** Make the server answer that it is unavailable. */
+      arrangeFailure: () => ServerFake.answer(503, {}),
+    },
+    {
+      situation: "the connection is lost",
+      /** Make every request fail before it reaches the server. */
+      arrangeFailure: () => ServerFake.loseConnection(),
+    },
+  ];
+}
+
+/** Finds the link to the demo in the site header and follows it. */
+class HeaderDemoLink {
+  /** Return where the header's demo link leads, or null if the header has no such link. */
+  static destination() {
+    const link = within(screen.getByRole("banner")).queryByRole("link", {
+      name: ExpectedDemoPage.LINK,
+    });
+    return link?.getAttribute("href") ?? null;
+  }
+
+  /** Open the given destination as a browser does after a click on a plain link, which jsdom does not do: leave the current page and start the app at the new path. */
+  static follow(destination: string) {
+    cleanup();
+    BrowserFake.openPath(destination);
+    render(<App />);
+  }
+}
+
+/** Uses the language buttons in the site header. */
+class HeaderLanguage {
+  /** Click the language option with that accessible name. */
+  static choose(name: string) {
+    fireEvent.click(
+      within(screen.getByRole("banner")).getByRole("button", { name }),
+    );
+  }
+}
+
+/** Opens the demo page and reads what the open page shows to the visitor. */
+class OpenPage {
+  /** Start the app at the demo page in a browser that prefers Spanish. */
+  static openDemoInSpanish() {
+    BrowserFake.prefer("es-CO");
+    BrowserFake.openPath(ExpectedDemoPage.PATH);
+    render(<App />);
+  }
+
+  /** Return all the copy on the page, in page order: the text written directly in each element, the placeholders and the image descriptions. */
+  static copy() {
+    return {
+      texts: [...document.body.querySelectorAll("*")]
+        .map(OpenPage.ownText)
+        .filter((text) => text !== ""),
+      placeholders: screen
+        .getAllByRole("textbox")
+        .map((field) => field.getAttribute("placeholder")),
+      imageDescriptions: screen
+        .getAllByRole("img")
+        .map((image) => image.getAttribute("aria-label")),
+    };
+  }
+
+  /** Return the text written directly in an element, without the text of its children. */
+  private static ownText(element: Element) {
+    return [...element.childNodes]
+      .filter((node) => node.nodeType === Node.TEXT_NODE)
+      .map((node) => node.textContent)
+      .join("")
+      .trim();
+  }
+
+  /** Return the text of every main heading. */
+  static mainHeadings() {
+    return screen
+      .getAllByRole("heading", { level: 1 })
+      .map((heading) => heading.textContent);
+  }
+
+  /** Return the whole text announced as a status, or null if the page announces none. */
+  static statusText() {
+    return screen.queryByRole("status")?.textContent ?? null;
+  }
+
+  /** Return the whole text of every alert that says something, in page order. */
+  static alertTexts() {
+    return screen
+      .queryAllByRole("alert")
+      .map((alert) => alert.textContent)
+      .filter((text) => text !== "");
+  }
+}
+
+/** Uses the company form as a visitor does. */
+class CompanyForm {
+  /** Type each value in the field with that label. */
+  static fillIn(valuesByLabel: Record<string, string>) {
+    Object.entries(valuesByLabel).forEach(([label, value]) =>
+      fireEvent.change(screen.getByLabelText(label), { target: { value } }),
+    );
+  }
+
+  /** Return the value that each field with one of those labels holds now, by label. */
+  static valuesOf(labels: string[]) {
+    return Object.fromEntries(
+      labels.map((label) => [
+        label,
+        screen.getByLabelText<HTMLInputElement>(label).value,
+      ]),
+    );
+  }
+
+  /** Return the error of each field with one of those labels, by label: the text that describes the field to a screen reader if it is marked as invalid ("" if nothing describes it), or null if it is not marked. */
+  static errorsOf(labels: string[]): Record<string, string | null> {
+    return Object.fromEntries(
+      labels.map((label) => {
+        const field = screen.getByLabelText(label);
+        const isInvalid = field.getAttribute("aria-invalid") === "true";
+        return [label, isInvalid ? CompanyForm.descriptionOf(field) : null];
+      }),
+    );
+  }
+
+  /** Return the text of the elements that aria-describedby names, or "" if there are none. */
+  private static descriptionOf(field: HTMLElement) {
+    return (field.getAttribute("aria-describedby") ?? "")
+      .split(/\s+/)
+      .map((id) => document.getElementById(id)?.textContent ?? "")
+      .join(" ")
+      .trim();
+  }
+
+  /** Return which of those labels names the field with the keyboard focus, or null if none does. */
+  static focusedLabel(labels: string[]) {
+    return (
+      labels.find(
+        (label) => screen.getByLabelText(label) === document.activeElement,
+      ) ?? null
+    );
+  }
+
+  /** Press the button that registers the company. */
+  static submit() {
+    fireEvent.click(
+      screen.getByRole("button", { name: ExpectedDemoPage.SUBMIT }),
+    );
+  }
+}
+
+/** Reads the bus that previews the company name. */
+class PreviewBus {
+  /** Check that the page has a bus announced with that company name, and return every text drawn inside it. */
+  static textsPaintedFor(companyName: string) {
+    const name = ExpectedDemoPage.busName(companyName);
+    const bus = screen.queryByRole("img", { name });
+    expect(bus, `the image named '${name}'`).not.toBeNull();
+    return Array.from(
+      bus?.querySelectorAll("text") ?? [],
+      (text) => text.textContent,
+    );
+  }
+}
+
+/** Waits for what the page does after the server is involved. */
+class Eventually {
+  /** Retry the check until it passes; if it never does, fail with the check's own assertion error instead of a page dump. */
+  static async passes(check: () => void | Promise<void>) {
+    await waitFor(check, { onTimeout: (error) => error });
+  }
+}
+
+afterEach(() => {
+  ServerFake.reset();
+  BrowserFake.reset();
+});
+
+describe("#27 S1 Open the demo page from the header", () => {
+  it('#27 S1 opens the company form with the made-up data notice at "/demo" from the "Probar demo" link in the header', () => {
+    // Arrange
+    BrowserFake.prefer("es-CO");
+    render(<App />);
+    expect(HeaderDemoLink.destination()).toBe(ExpectedDemoPage.PATH);
+
+    // Act
+    HeaderDemoLink.follow(ExpectedDemoPage.PATH);
+
+    // Assert
+    expect(OpenPage.mainHeadings()).toEqual([ExpectedDemoPage.HEADING]);
+    expect(screen.getByText(ExpectedDemoPage.NOTICE)).toBeTruthy();
+    ExpectedDemoPage.FIELDS.forEach((name) =>
+      expect(screen.getByRole("textbox", { name })).toBeTruthy(),
+    );
+    expect(
+      screen.getByRole("button", { name: ExpectedDemoPage.SUBMIT }),
+    ).toBeTruthy();
+  });
+});
+
+describe("#27 S2 Register a company with its administrator", () => {
+  it("#27 S2.2 sends the company to the server and replaces the form with the confirmation that it was created and selected", async () => {
+    // Arrange
+    ServerFake.answer(201, RutasDelValle.CREATED);
+    OpenPage.openDemoInSpanish();
+    CompanyForm.fillIn(RutasDelValle.TYPED);
+
+    // Act
+    CompanyForm.submit();
+
+    // Assert
+    await Eventually.passes(async () =>
+      expect(await ServerFake.receivedRequests()).toEqual([
+        RutasDelValle.REQUEST,
+      ]),
+    );
+    await Eventually.passes(() =>
+      expect(OpenPage.statusText()).toBe(ExpectedDemoPage.CONFIRMATION),
+    );
+    expect(screen.queryAllByRole("textbox")).toEqual([]);
+    expect(
+      screen.queryByRole("button", { name: ExpectedDemoPage.SUBMIT }),
+    ).toBeNull();
+  });
+});
+
+describe("#27 S3 Preview the company name on the bus", () => {
+  it("#27 S3.1 paints the company name on the bus as the visitor writes it, before anything is sent", async () => {
+    // Arrange
+    const [nameField] = ExpectedDemoPage.FIELDS;
+    const firstName = "Rutas del Valle";
+    const secondName = "Trans Andes";
+    ServerFake.answer(201, RutasDelValle.CREATED);
+    OpenPage.openDemoInSpanish();
+
+    // Act
+    CompanyForm.fillIn({ [nameField]: firstName });
+    const firstTexts = PreviewBus.textsPaintedFor(firstName);
+    CompanyForm.fillIn({ [nameField]: secondName });
+    const secondTexts = PreviewBus.textsPaintedFor(secondName);
+
+    // Assert
+    expect(firstTexts).toContain(firstName);
+    expect(secondTexts).toContain(secondName);
+    expect(secondTexts).not.toContain(firstName);
+    expect(await ServerFake.receivedRequests()).toEqual([]);
+  });
+
+  it.each(PaintedNameExample.ROWS)(
+    '#27 S3.2 paints "$painted" on the bus when $situation, and leaves the field as typed',
+    ({ typed, painted }) => {
+      // Arrange
+      OpenPage.openDemoInSpanish();
+
+      // Act
+      CompanyForm.fillIn(typed);
+
+      // Assert
+      expect(PreviewBus.textsPaintedFor(painted)).toEqual([painted]);
+      expect(CompanyForm.valuesOf(Object.keys(typed))).toEqual(typed);
+    },
+  );
+});
+
+describe("#27 S4 Show the demo page in English", () => {
+  it("#27 S4 changes every text, placeholder and image description from Spanish to English, and keeps what the visitor typed", () => {
+    // Arrange
+    const typedAddress = "Calle 45 # 12-30";
+    OpenPage.openDemoInSpanish();
+    expect(OpenPage.mainHeadings()).toEqual([ExpectedDemoPage.HEADING]);
+    CompanyForm.fillIn({ Dirección: typedAddress });
+
+    // Act
+    HeaderLanguage.choose("English");
+
+    // Assert
+    expect(OpenPage.copy()).toEqual(ExpectedEnglishDemoPage.COPY);
+    expect(CompanyForm.valuesOf(["Address"])).toEqual({
+      Address: typedAddress,
+    });
+  });
+});
+
+describe("#27 S5 Reject a company name that is already registered", () => {
+  it("#27 S5.2 shows the repeated name error on the company name, moves the focus there and keeps everything the visitor typed", async () => {
+    // Arrange
+    const [nameField] = ExpectedDemoPage.FIELDS;
+    ServerFake.answer(409, RutasDelValle.ALREADY_REGISTERED);
+    OpenPage.openDemoInSpanish();
+    CompanyForm.fillIn(RutasDelValle.TYPED);
+
+    // Act
+    CompanyForm.submit();
+
+    // Assert
+    await Eventually.passes(() =>
+      expect(CompanyForm.errorsOf(ExpectedDemoPage.FIELDS)).toEqual({
+        ...ExpectedDemoPage.sameErrorOnEveryField(null),
+        [nameField]: ExpectedDemoPage.REPEATED_NAME_ERROR,
+      }),
+    );
+    await Eventually.passes(() =>
+      expect(CompanyForm.focusedLabel(ExpectedDemoPage.FIELDS)).toBe(nameField),
+    );
+    expect(OpenPage.statusText() ?? "").toBe("");
+    expect(CompanyForm.valuesOf(ExpectedDemoPage.FIELDS)).toEqual(
+      RutasDelValle.TYPED,
+    );
+  });
+});
+
+describe("#27 S6 Reject invalid company data", () => {
+  it.each(InvalidValueExample.ROWS)(
+    '#27 S6.2 shows "$error" only on "$field" $situation, moves the focus there, sends nothing and keeps what the visitor typed',
+    async ({ field, value, error }) => {
+      // Arrange
+      const typed = { ...RutasDelValle.TYPED, [field]: value };
+      ServerFake.answer(422, {});
+      OpenPage.openDemoInSpanish();
+      CompanyForm.fillIn(typed);
+
+      // Act
+      CompanyForm.submit();
+
+      // Assert
+      await Eventually.passes(() =>
+        expect(CompanyForm.errorsOf(ExpectedDemoPage.FIELDS)).toEqual({
+          ...ExpectedDemoPage.sameErrorOnEveryField(null),
+          [field]: error,
+        }),
+      );
+      await Eventually.passes(() =>
+        expect(CompanyForm.focusedLabel(ExpectedDemoPage.FIELDS)).toBe(field),
+      );
+      expect(await ServerFake.receivedRequests()).toEqual([]);
+      expect(CompanyForm.valuesOf(ExpectedDemoPage.FIELDS)).toEqual(typed);
+    },
+  );
+
+  it("#27 S6.2 shows the required error on every field of an empty form, moves the focus to the first one, and removes only the error of the field that is filled in", async () => {
+    // Arrange
+    const [firstField] = ExpectedDemoPage.FIELDS;
+    const everyFieldRequired = ExpectedDemoPage.sameErrorOnEveryField(
+      ExpectedDemoPage.REQUIRED_ERROR,
+    );
+    ServerFake.answer(422, {});
+    OpenPage.openDemoInSpanish();
+
+    // Act
+    CompanyForm.submit();
+
+    // Assert
+    await Eventually.passes(() =>
+      expect(CompanyForm.errorsOf(ExpectedDemoPage.FIELDS)).toEqual(
+        everyFieldRequired,
+      ),
+    );
+    await Eventually.passes(() =>
+      expect(CompanyForm.focusedLabel(ExpectedDemoPage.FIELDS)).toBe(
+        firstField,
+      ),
+    );
+
+    // Act
+    CompanyForm.fillIn({ Dirección: RutasDelValle.TYPED.Dirección });
+
+    // Assert
+    await Eventually.passes(() =>
+      expect(CompanyForm.errorsOf(ExpectedDemoPage.FIELDS)).toEqual({
+        ...everyFieldRequired,
+        Dirección: null,
+      }),
+    );
+  });
+});
+
+describe("#27 S7 Keep the visitor's data when saving fails", () => {
+  it.each(SavingFailureExample.ROWS)(
+    "#27 S7.2 tells the visitor to try again when $situation, blames no field and keeps everything the visitor typed",
+    async ({ arrangeFailure }) => {
+      // Arrange
+      arrangeFailure();
+      OpenPage.openDemoInSpanish();
+      CompanyForm.fillIn(RutasDelValle.TYPED);
+
+      // Act
+      CompanyForm.submit();
+
+      // Assert
+      await Eventually.passes(() =>
+        expect(OpenPage.alertTexts()).toEqual([ExpectedDemoPage.SAVING_ERROR]),
+      );
+      expect(OpenPage.statusText() ?? "").toBe("");
+      expect(CompanyForm.errorsOf(ExpectedDemoPage.FIELDS)).toEqual(
+        ExpectedDemoPage.sameErrorOnEveryField(null),
+      );
+      expect(CompanyForm.valuesOf(ExpectedDemoPage.FIELDS)).toEqual(
+        RutasDelValle.TYPED,
+      );
+    },
+  );
+
+  it("#27 S7.2 sends the same data when the visitor tries again without retyping, and replaces the alert with the confirmation", async () => {
+    // Arrange
+    ServerFake.answer(503, {});
+    OpenPage.openDemoInSpanish();
+    CompanyForm.fillIn(RutasDelValle.TYPED);
+    CompanyForm.submit();
+    await Eventually.passes(() =>
+      expect(OpenPage.alertTexts()).toEqual([ExpectedDemoPage.SAVING_ERROR]),
+    );
+    ServerFake.answer(201, RutasDelValle.CREATED);
+
+    // Act
+    CompanyForm.submit();
+
+    // Assert
+    await Eventually.passes(() =>
+      expect(OpenPage.statusText()).toBe(ExpectedDemoPage.CONFIRMATION),
+    );
+    expect(OpenPage.alertTexts()).toEqual([]);
+    expect(await ServerFake.receivedRequests()).toEqual([
+      RutasDelValle.REQUEST,
+      RutasDelValle.REQUEST,
+    ]);
+  });
+});

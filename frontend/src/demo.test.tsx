@@ -28,6 +28,7 @@ class ExpectedDemoPage {
   static readonly CONFIRMATION =
     '"Rutas del Valle" fue creada y es la empresa seleccionada para la demo.';
   static readonly REPEATED_NAME_ERROR = "Ya existe una empresa con este nombre";
+  static readonly REQUIRED_ERROR = "Este campo es obligatorio";
 
   /** Return the accessible name of the bus painted with that company name. */
   static busName(companyName: string) {
@@ -125,6 +126,68 @@ class PaintedNameExample {
       situation: "a longer name is cut after a space",
       typed: { "Nombre de la empresa": "Rutas Escolares Unidas del Norte" },
       painted: "Rutas Escolares Unidas…",
+    },
+  ];
+}
+
+/** One case of a value the form rejects: the label of its field, what is wrong with it, the value itself and the error shown. */
+interface InvalidValueRow {
+  field: string;
+  situation: string;
+  value: string;
+  error: string;
+}
+
+/** The values that the form rejects, with the error each one gets. */
+class InvalidValueExample {
+  static readonly ROWS: InvalidValueRow[] = [
+    {
+      field: "Nombre de la empresa",
+      situation: "left empty",
+      value: "",
+      error: "Este campo es obligatorio",
+    },
+    {
+      field: "Nombre de la empresa",
+      situation: "of 101 characters",
+      value: "a".repeat(101),
+      error: "Máximo 100 caracteres",
+    },
+    {
+      field: "Dirección",
+      situation: "with only spaces",
+      value: "   ",
+      error: "Este campo es obligatorio",
+    },
+    {
+      field: "Dirección",
+      situation: "of 201 characters",
+      value: "a".repeat(201),
+      error: "Máximo 200 caracteres",
+    },
+    {
+      field: "Nombre del administrador",
+      situation: "left empty",
+      value: "",
+      error: "Este campo es obligatorio",
+    },
+    {
+      field: "Nombre del administrador",
+      situation: "of 101 characters",
+      value: "a".repeat(101),
+      error: "Máximo 100 caracteres",
+    },
+    {
+      field: "Cargo",
+      situation: "left empty",
+      value: "",
+      error: "Este campo es obligatorio",
+    },
+    {
+      field: "Cargo",
+      situation: "of 101 characters",
+      value: "a".repeat(101),
+      error: "Máximo 100 caracteres",
     },
   ];
 }
@@ -418,6 +481,80 @@ describe("#27 S5 Reject a company name that is already registered", () => {
     expect(OpenPage.statusText() ?? "").toBe("");
     expect(CompanyForm.valuesOf(ExpectedDemoPage.FIELDS)).toEqual(
       RutasDelValle.TYPED,
+    );
+  });
+});
+
+describe("#27 S6 Reject invalid company data", () => {
+  it.each(InvalidValueExample.ROWS)(
+    '#27 S6.2 shows "$error" only on "$field" $situation, moves the focus there, sends nothing and keeps what the visitor typed',
+    async ({ field, value, error }) => {
+      // Arrange
+      const typed = { ...RutasDelValle.TYPED, [field]: value };
+      BrowserFake.prefer("es-CO");
+      BrowserFake.openPath(ExpectedDemoPage.PATH);
+      ServerFake.answer(422, {});
+      render(<App />);
+      CompanyForm.fillIn(typed);
+
+      // Act
+      CompanyForm.submit();
+
+      // Assert
+      await Eventually.passes(() =>
+        expect(CompanyForm.errorsOf(ExpectedDemoPage.FIELDS)).toEqual({
+          ...Object.fromEntries(
+            ExpectedDemoPage.FIELDS.map((label) => [label, null]),
+          ),
+          [field]: error,
+        }),
+      );
+      await Eventually.passes(() =>
+        expect(CompanyForm.focusedLabel(ExpectedDemoPage.FIELDS)).toBe(field),
+      );
+      expect(await ServerFake.receivedRequests()).toEqual([]);
+      expect(CompanyForm.valuesOf(ExpectedDemoPage.FIELDS)).toEqual(typed);
+    },
+  );
+
+  it("#27 S6.2 shows the required error on every field of an empty form, moves the focus to the first one, and removes only the error of the field that is filled in", async () => {
+    // Arrange
+    const [firstField] = ExpectedDemoPage.FIELDS;
+    const everyFieldRequired = Object.fromEntries(
+      ExpectedDemoPage.FIELDS.map((label) => [
+        label,
+        ExpectedDemoPage.REQUIRED_ERROR,
+      ]),
+    );
+    BrowserFake.prefer("es-CO");
+    BrowserFake.openPath(ExpectedDemoPage.PATH);
+    ServerFake.answer(422, {});
+    render(<App />);
+
+    // Act
+    CompanyForm.submit();
+
+    // Assert
+    await Eventually.passes(() =>
+      expect(CompanyForm.errorsOf(ExpectedDemoPage.FIELDS)).toEqual(
+        everyFieldRequired,
+      ),
+    );
+    await Eventually.passes(() =>
+      expect(CompanyForm.focusedLabel(ExpectedDemoPage.FIELDS)).toBe(
+        firstField,
+      ),
+    );
+
+    // Act
+    CompanyForm.fillIn({ Dirección: RutasDelValle.TYPED.Dirección });
+
+    // Assert
+    await Eventually.passes(() =>
+      expect(CompanyForm.errorsOf(ExpectedDemoPage.FIELDS)).toEqual({
+        ...everyFieldRequired,
+        Dirección: null,
+      }),
     );
   });
 });

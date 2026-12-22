@@ -15,6 +15,15 @@ class CompanySupport:
         }
 
     @staticmethod
+    def other_registration(name: str) -> dict[str, Any]:
+        """Return a request body for name with another address and administrator."""
+        return {
+            "name": name,
+            "address": CompanyConstants.OTHER_ADDRESS,
+            "administrator": {**CompanyConstants.OTHER_ADMINISTRATOR},
+        }
+
+    @staticmethod
     def assert_saved(row: dict[str, Any], expected: dict[str, Any]) -> None:
         """Assert that row has the expected values and both of its dates."""
         assert {column: row.get(column) for column in expected} == expected

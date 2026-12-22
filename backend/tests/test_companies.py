@@ -98,3 +98,21 @@ class TestCompanies:
             administrators[0],
             {**CompanyConstants.ADMINISTRATOR, "company_id": company_id},
         )
+
+    @pytest.mark.parametrize("name", CompanyConstants.REPEATED_NAMES)
+    def test_s5_1_a_company_with_a_registered_name_is_not_saved(self, database, name):
+        """Repeating a registered name answers 409 and saves nothing new."""
+        # Arrange
+        first = self.register(CompanySupport.registration())
+        assert first.status_code == 201, first.text
+        companies = database.rows(CompanyConstants.COMPANIES_TABLE)
+        administrators = database.rows(CompanyConstants.ADMINISTRATORS_TABLE)
+        assert (len(companies), len(administrators)) == (1, 1)
+
+        # Act
+        response = self.register(CompanySupport.other_registration(name))
+
+        # Assert
+        assert response.status_code == 409, response.text
+        assert database.rows(CompanyConstants.COMPANIES_TABLE) == companies
+        assert database.rows(CompanyConstants.ADMINISTRATORS_TABLE) == administrators

@@ -25,6 +25,13 @@ class CompanyConstants:
     ADMINISTRATORS_TABLE = "administrators"
     COMPANY = {"name": "Rutas del Valle", "address": "Calle 45 # 12-30"}
     ADMINISTRATOR = {"name": "Laura Gómez", "role": "Coordinadora"}
+    OTHER_ADDRESS = "Carrera 7 # 80-15"
+    OTHER_ADMINISTRATOR = {"name": "Andrés Pardo", "role": "Gerente"}
+    # The same name as COMPANY once capitals and outer spaces are ignored.
+    REPEATED_NAMES = ("Rutas del Valle", "rutas del valle", "  Rutas del Valle  ")
+    # Outside ASCII, ignoring capitals depends on the database.
+    ACCENTED_NAME = "Transporte Arcoíris"
+    ACCENTED_NAME_IN_CAPITALS = "TRANSPORTE ARCOÍRIS"
 
 
 class ComposeDatabaseConstants:

@@ -245,10 +245,10 @@ class TestComposeStack:
         self.assert_health_body(unavailable, {"api": "ok", "database": "unavailable"})
 
     @pytest.mark.e2e
-    def test_s2_3_registering_a_company_through_the_site_saves_it_in_postgresql(
+    def test_s2_3_s5_1_registering_through_the_site_saves_each_name_once_in_postgresql(
         self, stack
     ):
-        """Registering through the site's address saves the company and its admin."""
+        """Registering through the site saves a company and rejects a repeated name."""
         # Arrange
         stack.start_fresh_checkout()
         stack.wait_for_status("/health", 200)
@@ -282,4 +282,29 @@ class TestComposeStack:
         CompanySupport.assert_saved(
             administrators[0],
             {**CompanyConstants.ADMINISTRATOR, "company_id": company_id},
+        )
+
+        # Act: register an accented name, then repeat it in capitals.
+        accented = stack.post(
+            CompanyConstants.COMPANIES_PATH,
+            CompanySupport.other_registration(CompanyConstants.ACCENTED_NAME),
+        )
+        repeated = stack.post(
+            CompanyConstants.COMPANIES_PATH,
+            CompanySupport.other_registration(
+                CompanyConstants.ACCENTED_NAME_IN_CAPITALS
+            ),
+        )
+
+        # Assert: only the first of the two is saved, with its administrator.
+        assert accented.status_code == 201, f"{accented.text[:500]}\n{stack.logs()}"
+        assert repeated.status_code == 409, f"{repeated.text[:500]}\n{stack.logs()}"
+        companies = stack.rows(CompanyConstants.COMPANIES_TABLE)
+        assert sorted(company["name"] for company in companies) == [
+            CompanyConstants.COMPANY["name"],
+            CompanyConstants.ACCENTED_NAME,
+        ]
+        administrators = stack.rows(CompanyConstants.ADMINISTRATORS_TABLE)
+        assert sorted(admin["company_id"] for admin in administrators) == sorted(
+            company["id"] for company in companies
         )

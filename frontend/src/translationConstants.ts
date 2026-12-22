@@ -90,6 +90,8 @@ export interface PageCopy {
     >
   >;
   demoSubmit: string;
+  /** What the confirmation says after the quoted name of the company. */
+  demoCompanyCreated: string;
   footerNote: string;
 }
 
@@ -228,6 +230,8 @@ export class Translations {
         },
       },
       demoSubmit: "Registrar empresa",
+      demoCompanyCreated:
+        "fue creada y es la empresa seleccionada para la demo.",
       footerNote: `${ProductName.FULL} · Transporte escolar organizado`,
     },
     en: {
@@ -360,6 +364,8 @@ export class Translations {
         },
       },
       demoSubmit: "Register company",
+      demoCompanyCreated:
+        "was created and is the company selected for the demo.",
       footerNote: `${ProductName.FULL} · Organized school transport`,
     },
   };

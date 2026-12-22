@@ -11,6 +11,16 @@ export class PagePaths {
   static readonly DEMO = "/demo";
 }
 
+/** The paths of the server's API. */
+export class ApiPaths {
+  static readonly COMPANIES = "/api/companies";
+}
+
+/** The HTTP status codes of the server's answers that the site tells apart. */
+export class HttpStatus {
+  static readonly CREATED = 201;
+}
+
 /** The languages the page is available in, as the codes used in the page's lang attribute. */
 export type Language = "es" | "en";
 

@@ -19,6 +19,7 @@ class ExpectedPage {
     texts: [
       "Tray",
       "o",
+      "Probar demo",
       "Trayo",
       "Un sistema para organizar las rutas escolares y mantener informadas a las familias.",
       "ESCOLAR",
@@ -107,6 +108,7 @@ class ExpectedPage {
     texts: [
       "Tray",
       "o",
+      "Try demo",
       "Trayo",
       "A system to organize school routes and keep families informed.",
       "SCHOOL",

@@ -27,6 +27,11 @@ class ExpectedDemoPage {
   static readonly SUBMIT = "Registrar empresa";
   static readonly CONFIRMATION =
     '"Rutas del Valle" fue creada y es la empresa seleccionada para la demo.';
+
+  /** Return the accessible name of the bus painted with that company name. */
+  static busName(companyName: string) {
+    return `Bus escolar con el nombre "${companyName}" pintado`;
+  }
 }
 
 /** The company the visitor registers: what they type under each label, the request it must become and the server's answer. */
@@ -100,6 +105,20 @@ class CompanyForm {
   }
 }
 
+/** Reads the bus that previews the company name. */
+class PreviewBus {
+  /** Check that the page has a bus announced with that company name, and return every text drawn inside it. */
+  static textsPaintedFor(companyName: string) {
+    const name = ExpectedDemoPage.busName(companyName);
+    const bus = screen.queryByRole("img", { name });
+    expect(bus, `the image named '${name}'`).not.toBeNull();
+    return Array.from(
+      bus?.querySelectorAll("text") ?? [],
+      (text) => text.textContent,
+    );
+  }
+}
+
 /** Waits for what the page does after the server is involved. */
 class Eventually {
   /** Retry the check until it passes; if it never does, fail with the check's own assertion error instead of a page dump. */
@@ -160,5 +179,30 @@ describe("#27 S2 Register a company with its administrator", () => {
     expect(
       screen.queryByRole("button", { name: ExpectedDemoPage.SUBMIT }),
     ).toBeNull();
+  });
+});
+
+describe("#27 S3 Preview the company name on the bus", () => {
+  it("#27 S3.1 paints the company name on the bus as the visitor writes it, before anything is sent", async () => {
+    // Arrange
+    const [nameField] = ExpectedDemoPage.FIELDS;
+    const firstName = "Rutas del Valle";
+    const secondName = "Trans Andes";
+    BrowserFake.prefer("es-CO");
+    BrowserFake.openPath(ExpectedDemoPage.PATH);
+    ServerFake.answer(201, RutasDelValle.CREATED);
+    render(<App />);
+
+    // Act
+    CompanyForm.fillIn({ [nameField]: firstName });
+    const firstTexts = PreviewBus.textsPaintedFor(firstName);
+    CompanyForm.fillIn({ [nameField]: secondName });
+    const secondTexts = PreviewBus.textsPaintedFor(secondName);
+
+    // Assert
+    expect(firstTexts).toContain(firstName);
+    expect(secondTexts).toContain(secondName);
+    expect(secondTexts).not.toContain(firstName);
+    expect(await ServerFake.receivedRequests()).toEqual([]);
   });
 });

@@ -11,6 +11,7 @@ import pytest
 from pydantic import BaseModel
 
 from app.asgi import app
+from tests.company_support import CompanySupport
 from tests.constants import CompanyConstants, MigrationConstants
 
 
@@ -73,32 +74,27 @@ class TestCompanies:
 
         return asyncio.run(send_request())
 
-    @staticmethod
-    def assert_saved(row: dict[str, Any], expected: dict[str, Any]) -> None:
-        """Assert that row has the expected values and both of its dates."""
-        assert {column: row.get(column) for column in expected} == expected
-        assert row.get("created_at"), f"created_at is not filled in: {row}"
-        assert row.get("updated_at"), f"updated_at is not filled in: {row}"
-
     def test_s2_1_registering_saves_the_company_and_its_admin_with_their_dates(
         self, database
     ):
         """Registering a company saves it and its administrator with their dates."""
-        # Arrange
-        administrator = {"name": "Laura Gómez", "role": "Coordinadora"}
-        company = {"name": "Rutas del Valle", "address": "Calle 45 # 12-30"}
-
         # Act
-        response = self.register({**company, "administrator": administrator})
+        response = self.register(CompanySupport.registration())
 
         # Assert
         assert response.status_code == 201, response.text
         companies = database.rows(CompanyConstants.COMPANIES_TABLE)
         assert len(companies) == 1, companies
-        self.assert_saved(companies[0], company)
+        CompanySupport.assert_saved(companies[0], CompanyConstants.COMPANY)
         company_id = companies[0]["id"]
-        assert response.json() == {"id": company_id, "name": company["name"]}
+        assert response.json() == {
+            "id": company_id,
+            "name": CompanyConstants.COMPANY["name"],
+        }
 
         administrators = database.rows(CompanyConstants.ADMINISTRATORS_TABLE)
         assert len(administrators) == 1, administrators
-        self.assert_saved(administrators[0], {**administrator, "company_id": company_id})
+        CompanySupport.assert_saved(
+            administrators[0],
+            {**CompanyConstants.ADMINISTRATOR, "company_id": company_id},
+        )

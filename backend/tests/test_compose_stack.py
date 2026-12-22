@@ -11,6 +11,7 @@ import httpx
 import pytest
 from pydantic import BaseModel
 
+from tests.company_support import CompanySupport
 from tests.constants import CompanyConstants, ComposeDatabaseConstants
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -202,13 +203,6 @@ class TestComposeStack:
         )
         assert response.json() == expected
 
-    @staticmethod
-    def assert_saved(row: dict[str, Any], expected: dict[str, Any]) -> None:
-        """Assert that row has the expected values and both of its dates."""
-        assert {column: row.get(column) for column in expected} == expected
-        assert row.get("created_at"), f"created_at is not filled in: {row}"
-        assert row.get("updated_at"), f"updated_at is not filled in: {row}"
-
     @pytest.mark.e2e
     def test_s1_one_command_starts_the_connected_system_from_three_images(self, stack):
         """A fresh checkout starts three connected services, each from its own image."""
@@ -256,14 +250,12 @@ class TestComposeStack:
     ):
         """Registering through the site's address saves the company and its admin."""
         # Arrange
-        administrator = {"name": "Laura Gómez", "role": "Coordinadora"}
-        company = {"name": "Rutas del Valle", "address": "Calle 45 # 12-30"}
         stack.start_fresh_checkout()
         stack.wait_for_status("/health", 200)
 
         # Act
         response = stack.post(
-            CompanyConstants.COMPANIES_PATH, {**company, "administrator": administrator}
+            CompanyConstants.COMPANIES_PATH, CompanySupport.registration()
         )
 
         # Assert: the API confirms the company.
@@ -278,14 +270,16 @@ class TestComposeStack:
         # Assert: PostgreSQL has the company and its administrator.
         companies = stack.rows(CompanyConstants.COMPANIES_TABLE)
         assert len(companies) == 1, f"{companies}\n{diagnostics}"
-        self.assert_saved(companies[0], company)
+        CompanySupport.assert_saved(companies[0], CompanyConstants.COMPANY)
         company_id = companies[0]["id"]
-        assert response.json() == {"id": company_id, "name": company["name"]}, (
-            diagnostics
-        )
+        assert response.json() == {
+            "id": company_id,
+            "name": CompanyConstants.COMPANY["name"],
+        }, diagnostics
 
         administrators = stack.rows(CompanyConstants.ADMINISTRATORS_TABLE)
         assert len(administrators) == 1, f"{administrators}\n{diagnostics}"
-        self.assert_saved(
-            administrators[0], {**administrator, "company_id": company_id}
+        CompanySupport.assert_saved(
+            administrators[0],
+            {**CompanyConstants.ADMINISTRATOR, "company_id": company_id},
         )

@@ -23,6 +23,8 @@ class CompanyConstants:
     COMPANIES_PATH = "/api/companies"
     COMPANIES_TABLE = "companies"
     ADMINISTRATORS_TABLE = "administrators"
+    COMPANY = {"name": "Rutas del Valle", "address": "Calle 45 # 12-30"}
+    ADMINISTRATOR = {"name": "Laura Gómez", "role": "Coordinadora"}
 
 
 class ComposeDatabaseConstants:

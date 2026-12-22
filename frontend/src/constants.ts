@@ -239,10 +239,20 @@ export class CompanyBusSign {
   /** The room for the name: the 418 units of the sign less 16 of padding on each side. */
   static readonly TEXT_WIDTH = 386;
   static readonly MAX_FONT_SIZE = 34;
-  /** Matches the characters that bold Lexend draws clearly narrower than a wide capital: digits, spaces, common punctuation and lowercase letters other than "m", "w" and "æ". */
-  static readonly NARROW_CHARACTERS = /[\d\s.,'\-a-ln-vx-zà-åç-öø-ÿ]/g;
-  /** The most a narrow character takes, as a share of the font size. Any other letter may take up to the whole font size. */
+  /** The most characters of a name that are painted, counting the ellipsis that ends a shortened one. */
+  static readonly MAX_CHARACTERS = 24;
+  static readonly ELLIPSIS = "…";
+  /** Matches a character that bold Lexend draws narrow: digits, spaces, common punctuation, lowercase letters other than "m", "w" and "æ", and the narrowest capitals. */
+  static readonly NARROW_CHARACTER =
+    /[\d\s.,'\-a-ln-vx-zà-åç-öø-ÿEFIJLPSTÈ-Ï]/;
+  /** The most a narrow character takes, as a share of the font size. */
   static readonly NARROW_CHARACTER_EMS = 0.68;
+  /** Matches the ellipsis and the other capitals, except "M", "W" and "Æ", which are wider. */
+  static readonly MEDIUM_CHARACTER = /[A-DGHKNOQRUVX-ZÀ-ÅÇÐ-ÖØ-Ý…]/;
+  /** The most a medium character takes, as a share of the font size. */
+  static readonly MEDIUM_CHARACTER_EMS = 0.82;
+  /** The room kept for any other character, as a share of the font size: that of "Œ", which is wider than "W". */
+  static readonly WIDE_CHARACTER_EMS = 1.08;
 }
 
 /** Where each way to make contact goes, in the same order as the ways in the page copy. These addresses are the same in every language. */

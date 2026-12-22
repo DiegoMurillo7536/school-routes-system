@@ -5,21 +5,43 @@ import {
 } from "./constants";
 import LocalizedComponent from "./LocalizedComponent";
 
-/** What the bus needs: the company name painted on its side. */
+/** What the bus needs: the company name to paint on its side. */
 interface CompanyBusIllustrationProps {
   companyName: string;
 }
 
-/** Drawing of a school bus on the road with the company name on the white sign on its side. */
+/** Drawing of a school bus on the road with the company name, shortened if it is long, on the white sign on its side. */
 export default class CompanyBusIllustration extends LocalizedComponent<CompanyBusIllustrationProps> {
-  /** Return the font size that keeps the company name inside the sign: the largest one for short names, and smaller the more room the letters may take. */
+  /** Return the text painted on the sign: the trimmed company name, shortened with an ellipsis if it is long, or the default name if it is empty. */
+  private get paintedName() {
+    const name = this.props.companyName.trim();
+    // Array.from splits by code point, so an emoji is never cut in half.
+    const characters = Array.from(name);
+    if (characters.length <= CompanyBusSign.MAX_CHARACTERS) {
+      return name || this.copy.defaultCompanyName;
+    }
+    const start = characters.slice(0, CompanyBusSign.MAX_CHARACTERS - 1);
+    return start.join("").trimEnd() + CompanyBusSign.ELLIPSIS;
+  }
+
+  /** Return the most room that a character may take on the sign, as a share of the font size. */
+  private characterEms(character: string) {
+    if (CompanyBusSign.NARROW_CHARACTER.test(character)) {
+      return CompanyBusSign.NARROW_CHARACTER_EMS;
+    }
+    if (CompanyBusSign.MEDIUM_CHARACTER.test(character)) {
+      return CompanyBusSign.MEDIUM_CHARACTER_EMS;
+    }
+    return CompanyBusSign.WIDE_CHARACTER_EMS;
+  }
+
+  /** Return the font size that keeps the painted name inside the sign: the largest one for short names, and smaller the more room the letters may take. */
   private get signFontSize() {
-    const { companyName } = this.props;
-    const narrowCount =
-      companyName.match(CompanyBusSign.NARROW_CHARACTERS)?.length ?? 0;
-    const widthInEms =
-      companyName.length -
-      narrowCount * (1 - CompanyBusSign.NARROW_CHARACTER_EMS);
+    // An emoji counts as two wide characters, its two halves, because it is wider than any letter.
+    const widthInEms = this.paintedName.split("").reduce(
+      (ems, character) => ems + this.characterEms(character),
+      0,
+    );
     return Math.min(
       CompanyBusSign.MAX_FONT_SIZE,
       Math.floor(CompanyBusSign.TEXT_WIDTH / widthInEms),
@@ -79,7 +101,7 @@ export default class CompanyBusIllustration extends LocalizedComponent<CompanyBu
     return (
       <>
         <rect x="54" y="230" width="418" height="60" rx="12" fill={Palette.WHITE} />
-        <text x="263" y="260" textAnchor="middle" dominantBaseline="central" fontFamily="Lexend Variable, sans-serif" fontWeight="700" fontSize={this.signFontSize} fill={Palette.NAVY}>{this.props.companyName}</text>
+        <text x="263" y="260" textAnchor="middle" dominantBaseline="central" fontFamily="Lexend Variable, sans-serif" fontWeight="700" fontSize={this.signFontSize} fill={Palette.NAVY}>{this.paintedName}</text>
       </>
     );
   }
@@ -98,7 +120,7 @@ export default class CompanyBusIllustration extends LocalizedComponent<CompanyBu
   /** Render the accessible drawing, back to front, clipped to a rounded frame. */
   render() {
     return (
-      <svg viewBox="0 0 560 520" role="img" aria-label={this.copy.companyBusName(this.props.companyName)} className="block h-auto w-full">
+      <svg viewBox="0 0 560 520" role="img" aria-label={this.copy.companyBusName(this.paintedName)} className="block h-auto w-full">
         <defs>
           <clipPath id={CompanyBusScene.CLIP_ID}>
             <rect width="560" height="520" rx="28" />

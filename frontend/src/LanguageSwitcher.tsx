@@ -10,7 +10,7 @@ export default class LanguageSwitcher extends LocalizedComponent {
       <div
         role="group"
         aria-label={this.copy.languageSwitcherName}
-        className="-my-1 -mr-3 ml-auto flex shrink-0"
+        className="-my-1 -mr-3 flex shrink-0"
       >
         {LanguageOptions.IN_ORDER.map(({ language, label, name }) => (
           <button

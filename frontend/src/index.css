@@ -21,6 +21,9 @@
   --color-persian-blue-900: #282987;
   --color-persian-blue-950: #18174f;
 
+  /* School bus yellow of the demo link, used as bg-school-yellow. */
+  --color-school-yellow: #f5b700;
+
   /* Treasure-map sea of the process section, used as bg-sea, text-sea-deep, etc. */
   --color-sea: #cfe8f7;
   --color-sea-foam: #9acdeb;

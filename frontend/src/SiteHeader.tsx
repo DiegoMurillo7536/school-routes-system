@@ -1,11 +1,11 @@
-import { Component } from "react";
-import { ProductName } from "./constants";
+import { PagePaths, ProductName } from "./constants";
 import LanguageSwitcher from "./LanguageSwitcher";
+import LocalizedComponent from "./LocalizedComponent";
 import TrayoLogo from "./TrayoLogo";
 
-/** Top bar with the logo mark, the product name as a wordmark and the language switcher. */
-export default class SiteHeader extends Component {
-  /** Render the header bar over the hero. */
+/** Top bar with the logo mark, the product name as a wordmark, the link to the demo and the language switcher. */
+export default class SiteHeader extends LocalizedComponent {
+  /** Render the header bar over the page; the link's negative margin keeps its touch area from making the header taller. */
   render() {
     return (
       <header className="bg-persian-blue-950 text-white">
@@ -17,6 +17,12 @@ export default class SiteHeader extends Component {
               {ProductName.WORDMARK_ACCENT}
             </span>
           </span>
+          <a
+            href={PagePaths.DEMO}
+            className="-my-1 ml-auto flex min-h-11 items-center rounded-xl bg-school-yellow px-3 font-display text-sm font-semibold whitespace-nowrap text-persian-blue-950 hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-5"
+          >
+            {this.copy.demoLink}
+          </a>
           <LanguageSwitcher />
         </div>
       </header>

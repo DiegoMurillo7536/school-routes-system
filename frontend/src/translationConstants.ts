@@ -33,6 +33,12 @@ interface ContactWayCopy {
   line: string;
 }
 
+/** User-visible copy of one field of the demo form: its label and the example shown while it is empty. */
+export interface DemoFieldCopy {
+  label: string;
+  placeholder: string;
+}
+
 /** All the user-visible copy of the page in one language. Every language must provide every text, or the type check fails. */
 export interface PageCopy {
   logoName: string;
@@ -74,6 +80,16 @@ export interface PageCopy {
   contactIntro: string;
   contactIllustrationName: string;
   contactWays: readonly [ContactWayCopy, ContactWayCopy, ContactWayCopy];
+  demoLink: string;
+  demoHeading: string;
+  demoNotice: string;
+  demoFields: Readonly<
+    Record<
+      "companyName" | "address" | "administratorName" | "role",
+      DemoFieldCopy
+    >
+  >;
+  demoSubmit: string;
   footerNote: string;
 }
 
@@ -189,6 +205,29 @@ export class Translations {
         { name: "LinkedIn", line: "Mi experiencia profesional" },
         { name: "Portafolio", line: "Otros proyectos que he hecho" },
       ],
+      demoLink: "Probar demo",
+      demoHeading: "Registra tu empresa de rutas ficticia",
+      demoNotice:
+        "Es una prueba: usa datos inventados, porque otros visitantes podrán verlos.",
+      demoFields: {
+        companyName: {
+          label: "Nombre de la empresa",
+          placeholder: "Ej.: Rutas del Valle",
+        },
+        address: {
+          label: "Dirección",
+          placeholder: "Ej.: Calle 45 # 12-30",
+        },
+        administratorName: {
+          label: "Nombre del administrador",
+          placeholder: "Ej.: Laura Gómez",
+        },
+        role: {
+          label: "Cargo",
+          placeholder: "Ej.: Coordinadora",
+        },
+      },
+      demoSubmit: "Registrar empresa",
       footerNote: `${ProductName.FULL} · Transporte escolar organizado`,
     },
     en: {
@@ -298,6 +337,29 @@ export class Translations {
         { name: "LinkedIn", line: "My professional experience" },
         { name: "Portfolio", line: "Other projects I've built" },
       ],
+      demoLink: "Try demo",
+      demoHeading: "Register your fake route company",
+      demoNotice:
+        "This is a demo: use made-up data, because other visitors will be able to see it.",
+      demoFields: {
+        companyName: {
+          label: "Company name",
+          placeholder: "E.g. Valley Routes",
+        },
+        address: {
+          label: "Address",
+          placeholder: "E.g. 45 Oak Street",
+        },
+        administratorName: {
+          label: "Administrator's name",
+          placeholder: "E.g. Laura Gomez",
+        },
+        role: {
+          label: "Role",
+          placeholder: "E.g. Coordinator",
+        },
+      },
+      demoSubmit: "Register company",
       footerNote: `${ProductName.FULL} · Organized school transport`,
     },
   };

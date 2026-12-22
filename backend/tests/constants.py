@@ -23,3 +23,16 @@ class CompanyConstants:
     COMPANIES_PATH = "/api/companies"
     COMPANIES_TABLE = "companies"
     ADMINISTRATORS_TABLE = "administrators"
+
+
+class ComposeDatabaseConstants:
+    """Fixed settings for reading PostgreSQL inside the db container."""
+
+    # The container's shell fills in the credentials, and $1 is the query.
+    PSQL_SCRIPT = (
+        "psql --no-psqlrc --tuples-only --no-align "
+        '--username "$POSTGRES_USER" --dbname "$POSTGRES_DB" --command "$1"'
+    )
+    ROWS_AS_JSON_QUERY = (
+        "SELECT coalesce(json_agg(saved), '[]'::json) FROM {table} AS saved"
+    )

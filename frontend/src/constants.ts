@@ -211,6 +211,40 @@ export class ContactIllustrationPalette {
   static readonly POLE_SHADOW = "#0F172A";
 }
 
+/** Named colors of the company bus illustration, named by what they paint, or by their tone when several parts share them. */
+export class CompanyBusIllustrationPalette {
+  static readonly SKY = "#CFE8F7";
+  static readonly SUN = "#FCD34D";
+  static readonly WHITE = "#FFFFFF";
+  static readonly FAR_HILL = "#9ED39A";
+  static readonly NEAR_HILL = "#6DBE6B";
+  static readonly ASPHALT = "#475569";
+  static readonly LIGHT_SLATE = "#CBD5E1";
+  static readonly SHADOW = "#0F172A";
+  static readonly SCHOOL_YELLOW = "#F5B700";
+  static readonly LOWER_BODY = "#D99A00";
+  static readonly WINDOW = "#CFE8F7";
+  static readonly HEADLIGHT = "#FFF7D6";
+  static readonly NAVY = "#18174F";
+}
+
+/** The frame of the company bus illustration. */
+export class CompanyBusScene {
+  /** The id of the clip path that rounds the drawing's corners, which no other element of the page may use. */
+  static readonly CLIP_ID = "company-bus-scene-clip";
+}
+
+/** The measures that keep the company name inside the sign on the bus, in the units of the drawing. */
+export class CompanyBusSign {
+  /** The room for the name: the 418 units of the sign less 16 of padding on each side. */
+  static readonly TEXT_WIDTH = 386;
+  static readonly MAX_FONT_SIZE = 34;
+  /** Matches the characters that bold Lexend draws clearly narrower than a wide capital: digits, spaces, common punctuation and lowercase letters other than "m", "w" and "æ". */
+  static readonly NARROW_CHARACTERS = /[\d\s.,'\-a-ln-vx-zà-åç-öø-ÿ]/g;
+  /** The most a narrow character takes, as a share of the font size. Any other letter may take up to the whole font size. */
+  static readonly NARROW_CHARACTER_EMS = 0.68;
+}
+
 /** Where each way to make contact goes, in the same order as the ways in the page copy. These addresses are the same in every language. */
 export class ContactWayLinks {
   static readonly IN_ORDER = [

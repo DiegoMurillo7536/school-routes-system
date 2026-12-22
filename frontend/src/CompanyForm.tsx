@@ -3,8 +3,9 @@ import { CompaniesApi, type RegisteredCompany } from "./CompaniesApi";
 import DemoTextField from "./DemoTextField";
 import LocalizedComponent from "./LocalizedComponent";
 
-/** What the form needs: whom to tell about the company once the server has created it. */
+/** What the form needs: whom to tell about the company name on every change, and about the company once the server has created it. */
 interface CompanyFormProps {
+  onCompanyNameChange: (companyName: string) => void;
   onRegistered: (company: RegisteredCompany) => void;
 }
 
@@ -45,7 +46,11 @@ export default class CompanyForm extends LocalizedComponent<CompanyFormProps> {
         onSubmit={this.registerCompany}
         className="mt-6 flex flex-col gap-4.5"
       >
-        <DemoTextField name="companyName" copy={demoFields.companyName} />
+        <DemoTextField
+          name="companyName"
+          copy={demoFields.companyName}
+          onValueChange={this.props.onCompanyNameChange}
+        />
         <DemoTextField name="address" copy={demoFields.address} />
         <div className="grid gap-4.5 sm:grid-cols-2 sm:gap-4">
           <DemoTextField

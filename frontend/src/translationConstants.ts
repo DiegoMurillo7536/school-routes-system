@@ -92,6 +92,8 @@ export interface PageCopy {
   demoSubmit: string;
   /** What the confirmation says after the quoted name of the company. */
   demoCompanyCreated: string;
+  /** Return the accessible name of the bus that has that company name painted on it. */
+  companyBusName: (companyName: string) => string;
   footerNote: string;
 }
 
@@ -232,6 +234,9 @@ export class Translations {
       demoSubmit: "Registrar empresa",
       demoCompanyCreated:
         "fue creada y es la empresa seleccionada para la demo.",
+      /** Name the bus in Spanish. */
+      companyBusName: (companyName) =>
+        `Bus escolar con el nombre "${companyName}" pintado`,
       footerNote: `${ProductName.FULL} · Transporte escolar organizado`,
     },
     en: {
@@ -366,6 +371,9 @@ export class Translations {
       demoSubmit: "Register company",
       demoCompanyCreated:
         "was created and is the company selected for the demo.",
+      /** Name the bus in English. */
+      companyBusName: (companyName) =>
+        `School bus with the name "${companyName}" painted on it`,
       footerNote: `${ProductName.FULL} · Organized school transport`,
     },
   };

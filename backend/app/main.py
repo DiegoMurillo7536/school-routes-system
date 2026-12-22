@@ -5,6 +5,7 @@ from fastapi import FastAPI, HTTPException, Response, status
 
 from app.constants import CompanyConstants
 from app.exceptions import CompanyNameTakenError, DatabaseUnavailableError
+from app.request_logging import RequestLoggingMiddleware
 from app.schemas import CompanyRequest, CompanyResponse
 
 logger = logging.getLogger(__name__)
@@ -25,6 +26,7 @@ class SchoolRouteApi:
     def build(self) -> FastAPI:
         """Build the FastAPI app with a route for each collaborator it was given."""
         app = FastAPI()
+        app.add_middleware(RequestLoggingMiddleware)
         app.get("/health")(self.health)
         if self.company_registration is not None:
             app.post(

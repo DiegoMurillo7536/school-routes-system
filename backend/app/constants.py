@@ -22,3 +22,18 @@ class CompanyConstants:
     UNIQUE_NAME_INDEX = "uq_companies_lower_name"
     NAME_TAKEN_MESSAGE = "A company with this name is already registered."
     DATABASE_UNAVAILABLE_MESSAGE = "The service is unavailable. Try again later."
+
+
+class RequestLoggingConstants:
+    """Fixed settings for logging every request and its response."""
+
+    # The parent of every logger in this package.
+    APP_LOGGER_NAME = "app"
+    LINE_FORMAT = "%(asctime)s %(levelname)s %(message)s"
+    # They can contain personal data. A 422 answer repeats rejected values in "input".
+    HIDDEN_KEYS = frozenset({"administrator", "input"})
+    HIDDEN = "***"
+    NO_BODY = "-"
+    NOT_JSON = "<not JSON>"
+    BODY_MAX_LENGTH = 2000
+    CUT_MARK = "…"

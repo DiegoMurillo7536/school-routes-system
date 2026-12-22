@@ -1,6 +1,9 @@
 from app.companies import CompanyRepository
 from app.database import Database
+from app.logging_setup import LoggingSetup
 from app.main import SchoolRouteApi
+
+LoggingSetup.configure()
 
 database = Database()
 app = SchoolRouteApi(

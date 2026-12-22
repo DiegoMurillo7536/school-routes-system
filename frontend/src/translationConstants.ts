@@ -94,6 +94,8 @@ export interface PageCopy {
   /** What a field of the demo form says when its value has more characters than it accepts. */
   demoFieldTooLong: (maxCharacters: number) => string;
   demoSubmit: string;
+  /** What the demo form says when the company could not be saved and no field is to blame. */
+  demoSavingFailed: string;
   /** What the confirmation says after the quoted name of the company. */
   demoCompanyCreated: string;
   /** What the bus shows while the company has no name. */
@@ -244,6 +246,7 @@ export class Translations {
       /** Tell the most characters a field accepts in Spanish. */
       demoFieldTooLong: (maxCharacters) => `Máximo ${maxCharacters} caracteres`,
       demoSubmit: "Registrar empresa",
+      demoSavingFailed: "No pudimos guardar la empresa. Inténtalo de nuevo.",
       demoCompanyCreated:
         "fue creada y es la empresa seleccionada para la demo.",
       defaultCompanyName: "Tu empresa",
@@ -388,6 +391,7 @@ export class Translations {
       /** Tell the most characters a field accepts in English. */
       demoFieldTooLong: (maxCharacters) => `Maximum ${maxCharacters} characters`,
       demoSubmit: "Register company",
+      demoSavingFailed: "We couldn't save the company. Please try again.",
       demoCompanyCreated:
         "was created and is the company selected for the demo.",
       defaultCompanyName: "Your company",

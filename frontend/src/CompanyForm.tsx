@@ -15,9 +15,10 @@ interface CompanyFormProps {
   onRegistered: (company: RegisteredCompany) => void;
 }
 
-/** The state of CompanyForm: why each rejected field was rejected. It holds the reasons and not their texts, so the errors follow the language of the page. */
+/** The state of CompanyForm: why each rejected field was rejected and whether the last registration failed for a reason that is not about a field. It holds the facts and not their texts, so the errors follow the language of the page. */
 interface CompanyFormState {
   fieldErrors: FieldErrors;
+  savingFailed: boolean;
 }
 
 /** Form to register a fake route company with its administrator. */
@@ -25,7 +26,7 @@ export default class CompanyForm extends LocalizedComponent<
   CompanyFormProps,
   CompanyFormState
 > {
-  state: CompanyFormState = { fieldErrors: {} };
+  state: CompanyFormState = { fieldErrors: {}, savingFailed: false };
 
   /** The form element, to find the field that gets the focus when some are rejected. */
   private readonly formElement = createRef<HTMLFormElement>();
@@ -33,7 +34,7 @@ export default class CompanyForm extends LocalizedComponent<
   /** Whether a registration is waiting for the server's answer. It is not state because a second submit must see it at once. */
   private isRegistering = false;
 
-  /** Register the company in the form without reloading the page, unless a registration is already on its way or a value breaks the rules. If it is not created, the form stays as the visitor left it, with an error on each field that was rejected. */
+  /** Register the company in the form without reloading the page, unless a registration is already on its way or a value breaks the rules. If it is not created, the form stays as the visitor left it, with an error on each field that was rejected or, if no field is to blame, an alert that saving failed. */
   private readonly registerCompany = async (
     event: SubmitEvent<HTMLFormElement>,
   ) => {
@@ -43,7 +44,10 @@ export default class CompanyForm extends LocalizedComponent<
     }
     const values = CompanyForm.valuesIn(event.currentTarget);
     const fieldErrors = CompanyFieldRules.check(values);
-    this.setState({ fieldErrors }, this.focusFirstRejectedField);
+    this.setState(
+      { fieldErrors, savingFailed: false },
+      this.focusFirstRejectedField,
+    );
     if (Object.values(fieldErrors).some((reason) => reason !== undefined)) {
       return;
     }
@@ -61,6 +65,8 @@ export default class CompanyForm extends LocalizedComponent<
         { fieldErrors: { companyName: "nameTaken" } },
         this.focusFirstRejectedField,
       );
+    } else {
+      this.setState({ savingFailed: true });
     }
   };
 
@@ -116,7 +122,7 @@ export default class CompanyForm extends LocalizedComponent<
     };
   }
 
-  /** Render the fields and the submit button. */
+  /** Render the fields, the alert that saving failed and the submit button. The alert is always there, empty until it has something to say, because screen readers may miss one that appears together with its text. It shares a box with the button so that it takes no space while it is empty. */
   render() {
     return (
       <form
@@ -130,12 +136,21 @@ export default class CompanyForm extends LocalizedComponent<
           <DemoTextField {...this.fieldProps("administratorName")} />
           <DemoTextField {...this.fieldProps("role")} />
         </div>
-        <button
-          type="submit"
-          className="mt-1.5 min-h-13 w-full cursor-pointer rounded-[14px] bg-persian-blue-600 px-6 font-display text-[17px] font-semibold text-white hover:bg-persian-blue-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-persian-blue-400"
-        >
-          {this.copy.demoSubmit}
-        </button>
+        <div className="mt-1.5">
+          <div role="alert">
+            {this.state.savingFailed && (
+              <p className="mb-4 rounded-xl bg-red-50 px-3.5 py-3 text-[15px] font-medium text-red-800">
+                {this.copy.demoSavingFailed}
+              </p>
+            )}
+          </div>
+          <button
+            type="submit"
+            className="min-h-13 w-full cursor-pointer rounded-[14px] bg-persian-blue-600 px-6 font-display text-[17px] font-semibold text-white hover:bg-persian-blue-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-persian-blue-400"
+          >
+            {this.copy.demoSubmit}
+          </button>
+        </div>
       </form>
     );
   }

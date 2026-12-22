@@ -36,7 +36,7 @@ class SchoolRouteApi:
         """Report API and database status, answering 503 when the database is down."""
         if self.database_check():
             return {"api": "ok", "database": "ok"}
-        response.status_code = 503
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
         return {"api": "ok", "database": "unavailable"}
 
     def register_company(self, company: CompanyRequest) -> CompanyResponse:

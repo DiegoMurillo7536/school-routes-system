@@ -30,6 +30,15 @@ class ExpectedDemoPage {
   static readonly REPEATED_NAME_ERROR = "Ya existe una empresa con este nombre";
   static readonly REQUIRED_ERROR = "Este campo es obligatorio";
 
+  /** Return the errors expected when every field has the same one, or none if it is null, by label. */
+  static sameErrorOnEveryField(
+    error: string | null,
+  ): Record<string, string | null> {
+    return Object.fromEntries(
+      ExpectedDemoPage.FIELDS.map((label) => [label, error]),
+    );
+  }
+
   /** Return the accessible name of the bus painted with that company name. */
   static busName(companyName: string) {
     return `Bus escolar con el nombre "${companyName}" pintado`;
@@ -145,7 +154,7 @@ class InvalidValueExample {
       field: "Nombre de la empresa",
       situation: "left empty",
       value: "",
-      error: "Este campo es obligatorio",
+      error: ExpectedDemoPage.REQUIRED_ERROR,
     },
     {
       field: "Nombre de la empresa",
@@ -157,7 +166,7 @@ class InvalidValueExample {
       field: "Dirección",
       situation: "with only spaces",
       value: "   ",
-      error: "Este campo es obligatorio",
+      error: ExpectedDemoPage.REQUIRED_ERROR,
     },
     {
       field: "Dirección",
@@ -169,7 +178,7 @@ class InvalidValueExample {
       field: "Nombre del administrador",
       situation: "left empty",
       value: "",
-      error: "Este campo es obligatorio",
+      error: ExpectedDemoPage.REQUIRED_ERROR,
     },
     {
       field: "Nombre del administrador",
@@ -181,7 +190,7 @@ class InvalidValueExample {
       field: "Cargo",
       situation: "left empty",
       value: "",
-      error: "Este campo es obligatorio",
+      error: ExpectedDemoPage.REQUIRED_ERROR,
     },
     {
       field: "Cargo",
@@ -220,8 +229,15 @@ class HeaderLanguage {
   }
 }
 
-/** Reads what the open page shows to the visitor. */
+/** Opens the demo page and reads what the open page shows to the visitor. */
 class OpenPage {
+  /** Start the app at the demo page in a browser that prefers Spanish. */
+  static openDemoInSpanish() {
+    BrowserFake.prefer("es-CO");
+    BrowserFake.openPath(ExpectedDemoPage.PATH);
+    render(<App />);
+  }
+
   /** Return all the copy on the page, in page order: the text written directly in each element, the placeholders and the image descriptions. */
   static copy() {
     return {
@@ -367,10 +383,8 @@ describe("#27 S1 Open the demo page from the header", () => {
 describe("#27 S2 Register a company with its administrator", () => {
   it("#27 S2.2 sends the company to the server and replaces the form with the confirmation that it was created and selected", async () => {
     // Arrange
-    BrowserFake.prefer("es-CO");
-    BrowserFake.openPath(ExpectedDemoPage.PATH);
     ServerFake.answer(201, RutasDelValle.CREATED);
-    render(<App />);
+    OpenPage.openDemoInSpanish();
     CompanyForm.fillIn(RutasDelValle.TYPED);
 
     // Act
@@ -398,10 +412,8 @@ describe("#27 S3 Preview the company name on the bus", () => {
     const [nameField] = ExpectedDemoPage.FIELDS;
     const firstName = "Rutas del Valle";
     const secondName = "Trans Andes";
-    BrowserFake.prefer("es-CO");
-    BrowserFake.openPath(ExpectedDemoPage.PATH);
     ServerFake.answer(201, RutasDelValle.CREATED);
-    render(<App />);
+    OpenPage.openDemoInSpanish();
 
     // Act
     CompanyForm.fillIn({ [nameField]: firstName });
@@ -420,9 +432,7 @@ describe("#27 S3 Preview the company name on the bus", () => {
     '#27 S3.2 paints "$painted" on the bus when $situation, and leaves the field as typed',
     ({ typed, painted }) => {
       // Arrange
-      BrowserFake.prefer("es-CO");
-      BrowserFake.openPath(ExpectedDemoPage.PATH);
-      render(<App />);
+      OpenPage.openDemoInSpanish();
 
       // Act
       CompanyForm.fillIn(typed);
@@ -438,9 +448,7 @@ describe("#27 S4 Show the demo page in English", () => {
   it("#27 S4 changes every text, placeholder and image description from Spanish to English, and keeps what the visitor typed", () => {
     // Arrange
     const typedAddress = "Calle 45 # 12-30";
-    BrowserFake.prefer("es-CO");
-    BrowserFake.openPath(ExpectedDemoPage.PATH);
-    render(<App />);
+    OpenPage.openDemoInSpanish();
     expect(OpenPage.mainHeadings()).toEqual([ExpectedDemoPage.HEADING]);
     CompanyForm.fillIn({ Dirección: typedAddress });
 
@@ -458,11 +466,9 @@ describe("#27 S4 Show the demo page in English", () => {
 describe("#27 S5 Reject a company name that is already registered", () => {
   it("#27 S5.2 shows the repeated name error on the company name, moves the focus there and keeps everything the visitor typed", async () => {
     // Arrange
-    const [nameField, ...otherFields] = ExpectedDemoPage.FIELDS;
-    BrowserFake.prefer("es-CO");
-    BrowserFake.openPath(ExpectedDemoPage.PATH);
+    const [nameField] = ExpectedDemoPage.FIELDS;
     ServerFake.answer(409, RutasDelValle.ALREADY_REGISTERED);
-    render(<App />);
+    OpenPage.openDemoInSpanish();
     CompanyForm.fillIn(RutasDelValle.TYPED);
 
     // Act
@@ -471,8 +477,8 @@ describe("#27 S5 Reject a company name that is already registered", () => {
     // Assert
     await Eventually.passes(() =>
       expect(CompanyForm.errorsOf(ExpectedDemoPage.FIELDS)).toEqual({
+        ...ExpectedDemoPage.sameErrorOnEveryField(null),
         [nameField]: ExpectedDemoPage.REPEATED_NAME_ERROR,
-        ...Object.fromEntries(otherFields.map((label) => [label, null])),
       }),
     );
     await Eventually.passes(() =>
@@ -491,10 +497,8 @@ describe("#27 S6 Reject invalid company data", () => {
     async ({ field, value, error }) => {
       // Arrange
       const typed = { ...RutasDelValle.TYPED, [field]: value };
-      BrowserFake.prefer("es-CO");
-      BrowserFake.openPath(ExpectedDemoPage.PATH);
       ServerFake.answer(422, {});
-      render(<App />);
+      OpenPage.openDemoInSpanish();
       CompanyForm.fillIn(typed);
 
       // Act
@@ -503,9 +507,7 @@ describe("#27 S6 Reject invalid company data", () => {
       // Assert
       await Eventually.passes(() =>
         expect(CompanyForm.errorsOf(ExpectedDemoPage.FIELDS)).toEqual({
-          ...Object.fromEntries(
-            ExpectedDemoPage.FIELDS.map((label) => [label, null]),
-          ),
+          ...ExpectedDemoPage.sameErrorOnEveryField(null),
           [field]: error,
         }),
       );
@@ -520,16 +522,11 @@ describe("#27 S6 Reject invalid company data", () => {
   it("#27 S6.2 shows the required error on every field of an empty form, moves the focus to the first one, and removes only the error of the field that is filled in", async () => {
     // Arrange
     const [firstField] = ExpectedDemoPage.FIELDS;
-    const everyFieldRequired = Object.fromEntries(
-      ExpectedDemoPage.FIELDS.map((label) => [
-        label,
-        ExpectedDemoPage.REQUIRED_ERROR,
-      ]),
+    const everyFieldRequired = ExpectedDemoPage.sameErrorOnEveryField(
+      ExpectedDemoPage.REQUIRED_ERROR,
     );
-    BrowserFake.prefer("es-CO");
-    BrowserFake.openPath(ExpectedDemoPage.PATH);
     ServerFake.answer(422, {});
-    render(<App />);
+    OpenPage.openDemoInSpanish();
 
     // Act
     CompanyForm.submit();

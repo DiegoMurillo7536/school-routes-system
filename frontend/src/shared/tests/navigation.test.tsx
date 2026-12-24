@@ -14,8 +14,15 @@ class ExpectedPages {
   static readonly DEMO_LINK = "Probar demo";
 }
 
-/** Reads the page that is open. */
+/** Opens the site and reads the page that is open. */
 class OpenPage {
+  /** Open the site at the home page, in a browser that prefers Spanish. */
+  static startAtHome() {
+    BrowserFake.prefer("es");
+    BrowserFake.openPath(ExpectedPages.HOME.path);
+    render(<App />);
+  }
+
   /** Return the address and the title of the open page. */
   static current() {
     return {
@@ -63,9 +70,7 @@ afterEach(() => {
 describe("#35 S1 Change the page without reloading the site", () => {
   it("#35 S1 opens the demo from its link and the home page from the logo without loading the site again", async () => {
     // Arrange
-    BrowserFake.prefer("es");
-    BrowserFake.openPath(ExpectedPages.HOME.path);
-    render(<App />);
+    OpenPage.startAtHome();
     const header = screen.getByRole("banner");
 
     // Act
@@ -94,9 +99,7 @@ describe("#35 S1 Change the page without reloading the site", () => {
     "#35 S1 leaves a click with $key to the browser, which opens a new tab",
     async ({ keys }) => {
       // Arrange
-      BrowserFake.prefer("es");
-      BrowserFake.openPath(ExpectedPages.HOME.path);
-      render(<App />);
+      OpenPage.startAtHome();
 
       // Act
       const isLeft = LinkClick.isLeftToBrowser(ExpectedPages.DEMO_LINK, keys);
@@ -112,9 +115,7 @@ describe("#35 S1 Change the page without reloading the site", () => {
 describe("#35 S2 Go back and forward", () => {
   it("#35 S2 shows the home page with the back button and the demo again with the forward button", async () => {
     // Arrange
-    BrowserFake.prefer("es");
-    BrowserFake.openPath(ExpectedPages.HOME.path);
-    render(<App />);
+    OpenPage.startAtHome();
     LinkClick.isLeftToBrowser(ExpectedPages.DEMO_LINK);
     await OpenPage.waitFor(ExpectedPages.DEMO.heading);
 
@@ -138,9 +139,7 @@ describe("#35 S3 Start at the top of the new page", () => {
   it("#35 S3 shows the demo from the top, and the home page where the visitor was after going back", async () => {
     // Arrange
     const homePosition = 1200;
-    BrowserFake.prefer("es");
-    BrowserFake.openPath(ExpectedPages.HOME.path);
-    render(<App />);
+    OpenPage.startAtHome();
     window.scrollTo(0, homePosition);
 
     // Act

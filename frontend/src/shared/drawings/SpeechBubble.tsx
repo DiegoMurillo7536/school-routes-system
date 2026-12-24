@@ -21,9 +21,9 @@ interface SpeechBubbleProps extends PlacementProps {
   color: string;
   /** Whether the bubble is white with a border of its color, instead of filled with it. */
   outlined?: boolean;
-  /** How round the corners are: the style that every bubble shares by default. */
+  /** How round the corners are: SpeechBubbleStyle.CORNER_RADIUS by default. */
   cornerRadius?: number;
-  /** How thick the border of an outlined bubble is: the style that every bubble shares by default. */
+  /** How thick the border of an outlined bubble is: SpeechBubbleStyle.BORDER_WIDTH by default. */
   borderWidth?: number;
   /** The tail that points at who speaks; without it, the bubble has none. */
   tail?: SpeechBubbleTail;

@@ -99,7 +99,7 @@ export class BusSign {
   static readonly WIDTH = 418;
 }
 
-/** The style that every speech bubble shares, in the units of the bubble. */
+/** The style of a speech bubble that does not set its own, in the units of the bubble. */
 export class SpeechBubbleStyle {
   static readonly CORNER_RADIUS = 18;
   static readonly BORDER_WIDTH = 2.5;

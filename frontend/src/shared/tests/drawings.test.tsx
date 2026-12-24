@@ -229,7 +229,8 @@ class DrawnTransform {
 
 /** Reads what can be seen of one piece of a scene. */
 class PieceSnapshot {
-  private static readonly SHAPES = "path, rect, circle, ellipse";
+  /** Matches every shape of a piece, but not its text. */
+  static readonly SHAPES = "path, rect, circle, ellipse";
   /** The attributes that show the colors and sizes given to a piece. */
   private static readonly OPTION_ATTRIBUTES = [
     "fill",
@@ -494,8 +495,6 @@ class ExpectedBusPages {
 
 /** Opens the pages of the site and reads the bus that each one shows. */
 class SiteBus {
-  private static readonly SHAPES = "path, rect, circle, ellipse";
-
   /** Open the page at that address, as a visitor who types it and prefers Spanish does. */
   static openPage(path: string) {
     BrowserFake.leavePage();
@@ -511,7 +510,7 @@ class SiteBus {
     const { text, facesLeft, mirroredText } = PieceSnapshot.of(bus);
     return {
       /** Every shape as it is written in the bus, without the groups that place or mirror it. */
-      shapes: [...bus.querySelectorAll(SiteBus.SHAPES)].map((shape) => shape.outerHTML),
+      shapes: [...bus.querySelectorAll(PieceSnapshot.SHAPES)].map((shape) => shape.outerHTML),
       look: {
         sign: text,
         facesLeft,

@@ -15,7 +15,7 @@ import { ServerFake } from "./ServerFake.testSupport";
 class ExpectedDemoPage {
   static readonly LINK = "Probar demo";
   static readonly PATH = "/demo";
-  static readonly HEADING = "Registra tu empresa de rutas ficticia";
+  static readonly HEADING = "Selecciona o registra tu empresa de rutas ficticia";
   static readonly NOTICE =
     "Es una prueba: usa datos inventados, porque otros visitantes podrán verlos.";
   static readonly FIELDS = [
@@ -64,8 +64,10 @@ class ExpectedEnglishDemoPage {
       "Try demo",
       "ES",
       "EN",
-      "Register your fake route company",
+      "Choose or register your fake route company",
       "This is a demo: use made-up data, because other visitors will be able to see it.",
+      "Register a new one",
+      "Choose an existing one",
       "Company name",
       "Address",
       "Administrator's name",
@@ -84,7 +86,23 @@ class ExpectedEnglishDemoPage {
       "Trayo logo",
       'School bus with the name "Your company" painted on it',
     ],
+    groupNames: ["What you want to do"],
   };
+}
+
+/** The switch between registering a company and choosing an existing one, as it reads in Spanish, written out independently of the production constants. */
+class ExpectedCompanySwitch {
+  static readonly NAME = "Qué quieres hacer";
+  static readonly REGISTER = "Registrar una nueva";
+  static readonly CHOOSE = "Elegir una existente";
+  static readonly REGISTER_PRESSED = [
+    { name: ExpectedCompanySwitch.REGISTER, pressed: "true" },
+    { name: ExpectedCompanySwitch.CHOOSE, pressed: "false" },
+  ];
+  static readonly CHOOSE_PRESSED = [
+    { name: ExpectedCompanySwitch.REGISTER, pressed: "false" },
+    { name: ExpectedCompanySwitch.CHOOSE, pressed: "true" },
+  ];
 }
 
 /** The company the visitor registers: what they type under each label, the request it must become and the server's answer. */
@@ -290,7 +308,7 @@ class OpenPage {
     render(<App />);
   }
 
-  /** Return all the copy on the page, in page order: the text written directly in each element, the placeholders and the image descriptions. */
+  /** Return all the copy on the page, in page order: the text written directly in each element, the placeholders, the image descriptions and the names of the groups. */
   static copy() {
     return {
       texts: [...document.body.querySelectorAll("*")]
@@ -302,6 +320,9 @@ class OpenPage {
       imageDescriptions: screen
         .getAllByRole("img")
         .map((image) => image.getAttribute("aria-label")),
+      groupNames: within(screen.getByRole("main"))
+        .queryAllByRole("group")
+        .map((group) => group.getAttribute("aria-label")),
     };
   }
 
@@ -335,8 +356,42 @@ class OpenPage {
   }
 }
 
+/** Uses the switch between registering a company and choosing an existing one. */
+class CompanySwitch {
+  /** Return the name and the pressed state of each button of the switch, in page order, or null if the page has no group with its name. */
+  static options() {
+    const group = screen.queryByRole("group", {
+      name: ExpectedCompanySwitch.NAME,
+    });
+    return (
+      group &&
+      within(group)
+        .getAllByRole("button")
+        .map((button) => ({
+          name: button.textContent,
+          pressed: button.getAttribute("aria-pressed"),
+        }))
+    );
+  }
+
+  /** Press the button of the switch with that name. */
+  static press(name: string) {
+    const group = screen.getByRole("group", {
+      name: ExpectedCompanySwitch.NAME,
+    });
+    fireEvent.click(within(group).getByRole("button", { name }));
+  }
+}
+
 /** Uses the company form as a visitor does. */
 class CompanyForm {
+  /** Return the labels of the company fields that the visitor can reach now, in page order. */
+  static shownFields() {
+    return ExpectedDemoPage.FIELDS.filter(
+      (name) => screen.queryByRole("textbox", { name }) !== null,
+    );
+  }
+
   /** Type each value in the field with that label. */
   static fillIn(valuesByLabel: Record<string, string>) {
     Object.entries(valuesByLabel).forEach(([label, value]) =>
@@ -684,5 +739,51 @@ describe("#29 S1 Go back to the home page from the demo", () => {
     // Assert
     expect(window.location.pathname).toBe(ExpectedHomePage.PATH);
     expect(OpenPage.mainHeadings()).toEqual([ExpectedHomePage.HEADING]);
+  });
+});
+
+describe("#31 S1 Start with registering a company", () => {
+  it('#31 S1 starts with "Registrar una nueva" pressed and the form shown, hides the form while "Elegir una existente" is pressed, and brings it back with what the visitor typed', () => {
+    // Arrange
+    ServerFake.answer(200, []);
+
+    // Act
+    OpenPage.openDemoInSpanish();
+
+    // Assert
+    expect({
+      headings: OpenPage.mainHeadings(),
+      options: CompanySwitch.options(),
+      fields: CompanyForm.shownFields(),
+    }).toEqual({
+      headings: [ExpectedDemoPage.HEADING],
+      options: ExpectedCompanySwitch.REGISTER_PRESSED,
+      fields: ExpectedDemoPage.FIELDS,
+    });
+
+    // Act
+    CompanyForm.fillIn(RutasDelValle.TYPED);
+    CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
+
+    // Assert
+    expect(CompanySwitch.options()).toEqual(
+      ExpectedCompanySwitch.CHOOSE_PRESSED,
+    );
+    expect(CompanyForm.shownFields()).toEqual([]);
+    expect(
+      screen.queryByRole("button", { name: ExpectedDemoPage.SUBMIT }),
+    ).toBeNull();
+
+    // Act
+    CompanySwitch.press(ExpectedCompanySwitch.REGISTER);
+
+    // Assert
+    expect(CompanySwitch.options()).toEqual(
+      ExpectedCompanySwitch.REGISTER_PRESSED,
+    );
+    expect(CompanyForm.shownFields()).toEqual(ExpectedDemoPage.FIELDS);
+    expect(CompanyForm.valuesOf(ExpectedDemoPage.FIELDS)).toEqual(
+      RutasDelValle.TYPED,
+    );
   });
 });

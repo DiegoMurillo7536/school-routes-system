@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 /** Lists the real files of the src folder by their path inside it, such as "routes/home/HomePage.tsx". */
 class SourceFolder {
-  private static readonly ROOT = "/src/";
+  static readonly ROOT = "/src/";
   /** Lazy loaders by path: only the paths are read, so no module runs. */
   private static readonly FILES = import.meta.glob("/src/**/*");
   private static readonly IN_TESTS_FOLDER = /(^|\/)tests\//;
@@ -111,7 +111,6 @@ interface SourceImport {
 
 /** Reads the imports written in the source text of every TypeScript and CSS file of the src folder. */
 class SourceImports {
-  private static readonly ROOT = "/src/";
   private static readonly SOURCE_NAME = /\.(tsx?|css)$/;
   /** Matches the path after "from" (imports and re-exports, on one or several lines), "import" (side effects and CSS) or "import(", with any comments between them. */
   private static readonly QUOTED_PATH =
@@ -184,10 +183,10 @@ class SourceImports {
     }
     const { pathname } = new URL(
       importedPath,
-      `file://${SourceImports.ROOT}${file}`,
+      `file://${SourceFolder.ROOT}${file}`,
     );
-    return pathname.startsWith(SourceImports.ROOT)
-      ? pathname.slice(SourceImports.ROOT.length)
+    return pathname.startsWith(SourceFolder.ROOT)
+      ? pathname.slice(SourceFolder.ROOT.length)
       : pathname;
   }
 
@@ -199,6 +198,14 @@ class SourceImports {
   /** Return each import as "file -> target". */
   private static describe(sourceImports: SourceImport[]): string[] {
     return sourceImports.map(({ file, target }) => `${file} -> ${target}`);
+  }
+}
+
+/** Checks the lists of paths that break a rule. */
+class PathExpectations {
+  /** Expect no paths, or fail with the description and every path found. It is soft: the rest of the test still runs. */
+  static expectNone(paths: string[], description: string): void {
+    expect.soft(paths, `${description}: ${paths.join(", ")}`).toEqual([]);
   }
 }
 
@@ -218,18 +225,14 @@ describe("#33 S1 Keep each route in its own folder", () => {
         !/^(routes|shared)\//.test(path) && !entryFiles.includes(path),
     );
     const missingPages = routePages.filter((path) => !files.includes(path));
-    expect
-      .soft(
-        misplacedFiles,
-        `files outside routes/ and shared/: ${misplacedFiles.join(", ")}`,
-      )
-      .toEqual([]);
+    PathExpectations.expectNone(
+      misplacedFiles,
+      "files outside routes/ and shared/",
+    );
     expect
       .soft(routeFolders, "folders directly in routes/")
       .toEqual(["demo", "home"]);
-    expect
-      .soft(missingPages, `missing route pages: ${missingPages.join(", ")}`)
-      .toEqual([]);
+    PathExpectations.expectNone(missingPages, "missing route pages");
   });
 });
 
@@ -241,24 +244,18 @@ describe("#33 S2 Keep the tests beside what they test", () => {
     const strangers = SourceFolder.strangersInTestFolders();
 
     // Assert
-    expect
-      .soft(
-        misplacedTests,
-        `tests outside routes/<route>/tests/ and shared/tests/: ${misplacedTests.join(", ")}`,
-      )
-      .toEqual([]);
-    expect
-      .soft(
-        routesWithoutTests,
-        `routes without a test file: ${routesWithoutTests.join(", ")}`,
-      )
-      .toEqual([]);
-    expect
-      .soft(
-        strangers,
-        `files in tests/ that are not tests or helpers: ${strangers.join(", ")}`,
-      )
-      .toEqual([]);
+    PathExpectations.expectNone(
+      misplacedTests,
+      "tests outside routes/<route>/tests/ and shared/tests/",
+    );
+    PathExpectations.expectNone(
+      routesWithoutTests,
+      "routes without a test file",
+    );
+    PathExpectations.expectNone(
+      strangers,
+      "files in tests/ that are not tests or helpers",
+    );
   });
 });
 
@@ -279,18 +276,14 @@ describe("#33 S3 Keep the routes independent", () => {
     expect
       .soft(cssTargets, "imports read in index.css")
       .toContain("tailwindcss");
-    expect
-      .soft(
-        betweenRoutes,
-        `routes that import another route: ${betweenRoutes.join(", ")}`,
-      )
-      .toEqual([]);
-    expect
-      .soft(
-        fromSharedToRoutes,
-        `files of shared/ that import a route: ${fromSharedToRoutes.join(", ")}`,
-      )
-      .toEqual([]);
+    PathExpectations.expectNone(
+      betweenRoutes,
+      "routes that import another route",
+    );
+    PathExpectations.expectNone(
+      fromSharedToRoutes,
+      "files of shared/ that import a route",
+    );
   });
 });
 
@@ -301,17 +294,13 @@ describe("#33 S4 Group the files of a route by what they are", () => {
     const wrongKinds = SourceFolder.wrongKindsInRouteFolders();
 
     // Assert
-    expect
-      .soft(
-        misplacedFiles,
-        `files outside components/, services/, utils/ and tests/ of their route: ${misplacedFiles.join(", ")}`,
-      )
-      .toEqual([]);
-    expect
-      .soft(
-        wrongKinds,
-        `files of the wrong kind for their folder: ${wrongKinds.join(", ")}`,
-      )
-      .toEqual([]);
+    PathExpectations.expectNone(
+      misplacedFiles,
+      "files outside components/, services/, utils/ and tests/ of their route",
+    );
+    PathExpectations.expectNone(
+      wrongKinds,
+      "files of the wrong kind for their folder",
+    );
   });
 });

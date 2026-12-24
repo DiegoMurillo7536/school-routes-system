@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { Animation } from "@/shared/animations/Animation";
 import PlayOnOpen from "@/shared/animations/PlayOnOpen";
+import PlayWhenVisible from "@/shared/animations/PlayWhenVisible";
 import { BrowserFake } from "@/shared/tests/BrowserFake.testSupport";
 
 /** The attributes that the shared animations put on the page, written out independently of the production constants. */
@@ -68,24 +69,6 @@ type AnimationWrapper = ComponentType<{
   className: string;
   children: ReactNode;
 }>;
-
-/** Finds the wrapper that waits until it comes into view. A missing file fails only the tests that ask for it, while a plain import would stop the whole file. */
-class VisibilityWrapper {
-  private static readonly MODULES = import.meta.glob<AnimationWrapper>(
-    "/src/shared/animations/PlayWhenVisible.tsx",
-    { eager: true, import: "default" },
-  );
-
-  /** Return the wrapper, or fail if shared/animations does not have it. */
-  static find(): AnimationWrapper {
-    const [wrapper] = Object.values(VisibilityWrapper.MODULES);
-    expect(
-      wrapper,
-      "PlayWhenVisible, the wrapper in shared/animations that starts when it comes into view",
-    ).toBeDefined();
-    return wrapper;
-  }
-}
 
 /** The props of KiteDrawing: the ones that a ready-made movement gives to its animated part, the wrapper that starts the movement and the test ID of the part. */
 interface KiteDrawingProps {
@@ -224,7 +207,6 @@ describe("#37 S2 Choose when the animation starts", () => {
     "#37 S2 plays the $movement movement on open in one component, and once it scrolls into view in another",
     ({ mark, partProps }) => {
       // Arrange
-      const PlayWhenVisible = VisibilityWrapper.find();
       BrowserFake.watchVisibility();
       AnimationStyles.apply();
 

@@ -31,15 +31,15 @@ export default class DemoPage extends LocalizedComponent<
     typedCompanyName: "",
   };
 
+  /** The form, to move the focus to it. */
+  private readonly companyForm = createRef<CompanyForm>();
+
   /** Change to the task the visitor chose, with no company chosen in the list. Pressing the current task again changes nothing. */
   private readonly changeTask = (task: CompanyTask) => {
     if (task !== this.state.task) {
       this.setState({ task, chosenCompany: undefined });
     }
   };
-
-  /** The form, to move the focus to it. */
-  private readonly companyForm = createRef<CompanyForm>();
 
   /** Open the form with the focus on its first field, once it is no longer hidden. */
   private readonly openForm = () => {

@@ -47,6 +47,14 @@ class ExpectedDemoPage {
   }
 }
 
+/** What identifies the home page in Spanish and the logo that leads to it, written out independently of the production constants. */
+class ExpectedHomePage {
+  static readonly PATH = "/";
+  static readonly HEADING = "Trayo";
+  static readonly LOGO = "Logotipo de Trayo";
+  static readonly WORDMARK = "Trayo";
+}
+
 /** What the whole demo page shows in English with no company name typed, in page order: the approved copy, written out independently of the production constants. */
 class ExpectedEnglishDemoPage {
   static readonly COPY = {
@@ -225,8 +233,18 @@ class SavingFailureExample {
   ];
 }
 
+/** Follows the links of the site header. */
+class HeaderLink {
+  /** Open the given destination as a browser does after a click on a plain link, which jsdom does not do: leave the current page and start the app at the new path. */
+  static follow(destination: string) {
+    cleanup();
+    BrowserFake.openPath(destination);
+    render(<App />);
+  }
+}
+
 /** Finds the link to the demo in the site header and follows it. */
-class HeaderDemoLink {
+class HeaderDemoLink extends HeaderLink {
   /** Return where the header's demo link leads, or null if the header has no such link. */
   static destination() {
     const link = within(screen.getByRole("banner")).queryByRole("link", {
@@ -234,12 +252,22 @@ class HeaderDemoLink {
     });
     return link?.getAttribute("href") ?? null;
   }
+}
 
-  /** Open the given destination as a browser does after a click on a plain link, which jsdom does not do: leave the current page and start the app at the new path. */
-  static follow(destination: string) {
-    cleanup();
-    BrowserFake.openPath(destination);
-    render(<App />);
+/** Finds the link in the site header that holds both the logo and the product name, and follows it. */
+class HeaderLogoLink extends HeaderLink {
+  /** Return where the header's logo link leads, or null if no single link holds the logo image and the name. */
+  static destination() {
+    const link = within(screen.getByRole("banner"))
+      .queryAllByRole("link")
+      .find(
+        (candidate) =>
+          within(candidate).queryByRole("img", {
+            name: ExpectedHomePage.LOGO,
+          }) !== null &&
+          candidate.textContent?.includes(ExpectedHomePage.WORDMARK),
+      );
+    return link?.getAttribute("href") ?? null;
   }
 }
 
@@ -637,5 +665,24 @@ describe("#27 S7 Keep the visitor's data when saving fails", () => {
       RutasDelValle.REQUEST,
       RutasDelValle.REQUEST,
     ]);
+  });
+});
+
+describe("#29 S1 Go back to the home page from the demo", () => {
+  it('#29 S1 opens the home page at "/" from the link in the header that holds the Trayo logo and name', () => {
+    // Arrange
+    OpenPage.openDemoInSpanish();
+    expect(OpenPage.mainHeadings()).toEqual([ExpectedDemoPage.HEADING]);
+    expect(
+      HeaderLogoLink.destination(),
+      "where the header link with the logo and the name leads",
+    ).toBe(ExpectedHomePage.PATH);
+
+    // Act
+    HeaderLogoLink.follow(ExpectedHomePage.PATH);
+
+    // Assert
+    expect(window.location.pathname).toBe(ExpectedHomePage.PATH);
+    expect(OpenPage.mainHeadings()).toEqual([ExpectedHomePage.HEADING]);
   });
 });

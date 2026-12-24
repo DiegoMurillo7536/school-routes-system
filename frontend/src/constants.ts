@@ -6,8 +6,9 @@ export class ProductName {
   static readonly WORDMARK_ACCENT = ProductName.FULL.slice(-1);
 }
 
-/** The paths of the site's pages other than the home page, which every other path shows. */
+/** The paths of the site's pages. Every path other than the demo's shows the home page. */
 export class PagePaths {
+  static readonly HOME = "/";
   static readonly DEMO = "/demo";
 }
 

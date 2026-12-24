@@ -1,9 +1,9 @@
 import { Component } from "react";
-import { Outlet } from "react-router";
+import { Outlet, ScrollRestoration } from "react-router";
 import SiteFooter from "@/shared/layout/SiteFooter";
 import SiteHeader from "@/shared/layout/SiteHeader";
 
-/** What every page shares: the header above the page and the footer below it. It stays in place when the page changes. */
+/** What every page shares: the header above the page and the footer below it. It stays in place when the page changes. A page opened from a link starts at the top, and going back or forward returns to where the visitor was. */
 export default class SiteLayout extends Component {
   /** Render the header, the page for the current path and the footer. */
   render() {
@@ -12,6 +12,7 @@ export default class SiteLayout extends Component {
         <SiteHeader />
         <Outlet />
         <SiteFooter />
+        <ScrollRestoration />
       </div>
     );
   }

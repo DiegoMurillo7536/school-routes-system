@@ -20,7 +20,9 @@ env:
   UV_VERSION: "0.13.4"
   NODE_VERSION: "24.24.0"
 
-# .github/rulesets/main.json requires this check by job name, so change both together.
+# .github/rulesets/main.json requires these checks by job name, so change both together.
+# It also blocks a pull request with serious CodeQL alerts, because "Code security"
+# passes even when it finds them.
 jobs:
   package-security:
     name: Package security
@@ -44,3 +46,20 @@ jobs:
           uv sync --locked --python "$PYTHON_VERSION"
       - name: Audit every package
         run: make audit
+
+  code-security:
+    name: Code security
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # CodeQL does not build these languages, and only accepts build-mode with one.
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: actions, javascript-typescript, python
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7

@@ -14,6 +14,16 @@ class ExpectedPages {
   static readonly DEMO_LINK = "Probar demo";
 }
 
+/** The texts of the site in English, written out independently of the production constants. */
+class ExpectedEnglish {
+  static readonly LANGUAGE_BUTTON = "English";
+  static readonly DEMO_LINK = "Try demo";
+  static readonly DEMO_HEADING = "Choose or register your fake route company";
+  /** The text under the title of the home page, since that title is the same in both languages. */
+  static readonly HOME_DESCRIPTION =
+    "A system to organize school routes and keep families informed.";
+}
+
 /** Opens the site and reads the page that is open. */
 class OpenPage {
   /** Open the site at the home page, in a browser that prefers Spanish. */
@@ -315,4 +325,53 @@ describe("#35 S4 Tell screen readers that the page changed", () => {
       false,
     );
   });
+});
+
+describe("#35 S5 Keep the chosen language", () => {
+  it.each([
+    {
+      condition: "the browser saves the choice",
+      /** Leave the storage of the browser as it is. */
+      prepareStorage: () => {},
+    },
+    {
+      condition: "the browser refuses to save the choice",
+      prepareStorage: BrowserFake.blockStorage,
+    },
+  ])(
+    "#35 S5 shows the demo in the language chosen on the home page, and the home page too after going back, when $condition",
+    async ({ prepareStorage }) => {
+      // Arrange
+      prepareStorage();
+      OpenPage.startAtHome();
+      expect(document.documentElement.lang).toBe("es");
+      fireEvent.click(
+        screen.getByRole("button", { name: ExpectedEnglish.LANGUAGE_BUTTON }),
+      );
+
+      // Act
+      LinkClick.isLeftToBrowser(ExpectedEnglish.DEMO_LINK);
+      await OpenPage.settle();
+
+      // Assert
+      expect(OpenPage.current()).toEqual({
+        path: ExpectedPages.DEMO.path,
+        heading: ExpectedEnglish.DEMO_HEADING,
+      });
+      expect(document.documentElement.lang).toBe("en");
+
+      // Act
+      window.history.back();
+      await OpenPage.waitFor(ExpectedPages.HOME.heading);
+      await OpenPage.settle();
+
+      // Assert
+      expect(OpenPage.current()).toEqual(ExpectedPages.HOME);
+      expect(
+        screen.queryByText(ExpectedEnglish.HOME_DESCRIPTION),
+        "the English description on the home page",
+      ).not.toBeNull();
+      expect(document.documentElement.lang).toBe("en");
+    },
+  );
 });

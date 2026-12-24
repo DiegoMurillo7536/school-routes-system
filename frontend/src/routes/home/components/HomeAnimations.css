@@ -1,7 +1,7 @@
 /* Animations of the home page illustrations. Each illustration has its own
    section below, and every rule is scoped to the wrapper class of that
    illustration (HomeAnimationClasses in constants.ts) and to the animation
-   state in its data-animation attribute (HomeAnimationState). Nothing moves
+   state in its data-animation attribute (AnimationState). Nothing moves
    when the device asks for reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
   /* ---- Hero ---------------------------------------------------------------

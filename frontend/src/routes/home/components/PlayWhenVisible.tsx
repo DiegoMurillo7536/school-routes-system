@@ -1,7 +1,8 @@
 import { Component, createRef, type ReactNode } from "react";
-import { HomeAnimationState } from "@/routes/home/constants";
-import { MotionPreference } from "@/routes/home/utils/MotionPreference";
+import { AnimationState } from "@/shared/animations/constants";
+import { MotionPreference } from "@/shared/animations/MotionPreference";
 import "@/routes/home/components/HomeAnimations.css";
+import "@/shared/animations/AnimationStyles.css";
 
 /** The props of PlayWhenVisible: the classes of its wrapper and the illustration it animates. */
 interface PlayWhenVisibleProps {
@@ -34,11 +35,11 @@ export default class PlayWhenVisible extends Component<
   /** Return the animation state the wrapper starts in. */
   private static initialAnimation() {
     if (MotionPreference.prefersReduced()) {
-      return HomeAnimationState.STILL;
+      return AnimationState.STILL;
     }
     return PlayWhenVisible.canWatchVisibility()
-      ? HomeAnimationState.WAITING
-      : HomeAnimationState.PLAYING;
+      ? AnimationState.WAITING
+      : AnimationState.PLAYING;
   }
 
   /** Tell whether the browser has a visibility check (IntersectionObserver). */
@@ -49,11 +50,11 @@ export default class PlayWhenVisible extends Component<
   /** Start watching the wrapper, when the animation is waiting to be seen. */
   componentDidMount() {
     const wrapper = this.wrapper.current;
-    if (this.state.animation !== HomeAnimationState.WAITING || !wrapper) {
+    if (this.state.animation !== AnimationState.WAITING || !wrapper) {
       return;
     }
     this.observer = new window.IntersectionObserver(this.handleVisibility, {
-      threshold: HomeAnimationState.VISIBLE_THRESHOLD,
+      threshold: AnimationState.VISIBLE_THRESHOLD,
     });
     this.observer.observe(wrapper);
   }
@@ -71,7 +72,7 @@ export default class PlayWhenVisible extends Component<
       return;
     }
     this.stopWatching();
-    this.setState({ animation: HomeAnimationState.PLAYING });
+    this.setState({ animation: AnimationState.PLAYING });
   };
 
   /** Disconnect the visibility check, if it is still watching. */
@@ -86,7 +87,7 @@ export default class PlayWhenVisible extends Component<
       <div
         ref={this.wrapper}
         className={this.props.className}
-        {...{ [HomeAnimationState.ATTRIBUTE]: this.state.animation }}
+        {...{ [AnimationState.ATTRIBUTE]: this.state.animation }}
       >
         {this.props.children}
       </div>

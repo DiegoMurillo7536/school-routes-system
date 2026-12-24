@@ -1,11 +1,14 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { Component, type ComponentProps, type ReactElement, type ReactNode } from "react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import App from "@/App";
 import Bus from "@/shared/drawings/Bus";
 import { DrawingPalette } from "@/shared/drawings/constants";
 import Island from "@/shared/drawings/Island";
 import Person from "@/shared/drawings/Person";
 import SpeechBubble from "@/shared/drawings/SpeechBubble";
+import { AnimationContract, AnimationStyles } from "@/shared/tests/AnimationStyles.testSupport";
+import { BrowserFake } from "@/shared/tests/BrowserFake.testSupport";
 
 /** Where a piece is placed in its scene, and how big it is. */
 interface Placement {
@@ -471,4 +474,105 @@ describe("#39 S2 Move a person with what they hold and wear", () => {
       expect(person.innerHTML, "the shapes of another outfit").not.toBe(stillNeighbor.innerHTML);
     },
   );
+});
+
+/** The two pages with a bus in Spanish: their address, the name of the drawing that has the bus and the text of its sign, written out independently of the production constants. */
+class ExpectedBusPages {
+  static readonly HOME = {
+    path: "/",
+    drawing:
+      "Una monitora de ruta y un niño esperan en el paradero mientras llega el bus escolar",
+    sign: "ESCOLAR",
+  };
+  static readonly DEMO = {
+    path: "/demo",
+    drawing: 'Bus escolar con el nombre "Rutas del Valle" pintado',
+    sign: "Rutas del Valle",
+  };
+  static readonly COMPANY_NAME_FIELD = "Nombre de la empresa";
+}
+
+/** Opens the pages of the site and reads the bus that each one shows. */
+class SiteBus {
+  private static readonly SHAPES = "path, rect, circle, ellipse";
+
+  /** Open the page at that address, as a visitor who types it and prefers Spanish does. */
+  static openPage(path: string) {
+    BrowserFake.leavePage();
+    BrowserFake.prefer("es");
+    BrowserFake.openPath(path);
+    render(<App />);
+  }
+
+  /** Return what can be seen of the bus with that sign in the drawing with that name: the group right around its sign. */
+  static in({ drawing, sign }: { drawing: string; sign: string }) {
+    const signText = within(screen.getByRole("img", { name: drawing })).getByText(sign);
+    const bus = signText.closest("g")!;
+    const { text, facesLeft, mirroredText } = PieceSnapshot.of(bus);
+    return {
+      /** Every shape as it is written in the bus, without the groups that place or mirror it. */
+      shapes: [...bus.querySelectorAll(SiteBus.SHAPES)].map((shape) => shape.outerHTML),
+      look: {
+        sign: text,
+        facesLeft,
+        mirroredText,
+        drivesIn: SiteBus.drivesIn(bus),
+        wheelMovements: SiteBus.wheelMovements(bus),
+      },
+    };
+  }
+
+  /** Say whether the bus is inside a part that plays the drive-in movement. */
+  private static drivesIn(bus: Element): boolean {
+    const movement = "drive-in";
+    const part = bus.closest(`[${AnimationContract.MOVEMENT_ATTRIBUTE}="${movement}"]`);
+    return part !== null && AnimationStyles.keyframesPlayedBy(part, movement).length > 0;
+  }
+
+  /** Return the keyframes that each wheel of the bus plays: none in a wheel that is still. */
+  private static wheelMovements(bus: Element): string[][] {
+    const movement = "turn";
+    const wheels = bus.querySelectorAll(`[${AnimationContract.MOVEMENT_ATTRIBUTE}="${movement}"]`);
+    return [...wheels].map((wheel) => AnimationStyles.keyframesPlayedBy(wheel, movement));
+  }
+}
+
+describe("#39 S3 Use one bus on the whole site", () => {
+  afterEach(() => {
+    BrowserFake.reset();
+    document.documentElement.removeAttribute("lang");
+  });
+
+  it("#39 S3 shows the same bus on the home page, where it drives in with its own sign, and in the demo, where it is still and has the name of the company", () => {
+    // Arrange
+    const { HOME, DEMO, COMPANY_NAME_FIELD } = ExpectedBusPages;
+
+    // Act
+    SiteBus.openPage(HOME.path);
+    const homeBus = SiteBus.in(HOME);
+    SiteBus.openPage(DEMO.path);
+    fireEvent.change(screen.getByLabelText(COMPANY_NAME_FIELD), {
+      target: { value: DEMO.sign },
+    });
+    const demoBus = SiteBus.in(DEMO);
+
+    // Assert
+    expect(homeBus.shapes, "the shapes of the home bus, against those of the demo bus").toEqual(
+      demoBus.shapes,
+    );
+    expect(homeBus.look, "the home bus").toEqual({
+      sign: HOME.sign,
+      facesLeft: true,
+      mirroredText: false,
+      drivesIn: true,
+      wheelMovements: [["movement-turn"], ["movement-turn"]],
+    });
+    expect(demoBus.look, "the demo bus").toEqual({
+      sign: DEMO.sign,
+      facesLeft: false,
+      mirroredText: false,
+      drivesIn: false,
+      wheelMovements: [[], []],
+    });
+  });
 });

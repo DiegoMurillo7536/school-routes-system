@@ -1,0 +1,462 @@
+import { ProductName, type CompanyTask, type Language } from "../constants";
+
+/** User-visible copy of one process step: its label, its sentence and the accessible name of its illustration. */
+interface ProcessStepCopy {
+  label: string;
+  text: string;
+  illustration: string;
+}
+
+/** User-visible copy of one topic the assistant can answer: its name and an example question. */
+interface AssistantTopicCopy {
+  name: string;
+  question: string;
+}
+
+/** User-visible copy of one kind of person who can use the assistant: who they are, what they can ask about and the accessible name of their avatar. */
+interface AssistantPersonCopy {
+  name: string;
+  scope: string;
+  avatarName: string;
+}
+
+/** User-visible copy of one way to record attendance: its title, its sentence and the accessible name of its illustration. */
+interface AttendanceWayCopy {
+  title: string;
+  text: string;
+  illustration: string;
+}
+
+/** User-visible copy of one way to make contact: its name and a short line about where it leads. */
+interface ContactWayCopy {
+  name: string;
+  line: string;
+}
+
+/** User-visible copy of one field of the demo form: its label and the example shown while it is empty. */
+export interface DemoFieldCopy {
+  label: string;
+  placeholder: string;
+}
+
+/** All the user-visible copy of the page in one language. Every language must provide every text, or the type check fails. */
+export interface PageCopy {
+  logoName: string;
+  languageSwitcherName: string;
+  description: string;
+  heroIllustrationName: string;
+  busSign: string;
+  processHeading: string;
+  processIntro: string;
+  processSteps: readonly [
+    ProcessStepCopy,
+    ProcessStepCopy,
+    ProcessStepCopy,
+    ProcessStepCopy,
+    ProcessStepCopy,
+  ];
+  assistantHeading: string;
+  assistantIntro: string;
+  assistantIllustrationName: string;
+  assistantTopicsLabel: string;
+  assistantTopics: readonly [
+    AssistantTopicCopy,
+    AssistantTopicCopy,
+    AssistantTopicCopy,
+  ];
+  assistantAudienceHeading: string;
+  assistantAudience: readonly [
+    AssistantPersonCopy,
+    AssistantPersonCopy,
+    AssistantPersonCopy,
+  ];
+  attendanceHeading: string;
+  attendanceIntro: string;
+  attendanceWays: readonly [AttendanceWayCopy, AttendanceWayCopy];
+  attendanceExportTitle: string;
+  attendanceExportText: string;
+  contactSignWords: readonly [string, string];
+  contactHeading: string;
+  contactIntro: string;
+  contactIllustrationName: string;
+  contactWays: readonly [ContactWayCopy, ContactWayCopy, ContactWayCopy];
+  demoLink: string;
+  demoHeading: string;
+  demoNotice: string;
+  /** The accessible name of the switch between the tasks of the demo page. */
+  demoTaskSwitchName: string;
+  /** The button of each task of the demo page. */
+  demoTasks: Readonly<Record<CompanyTask, string>>;
+  demoFields: Readonly<
+    Record<
+      "companyName" | "address" | "administratorName" | "role",
+      DemoFieldCopy
+    >
+  >;
+  /** What a field of the demo form says when its value is rejected, by reason. */
+  demoFieldErrors: Readonly<Record<"required" | "nameTaken", string>>;
+  /** What a field of the demo form says when its value has more characters than it accepts. */
+  demoFieldTooLong: (maxCharacters: number) => string;
+  demoSubmit: string;
+  /** What the demo form says when the company could not be saved and no field is to blame. */
+  demoSavingFailed: string;
+  /** What the confirmation says after the quoted name of a company just created. */
+  demoCompanyCreated: string;
+  /** What the confirmation says after the quoted name of a company chosen in the list. */
+  demoCompanySelected: string;
+  /** The title of the list of existing companies. */
+  demoCompanyListName: string;
+  /** The date of a company registered today. */
+  demoToday: string;
+  /** The date of a company registered yesterday. */
+  demoYesterday: string;
+  /** The button that confirms the company chosen in the list. */
+  demoUseCompany: string;
+  /** What the list says when the visitor confirms with no company chosen. */
+  demoNoCompanyChosen: string;
+  /** What the page says instead of the list when the companies cannot be loaded. */
+  demoLoadingFailed: string;
+  /** The button that loads the companies again after that. */
+  demoLoadAgain: string;
+  /** The heading shown instead of the list while no company is registered. */
+  demoNoCompaniesHeading: string;
+  /** The text below that heading. */
+  demoNoCompaniesText: string;
+  /** The button that leads from there to the form. */
+  demoRegisterFirst: string;
+  /** What the bus shows while the company has no name. */
+  defaultCompanyName: string;
+  /** Return the accessible name of the bus that has that company name painted on it. */
+  companyBusName: (companyName: string) => string;
+  footerNote: string;
+}
+
+/** The copy of the page in each language. */
+export class Translations {
+  static readonly BY_LANGUAGE: Readonly<Record<Language, PageCopy>> = {
+    es: {
+      logoName: `Logotipo de ${ProductName.FULL}`,
+      languageSwitcherName: "Idioma",
+      description:
+        "Un sistema para organizar las rutas escolares y mantener informadas a las familias.",
+      heroIllustrationName:
+        "Una monitora de ruta y un niño esperan en el paradero mientras llega el bus escolar",
+      busSign: "ESCOLAR",
+      processHeading: "¿Cómo funciona nuestro proceso?",
+      processIntro:
+        "Así acompañamos a cada estudiante, desde el colegio hasta la puerta de su casa.",
+      processSteps: [
+        {
+          label: "Paso 1",
+          text: "Las personas encargadas de las rutas se registran en el sistema",
+          illustration: "Un grupo de tutores se registra en el sistema",
+        },
+        {
+          label: "Paso 2",
+          text: "Los monitores recogen a los niños del colegio",
+          illustration:
+            "Una monitora recoge a dos niños a la salida del colegio",
+        },
+        {
+          label: "Paso 3",
+          text: "El tutor llena la asistencia",
+          illustration: "Un tutor marca la asistencia en una lista",
+        },
+        {
+          label: "Paso 4",
+          text: "Se te manda una notificación a tu teléfono como padre",
+          illustration:
+            "Un padre recibe en su teléfono una notificación del bus escolar",
+        },
+        {
+          label: "Paso 5 · El tesoro",
+          text: "Tu hijo llegará a casa y se te enviará una notificación cuando llegue",
+          illustration: "Un niño llega a casa y su madre lo recibe",
+        },
+      ],
+      assistantHeading: "Pregúntale a tu asistente de rutas",
+      assistantIntro:
+        "Nuestro asistente con inteligencia artificial responde tus preguntas sobre la ruta, en tus propias palabras.",
+      assistantIllustrationName:
+        "Un asistente robot sonriente responde las preguntas de un padre, una monitora y un administrador de rutas",
+      assistantTopicsLabel: "Puedes preguntarle por",
+      assistantTopics: [
+        {
+          name: "La ruta y sus paradas",
+          question: "“¿A qué hora pasa la ruta por mi casa?”",
+        },
+        {
+          name: "Asistencia y llegada",
+          question: "“¿Mi hijo ya llegó a casa?”",
+        },
+        {
+          name: "Quién está a cargo",
+          question: "“¿Quién es la monitora de la ruta de hoy?”",
+        },
+      ],
+      assistantAudienceHeading: "¿Quién puede usarlo?",
+      assistantAudience: [
+        {
+          name: "Padres y acudientes",
+          scope: "Sobre la ruta de sus hijos.",
+          avatarName: "Un padre",
+        },
+        {
+          name: "Administradores de rutas",
+          scope: "Sobre las rutas que gestionan.",
+          avatarName: "Un administrador de rutas",
+        },
+        {
+          name: "Monitores y tutores",
+          scope: "Sobre la ruta en la que trabajan.",
+          avatarName: "Una monitora",
+        },
+      ],
+      attendanceHeading: "La asistencia, sin papeles perdidos",
+      attendanceIntro:
+        "Los administradores y los monitores registran quién subió y quién bajó de la ruta, de la forma que les quede más fácil.",
+      attendanceWays: [
+        {
+          title: "Desde la web",
+          text: "El monitor abre la lista de su ruta y marca a cada niño al recogerlo y al dejarlo en su parada.",
+          illustration:
+            "Un teléfono muestra la lista de la ruta con cada estudiante marcado como presente o ausente",
+        },
+        {
+          title: "Con una foto de la lista",
+          text: "¿La llenaste en papel? Tómale una foto y el sistema crea la asistencia por ti.",
+          illustration:
+            "Un teléfono toma una foto de una lista de asistencia en papel",
+        },
+      ],
+      attendanceExportTitle: "Expórtala a Excel",
+      attendanceExportText:
+        "Descarga la asistencia de la ruta para enviársela al colegio cuando la necesite.",
+      contactSignWords: ["ÚLTIMA", "PARADA"],
+      contactHeading: "La última parada: hablemos",
+      contactIntro:
+        "Soy Diego Murillo, quien construyó Trayo. Escoge por dónde quieres contactarme.",
+      contactIllustrationName:
+        "Un letrero de paradero dice Última parada junto a un camino que lleva a tres paradas: correo, LinkedIn y portafolio",
+      contactWays: [
+        { name: "Correo", line: "Escríbeme un mensaje" },
+        { name: "LinkedIn", line: "Mi experiencia profesional" },
+        { name: "Portafolio", line: "Otros proyectos que he hecho" },
+      ],
+      demoLink: "Probar demo",
+      demoHeading: "Selecciona o registra tu empresa de rutas ficticia",
+      demoNotice:
+        "Es una prueba: usa datos inventados, porque otros visitantes podrán verlos.",
+      demoTaskSwitchName: "Qué quieres hacer",
+      demoTasks: {
+        register: "Registrar una nueva",
+        choose: "Elegir una existente",
+      },
+      demoFields: {
+        companyName: {
+          label: "Nombre de la empresa",
+          placeholder: "Ej.: Rutas del Valle",
+        },
+        address: {
+          label: "Dirección",
+          placeholder: "Ej.: Calle 45 # 12-30",
+        },
+        administratorName: {
+          label: "Nombre del administrador",
+          placeholder: "Ej.: Laura Gómez",
+        },
+        role: {
+          label: "Cargo",
+          placeholder: "Ej.: Coordinadora",
+        },
+      },
+      demoFieldErrors: {
+        required: "Este campo es obligatorio",
+        nameTaken: "Ya existe una empresa con este nombre",
+      },
+      /** Tell the most characters a field accepts in Spanish. */
+      demoFieldTooLong: (maxCharacters) => `Máximo ${maxCharacters} caracteres`,
+      demoSubmit: "Registrar empresa",
+      demoSavingFailed: "No pudimos guardar la empresa. Inténtalo de nuevo.",
+      demoCompanyCreated:
+        "fue creada y es la empresa seleccionada para la demo.",
+      demoCompanySelected: "es la empresa seleccionada para la demo.",
+      demoCompanyListName: "Últimas 5 empresas registradas",
+      demoToday: "Hoy",
+      demoYesterday: "Ayer",
+      demoUseCompany: "Usar esta empresa",
+      demoNoCompanyChosen: "Elige una empresa de la lista",
+      demoLoadingFailed: "No pudimos cargar las empresas.",
+      demoLoadAgain: "Intentar de nuevo",
+      demoNoCompaniesHeading: "Todavía no hay empresas",
+      demoNoCompaniesText: "Registra la primera y aparecerá aquí.",
+      demoRegisterFirst: "Registrar una empresa",
+      defaultCompanyName: "Tu empresa",
+      /** Name the bus in Spanish. */
+      companyBusName: (companyName) =>
+        `Bus escolar con el nombre "${companyName}" pintado`,
+      footerNote: `${ProductName.FULL} · Transporte escolar organizado`,
+    },
+    en: {
+      logoName: `${ProductName.FULL} logo`,
+      languageSwitcherName: "Language",
+      description:
+        "A system to organize school routes and keep families informed.",
+      heroIllustrationName:
+        "A route monitor and a child wait at the bus stop as the school bus arrives",
+      busSign: "SCHOOL",
+      processHeading: "How does our process work?",
+      processIntro:
+        "This is how we accompany each student, from school to their front door.",
+      processSteps: [
+        {
+          label: "Step 1",
+          text: "The people in charge of the routes sign up in the system",
+          illustration: "A group of tutors signs up in the system",
+        },
+        {
+          label: "Step 2",
+          text: "The monitors pick up the children from school",
+          illustration: "A monitor picks up two children as they leave school",
+        },
+        {
+          label: "Step 3",
+          text: "The tutor takes attendance",
+          illustration: "A tutor marks attendance on a list",
+        },
+        {
+          label: "Step 4",
+          text: "As a parent, you get a notification on your phone",
+          illustration:
+            "A father gets a notification from the school bus on his phone",
+        },
+        {
+          label: "Step 5 · The treasure",
+          text: "Your child gets home, and you get a notification when they arrive",
+          illustration: "A child gets home and is welcomed by his mother",
+        },
+      ],
+      assistantHeading: "Ask your route assistant",
+      assistantIntro:
+        "Our AI assistant answers your questions about the route, asked in your own words.",
+      assistantIllustrationName:
+        "A smiling robot assistant answers questions from a father, a monitor and a route administrator",
+      assistantTopicsLabel: "You can ask about",
+      assistantTopics: [
+        {
+          name: "The route and its stops",
+          question: "“What time does the bus come by my house?”",
+        },
+        {
+          name: "Attendance and arrival",
+          question: "“Is my child home yet?”",
+        },
+        {
+          name: "Who is in charge",
+          question: "“Who is the monitor on today's route?”",
+        },
+      ],
+      assistantAudienceHeading: "Who can use it?",
+      assistantAudience: [
+        {
+          name: "Parents and guardians",
+          scope: "About their children's route.",
+          avatarName: "A father",
+        },
+        {
+          name: "Route administrators",
+          scope: "About the routes they manage.",
+          avatarName: "A route administrator",
+        },
+        {
+          name: "Monitors and tutors",
+          scope: "About the route they work on.",
+          avatarName: "A monitor",
+        },
+      ],
+      attendanceHeading: "Attendance, with no lost papers",
+      attendanceIntro:
+        "Administrators and monitors record who got on and off the bus, in whichever way is easiest for them.",
+      attendanceWays: [
+        {
+          title: "On the web",
+          text: "The monitor opens the route's list and checks off each child at pickup and at their stop.",
+          illustration:
+            "A phone shows the route's list, with each student marked present or absent",
+        },
+        {
+          title: "With a photo of the list",
+          text: "Filled it in on paper? Take a photo and the system creates the attendance for you.",
+          illustration: "A phone takes a photo of a paper attendance list",
+        },
+      ],
+      attendanceExportTitle: "Export it to Excel",
+      attendanceExportText:
+        "Download the route's attendance to send it to the school whenever it asks.",
+      contactSignWords: ["LAST", "STOP"],
+      contactHeading: "Last stop: let's talk",
+      contactIntro:
+        "I'm Diego Murillo, and I built Trayo. Choose how you'd like to reach me.",
+      contactIllustrationName:
+        "A bus stop sign reads Last stop beside a road that leads to three stops: email, LinkedIn and portfolio",
+      contactWays: [
+        { name: "Email", line: "Send me a message" },
+        { name: "LinkedIn", line: "My professional experience" },
+        { name: "Portfolio", line: "Other projects I've built" },
+      ],
+      demoLink: "Try demo",
+      demoHeading: "Choose or register your fake route company",
+      demoNotice:
+        "This is a demo: use made-up data, because other visitors will be able to see it.",
+      demoTaskSwitchName: "What you want to do",
+      demoTasks: {
+        register: "Register a new one",
+        choose: "Choose an existing one",
+      },
+      demoFields: {
+        companyName: {
+          label: "Company name",
+          placeholder: "E.g. Valley Routes",
+        },
+        address: {
+          label: "Address",
+          placeholder: "E.g. 45 Oak Street",
+        },
+        administratorName: {
+          label: "Administrator's name",
+          placeholder: "E.g. Laura Gomez",
+        },
+        role: {
+          label: "Role",
+          placeholder: "E.g. Coordinator",
+        },
+      },
+      demoFieldErrors: {
+        required: "This field is required",
+        nameTaken: "A company with this name already exists",
+      },
+      /** Tell the most characters a field accepts in English. */
+      demoFieldTooLong: (maxCharacters) => `Maximum ${maxCharacters} characters`,
+      demoSubmit: "Register company",
+      demoSavingFailed: "We couldn't save the company. Please try again.",
+      demoCompanyCreated:
+        "was created and is the company selected for the demo.",
+      demoCompanySelected: "is the company selected for the demo.",
+      demoCompanyListName: "Last 5 registered companies",
+      demoToday: "Today",
+      demoYesterday: "Yesterday",
+      demoUseCompany: "Use this company",
+      demoNoCompanyChosen: "Choose a company from the list",
+      demoLoadingFailed: "We couldn't load the companies.",
+      demoLoadAgain: "Try again",
+      demoNoCompaniesHeading: "There are no companies yet",
+      demoNoCompaniesText: "Register the first one and it will appear here.",
+      demoRegisterFirst: "Register a company",
+      defaultCompanyName: "Your company",
+      /** Name the bus in English. */
+      companyBusName: (companyName) =>
+        `School bus with the name "${companyName}" painted on it`,
+      footerNote: `${ProductName.FULL} · Organized school transport`,
+    },
+  };
+}

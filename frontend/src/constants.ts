@@ -19,6 +19,7 @@ export class ApiPaths {
 
 /** The HTTP status codes of the server's answers that the site tells apart. */
 export class HttpStatus {
+  static readonly OK = 200;
   static readonly CREATED = 201;
   static readonly CONFLICT = 409;
 }

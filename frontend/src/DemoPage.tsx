@@ -2,6 +2,7 @@ import { type RegisteredCompany } from "./CompaniesApi";
 import CompanyBusIllustration from "./CompanyBusIllustration";
 import CompanyConfirmation from "./CompanyConfirmation";
 import CompanyForm from "./CompanyForm";
+import CompanyList from "./CompanyList";
 import CompanyTaskSwitch from "./CompanyTaskSwitch";
 import { CompanyTaskOptions, type CompanyTask } from "./constants";
 import LocalizedComponent from "./LocalizedComponent";
@@ -13,7 +14,7 @@ interface DemoPageState {
   selectedCompany?: RegisteredCompany;
 }
 
-/** Demo page content: the notice to use made-up data, the switch between registering a fake route company and choosing an existing one, and the form to register it, replaced by a confirmation once the company is created, beside a bus with the company name painted on it. */
+/** Demo page content: the notice to use made-up data, the switch between registering a fake route company and choosing an existing one, and the form or the list for it, replaced by a confirmation once the company is created, beside a bus with the company name painted on it. */
 export default class DemoPage extends LocalizedComponent<
   object,
   DemoPageState
@@ -33,12 +34,12 @@ export default class DemoPage extends LocalizedComponent<
     this.setState({ typedCompanyName });
   };
 
-  /** Select the company just registered, which replaces the switch and the form with the confirmation. */
+  /** Select the company just registered, which replaces the switch and what is below it with the confirmation. */
   private readonly selectCompany = (selectedCompany: RegisteredCompany) => {
     this.setState({ selectedCompany });
   };
 
-  /** Render the heading, the notice with the switch and the form, or the confirmation, and the bus, inside the main landmark: in two columns on wide screens, with the bus on the right, and in one column with the bus last on the others. The form is only hidden while the visitor is on the other task, so that it keeps what they typed. */
+  /** Render the heading, the notice with the switch and the form or the list of companies, or the confirmation, and the bus, inside the main landmark: in two columns on wide screens, with the bus on the right, and in one column with the bus last on the others. The form is only hidden while the visitor is on the other task, so that it keeps what they typed. The list is only on the page while its task is open, so that it loads again each time. */
   render() {
     const { demoHeading, demoNotice } = this.copy;
     const { selectedCompany, task, typedCompanyName } = this.state;
@@ -66,6 +67,7 @@ export default class DemoPage extends LocalizedComponent<
                     onRegistered={this.selectCompany}
                   />
                 </div>
+                {task === "choose" && <CompanyList />}
               </>
             )}
           </div>

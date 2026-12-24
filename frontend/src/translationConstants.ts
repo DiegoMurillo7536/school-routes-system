@@ -102,6 +102,10 @@ export interface PageCopy {
   demoSavingFailed: string;
   /** What the confirmation says after the quoted name of the company. */
   demoCompanyCreated: string;
+  /** The title of the list of existing companies. */
+  demoCompanyListName: string;
+  /** The button that confirms the company chosen in the list. */
+  demoUseCompany: string;
   /** What the bus shows while the company has no name. */
   defaultCompanyName: string;
   /** Return the accessible name of the bus that has that company name painted on it. */
@@ -258,6 +262,8 @@ export class Translations {
       demoSavingFailed: "No pudimos guardar la empresa. Inténtalo de nuevo.",
       demoCompanyCreated:
         "fue creada y es la empresa seleccionada para la demo.",
+      demoCompanyListName: "Últimas 5 empresas registradas",
+      demoUseCompany: "Usar esta empresa",
       defaultCompanyName: "Tu empresa",
       /** Name the bus in Spanish. */
       companyBusName: (companyName) =>
@@ -408,6 +414,8 @@ export class Translations {
       demoSavingFailed: "We couldn't save the company. Please try again.",
       demoCompanyCreated:
         "was created and is the company selected for the demo.",
+      demoCompanyListName: "Last 5 registered companies",
+      demoUseCompany: "Use this company",
       defaultCompanyName: "Your company",
       /** Name the bus in English. */
       companyBusName: (companyName) =>

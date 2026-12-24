@@ -3,6 +3,12 @@ import CompanyCard from "./CompanyCard";
 import LocalizedComponent from "./LocalizedComponent";
 import PrimaryButton from "./PrimaryButton";
 
+/** What the list needs: the chosen company, or undefined while none is, and whom to tell when the visitor chooses one. */
+interface CompanyListProps {
+  chosenCompany?: ListedCompany;
+  onChoose: (company: ListedCompany) => void;
+}
+
 /** The state of CompanyList: the companies the server sent, or undefined until they arrive. */
 interface CompanyListState {
   companies?: ListedCompany[];
@@ -10,7 +16,7 @@ interface CompanyListState {
 
 /** The newest registered companies, to choose one of them. It asks the server for them each time it is put on the page. */
 export default class CompanyList extends LocalizedComponent<
-  object,
+  CompanyListProps,
   CompanyListState
 > {
   state: CompanyListState = {};
@@ -25,6 +31,7 @@ export default class CompanyList extends LocalizedComponent<
 
   /** Render a card per company in the server's order and the button to use the chosen one, or nothing until the companies arrive. */
   render() {
+    const { chosenCompany, onChoose } = this.props;
     const { companies } = this.state;
     if (!companies) {
       return null;
@@ -36,7 +43,12 @@ export default class CompanyList extends LocalizedComponent<
             {this.copy.demoCompanyListName}
           </legend>
           {companies.map((company) => (
-            <CompanyCard key={company.id} company={company} />
+            <CompanyCard
+              key={company.id}
+              company={company}
+              chosen={company.id === chosenCompany?.id}
+              onChoose={onChoose}
+            />
           ))}
         </fieldset>
         <PrimaryButton type="button">{this.copy.demoUseCompany}</PrimaryButton>

@@ -1,4 +1,4 @@
-import { type RegisteredCompany } from "./CompaniesApi";
+import { type ListedCompany, type RegisteredCompany } from "./CompaniesApi";
 import CompanyBusIllustration from "./CompanyBusIllustration";
 import CompanyConfirmation from "./CompanyConfirmation";
 import CompanyForm from "./CompanyForm";
@@ -7,10 +7,11 @@ import CompanyTaskSwitch from "./CompanyTaskSwitch";
 import { CompanyTaskOptions, type CompanyTask } from "./constants";
 import LocalizedComponent from "./LocalizedComponent";
 
-/** The state of DemoPage: the task the visitor is on, the company name in the form and the company selected for the demo, or undefined until one is registered. */
+/** The state of DemoPage: the task the visitor is on, the company name in the form, the company chosen in the list, or undefined while none is, and the company selected for the demo, or undefined until one is registered. */
 interface DemoPageState {
   task: CompanyTask;
   typedCompanyName: string;
+  chosenCompany?: ListedCompany;
   selectedCompany?: RegisteredCompany;
 }
 
@@ -24,9 +25,16 @@ export default class DemoPage extends LocalizedComponent<
     typedCompanyName: "",
   };
 
-  /** Change to the task the visitor chose. */
+  /** Change to the task the visitor chose, with no company chosen in the list. Pressing the current task again changes nothing. */
   private readonly changeTask = (task: CompanyTask) => {
-    this.setState({ task });
+    if (task !== this.state.task) {
+      this.setState({ task, chosenCompany: undefined });
+    }
+  };
+
+  /** Keep the company the visitor chose in the list, to check its card and paint its name on the bus. */
+  private readonly chooseCompany = (chosenCompany: ListedCompany) => {
+    this.setState({ chosenCompany });
   };
 
   /** Keep the company name as the visitor writes it, to paint it on the bus. */
@@ -39,10 +47,20 @@ export default class DemoPage extends LocalizedComponent<
     this.setState({ selectedCompany });
   };
 
+  /** Return the company name to paint on the bus: the selected company's or, until there is one, the typed name while registering and the chosen company's in the list. It is empty when there is none, so that the bus shows the default name. */
+  private get busCompanyName() {
+    const { chosenCompany, selectedCompany, task, typedCompanyName } =
+      this.state;
+    if (selectedCompany) {
+      return selectedCompany.name;
+    }
+    return task === "register" ? typedCompanyName : (chosenCompany?.name ?? "");
+  }
+
   /** Render the heading, the notice with the switch and the form or the list of companies, or the confirmation, and the bus, inside the main landmark: in two columns on wide screens, with the bus on the right, and in one column with the bus last on the others. The form is only hidden while the visitor is on the other task, so that it keeps what they typed. The list is only on the page while its task is open, so that it loads again each time. */
   render() {
     const { demoHeading, demoNotice } = this.copy;
-    const { selectedCompany, task, typedCompanyName } = this.state;
+    const { chosenCompany, selectedCompany, task } = this.state;
     return (
       <main className="flex-1 bg-white">
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-2">
@@ -67,13 +85,16 @@ export default class DemoPage extends LocalizedComponent<
                     onRegistered={this.selectCompany}
                   />
                 </div>
-                {task === "choose" && <CompanyList />}
+                {task === "choose" && (
+                  <CompanyList
+                    chosenCompany={chosenCompany}
+                    onChoose={this.chooseCompany}
+                  />
+                )}
               </>
             )}
           </div>
-          <CompanyBusIllustration
-            companyName={selectedCompany?.name ?? typedCompanyName}
-          />
+          <CompanyBusIllustration companyName={this.busCompanyName} />
         </div>
       </main>
     );

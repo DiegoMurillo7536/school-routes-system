@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import indexHtml from "../index.html?raw";
+import indexHtml from "../../../index.html?raw";
 
 /** Reads the files that Vite copies as they are from the public folder to the site root. */
 class PublicFolder {
-  private static readonly FILES = import.meta.glob<string>("../public/**/*", {
+  private static readonly FILES = import.meta.glob<string>("../../../public/**/*", {
     query: "?raw",
     import: "default",
     eager: true,
@@ -11,7 +11,7 @@ class PublicFolder {
 
   /** Return the text of the public file served at the given URL path, or undefined if there is none. */
   static read(urlPath: string): string | undefined {
-    return PublicFolder.FILES[`../public${urlPath}`];
+    return PublicFolder.FILES[`../../../public${urlPath}`];
   }
 }
 

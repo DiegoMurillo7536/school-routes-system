@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import App from "./App";
-import { BrowserFake } from "./BrowserFake.testSupport";
+import App from "../../../App";
+import { BrowserFake } from "../../../shared/tests/BrowserFake.testSupport";
 
 /** The approved accessible names of the animated illustrations on the home page, written out independently of the production constants. */
 class ExpectedHomeIllustration {

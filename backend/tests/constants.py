@@ -1,42 +1,19 @@
 from pathlib import Path
 
 
-class RepositoryConstants:
-    """The folders of the repository that the tests read."""
-
-    TESTS = Path(__file__).resolve().parent
-    BACKEND = TESTS.parent
-    ROOT = BACKEND.parent
-    GITHUB = ROOT / ".github"
-    WORKFLOWS = GITHUB / "workflows"
-    SCRIPTS = GITHUB / "scripts"
-
-
-class MakeConstants:
-    """Fixed settings for running the Makefile in tests."""
-
-    REPO_ROOT = RepositoryConstants.ROOT
-    TIMEOUT_SECONDS = 60
-
-
-class ProtectMainConstants:
-    """Fixed settings for testing the make protect-main command."""
-
-    RULESET_DEFINITION = RepositoryConstants.GITHUB / "rulesets/main.json"
-
-
 class MigrationConstants:
     """Fixed settings for migrating a test database."""
 
-    BACKEND_DIR = RepositoryConstants.BACKEND
+    BACKEND_DIR = Path(__file__).resolve().parents[1]
     MIGRATION_TIMEOUT_SECONDS = 30
 
 
 class PostgresConstants:
     """Fixed settings for the throwaway PostgreSQL that the tests start."""
 
-    COMPOSE_FILE = RepositoryConstants.ROOT / "compose.yaml"
-    ENV_EXAMPLE_FILE = RepositoryConstants.ROOT / ".env.example"
+    REPO_ROOT = Path(__file__).resolve().parents[2]
+    COMPOSE_FILE = REPO_ROOT / "compose.yaml"
+    ENV_EXAMPLE_FILE = REPO_ROOT / ".env.example"
     COMPOSE_SERVICE = "db"
     NAME_PREFIX = "school-route-tests-"
     HOST = "127.0.0.1"
@@ -187,89 +164,3 @@ class RequestLoggingConstants:
     SERVED_APP = "app.asgi:app"
     SERVE_ONE_REQUEST_MODULE = "tests.serve_one_request"
     SERVE_TIMEOUT_SECONDS = 30
-
-
-class SecurityChecksConstants:
-    """Fixed settings for testing how the repository is kept secure."""
-
-    BACKEND_PROJECT = RepositoryConstants.BACKEND / "pyproject.toml"
-    BACKEND_LOCK = RepositoryConstants.BACKEND / "uv.lock"
-    BACKEND_DOCKERFILE = RepositoryConstants.BACKEND / "Dockerfile"
-    CHECKS_WORKFLOW = RepositoryConstants.WORKFLOWS / "checks.yml"
-    SECURITY_WORKFLOW = RepositoryConstants.WORKFLOWS / "security.yml"
-    RULESET_DEFINITION = ProtectMainConstants.RULESET_DEFINITION
-    # A job with a step in this folder needs the backend's packages.
-    BACKEND_FOLDER = "backend"
-    # Both read uv.lock, to install it or to write it as a list for pip.
-    LOCK_COMMAND_PATTERN = r"\buv (?:sync|export)\b"
-    # The version in pyproject.toml, or the project itself, instead of uv.lock.
-    UNLOCKED_INSTALL_PATTERN = r"\bpip install\b.*\s(?:\S*pyproject\.toml|\.)(?=\s|$)"
-    AUDIT_STAND_IN = RepositoryConstants.TESTS / "audit_stand_in.py"
-    AUDIT_TOOLS = ("npm", "uv", "pip-audit")
-    # Nothing listens on this port, so every request through the proxy fails.
-    CLOSED_PROXY = "http://127.0.0.1:9"
-    NO_NETWORK = {
-        "HTTP_PROXY": CLOSED_PROXY,
-        "HTTPS_PROXY": CLOSED_PROXY,
-        "http_proxy": CLOSED_PROXY,
-        "https_proxy": CLOSED_PROXY,
-        "NO_PROXY": "",
-        "no_proxy": "",
-    }
-    PACKAGE_CHECK = "Package security"
-    AUDIT_COMMAND = "make audit"
-    # GitHub Actions, the only app whose result counts for a required check.
-    ACTIONS_INTEGRATION_ID = 15368
-    CODE_CHECK = "Code security"
-    CODEQL_INIT = "github/codeql-action/init"
-    CODEQL_ANALYZE = "github/codeql-action/analyze"
-    CODEQL_LANGUAGES = {"actions", "javascript-typescript", "python"}
-    COMMIT_PATTERN = r"[0-9a-f]{40}"
-    # Each severity is the lowest one that blocks a pull request.
-    CODEQL_RULE = {
-        "tool": "CodeQL",
-        "security_alerts_threshold": "high_or_higher",
-        "alerts_threshold": "errors",
-    }
-
-
-class SecurityReportConstants:
-    """Fixed settings for testing how the weekly check reports its problems."""
-
-    SCRIPT_PATH = ".github/scripts/report_security_problems.py"
-    SCRIPT = RepositoryConstants.ROOT / SCRIPT_PATH
-    ISSUES_STAND_IN = RepositoryConstants.TESTS / "issues_stand_in.py"
-    TIMEOUT_SECONDS = 30
-    REPOSITORY = "example-owner/example-repo"
-    RUN_URL = f"https://github.com/{REPOSITORY}/actions/runs/1001"
-    NEXT_RUN_URL = f"https://github.com/{REPOSITORY}/actions/runs/1002"
-    # GitHub shows this page only to people who can write to the repository.
-    ALERTS_URL = f"https://github.com/{REPOSITORY}/security/code-scanning"
-    # No other number in an issue is the same, so finding it means a leak.
-    ALERT_LINE = 4173
-    # More alerts than GitHub gives in its largest page, which has 100.
-    MORE_THAN_ONE_PAGE = 101
-    # Five fields: any minute and hour, every Monday.
-    MONDAY_PATTERN = r"\d+ \d+ \* \* (?:1|MON)"
-    WEEKLY_EVENTS = {"schedule", "workflow_dispatch"}
-    CHANGE_EVENTS = {"pull_request", "push"}
-    CHECKOUT = "actions/checkout"
-
-
-class PackageUpdatesConstants:
-    """Fixed settings for testing how the updates of the packages arrive."""
-
-    DEPENDABOT = RepositoryConstants.GITHUB / "dependabot.yml"
-    # Each ecosystem of Dependabot, with the folder of its packages.
-    UPDATED_PACKAGES = [
-        ("github-actions", "/"),
-        ("npm", "/frontend"),
-        ("uv", "/backend"),
-    ]
-    # A token needs one of these to merge or approve a pull request.
-    MERGE_SCOPES = ("contents", "pull-requests")
-    # The commands, actions and API calls that merge or approve a pull request.
-    MERGE_PATTERN = (
-        r"(?i)gh pr merge|gh pr review\b.*\s-a\b|\bapprove\b|auto-?merge"
-        r"|merge_?pull_?request|pulls\.merge|pulls/\S+/merge"
-    )

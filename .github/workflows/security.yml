@@ -76,13 +76,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      contents: read
       issues: write
       security-events: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
       - name: Open an issue or comment on the open one
         env:
           GH_REPO: ${{ github.repository }}
@@ -90,4 +86,38 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           PACKAGE_SECURITY_RESULT: ${{ needs.package-security.result }}
           CODE_SECURITY_RESULT: ${{ needs.code-security.result }}
-        run: python3 .github/scripts/report_security_problems.py
+        run: |
+          set -euo pipefail
+          # The next weeks look for the open issue by this title.
+          title="The weekly security check found problems"
+          problems=""
+          if [ "$PACKAGE_SECURITY_RESULT" != success ]; then
+            problems+="- **Package security** did not pass. Its result was \`$PACKAGE_SECURITY_RESULT\`."$'\n'
+          fi
+          if [ "$CODE_SECURITY_RESULT" != success ]; then
+            problems+="- **Code security** did not pass. Its result was \`$CODE_SECURITY_RESULT\`."$'\n'
+          fi
+
+          # gh prints one list per page, so jq reads them all together.
+          alerts=$(gh api --paginate "repos/$GH_REPO/code-scanning/alerts?ref=refs/heads/main&state=open&tool_name=CodeQL&per_page=100" \
+            | jq -s '[.[][] | select(.rule.security_severity_level | IN("high", "critical"))] | length')
+          # The repository is public, so anybody can read the issue. Never add a rule,
+          # description, file, line or link of an alert: it would show how to attack.
+          if [ "$alerts" -gt 0 ]; then
+            problems+="- Open high or critical CodeQL alerts in main: $alerts. Only people who can write to the repository can see them in [code scanning](https://github.com/$GH_REPO/security/code-scanning)."$'\n'
+          fi
+
+          if [ -z "$problems" ]; then
+            echo "There are no security problems to report."
+            exit 0
+          fi
+
+          body="The weekly security check found something to review."$'\n\n'"$problems"$'\n'"[See the full run]($RUN_URL)"
+          # The search also finds longer titles.
+          issue=$(gh issue list --state open --limit 100 --search "\"$title\" in:title" --json number,title \
+            | jq -r --arg title "$title" 'map(select(.title == $title))[0].number // empty')
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi

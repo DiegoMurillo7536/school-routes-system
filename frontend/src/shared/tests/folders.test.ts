@@ -5,8 +5,7 @@ class SourceFolder {
   private static readonly ROOT = "/src/";
   /** Lazy loaders by path: only the paths are read, so no module runs. */
   private static readonly FILES = import.meta.glob("/src/**/*");
-  private static readonly TEST_FILE =
-    /(^|\/)tests\/|\.test\.tsx?$|\.testSupport\.ts$/;
+  private static readonly IN_TESTS_FOLDER = /(^|\/)tests\//;
   private static readonly TEST_NAME = /\.(test\.tsx?|testSupport\.ts)$/;
   private static readonly TEST_PLACE =
     /^(routes\/[^/]+|shared)\/tests\/[^/]+$/;
@@ -21,7 +20,9 @@ class SourceFolder {
   /** Return the path of every file that is not a test or a test helper. */
   static productionFiles(): string[] {
     return SourceFolder.allFiles().filter(
-      (path) => !SourceFolder.TEST_FILE.test(path),
+      (path) =>
+        !SourceFolder.IN_TESTS_FOLDER.test(path) &&
+        !SourceFolder.TEST_NAME.test(path),
     );
   }
 
@@ -38,7 +39,8 @@ class SourceFolder {
   static strangersInTestFolders(): string[] {
     return SourceFolder.allFiles().filter(
       (path) =>
-        /(^|\/)tests\//.test(path) && !SourceFolder.TEST_NAME.test(path),
+        SourceFolder.IN_TESTS_FOLDER.test(path) &&
+        !SourceFolder.TEST_NAME.test(path),
     );
   }
 

@@ -44,7 +44,19 @@ interface PopInOptions extends MovementOptions {
   fromScale?: number;
 }
 
-/** The ready-made movements: each method returns the props to spread on the part that moves, inside a wrapper such as PlayOnOpen. */
+/**
+ * The ready-made movements: each method returns the props to spread on the part that moves.
+ * The part must be inside a wrapper that starts it: PlayOnOpen, as soon as the page opens, or
+ * PlayWhenVisible, once it scrolls into view. No CSS is needed.
+ *
+ * @example
+ * <PlayWhenVisible className="mt-12">
+ *   <svg viewBox="0 0 220 150">
+ *     <g {...Animation.popIn({ delay: 0.6 })}>...</g>
+ *     <g {...Animation.wave({ times: 3 })}>...</g>
+ *   </svg>
+ * </PlayWhenVisible>
+ */
 export class Animation {
   /** Return the props of a part that drives in from the right and stops with a small bounce. */
   static driveIn({ delay }: MovementOptions = {}): MovementProps {

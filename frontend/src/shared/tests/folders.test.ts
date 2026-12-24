@@ -7,6 +7,9 @@ class SourceFolder {
   private static readonly FILES = import.meta.glob("/src/**/*");
   private static readonly TEST_FILE =
     /(^|\/)tests\/|\.test\.tsx?$|\.testSupport\.ts$/;
+  private static readonly TEST_NAME = /\.(test\.tsx?|testSupport\.ts)$/;
+  private static readonly TEST_PLACE =
+    /^(routes\/[^/]+|shared)\/tests\/[^/]+$/;
 
   /** Return the path of every file, tests included. */
   static allFiles(): string[] {
@@ -19,6 +22,37 @@ class SourceFolder {
   static productionFiles(): string[] {
     return SourceFolder.allFiles().filter(
       (path) => !SourceFolder.TEST_FILE.test(path),
+    );
+  }
+
+  /** Return the path of every test or test helper that is not directly in the tests/ folder of a route or of shared/. */
+  static misplacedTests(): string[] {
+    return SourceFolder.allFiles().filter(
+      (path) =>
+        SourceFolder.TEST_NAME.test(path) &&
+        !SourceFolder.TEST_PLACE.test(path),
+    );
+  }
+
+  /** Return the path of every file inside a tests/ folder that is neither a test nor a test helper. */
+  static strangersInTestFolders(): string[] {
+    return SourceFolder.allFiles().filter(
+      (path) =>
+        /(^|\/)tests\//.test(path) && !SourceFolder.TEST_NAME.test(path),
+    );
+  }
+
+  /** Return the names of the routes without a test file directly in their tests/ folder. */
+  static routesWithoutTests(): string[] {
+    const files = SourceFolder.allFiles();
+    return SourceFolder.foldersIn("routes").filter(
+      (route) =>
+        !files.some(
+          (path) =>
+            path.startsWith(`routes/${route}/tests/`) &&
+            SourceFolder.TEST_PLACE.test(path) &&
+            /\.test\.tsx?$/.test(path),
+        ),
     );
   }
 
@@ -60,6 +94,35 @@ describe("#33 S1 Keep each route in its own folder", () => {
       .toEqual(["demo", "home"]);
     expect
       .soft(missingPages, `missing route pages: ${missingPages.join(", ")}`)
+      .toEqual([]);
+  });
+});
+
+describe("#33 S2 Keep the tests beside what they test", () => {
+  it("#33 S2 keeps every test and test helper in the tests/ folder of its route or of shared/", () => {
+    // Act
+    const misplacedTests = SourceFolder.misplacedTests();
+    const routesWithoutTests = SourceFolder.routesWithoutTests();
+    const strangers = SourceFolder.strangersInTestFolders();
+
+    // Assert
+    expect
+      .soft(
+        misplacedTests,
+        `tests outside routes/<route>/tests/ and shared/tests/: ${misplacedTests.join(", ")}`,
+      )
+      .toEqual([]);
+    expect
+      .soft(
+        routesWithoutTests,
+        `routes without a test file: ${routesWithoutTests.join(", ")}`,
+      )
+      .toEqual([]);
+    expect
+      .soft(
+        strangers,
+        `files in tests/ that are not tests or helpers: ${strangers.join(", ")}`,
+      )
       .toEqual([]);
   });
 });

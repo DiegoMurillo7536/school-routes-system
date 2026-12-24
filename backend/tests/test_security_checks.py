@@ -209,15 +209,9 @@ class TestSecurityMistakes(RequiredCheckAssertions):
 class TestWeeklyCheck:
     """Scenarios for finding new problems without changing the code."""
 
-    SERIOUS_ALERT_TEXTS = (
-        SecurityReportConstants.ALERT_RULE,
-        SecurityReportConstants.ALERT_PATH,
-        str(SecurityReportConstants.ALERT_LINE),
-    )
-
     @staticmethod
     def serious_alert(severity: str) -> dict[str, Any]:
-        """Return the open alert that the tests look for in an issue."""
+        """Return an open alert that must be reported without its details."""
         return CodeAlert.build(
             severity,
             rule=SecurityReportConstants.ALERT_RULE,
@@ -235,14 +229,20 @@ class TestWeeklyCheck:
             *[CodeAlert.build("medium")] * SecurityReportConstants.MORE_THAN_ONE_PAGE,
         ]
 
+    @staticmethod
+    def numbers_in(text: str) -> set[int]:
+        """Return the numbers that text says, without those of its links."""
+        without_links = re.sub(r"https?://[^\s)>]+", "", text)
+        return {int(number) for number in re.findall(r"\b\d+\b", without_links)}
+
     @pytest.mark.parametrize(
-        ("package_result", "code_result", "severity", "named", "not_named"),
+        ("package_result", "code_result", "severities", "named", "not_named"),
         [
-            pytest.param("success", "success", None, None, (), id="no problem"),
+            pytest.param("success", "success", (), None, (), id="no problem"),
             pytest.param(
                 "failure",
                 "success",
-                None,
+                (),
                 (SecurityChecksConstants.PACKAGE_CHECK,),
                 (SecurityChecksConstants.CODE_CHECK,),
                 id="vulnerable package",
@@ -250,32 +250,34 @@ class TestWeeklyCheck:
             pytest.param(
                 "success",
                 "cancelled",
-                None,
+                (),
                 (SecurityChecksConstants.CODE_CHECK,),
                 (SecurityChecksConstants.PACKAGE_CHECK,),
                 id="cancelled check",
             ),
+            pytest.param("success", "success", ("high",), (), (), id="high alert"),
             pytest.param(
-                "success", "success", "high", SERIOUS_ALERT_TEXTS, (), id="high alert"
+                "success", "success", ("critical",), (), (), id="critical alert"
             ),
             pytest.param(
                 "success",
                 "success",
-                "critical",
-                SERIOUS_ALERT_TEXTS,
+                ("high", "critical", "high"),
                 (),
-                id="critical alert",
+                (),
+                id="several alerts",
             ),
         ],
     )
     def test_s3_weekly_check_opens_an_issue_only_for_a_problem(
-        self, tmp_path, package_result, code_result, severity, named, not_named
+        self, tmp_path, package_result, code_result, severities, named, not_named
     ):
-        """One issue says what is wrong and where, and there is none without a problem."""
+        """One issue says what is wrong, without the details of any alert."""
         # Arrange
-        alerts = self.harmless_alerts()
-        if severity is not None:
-            alerts.append(self.serious_alert(severity))
+        alerts = [
+            *self.harmless_alerts(),
+            *[self.serious_alert(severity) for severity in severities],
+        ]
         repository = FakeRepository(tmp_path / "github", alerts)
 
         # Act
@@ -293,8 +295,15 @@ class TestWeeklyCheck:
         body = issues[0]["body"]
         for text in (SecurityReportConstants.RUN_URL, *named):
             assert text in body
-        for text in (*not_named, "py/example-rule"):
+        for text in not_named:
             assert text not in body
+        # Anybody can read the issue, but only the administrator sees the alerts.
+        private = {text for alert in alerts for text in CodeAlert.private_texts(alert)}
+        private.add(str(SecurityReportConstants.ALERT_LINE))
+        assert {text for text in private if text in body} == set()
+        if severities:
+            assert len(severities) in self.numbers_in(body)
+            assert SecurityReportConstants.ALERTS_URL in body
         assert issues[0]["comments"] == []
 
     @pytest.mark.parametrize(

@@ -235,6 +235,8 @@ class SecurityReportConstants:
     REPOSITORY = "example-owner/example-repo"
     RUN_URL = f"https://github.com/{REPOSITORY}/actions/runs/1001"
     NEXT_RUN_URL = f"https://github.com/{REPOSITORY}/actions/runs/1002"
+    # GitHub shows this page only to people who can write to the repository.
+    ALERTS_URL = f"https://github.com/{REPOSITORY}/security/code-scanning"
     ALERT_RULE = "py/sql-injection"
     ALERT_PATH = "backend/app/companies.py"
     ALERT_LINE = 4173

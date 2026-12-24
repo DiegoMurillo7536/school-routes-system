@@ -123,10 +123,7 @@ class CodeAlert:
         """Return an alert on main. A severity of None means it is not about security."""
         return {
             "state": state,
-            "html_url": (
-                f"https://github.com/{SecurityReportConstants.REPOSITORY}"
-                "/security/code-scanning/7"
-            ),
+            "html_url": f"{SecurityReportConstants.ALERTS_URL}/7",
             "rule": {
                 "id": rule,
                 "description": "An example problem",
@@ -139,3 +136,14 @@ class CodeAlert:
                 "location": {"path": path, "start_line": line},
             },
         }
+
+    @staticmethod
+    def private_texts(alert: dict[str, Any]) -> tuple[str, ...]:
+        """Return what a public issue must not say about an alert."""
+        # The path also covers the path with its line.
+        return (
+            alert["rule"]["id"],
+            alert["rule"]["description"],
+            alert["most_recent_instance"]["location"]["path"],
+            alert["html_url"],
+        )

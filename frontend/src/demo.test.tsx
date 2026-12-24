@@ -222,6 +222,71 @@ class CompaniesSeenFromBogota {
   );
 }
 
+/** One case of what replaces the list: the situation, how to arrange the server for it and what the visitor reads below the switch. */
+interface EnglishReplacementRow {
+  situation: string;
+  arrangeServer: () => void;
+  texts: string[];
+}
+
+/** What the task of choosing an existing company shows in English to the visitor in Bogotá, written out independently of the production constants. */
+class ExpectedEnglishChoosing {
+  static readonly LIST_NAME = "Last 5 registered companies";
+  static readonly USE = "Use this company";
+  static readonly NOTHING_CHOSEN_ERROR = "Choose a company from the list";
+  static readonly CONFIRMATION =
+    '"Buses El Roble" is the company selected for the demo.';
+  static readonly DEFAULT_COMPANY_NAME = "Your company";
+  static readonly TEXTS_ABOVE = [
+    "Choose or register your fake route company",
+    "This is a demo: use made-up data, because other visitors will be able to see it.",
+    "Register a new one",
+    "Choose an existing one",
+  ];
+  static readonly DATES = ["Today", "Yesterday", "Yesterday", "Nov 29", "Oct 19"];
+  static readonly LIST_TEXTS = [
+    ExpectedEnglishChoosing.LIST_NAME,
+    ...RegisteredCompanies.DETAILS.flatMap(([name, ...others], index) => [
+      name,
+      ExpectedEnglishChoosing.DATES[index],
+      ...others,
+    ]),
+    ExpectedEnglishChoosing.USE,
+  ];
+  static readonly REPLACEMENTS: EnglishReplacementRow[] = [
+    {
+      situation: "there are no companies",
+      /** Make the server answer with no companies. */
+      arrangeServer: () => ServerFake.answer(200, []),
+      texts: [
+        "There are no companies yet",
+        "Register the first one and it will appear here.",
+        "Register a company",
+      ],
+    },
+    {
+      situation: "the companies cannot be loaded",
+      /** Make the server answer that it is unavailable. */
+      arrangeServer: () => ServerFake.answer(503, {}),
+      texts: ["We couldn't load the companies.", "Try again"],
+    },
+  ];
+
+  /** Return the main copy expected with those texts below the switch and that company name on the bus. */
+  static copy(textsBelow: string[], busCompanyName: string) {
+    return {
+      texts: [
+        ...ExpectedEnglishChoosing.TEXTS_ABOVE,
+        ...textsBelow,
+        busCompanyName,
+      ],
+      imageDescriptions: [
+        `School bus with the name "${busCompanyName}" painted on it`,
+      ],
+    };
+  }
+}
+
 /** The company the visitor registers: what they type under each label, the request it must become and the server's answer. */
 class RutasDelValle {
   static readonly TYPED = {
@@ -443,6 +508,20 @@ class OpenPage {
     };
   }
 
+  /** Return the copy that the visitor can see in the main landmark, in page order: the text written directly in each element and the image descriptions, without what is hidden. */
+  static shownMainCopy() {
+    const main = screen.getByRole("main");
+    return {
+      texts: [...main.querySelectorAll("*")]
+        .filter((element) => element.closest("[hidden]") === null)
+        .map(OpenPage.ownText)
+        .filter((text) => text !== ""),
+      imageDescriptions: within(main)
+        .getAllByRole("img")
+        .map((image) => image.getAttribute("aria-label")),
+    };
+  }
+
   /** Return the text written directly in an element, without the text of its children. */
   private static ownText(element: Element) {
     return [...element.childNodes]
@@ -565,17 +644,23 @@ class CompanyList {
     );
   }
 
-  /** Press the button that confirms the chosen company. */
-  static confirm() {
-    fireEvent.click(
-      screen.getByRole("button", { name: ExpectedCompanyList.USE }),
-    );
+  /** Return the details of every company whose radio is checked, in page order. */
+  static chosenDetails() {
+    return screen
+      .queryAllByRole<HTMLInputElement>("radio")
+      .filter((radio) => radio.checked)
+      .map(CompanyList.detailsIn);
   }
 
-  /** Return the text that describes the whole list to a screen reader, or "" if nothing describes it. */
-  static description() {
+  /** Press the button that confirms the chosen company, which reads as in Spanish unless another name is given. */
+  static confirm(buttonName = ExpectedCompanyList.USE) {
+    fireEvent.click(screen.getByRole("button", { name: buttonName }));
+  }
+
+  /** Return the text that describes the whole list to a screen reader, or "" if nothing describes it. The list is named as in Spanish unless another name is given. */
+  static description(listName = ExpectedCompanyList.NAME) {
     return AccessibleDescription.of(
-      screen.getByRole("group", { name: ExpectedCompanyList.NAME }),
+      screen.getByRole("group", { name: listName }),
     );
   }
 
@@ -1298,6 +1383,99 @@ describe("#31 S7 Try again when the companies cannot be loaded", () => {
         listRequest,
         listRequest,
       ]);
+    },
+  );
+});
+
+describe("#31 S8 Choose a company in English", () => {
+  it("#31 S8 changes the list and its dates from Spanish to English, keeps the choice without asking the server again, and confirms it in English", async () => {
+    // Arrange
+    const chosenName = "Buses El Roble";
+    const [, chosenDetails] = RegisteredCompanies.DETAILS;
+    BrowserFake.stopClock(
+      CompaniesSeenFromBogota.NOW,
+      CompaniesSeenFromBogota.TIME_ZONE,
+    );
+    ServerFake.answer(200, CompaniesSeenFromBogota.ANSWER);
+    OpenPage.openDemoInSpanish();
+    CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
+    await CompanyList.showsEveryCardUnchecked();
+    CompanyList.choose(chosenName);
+
+    // Act
+    HeaderLanguage.choose("English");
+
+    // Assert
+    expect(OpenPage.shownMainCopy()).toEqual(
+      ExpectedEnglishChoosing.copy(
+        ExpectedEnglishChoosing.LIST_TEXTS,
+        chosenName,
+      ),
+    );
+    expect(CompanyList.chosenDetails()).toEqual([chosenDetails]);
+    expect(await ServerFake.receivedRequests()).toEqual([
+      expect.objectContaining({ method: "GET", path: "/api/companies" }),
+    ]);
+
+    // Act
+    CompanyList.confirm(ExpectedEnglishChoosing.USE);
+
+    // Assert
+    await Eventually.passes(() =>
+      expect(OpenPage.statusText(), "the confirmation").toBe(
+        ExpectedEnglishChoosing.CONFIRMATION,
+      ),
+    );
+  });
+
+  it("#31 S8 asks in English for a company when the visitor confirms with none chosen, with the default name in English on the bus", async () => {
+    // Arrange
+    ServerFake.answer(200, RegisteredCompanies.ANSWER);
+    OpenPage.openDemoInSpanish();
+    CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
+    await CompanyList.showsEveryCardUnchecked();
+    HeaderLanguage.choose("English");
+
+    // Act
+    CompanyList.confirm(ExpectedEnglishChoosing.USE);
+
+    // Assert
+    await Eventually.passes(() =>
+      expect(
+        CompanyList.description(ExpectedEnglishChoosing.LIST_NAME),
+        "the error of the company list",
+      ).toBe(ExpectedEnglishChoosing.NOTHING_CHOSEN_ERROR),
+    );
+    expect(OpenPage.shownMainCopy()).toMatchObject({
+      texts: expect.arrayContaining([
+        ExpectedEnglishChoosing.DEFAULT_COMPANY_NAME,
+      ]),
+      imageDescriptions: [
+        'School bus with the name "Your company" painted on it',
+      ],
+    });
+  });
+
+  it.each(ExpectedEnglishChoosing.REPLACEMENTS)(
+    "#31 S8 says in English that $situation, and offers what to do in English",
+    async ({ arrangeServer, texts }) => {
+      // Arrange
+      arrangeServer();
+      OpenPage.openDemoInSpanish();
+      CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
+
+      // Act
+      HeaderLanguage.choose("English");
+
+      // Assert
+      await Eventually.passes(() =>
+        expect(OpenPage.shownMainCopy()).toEqual(
+          ExpectedEnglishChoosing.copy(
+            texts,
+            ExpectedEnglishChoosing.DEFAULT_COMPANY_NAME,
+          ),
+        ),
+      );
     },
   );
 });

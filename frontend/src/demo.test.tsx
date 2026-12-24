@@ -110,6 +110,8 @@ class ExpectedCompanySwitch {
 class ExpectedCompanyList {
   static readonly NAME = "Últimas 5 empresas registradas";
   static readonly USE = "Usar esta empresa";
+  static readonly CONFIRMATION =
+    '"Rutas del Valle" es la empresa seleccionada para la demo.';
 }
 
 /** The companies the server already has, newest first as it sends them, and what the card of each one must show. */
@@ -518,6 +520,13 @@ class CompanyList {
       screen.getByRole("radio", {
         name: (label) => label.includes(companyName),
       }),
+    );
+  }
+
+  /** Press the button that confirms the chosen company. */
+  static confirm() {
+    fireEvent.click(
+      screen.getByRole("button", { name: ExpectedCompanyList.USE }),
     );
   }
 
@@ -1030,5 +1039,40 @@ describe("#31 S3 Show the chosen company on the bus", () => {
 
     // Assert
     expect(PreviewBus.textsPaintedFor(typedName)).toEqual([typedName]);
+  });
+});
+
+describe("#31 S4 Use the chosen company", () => {
+  it('#31 S4 replaces the switch and the list with the confirmation that the chosen company is selected, keeps its name on the bus and sends nothing else to the server', async () => {
+    // Arrange
+    const chosenName = "Rutas del Valle";
+    ServerFake.answer(200, RegisteredCompanies.ANSWER);
+    OpenPage.openDemoInSpanish();
+    CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
+    await Eventually.passes(() =>
+      expect(CompanyList.cards(), "the cards of the company list").toEqual(
+        RegisteredCompanies.UNCHECKED_CARDS,
+      ),
+    );
+    CompanyList.choose(chosenName);
+
+    // Act
+    CompanyList.confirm();
+
+    // Assert
+    await Eventually.passes(() =>
+      expect(OpenPage.statusText(), "the confirmation").toBe(
+        ExpectedCompanyList.CONFIRMATION,
+      ),
+    );
+    expect(CompanySwitch.options()).toBeNull();
+    expect(CompanyList.cards()).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: ExpectedCompanyList.USE }),
+    ).toBeNull();
+    expect(PreviewBus.textsPaintedFor(chosenName)).toEqual([chosenName]);
+    expect(await ServerFake.receivedRequests()).toEqual([
+      expect.objectContaining({ method: "GET", path: "/api/companies" }),
+    ]);
   });
 });

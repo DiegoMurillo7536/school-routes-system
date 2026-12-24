@@ -1,6 +1,7 @@
 import { createRef } from "react";
 import { CompaniesApi, type ListedCompany } from "./CompaniesApi";
 import CompanyCard from "./CompanyCard";
+import ErrorText from "./ErrorText";
 import LocalizedComponent from "./LocalizedComponent";
 import PrimaryButton from "./PrimaryButton";
 
@@ -8,7 +9,7 @@ import PrimaryButton from "./PrimaryButton";
 interface CompanyListProps {
   chosenCompany?: ListedCompany;
   onChoose: (company: ListedCompany) => void;
-  onConfirm: () => void;
+  onConfirm: (company: ListedCompany) => void;
 }
 
 /** The state of CompanyList: the companies the server sent, or undefined until they arrive, and whether the visitor confirmed with none chosen. */
@@ -37,8 +38,9 @@ export default class CompanyList extends LocalizedComponent<
 
   /** Confirm the chosen company or, if there is none, ask for one and move the keyboard focus to the first card without choosing it. */
   private readonly confirmChoice = () => {
-    if (this.props.chosenCompany) {
-      this.props.onConfirm();
+    const { chosenCompany, onConfirm } = this.props;
+    if (chosenCompany) {
+      onConfirm(chosenCompany);
       return;
     }
     this.setState({ confirmedWithoutChoice: true }, this.focusFirstCard);
@@ -79,9 +81,7 @@ export default class CompanyList extends LocalizedComponent<
             />
           ))}
           {choiceMissing && (
-            <p id={errorId} className="text-[15px] font-medium text-red-700">
-              {this.copy.demoNoCompanyChosen}
-            </p>
+            <ErrorText id={errorId}>{this.copy.demoNoCompanyChosen}</ErrorText>
           )}
         </fieldset>
         <PrimaryButton type="button" onClick={this.confirmChoice}>

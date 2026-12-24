@@ -52,12 +52,9 @@ export default class DemoPage extends LocalizedComponent<
     this.setState({ selectedCompany: { ...company, created: true } });
   };
 
-  /** Select the company chosen in the list for the demo. With none chosen, nothing changes. */
-  private readonly selectChosenCompany = () => {
-    const { chosenCompany } = this.state;
-    if (chosenCompany) {
-      this.setState({ selectedCompany: { ...chosenCompany, created: false } });
-    }
+  /** Select the company confirmed in the list, which replaces the switch and what is below it with the confirmation. */
+  private readonly selectChosenCompany = (company: ListedCompany) => {
+    this.setState({ selectedCompany: { ...company, created: false } });
   };
 
   /** Return the company name to paint on the bus: the selected company's or, until there is one, the typed name while registering and the chosen company's in the list. It is empty when there is none, so that the bus shows the default name. */

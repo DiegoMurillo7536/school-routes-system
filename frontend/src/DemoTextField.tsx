@@ -1,4 +1,5 @@
 import { type ChangeEvent, Component } from "react";
+import ErrorText from "./ErrorText";
 import { type DemoFieldCopy } from "./translationConstants";
 
 /** What a demo form field needs: the name that identifies it in the form, its copy, whom to tell on every change and, optionally, the error to show. */
@@ -36,11 +37,7 @@ export default class DemoTextField extends Component<DemoTextFieldProps> {
           aria-describedby={error === undefined ? undefined : errorId}
           className="h-12 w-full rounded-xl border-[1.5px] border-slate-500 bg-white px-3.5 text-base font-medium placeholder:text-slate-500 aria-invalid:border-red-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-persian-blue-400"
         />
-        {error !== undefined && (
-          <p id={errorId} className="text-[15px] font-medium text-red-700">
-            {error}
-          </p>
-        )}
+        {error !== undefined && <ErrorText id={errorId}>{error}</ErrorText>}
       </div>
     );
   }

@@ -105,6 +105,63 @@ class ExpectedCompanySwitch {
   ];
 }
 
+/** The list of existing companies as it reads in Spanish, written out independently of the production constants. */
+class ExpectedCompanyList {
+  static readonly NAME = "Últimas 5 empresas registradas";
+  static readonly USE = "Usar esta empresa";
+}
+
+/** The companies the server already has, newest first as it sends them, and what the card of each one must show. */
+class RegisteredCompanies {
+  static readonly ANSWER = [
+    {
+      id: 12,
+      name: "Transportes La Colina",
+      address: "Carrera 7 # 80-15",
+      created_at: "2026-03-14T15:20:00Z",
+      administrator: { name: "Andrés Pardo", role: "Gerente" },
+    },
+    {
+      id: 11,
+      name: "Buses El Roble",
+      address: "Avenida 19 # 104-62",
+      created_at: "2026-03-13T14:05:00Z",
+      administrator: { name: "Marta Quintero", role: "Directora" },
+    },
+    {
+      id: 9,
+      name: "Rutas del Valle",
+      address: "Calle 45 # 12-30",
+      created_at: "2026-03-10T21:45:00Z",
+      administrator: { name: "Laura Gómez", role: "Coordinadora" },
+    },
+    {
+      id: 8,
+      name: "Escolares Andinos",
+      address: "Transversal 3 # 52-08",
+      created_at: "2026-02-27T16:30:00Z",
+      administrator: { name: "Julián Rojas", role: "Supervisor" },
+    },
+    {
+      id: 5,
+      name: "Movilidad San José",
+      address: "Diagonal 61 # 24-77",
+      created_at: "2026-02-19T13:10:00Z",
+      administrator: { name: "Paula Nieto", role: "Secretaria" },
+    },
+  ];
+  static readonly DETAILS = [
+    ["Transportes La Colina", "Carrera 7 # 80-15", "Andrés Pardo, Gerente"],
+    ["Buses El Roble", "Avenida 19 # 104-62", "Marta Quintero, Directora"],
+    ["Rutas del Valle", "Calle 45 # 12-30", "Laura Gómez, Coordinadora"],
+    ["Escolares Andinos", "Transversal 3 # 52-08", "Julián Rojas, Supervisor"],
+    ["Movilidad San José", "Diagonal 61 # 24-77", "Paula Nieto, Secretaria"],
+  ];
+  static readonly UNCHECKED_CARDS = RegisteredCompanies.DETAILS.map(
+    (details) => ({ checked: false, details }),
+  );
+}
+
 /** The company the visitor registers: what they type under each label, the request it must become and the server's answer. */
 class RutasDelValle {
   static readonly TYPED = {
@@ -380,6 +437,34 @@ class CompanySwitch {
       name: ExpectedCompanySwitch.NAME,
     });
     fireEvent.click(within(group).getByRole("button", { name }));
+  }
+}
+
+/** Reads the list of existing companies. */
+class CompanyList {
+  /** Return, for each radio of the list in page order, whether it is checked and which details of the registered companies its own label shows, whatever else the label says; or null if the page has no fieldset with the list's name. */
+  static cards() {
+    const group = screen.queryByRole("group", {
+      name: ExpectedCompanyList.NAME,
+    });
+    return group instanceof HTMLFieldSetElement
+      ? within(group)
+          .queryAllByRole<HTMLInputElement>("radio")
+          .map((radio) => ({
+            checked: radio.checked,
+            details: CompanyList.detailsIn(radio),
+          }))
+      : null;
+  }
+
+  /** Return the details of any registered company that the label of the radio shows. */
+  private static detailsIn(radio: HTMLInputElement) {
+    const text = [...(radio.labels ?? [])]
+      .map((label) => label.textContent)
+      .join(" ");
+    return RegisteredCompanies.DETAILS.flat().filter((detail) =>
+      text.includes(detail),
+    );
   }
 }
 
@@ -785,5 +870,31 @@ describe("#31 S1 Start with registering a company", () => {
     expect(CompanyForm.valuesOf(ExpectedDemoPage.FIELDS)).toEqual(
       RutasDelValle.TYPED,
     );
+  });
+});
+
+describe("#31 S2 List the newest companies", () => {
+  it('#31 S2.2 asks the server for the companies once "Elegir una existente" is pressed, and lists them in its order with their details and none chosen', async () => {
+    // Arrange
+    ServerFake.answer(200, RegisteredCompanies.ANSWER);
+    OpenPage.openDemoInSpanish();
+    expect(await ServerFake.receivedRequests()).toEqual([]);
+
+    // Act
+    CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
+
+    // Assert
+    await Eventually.passes(() =>
+      expect(CompanyList.cards(), "the cards of the company list").toEqual(
+        RegisteredCompanies.UNCHECKED_CARDS,
+      ),
+    );
+    expect(
+      screen.queryByRole("button", { name: ExpectedCompanyList.USE }),
+      `the button '${ExpectedCompanyList.USE}'`,
+    ).not.toBeNull();
+    expect(await ServerFake.receivedRequests()).toEqual([
+      expect.objectContaining({ method: "GET", path: "/api/companies" }),
+    ]);
   });
 });

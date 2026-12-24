@@ -133,3 +133,32 @@ describe("#35 S2 Go back and forward", () => {
     expect(OpenPage.current()).toEqual(ExpectedPages.DEMO);
   });
 });
+
+describe("#35 S3 Start at the top of the new page", () => {
+  it("#35 S3 shows the demo from the top, and the home page where the visitor was after going back", async () => {
+    // Arrange
+    const homePosition = 1200;
+    BrowserFake.prefer("es");
+    BrowserFake.openPath(ExpectedPages.HOME.path);
+    render(<App />);
+    window.scrollTo(0, homePosition);
+
+    // Act
+    LinkClick.isLeftToBrowser(ExpectedPages.DEMO_LINK);
+    await OpenPage.waitFor(ExpectedPages.DEMO.heading);
+    await OpenPage.settle();
+
+    // Assert
+    expect(window.scrollY, "the scroll position on the demo page").toBe(0);
+
+    // Act
+    window.history.back();
+    await OpenPage.waitFor(ExpectedPages.HOME.heading);
+    await OpenPage.settle();
+
+    // Assert
+    expect(window.scrollY, "the scroll position back on the home page").toBe(
+      homePosition,
+    );
+  });
+});

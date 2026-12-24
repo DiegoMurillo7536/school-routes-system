@@ -16,6 +16,7 @@ class ExpectedDemoPage {
   static readonly LINK = "Probar demo";
   static readonly PATH = "/demo";
   static readonly HEADING = "Selecciona o registra tu empresa de rutas ficticia";
+  static readonly DEFAULT_COMPANY_NAME = "Tu empresa";
   static readonly NOTICE =
     "Es una prueba: usa datos inventados, porque otros visitantes podrán verlos.";
   static readonly FIELDS = [
@@ -160,6 +161,14 @@ class RegisteredCompanies {
   static readonly UNCHECKED_CARDS = RegisteredCompanies.DETAILS.map(
     (details) => ({ checked: false, details }),
   );
+
+  /** Return the cards expected when only the company with that name is chosen. */
+  static cardsWithOnlyChosen(companyName: string) {
+    return RegisteredCompanies.DETAILS.map((details) => ({
+      checked: details.includes(companyName),
+      details,
+    }));
+  }
 }
 
 /** A visitor in Bogotá, five hours behind UTC, on the evening of December 1, when it is already December 2 in UTC; and companies whose dates come out wrong if the page uses the UTC day or counts periods of 24 hours. */
@@ -501,6 +510,15 @@ class CompanyList {
           })),
       };
     });
+  }
+
+  /** Choose the company with that name by clicking its radio. */
+  static choose(companyName: string) {
+    fireEvent.click(
+      screen.getByRole("radio", {
+        name: (label) => label.includes(companyName),
+      }),
+    );
   }
 
   /** Return the details of any registered company that the label of the radio shows. */
@@ -962,5 +980,55 @@ describe("#31 S2 List the newest companies", () => {
         CompaniesSeenFromBogota.DATED_CARDS,
       ),
     );
+  });
+});
+
+describe("#31 S3 Show the chosen company on the bus", () => {
+  it('#31 S3 paints "Tu empresa" on the bus until the visitor chooses a company, then the chosen one, and the typed name again on "Registrar una nueva"', async () => {
+    // Arrange
+    const [nameField] = ExpectedDemoPage.FIELDS;
+    const typedName = "Trans Andes";
+    const firstChoice = "Rutas del Valle";
+    const secondChoice = "Buses El Roble";
+    ServerFake.answer(200, RegisteredCompanies.ANSWER);
+    OpenPage.openDemoInSpanish();
+    CompanyForm.fillIn({ [nameField]: typedName });
+
+    // Act
+    CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
+
+    // Assert
+    await Eventually.passes(() =>
+      expect(CompanyList.cards(), "the cards of the company list").toEqual(
+        RegisteredCompanies.UNCHECKED_CARDS,
+      ),
+    );
+    expect(
+      PreviewBus.textsPaintedFor(ExpectedDemoPage.DEFAULT_COMPANY_NAME),
+    ).toEqual([ExpectedDemoPage.DEFAULT_COMPANY_NAME]);
+
+    // Act
+    CompanyList.choose(firstChoice);
+
+    // Assert
+    expect(PreviewBus.textsPaintedFor(firstChoice)).toEqual([firstChoice]);
+    expect(CompanyList.cards()).toEqual(
+      RegisteredCompanies.cardsWithOnlyChosen(firstChoice),
+    );
+
+    // Act
+    CompanyList.choose(secondChoice);
+
+    // Assert
+    expect(PreviewBus.textsPaintedFor(secondChoice)).toEqual([secondChoice]);
+    expect(CompanyList.cards()).toEqual(
+      RegisteredCompanies.cardsWithOnlyChosen(secondChoice),
+    );
+
+    // Act
+    CompanySwitch.press(ExpectedCompanySwitch.REGISTER);
+
+    // Assert
+    expect(PreviewBus.textsPaintedFor(typedName)).toEqual([typedName]);
   });
 });

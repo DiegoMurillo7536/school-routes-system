@@ -8,6 +8,7 @@ import {
 import { CompanyFieldLimits } from "./constants";
 import DemoTextField from "./DemoTextField";
 import LocalizedComponent from "./LocalizedComponent";
+import PrimaryButton from "./PrimaryButton";
 
 /** What the form needs: whom to tell about the company name on every change, and about the company once the server has created it. */
 interface CompanyFormProps {
@@ -144,12 +145,7 @@ export default class CompanyForm extends LocalizedComponent<
               </p>
             )}
           </div>
-          <button
-            type="submit"
-            className="min-h-13 w-full cursor-pointer rounded-[14px] bg-persian-blue-600 px-6 font-display text-[17px] font-semibold text-white hover:bg-persian-blue-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-persian-blue-400"
-          >
-            {this.copy.demoSubmit}
-          </button>
+          <PrimaryButton type="submit">{this.copy.demoSubmit}</PrimaryButton>
         </div>
       </form>
     );

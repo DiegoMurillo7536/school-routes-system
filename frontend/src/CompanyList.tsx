@@ -1,6 +1,7 @@
 import { CompaniesApi, type ListedCompany } from "./CompaniesApi";
 import CompanyCard from "./CompanyCard";
 import LocalizedComponent from "./LocalizedComponent";
+import PrimaryButton from "./PrimaryButton";
 
 /** The state of CompanyList: the companies the server sent, or undefined until they arrive. */
 interface CompanyListState {
@@ -29,7 +30,7 @@ export default class CompanyList extends LocalizedComponent<
       return null;
     }
     return (
-      <div className="mt-6">
+      <div className="mt-6 flex flex-col gap-6">
         <fieldset className="flex min-w-0 flex-col gap-2.5">
           <legend className="mb-3 font-display text-[17px] font-semibold text-persian-blue-950">
             {this.copy.demoCompanyListName}
@@ -38,12 +39,7 @@ export default class CompanyList extends LocalizedComponent<
             <CompanyCard key={company.id} company={company} />
           ))}
         </fieldset>
-        <button
-          type="button"
-          className="mt-6 min-h-13 w-full cursor-pointer rounded-[14px] bg-persian-blue-600 px-6 font-display text-[17px] font-semibold text-white hover:bg-persian-blue-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-persian-blue-400"
-        >
-          {this.copy.demoUseCompany}
-        </button>
+        <PrimaryButton type="button">{this.copy.demoUseCompany}</PrimaryButton>
       </div>
     );
   }

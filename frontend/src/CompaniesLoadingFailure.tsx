@@ -1,3 +1,4 @@
+import FailureAlert from "./FailureAlert";
 import LocalizedComponent from "./LocalizedComponent";
 import PrimaryButton from "./PrimaryButton";
 
@@ -14,13 +15,9 @@ export default class CompaniesLoadingFailure extends LocalizedComponent<Companie
     const { retrying, onRetry } = this.props;
     return (
       <div className="mt-6">
-        <div role="alert">
-          {!retrying && (
-            <p className="mb-4 rounded-xl bg-red-50 px-3.5 py-3 text-[15px] font-medium text-red-800">
-              {this.copy.demoLoadingFailed}
-            </p>
-          )}
-        </div>
+        <FailureAlert
+          message={retrying ? undefined : this.copy.demoLoadingFailed}
+        />
         <PrimaryButton type="button" onClick={onRetry}>
           {this.copy.demoLoadAgain}
         </PrimaryButton>

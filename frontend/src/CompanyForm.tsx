@@ -7,6 +7,7 @@ import {
 } from "./CompanyFieldRules";
 import { CompanyFieldLimits } from "./constants";
 import DemoTextField from "./DemoTextField";
+import FailureAlert from "./FailureAlert";
 import LocalizedComponent from "./LocalizedComponent";
 import PrimaryButton from "./PrimaryButton";
 
@@ -128,7 +129,7 @@ export default class CompanyForm extends LocalizedComponent<
     };
   }
 
-  /** Render the fields, the alert that saving failed and the submit button. The alert is always there, empty until it has something to say, because screen readers may miss one that appears together with its text. It shares a box with the button so that it takes no space while it is empty. */
+  /** Render the fields, the alert that saving failed and the submit button. The alert shares a box with the button so that it takes no space while it is empty. */
   render() {
     return (
       <form
@@ -143,13 +144,11 @@ export default class CompanyForm extends LocalizedComponent<
           <DemoTextField {...this.fieldProps("role")} />
         </div>
         <div className="mt-1.5">
-          <div role="alert">
-            {this.state.savingFailed && (
-              <p className="mb-4 rounded-xl bg-red-50 px-3.5 py-3 text-[15px] font-medium text-red-800">
-                {this.copy.demoSavingFailed}
-              </p>
-            )}
-          </div>
+          <FailureAlert
+            message={
+              this.state.savingFailed ? this.copy.demoSavingFailed : undefined
+            }
+          />
           <PrimaryButton type="submit">{this.copy.demoSubmit}</PrimaryButton>
         </div>
       </form>

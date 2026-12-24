@@ -1,10 +1,13 @@
 import { createRef } from "react";
-import { type ListedCompany, type RegisteredCompany } from "./CompaniesApi";
-import CompanyBusIllustration from "./CompanyBusIllustration";
-import CompanyConfirmation from "./CompanyConfirmation";
-import CompanyForm from "./CompanyForm";
-import CompanyList from "./CompanyList";
-import CompanyTaskSwitch from "./CompanyTaskSwitch";
+import {
+  type ListedCompany,
+  type RegisteredCompany,
+} from "./services/CompaniesApi";
+import CompanyBusIllustration from "./components/CompanyBusIllustration";
+import CompanyConfirmation from "./components/CompanyConfirmation";
+import CompanyForm from "./components/CompanyForm";
+import CompanyList from "./components/CompanyList";
+import CompanyTaskSwitch from "./components/CompanyTaskSwitch";
 import { CompanyTaskOptions } from "./constants";
 import { type CompanyTask } from "../../shared/constants";
 import LocalizedComponent from "../../shared/language/LocalizedComponent";

@@ -1,9 +1,9 @@
 import { Component } from "react";
-import AssistantSection from "./AssistantSection";
-import AttendanceSection from "./AttendanceSection";
-import ContactSection from "./ContactSection";
-import Hero from "./Hero";
-import ProcessSection from "./ProcessSection";
+import AssistantSection from "./components/AssistantSection";
+import AttendanceSection from "./components/AttendanceSection";
+import ContactSection from "./components/ContactSection";
+import Hero from "./components/Hero";
+import ProcessSection from "./components/ProcessSection";
 
 /**
  * Home page content, top to bottom:

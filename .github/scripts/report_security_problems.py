@@ -2,7 +2,6 @@ import json
 import os
 import subprocess
 import sys
-from typing import Any
 
 
 class ReportConstants:
@@ -40,55 +39,53 @@ class SecurityReport:
             raise GitHubError(f"gh {command} failed: {result.stderr.strip()}")
         return result.stdout
 
-    @staticmethod
-    def as_code(text: str | None) -> str:
-        """Return text as inline code, where Markdown and @mentions do nothing."""
-        line = " ".join((text or "").replace("`", "'").split())
-        return f"`{line or 'unknown'}`"
-
     def failed_checks(self) -> list[str]:
         """Return a line for each check that did not end in success."""
         results = {
-            check: os.environ.get(variable)
+            check: os.environ.get(variable, "unknown")
             for check, variable in ReportConstants.CHECK_RESULTS.items()
         }
         return [
-            f"- **{check}** did not pass. Its result was {self.as_code(result)}."
+            f"- **{check}** did not pass. Its result was `{result}`."
             for check, result in results.items()
             if result != "success"
         ]
 
-    def serious_alerts(self) -> list[str]:
-        """Return a line for each open high or critical CodeQL alert on main."""
+    def count_serious_alerts(self) -> int:
+        """Return how many open high or critical CodeQL alerts main has."""
         pages = json.loads(
             self.gh("api", ReportConstants.ALERTS_ENDPOINT, "--paginate", "--slurp")
         )
-        return [
-            self.describe(alert)
+        return sum(
+            alert["rule"].get("security_severity_level")
+            in ReportConstants.SERIOUS_LEVELS
             for page in pages
             for alert in page
-            if alert["rule"].get("security_severity_level")
-            in ReportConstants.SERIOUS_LEVELS
-        ]
-
-    def describe(self, alert: dict[str, Any]) -> str:
-        """Return a line that says what an alert is, where it is and its link."""
-        rule = alert["rule"]
-        location = alert["most_recent_instance"]["location"]
-        place = f"{location['path']}:{location['start_line']}"
-        return (
-            f"- **{rule['security_severity_level']}** {self.as_code(rule['id'])}: "
-            f"{self.as_code(rule.get('description'))} in {self.as_code(place)} "
-            f"([see the alert]({alert['html_url']}))"
         )
 
-    def body(self, checks: list[str], alerts: list[str]) -> str:
+    @staticmethod
+    def describe_alerts(count: int) -> str:
+        """Return how many serious alerts there are and where to see them."""
+        # The repository is public, so anybody can read the issue. Never add a rule,
+        # description, file, line or link of an alert: it would show how to attack.
+        verb, noun = ("is", "alert") if count == 1 else ("are", "alerts")
+        url = f"https://github.com/{os.environ['GH_REPO']}/security/code-scanning"
+        return (
+            f"There {verb} {count} open high or critical {noun} in CodeQL. Only people "
+            f"who can write to the repository can see the details in "
+            f"[code scanning]({url})."
+        )
+
+    def body(self, checks: list[str], alert_count: int) -> str:
         """Return the text for the administrator, in Markdown."""
         parts = ["The weekly security check found something to review."]
         if checks:
             parts += ["## Checks that did not pass", "\n".join(checks)]
-        if alerts:
-            parts += ["## Serious problems in the code of main", "\n".join(alerts)]
+        if alert_count:
+            parts += [
+                "## Serious problems in the code of main",
+                self.describe_alerts(alert_count),
+            ]
         parts.append(f"[See the full run]({os.environ['RUN_URL']})")
         return "\n\n".join(parts)
 
@@ -106,8 +103,8 @@ class SecurityReport:
     def run(self) -> None:
         """Report the problems, or do nothing when there are none."""
         checks = self.failed_checks()
-        alerts = self.serious_alerts()
-        if not checks and not alerts:
+        alert_count = self.count_serious_alerts()
+        if not checks and not alert_count:
             print("There are no security problems to report.")
             return
         number = self.open_issue()
@@ -115,7 +112,7 @@ class SecurityReport:
             target = ("create", "--title", ReportConstants.TITLE)
         else:
             target = ("comment", number)
-        body = self.body(checks, alerts)
+        body = self.body(checks, alert_count)
         print(self.gh("issue", *target, "--body-file", "-", text=body).strip())
 
 

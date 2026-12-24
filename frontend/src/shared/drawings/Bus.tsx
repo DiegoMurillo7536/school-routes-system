@@ -1,0 +1,80 @@
+import { Component } from "react";
+import { Animation } from "@/shared/animations/Animation";
+import { DrawingFont, DrawingPalette as Palette } from "@/shared/drawings/constants";
+import PlacedPiece, { type PlacementProps } from "@/shared/drawings/PlacedPiece";
+
+/** The props of Bus: its place, the text of its sign and the side it faces. */
+interface BusProps extends PlacementProps {
+  sign: string;
+  /** The size of the sign's text, in the units of the bus. */
+  signFontSize: number;
+  /** Where the front of the bus is: "right" by default. */
+  facing?: "left" | "right";
+}
+
+/**
+ * A school bus with a white sign on its side to place in any scene. Its x and y are the point of
+ * the ground under its middle: the center of its shadow. Its wheels turn inside a wrapper that
+ * plays movements, such as PlayOnOpen, and are still elsewhere.
+ */
+export default class Bus extends Component<BusProps> {
+  /** Return 1 for a bus that faces right, as it is drawn, or -1 for one that faces left. */
+  private get direction() {
+    return this.props.facing === "left" ? -1 : 1;
+  }
+
+  /** Render the shadow and the body, with its windows, windshield, headlight, bumper and empty sign. */
+  private renderBody() {
+    return (
+      <>
+        <ellipse cx="0" cy="0" rx="250" ry="14" fill={Palette.SHADOW} opacity="0.25" />
+        <path d="M-214 -262 H156 Q186 -262 194 -232 L208 -170 Q246 -164 246 -130 V-62 Q246 -42 226 -42 H-226 Q-246 -42 -246 -62 V-230 Q-246 -262 -214 -262Z" fill={Palette.SCHOOL_YELLOW} />
+        <path d="M-246 -80 H246 V-62 Q246 -42 226 -42 H-226 Q-246 -42 -246 -62Z" fill={Palette.BUS_LOWER_BODY} />
+        {[-218, -134, -50, 34].map((x) => (
+          <g key={x}>
+            <rect x={x} y="-234" width="70" height="62" rx="12" fill={Palette.BUS_WINDOW} />
+            <path d={`M${x + 12} -184 L${x + 42} -226`} stroke={Palette.WHITE} strokeWidth="7" strokeLinecap="round" opacity="0.7" />
+          </g>
+        ))}
+        <path d="M120 -234 H160 Q170 -234 173 -224 L186 -172 H120Z" fill={Palette.BUS_WINDOW} />
+        <circle cx="228" cy="-114" r="11" fill={Palette.HEADLIGHT} />
+        <rect x="226" y="-66" width="30" height="14" rx="7" fill={Palette.NAVY} />
+        <rect x="-226" y="-154" width="418" height="60" rx="12" fill={Palette.WHITE} />
+      </>
+    );
+  }
+
+  /** Render the text centered on the sign, outside the mirrored shapes so that it can always be read. */
+  private renderSignText() {
+    const { sign, signFontSize } = this.props;
+    return (
+      <text x={-17 * this.direction} y="-124" textAnchor="middle" dominantBaseline="central" fontFamily={DrawingFont.FAMILY} fontWeight="700" fontSize={signFontSize} fill={Palette.NAVY}>{sign}</text>
+    );
+  }
+
+  /** Render the two wheels: a tire, its hubcap, the spokes that show while it turns and the hub. */
+  private renderWheels() {
+    return [-134, 126].map((cx) => (
+      <g key={cx} {...Animation.turn()}>
+        <circle cx={cx} cy="-38" r="36" fill={Palette.NAVY} />
+        <circle cx={cx} cy="-38" r="16" fill={Palette.HUBCAP} />
+        <path {...Animation.shownWhilePlaying()} d={`M${cx - 16} -38 H${cx + 16} M${cx} -54 V-22`} stroke={Palette.NAVY} strokeWidth="4" />
+        <circle cx={cx} cy="-38" r="6" fill={Palette.WHEEL_HUB} />
+      </g>
+    ));
+  }
+
+  /** Render the body and the wheels, mirrored in a bus that faces left so that they also turn that way, then the text of the sign. */
+  render() {
+    const { x, y, scale } = this.props;
+    return (
+      <PlacedPiece x={x} y={y} scale={scale}>
+        <g transform={`scale(${this.direction} 1)`}>
+          {this.renderBody()}
+          {this.renderWheels()}
+        </g>
+        {this.renderSignText()}
+      </PlacedPiece>
+    );
+  }
+}

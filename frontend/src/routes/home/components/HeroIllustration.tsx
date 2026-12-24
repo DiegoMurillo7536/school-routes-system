@@ -10,7 +10,7 @@ import {
   Face,
   GroundShadow,
   Legs,
-} from "@/routes/home/components/StorybookParts";
+} from "@/shared/drawings/StorybookParts";
 
 /** The props of Tree: where the trunk stands and how big and green the canopy is. */
 interface TreeProps {

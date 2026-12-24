@@ -1,7 +1,7 @@
 import { Component, type ReactNode } from "react";
 import { AssistantIllustrationPalette as Palette } from "@/routes/home/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
-import { Face } from "@/routes/home/components/StorybookParts";
+import { Face } from "@/shared/drawings/StorybookParts";
 
 /** The props of Avatar: its accessible name and the colors of the person. */
 interface AvatarProps {

@@ -69,7 +69,6 @@ export class HeroIllustrationPalette {
   static readonly BUMPER = "#334155";
   static readonly INK = "#1E293B";
   static readonly HUBCAP = "#CBD5E1";
-  static readonly CHEEK = "#F9A8A8";
   static readonly CHILD_TROUSERS = "#1E3A8A";
   static readonly CHILD_SKIN = "#F1C27D";
   static readonly CHILD_HAIR = "#111827";

@@ -12,7 +12,7 @@ import {
   Face,
   GroundShadow,
   Legs,
-} from "@/routes/home/components/StorybookParts";
+} from "@/shared/drawings/StorybookParts";
 
 /** The props of Person: where they stand, their colors and where each hand reaches, relative to x. */
 interface PersonProps {

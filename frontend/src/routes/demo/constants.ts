@@ -37,12 +37,6 @@ export class CompanyBusIllustrationPalette {
   static readonly NEAR_HILL = "#6DBE6B";
   static readonly ASPHALT = "#475569";
   static readonly LIGHT_SLATE = "#CBD5E1";
-  static readonly SHADOW = "#0F172A";
-  static readonly SCHOOL_YELLOW = "#F5B700";
-  static readonly LOWER_BODY = "#D99A00";
-  static readonly WINDOW = "#CFE8F7";
-  static readonly HEADLIGHT = "#FFF7D6";
-  static readonly NAVY = "#18174F";
 }
 
 /** The frame of the company bus illustration. */

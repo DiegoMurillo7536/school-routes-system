@@ -4,6 +4,7 @@ import {
   HeroIllustrationPalette as Palette,
 } from "@/routes/home/constants";
 import { Animation } from "@/shared/animations/Animation";
+import Bus from "@/shared/drawings/Bus";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 import {
   Arm,
@@ -33,32 +34,6 @@ class Tree extends Component<TreeProps> {
         <rect x={x - 5} y={trunkTop} width="10" height={trunkHeight} rx="5" fill={Palette.TREE_TRUNK} />
         <circle cx={x} cy={canopyY} r={canopyRadius} fill={canopyColor} />
       </>
-    );
-  }
-}
-
-/** The props of Wheel: the center of the wheel. */
-interface WheelProps {
-  cx: number;
-  cy: number;
-}
-
-/** A bus wheel: a dark tire around a light hubcap, with spokes that show only while the wheel turns. */
-class Wheel extends Component<WheelProps> {
-  /** Render the tire, its hubcap and the spokes. */
-  render() {
-    const { cx, cy } = this.props;
-    return (
-      <g {...Animation.turn()}>
-        <circle cx={cx} cy={cy} r="27" fill={Palette.INK} />
-        <circle cx={cx} cy={cy} r="11" fill={Palette.HUBCAP} />
-        <path
-          {...Animation.shownWhilePlaying()}
-          d={`M${cx - 11} ${cy} H${cx + 11} M${cx} ${cy - 11} V${cy + 11}`}
-          stroke={Palette.INK}
-          strokeWidth="3"
-        />
-      </g>
     );
   }
 }
@@ -113,27 +88,11 @@ export default class HeroIllustration extends LocalizedComponent {
     );
   }
 
-  /** Render the school bus, mirrored so it drives in from the right, and its sign. */
+  /** Render the school bus, which drives in from the right and faces left. */
   private renderSchoolBus() {
     return (
       <g {...Animation.driveIn()}>
-        <g transform="translate(1150 -8) scale(-1 1)">
-          <ellipse cx="190" cy="378" rx="160" ry="8" fill={Palette.SHADOW} opacity="0.15" />
-          <rect x="40" y="196" width="300" height="152" rx="40" fill={Palette.SCHOOL_YELLOW} />
-          {[62, 124, 186].map((x) => (
-            <rect key={x} x={x} y="216" width="54" height="52" rx="16" fill={Palette.BUS_WINDOW} />
-          ))}
-          <path d="M72 228 Q82 222 92 228 M134 228 Q144 222 154 228 M196 228 Q206 222 216 228" stroke={Palette.WHITE} strokeWidth="5" strokeLinecap="round" fill="none" />
-          <rect x="250" y="212" width="42" height="120" rx="14" fill={Palette.BUS_WINDOW} />
-          <path d="M271 218 V326" stroke={Palette.BUS_DOOR_SEAM} strokeWidth="3" />
-          <rect x="298" y="212" width="34" height="64" rx="16" fill={Palette.BUS_WINDOW} />
-          <rect x="40" y="286" width="210" height="10" rx="5" fill={Palette.NAVY} />
-          <circle cx="326" cy="314" r="9" fill={Palette.HEADLIGHT} />
-          <rect x="30" y="336" width="320" height="16" rx="8" fill={Palette.BUMPER} />
-          <Wheel cx={100} cy={352} />
-          <Wheel cx={284} cy={352} />
-        </g>
-        <text x="1005" y="314" textAnchor="middle" fontFamily="Lexend, sans-serif" fontWeight="700" fontSize="20" fill={Palette.NAVY}>{this.copy.busSign}</text>
+        <Bus facing="left" x={941.6} y={372.1} scale={0.68} sign={this.copy.busSign} signFontSize={38} />
       </g>
     );
   }

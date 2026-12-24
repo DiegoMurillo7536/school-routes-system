@@ -60,15 +60,8 @@ export class HeroIllustrationPalette {
   static readonly LANE_MARKING = "#F8FAFC";
   static readonly SIGN_POLE = "#475569";
   static readonly BRAND_BLUE = "#3C3AF1";
-  static readonly SHADOW = "#0F172A";
   static readonly SCHOOL_YELLOW = "#F5B700";
-  static readonly BUS_WINDOW = "#EDF2FF";
-  static readonly BUS_DOOR_SEAM = "#C3D2FF";
   static readonly NAVY = "#18174F";
-  static readonly HEADLIGHT = "#FFF7D6";
-  static readonly BUMPER = "#334155";
-  static readonly INK = "#1E293B";
-  static readonly HUBCAP = "#CBD5E1";
   static readonly CHILD_TROUSERS = "#1E3A8A";
   static readonly CHILD_SKIN = "#F1C27D";
   static readonly CHILD_HAIR = "#111827";

@@ -1,0 +1,110 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import App from "@/App";
+import { BrowserFake } from "@/shared/tests/BrowserFake.testSupport";
+
+/** The address and the title of each page in Spanish, and the header link that leads to it, written out independently of the production constants. */
+class ExpectedPages {
+  static readonly HOME = { path: "/", heading: "Trayo" };
+  static readonly DEMO = {
+    path: "/demo",
+    heading: "Selecciona o registra tu empresa de rutas ficticia",
+  };
+  static readonly HOME_LINK = /^Logotipo de Trayo/;
+  static readonly DEMO_LINK = "Probar demo";
+}
+
+/** Reads the page that is open. */
+class OpenPage {
+  /** Return the address and the title of the open page. */
+  static current() {
+    return {
+      path: window.location.pathname,
+      heading: screen.getByRole("heading", { level: 1 }).textContent,
+    };
+  }
+
+  /** Wait until the page with that title is shown. */
+  static async waitFor(heading: string) {
+    await screen.findByRole("heading", { level: 1, name: heading });
+  }
+
+  /** Let any page change that is still pending finish. */
+  static async settle() {
+    await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+  }
+}
+
+/** Clicks the links of the site and tells who handles each click: the site or the browser. */
+class LinkClick {
+  /** Click the link with that name, holding the given keys, and say whether the site left the click to the browser, which then loads the address. The test browser cannot load pages, so the click is stopped after the site has handled it. */
+  static isLeftToBrowser(name: string | RegExp, keys: MouseEventInit = {}) {
+    const link = screen.getByRole("link", { name });
+    let isLeft: boolean | null = null;
+    /** Record whether the site prevented the browser's own navigation, and then prevent it. */
+    const recordAndStop = (event: Event) => {
+      isLeft = !event.defaultPrevented;
+      event.preventDefault();
+    };
+    window.addEventListener("click", recordAndStop, { once: true });
+    try {
+      fireEvent.click(link, keys);
+    } finally {
+      window.removeEventListener("click", recordAndStop);
+    }
+    return isLeft;
+  }
+}
+
+afterEach(() => {
+  BrowserFake.reset();
+});
+
+describe("#35 S1 Change the page without reloading the site", () => {
+  it("#35 S1 opens the demo from its link and the home page from the logo without loading the site again", async () => {
+    // Arrange
+    BrowserFake.prefer("es");
+    BrowserFake.openPath(ExpectedPages.HOME.path);
+    render(<App />);
+    const header = screen.getByRole("banner");
+
+    // Act
+    const isDemoLoaded = LinkClick.isLeftToBrowser(ExpectedPages.DEMO_LINK);
+
+    // Assert
+    expect(isDemoLoaded, "the browser loads the demo page").toBe(false);
+    await OpenPage.waitFor(ExpectedPages.DEMO.heading);
+    expect(OpenPage.current()).toEqual(ExpectedPages.DEMO);
+    expect(screen.getByRole("banner")).toBe(header);
+
+    // Act
+    const isHomeLoaded = LinkClick.isLeftToBrowser(ExpectedPages.HOME_LINK);
+
+    // Assert
+    expect(isHomeLoaded, "the browser loads the home page").toBe(false);
+    await OpenPage.waitFor(ExpectedPages.HOME.heading);
+    expect(OpenPage.current()).toEqual(ExpectedPages.HOME);
+    expect(screen.getByRole("banner")).toBe(header);
+  });
+
+  it.each([
+    { key: "Ctrl", keys: { ctrlKey: true } },
+    { key: "Cmd", keys: { metaKey: true } },
+  ])(
+    "#35 S1 leaves a click with $key to the browser, which opens a new tab",
+    async ({ keys }) => {
+      // Arrange
+      BrowserFake.prefer("es");
+      BrowserFake.openPath(ExpectedPages.HOME.path);
+      render(<App />);
+
+      // Act
+      const isLeft = LinkClick.isLeftToBrowser(ExpectedPages.DEMO_LINK, keys);
+      await OpenPage.settle();
+
+      // Assert
+      expect(isLeft, "the browser handles the click").toBe(true);
+      expect(OpenPage.current()).toEqual(ExpectedPages.HOME);
+    },
+  );
+});

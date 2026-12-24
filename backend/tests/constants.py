@@ -84,6 +84,8 @@ class CompanyConstants:
         "administrator.role": 100,
     }
     OUTER_SPACES = "   "
+    # The whole answer, so it cannot also contain connection details.
+    UNAVAILABLE_ANSWER = {"detail": "The service is unavailable. Try again later."}
     # In the order they are saved. No order by id or by a text matches the dates,
     # and the oldest one is neither the first nor the last.
     DATED_COMPANIES = (

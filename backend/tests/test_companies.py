@@ -124,3 +124,15 @@ class TestCompanies:
         assert CompanySupport.with_parsed_dates(
             response.json()
         ) == CompanySupport.newest_companies(database)
+
+    def test_31_s7_1_listing_answers_503_when_the_database_is_unavailable(
+        self, database
+    ):
+        """Issue 31 S7.1: the list answers 503 without any connection details."""
+        # Act
+        with database.unavailable():
+            response = ApiSupport.list_companies(raise_app_exceptions=False)
+
+        # Assert
+        assert response.status_code == 503, response.text
+        assert response.json() == CompanyConstants.UNAVAILABLE_ANSWER

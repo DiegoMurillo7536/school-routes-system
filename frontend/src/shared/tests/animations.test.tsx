@@ -162,8 +162,45 @@ class StartDelays {
   }
 }
 
+/** Reads the styles that could move a part or change its final look, once the shared styles are applied. */
+class PartLook {
+  /** What the ready-made movements change on a part, now or while they play. */
+  private static readonly PROPERTIES = [
+    "animation-name",
+    "opacity",
+    "transform",
+    "clip-path",
+  ];
+
+  /** Return the value of each of those styles on the part. */
+  static of(part: Element) {
+    const style = window.getComputedStyle(part);
+    return Object.fromEntries(
+      PartLook.PROPERTIES.map((name) => [name, style.getPropertyValue(name)]),
+    );
+  }
+}
+
+/** Reads whether an animated part is still and looks as if it had no movement. */
+class StillSnapshot {
+  /** Return the state its wrapper tells, the keyframes the shared styles give the part and the styles that would change its look. */
+  static of(part: Element, mark: string) {
+    const { state, keyframes } = PartSnapshot.of(part, mark);
+    return { state, keyframes, look: PartLook.of(part) };
+  }
+}
+
+/** A rule of the shared styles that chooses parts by their movement, and the media queries around it. */
+interface MovementRule {
+  selector: string;
+  media: string[];
+}
+
 /** Reads the shared animation styles from disk, because Vitest empties every CSS module and the test browser plays no animations. Tests run from the frontend folder. */
 class AnimationStyles {
+  /** The media query that matches only when the device does not ask for reduced motion. */
+  static readonly MOTION_ALLOWED = "(prefers-reduced-motion: no-preference)";
+
   private static readonly FILE = "src/shared/animations/AnimationStyles.css";
   private static readonly COMMENT = /\/\*[\s\S]*?\*\//g;
   /** Matches a rule without other rules inside: its selector and its declarations. */
@@ -202,6 +239,31 @@ class AnimationStyles {
     return [...text.matchAll(AnimationStyles.KEYFRAMES_NAME)]
       .map(([, name]) => name)
       .filter((name) => words.includes(name));
+  }
+
+  /** Return the applied rules that choose parts by their movement, each with the media queries it is inside. */
+  static movementRules(): MovementRule[] {
+    const sheet = AnimationStyles.applied?.sheet;
+    return sheet ? AnimationStyles.movementRulesIn(sheet.cssRules, []) : [];
+  }
+
+  /** Return the movement rules of the list and of the media queries inside it, where media has the queries around the list. */
+  private static movementRulesIn(
+    rules: CSSRuleList,
+    media: string[],
+  ): MovementRule[] {
+    return [...rules].flatMap((rule) => {
+      if (rule instanceof window.CSSMediaRule) {
+        return AnimationStyles.movementRulesIn(rule.cssRules, [
+          ...media,
+          rule.media.mediaText,
+        ]);
+      }
+      return rule instanceof window.CSSStyleRule &&
+        rule.selectorText.includes(AnimationContract.MOVEMENT_ATTRIBUTE)
+        ? [{ selector: rule.selectorText, media }]
+        : [];
+    });
   }
 
   /** Return the text of the file without its comments. */
@@ -340,4 +402,65 @@ describe("#37 S3 Make the parts appear one by one", () => {
       expect(later).toEqual(atOnce.map((delay) => delay + 500));
     },
   );
+});
+
+describe("#37 S4 Keep everything still with reduced motion", () => {
+  it.each(MovementExample.ROWS)(
+    "#37 S4 shows a part with the $movement movement still and in its final place, on open and after it scrolls into view",
+    ({ mark, partProps }) => {
+      // Arrange
+      BrowserFake.preferReducedMotion();
+      BrowserFake.watchVisibility();
+      // The test browser applies the rules for devices that allow motion, so
+      // here only the state of the wrapper can keep the part still.
+      AnimationStyles.apply();
+
+      // Act
+      render(
+        <>
+          <KiteDrawing partProps={partProps()} partId="on-open" />
+          <KiteDrawing
+            partProps={partProps()}
+            partId="when-visible"
+            wrapper={PlayWhenVisible}
+          />
+          <KiteDrawing partProps={{}} partId="never-animated" />
+        </>,
+      );
+      const partWhenVisible = screen.getByTestId("when-visible");
+      const onOpen = StillSnapshot.of(screen.getByTestId("on-open"), mark);
+      const beforeScrolling = StillSnapshot.of(partWhenVisible, mark);
+      BrowserFake.scrollIntoView(partWhenVisible);
+      const inView = StillSnapshot.of(partWhenVisible, mark);
+
+      // Assert
+      const still = {
+        state: "still",
+        keyframes: [],
+        look: PartLook.of(screen.getByTestId("never-animated")),
+      };
+      expect(onOpen).toEqual(still);
+      expect(beforeScrolling).toEqual(still);
+      expect(inView).toEqual(still);
+    },
+  );
+
+  it("#37 S4 has every movement rule inside the media query for devices that allow motion", () => {
+    // Act
+    AnimationStyles.apply();
+    const rules = AnimationStyles.movementRules();
+
+    // Assert
+    const selectors = rules.map(({ selector }) => selector).join("\n");
+    MovementExample.ROWS.forEach(({ mark }) =>
+      expect(selectors).toContain(`"${mark}"`),
+    );
+    // This also stops the movements when the visitor changes the setting with
+    // the page open, after the wrappers have chosen their state.
+    expect(
+      rules.filter(
+        ({ media }) => !media.includes(AnimationStyles.MOTION_ALLOWED),
+      ),
+    ).toEqual([]);
+  });
 });

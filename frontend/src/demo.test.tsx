@@ -15,7 +15,8 @@ import { ServerFake } from "./ServerFake.testSupport";
 class ExpectedDemoPage {
   static readonly LINK = "Probar demo";
   static readonly PATH = "/demo";
-  static readonly HEADING = "Registra tu empresa de rutas ficticia";
+  static readonly HEADING = "Selecciona o registra tu empresa de rutas ficticia";
+  static readonly DEFAULT_COMPANY_NAME = "Tu empresa";
   static readonly NOTICE =
     "Es una prueba: usa datos inventados, porque otros visitantes podrán verlos.";
   static readonly FIELDS = [
@@ -64,8 +65,10 @@ class ExpectedEnglishDemoPage {
       "Try demo",
       "ES",
       "EN",
-      "Register your fake route company",
+      "Choose or register your fake route company",
       "This is a demo: use made-up data, because other visitors will be able to see it.",
+      "Register a new one",
+      "Choose an existing one",
       "Company name",
       "Address",
       "Administrator's name",
@@ -84,7 +87,204 @@ class ExpectedEnglishDemoPage {
       "Trayo logo",
       'School bus with the name "Your company" painted on it',
     ],
+    groupNames: ["What you want to do"],
   };
+}
+
+/** The switch between registering a company and choosing an existing one, as it reads in Spanish, written out independently of the production constants. */
+class ExpectedCompanySwitch {
+  static readonly NAME = "Qué quieres hacer";
+  static readonly REGISTER = "Registrar una nueva";
+  static readonly CHOOSE = "Elegir una existente";
+  static readonly REGISTER_PRESSED = [
+    { name: ExpectedCompanySwitch.REGISTER, pressed: "true" },
+    { name: ExpectedCompanySwitch.CHOOSE, pressed: "false" },
+  ];
+  static readonly CHOOSE_PRESSED = [
+    { name: ExpectedCompanySwitch.REGISTER, pressed: "false" },
+    { name: ExpectedCompanySwitch.CHOOSE, pressed: "true" },
+  ];
+}
+
+/** The list of existing companies as it reads in Spanish, written out independently of the production constants. */
+class ExpectedCompanyList {
+  static readonly NAME = "Últimas 5 empresas registradas";
+  static readonly USE = "Usar esta empresa";
+  static readonly CONFIRMATION =
+    '"Rutas del Valle" es la empresa seleccionada para la demo.';
+  static readonly NOTHING_CHOSEN_ERROR = "Elige una empresa de la lista";
+}
+
+/** What replaces the list when no company is registered yet, as it reads in Spanish, written out independently of the production constants. */
+class ExpectedEmptyState {
+  static readonly HEADING = "Todavía no hay empresas";
+  static readonly TEXT = "Registra la primera y aparecerá aquí.";
+  static readonly REGISTER = "Registrar una empresa";
+  static readonly SHOWN = { heading: true, text: true, register: true };
+  static readonly HIDDEN = { heading: false, text: false, register: false };
+}
+
+/** What replaces the list when the companies cannot be loaded, as it reads in Spanish, written out independently of the production constants. */
+class ExpectedLoadingFailure {
+  static readonly ERROR = "No pudimos cargar las empresas.";
+  static readonly RETRY = "Intentar de nuevo";
+  static readonly SHOWN = {
+    alerts: [ExpectedLoadingFailure.ERROR],
+    retry: true,
+  };
+  static readonly HIDDEN = { alerts: [], retry: false };
+}
+
+/** The companies the server already has, newest first as it sends them, and what the card of each one must show. */
+class RegisteredCompanies {
+  static readonly ANSWER = [
+    {
+      id: 12,
+      name: "Transportes La Colina",
+      address: "Carrera 7 # 80-15",
+      created_at: "2026-03-14T15:20:00Z",
+      administrator: { name: "Andrés Pardo", role: "Gerente" },
+    },
+    {
+      id: 11,
+      name: "Buses El Roble",
+      address: "Avenida 19 # 104-62",
+      created_at: "2026-03-13T14:05:00Z",
+      administrator: { name: "Marta Quintero", role: "Directora" },
+    },
+    {
+      id: 9,
+      name: "Rutas del Valle",
+      address: "Calle 45 # 12-30",
+      created_at: "2026-03-10T21:45:00Z",
+      administrator: { name: "Laura Gómez", role: "Coordinadora" },
+    },
+    {
+      id: 8,
+      name: "Escolares Andinos",
+      address: "Transversal 3 # 52-08",
+      created_at: "2026-02-27T16:30:00Z",
+      administrator: { name: "Julián Rojas", role: "Supervisor" },
+    },
+    {
+      id: 5,
+      name: "Movilidad San José",
+      address: "Diagonal 61 # 24-77",
+      created_at: "2026-02-19T13:10:00Z",
+      administrator: { name: "Paula Nieto", role: "Secretaria" },
+    },
+  ];
+  static readonly DETAILS = [
+    ["Transportes La Colina", "Carrera 7 # 80-15", "Andrés Pardo, Gerente"],
+    ["Buses El Roble", "Avenida 19 # 104-62", "Marta Quintero, Directora"],
+    ["Rutas del Valle", "Calle 45 # 12-30", "Laura Gómez, Coordinadora"],
+    ["Escolares Andinos", "Transversal 3 # 52-08", "Julián Rojas, Supervisor"],
+    ["Movilidad San José", "Diagonal 61 # 24-77", "Paula Nieto, Secretaria"],
+  ];
+  static readonly UNCHECKED_CARDS = RegisteredCompanies.DETAILS.map(
+    (details) => ({ checked: false, details }),
+  );
+
+  /** Return the cards expected when only the company with that name is chosen. */
+  static cardsWithOnlyChosen(companyName: string) {
+    return RegisteredCompanies.DETAILS.map((details) => ({
+      checked: details.includes(companyName),
+      details,
+    }));
+  }
+}
+
+/** A visitor in Bogotá, five hours behind UTC, on the evening of December 1, when it is already December 2 in UTC; and companies whose dates come out wrong if the page uses the UTC day or counts periods of 24 hours. */
+class CompaniesSeenFromBogota {
+  static readonly NOW = "2026-12-02T01:30:00Z";
+  static readonly TIME_ZONE = "America/Bogota";
+  static readonly DATES = [
+    // December 1 at 00:10 in Bogotá, but the day before the visitor's in UTC.
+    { dateTime: "2026-12-01T05:10:00Z", text: "Hoy" },
+    // November 30 at 23:50 in Bogotá, less than 24 hours ago.
+    { dateTime: "2026-12-01T04:50:00Z", text: "Ayer" },
+    // November 30 at 00:20 in Bogotá, but two days before the visitor's in UTC.
+    { dateTime: "2026-11-30T05:20:00Z", text: "Ayer" },
+    // November 29 at 22:00 in Bogotá, less than 48 hours ago and November 30 in UTC.
+    { dateTime: "2026-11-30T03:00:00Z", text: "29 nov" },
+    // October 19 at 21:00 in Bogotá, but October 20 in UTC.
+    { dateTime: "2026-10-20T02:00:00Z", text: "19 oct" },
+  ];
+  static readonly ANSWER = RegisteredCompanies.ANSWER.map((company, index) => ({
+    ...company,
+    created_at: CompaniesSeenFromBogota.DATES[index].dateTime,
+  }));
+  static readonly DATED_CARDS = RegisteredCompanies.ANSWER.map(
+    ({ name }, index) => ({
+      names: [name],
+      dates: [CompaniesSeenFromBogota.DATES[index]],
+    }),
+  );
+}
+
+/** One case of what replaces the list: the situation, how to arrange the server for it and what the visitor reads below the switch. */
+interface EnglishReplacementRow {
+  situation: string;
+  arrangeServer: () => void;
+  texts: string[];
+}
+
+/** What the task of choosing an existing company shows in English to the visitor in Bogotá, written out independently of the production constants. */
+class ExpectedEnglishChoosing {
+  static readonly LIST_NAME = "Last 5 registered companies";
+  static readonly USE = "Use this company";
+  static readonly NOTHING_CHOSEN_ERROR = "Choose a company from the list";
+  static readonly CONFIRMATION =
+    '"Buses El Roble" is the company selected for the demo.';
+  static readonly DEFAULT_COMPANY_NAME = "Your company";
+  static readonly TEXTS_ABOVE = [
+    "Choose or register your fake route company",
+    "This is a demo: use made-up data, because other visitors will be able to see it.",
+    "Register a new one",
+    "Choose an existing one",
+  ];
+  static readonly DATES = ["Today", "Yesterday", "Yesterday", "Nov 29", "Oct 19"];
+  static readonly LIST_TEXTS = [
+    ExpectedEnglishChoosing.LIST_NAME,
+    ...RegisteredCompanies.DETAILS.flatMap(([name, ...others], index) => [
+      name,
+      ExpectedEnglishChoosing.DATES[index],
+      ...others,
+    ]),
+    ExpectedEnglishChoosing.USE,
+  ];
+  static readonly REPLACEMENTS: EnglishReplacementRow[] = [
+    {
+      situation: "there are no companies",
+      /** Make the server answer with no companies. */
+      arrangeServer: () => ServerFake.answer(200, []),
+      texts: [
+        "There are no companies yet",
+        "Register the first one and it will appear here.",
+        "Register a company",
+      ],
+    },
+    {
+      situation: "the companies cannot be loaded",
+      /** Make the server answer that it is unavailable. */
+      arrangeServer: () => ServerFake.answer(503, {}),
+      texts: ["We couldn't load the companies.", "Try again"],
+    },
+  ];
+
+  /** Return the main copy expected with those texts below the switch and that company name on the bus. */
+  static copy(textsBelow: string[], busCompanyName: string) {
+    return {
+      texts: [
+        ...ExpectedEnglishChoosing.TEXTS_ABOVE,
+        ...textsBelow,
+        busCompanyName,
+      ],
+      imageDescriptions: [
+        `School bus with the name "${busCompanyName}" painted on it`,
+      ],
+    };
+  }
 }
 
 /** The company the visitor registers: what they type under each label, the request it must become and the server's answer. */
@@ -124,12 +324,12 @@ class PaintedNameExample {
     {
       situation: "nothing is typed yet",
       typed: {},
-      painted: "Tu empresa",
+      painted: ExpectedDemoPage.DEFAULT_COMPANY_NAME,
     },
     {
       situation: "only spaces are typed",
       typed: { "Nombre de la empresa": "   " },
-      painted: "Tu empresa",
+      painted: ExpectedDemoPage.DEFAULT_COMPANY_NAME,
     },
     {
       situation: "the name has exactly 24 characters",
@@ -211,15 +411,15 @@ class InvalidValueExample {
   ];
 }
 
-/** One case of a company that cannot be saved: what goes wrong and how to make the server fake do it. */
-interface SavingFailureRow {
+/** One case of a request that fails: what goes wrong and how to make the server fake do it. */
+interface RequestFailureRow {
   situation: string;
   arrangeFailure: () => void;
 }
 
-/** The ways in which saving the company fails without any field being wrong. */
-class SavingFailureExample {
-  static readonly ROWS: SavingFailureRow[] = [
+/** The ways in which any request fails without the visitor having done anything wrong. */
+class RequestFailureExample {
+  static readonly ROWS: RequestFailureRow[] = [
     {
       situation: "the server answers 503",
       /** Make the server answer that it is unavailable. */
@@ -290,7 +490,7 @@ class OpenPage {
     render(<App />);
   }
 
-  /** Return all the copy on the page, in page order: the text written directly in each element, the placeholders and the image descriptions. */
+  /** Return all the copy on the page, in page order: the text written directly in each element, the placeholders, the image descriptions and the names of the groups. */
   static copy() {
     return {
       texts: [...document.body.querySelectorAll("*")]
@@ -300,6 +500,23 @@ class OpenPage {
         .getAllByRole("textbox")
         .map((field) => field.getAttribute("placeholder")),
       imageDescriptions: screen
+        .getAllByRole("img")
+        .map((image) => image.getAttribute("aria-label")),
+      groupNames: within(screen.getByRole("main"))
+        .queryAllByRole("group")
+        .map((group) => group.getAttribute("aria-label")),
+    };
+  }
+
+  /** Return the copy that the visitor can see in the main landmark, in page order: the text written directly in each element and the image descriptions, without what is hidden. */
+  static shownMainCopy() {
+    const main = screen.getByRole("main");
+    return {
+      texts: [...main.querySelectorAll("*")]
+        .filter((element) => element.closest("[hidden]") === null)
+        .map(OpenPage.ownText)
+        .filter((text) => text !== ""),
+      imageDescriptions: within(main)
         .getAllByRole("img")
         .map((image) => image.getAttribute("aria-label")),
     };
@@ -335,8 +552,191 @@ class OpenPage {
   }
 }
 
+/** Uses the switch between registering a company and choosing an existing one. */
+class CompanySwitch {
+  /** Return the name and the pressed state of each button of the switch, in page order, or null if the page has no group with its name. */
+  static options() {
+    const group = screen.queryByRole("group", {
+      name: ExpectedCompanySwitch.NAME,
+    });
+    return (
+      group &&
+      within(group)
+        .getAllByRole("button")
+        .map((button) => ({
+          name: button.textContent,
+          pressed: button.getAttribute("aria-pressed"),
+        }))
+    );
+  }
+
+  /** Press the button of the switch with that name. */
+  static press(name: string) {
+    const group = screen.getByRole("group", {
+      name: ExpectedCompanySwitch.NAME,
+    });
+    fireEvent.click(within(group).getByRole("button", { name }));
+  }
+}
+
+/** Reads what a screen reader adds to the name of an element. */
+class AccessibleDescription {
+  /** Return the text of the elements that aria-describedby names, or "" if there are none. */
+  static of(element: HTMLElement) {
+    return (element.getAttribute("aria-describedby") ?? "")
+      .split(/\s+/)
+      .map((id) => document.getElementById(id)?.textContent ?? "")
+      .join(" ")
+      .trim();
+  }
+}
+
+/** Reads the list of existing companies and chooses one of them. */
+class CompanyList {
+  /** Return, for each radio of the list in page order, whether it is checked and which details of the registered companies its own label shows, whatever else the label says; or null if the page has no fieldset with the list's name. */
+  static cards() {
+    const group = screen.queryByRole("group", {
+      name: ExpectedCompanyList.NAME,
+    });
+    return group instanceof HTMLFieldSetElement
+      ? within(group)
+          .queryAllByRole<HTMLInputElement>("radio")
+          .map((radio) => ({
+            checked: radio.checked,
+            details: CompanyList.detailsIn(radio),
+          }))
+      : null;
+  }
+
+  /** Wait until the list shows the card of every registered company, in the server's order and with none chosen, and fail if it never does. */
+  static async showsEveryCardUnchecked() {
+    await Eventually.passes(() =>
+      expect(CompanyList.cards(), "the cards of the company list").toEqual(
+        RegisteredCompanies.UNCHECKED_CARDS,
+      ),
+    );
+  }
+
+  /** Return, for each radio on the page in page order, the names of the registered companies that its own label shows, and the text and the machine-readable value of each time element in that label. */
+  static datedCards() {
+    return screen.queryAllByRole<HTMLInputElement>("radio").map((radio) => {
+      const details = CompanyList.detailsIn(radio);
+      return {
+        names: RegisteredCompanies.ANSWER.map(({ name }) => name).filter(
+          (name) => details.includes(name),
+        ),
+        dates: [...(radio.labels ?? [])]
+          .flatMap((label) => [...label.querySelectorAll("time")])
+          .map((time) => ({
+            dateTime: time.getAttribute("datetime"),
+            text: time.textContent,
+          })),
+      };
+    });
+  }
+
+  /** Choose the company with that name by clicking its radio. */
+  static choose(companyName: string) {
+    fireEvent.click(
+      screen.getByRole("radio", {
+        name: (label) => label.includes(companyName),
+      }),
+    );
+  }
+
+  /** Return the details of every company whose radio is checked, in page order. */
+  static chosenDetails() {
+    return screen
+      .queryAllByRole<HTMLInputElement>("radio")
+      .filter((radio) => radio.checked)
+      .map(CompanyList.detailsIn);
+  }
+
+  /** Press the button that confirms the chosen company, which reads as in Spanish unless another name is given. */
+  static confirm(buttonName = ExpectedCompanyList.USE) {
+    fireEvent.click(screen.getByRole("button", { name: buttonName }));
+  }
+
+  /** Return the text that describes the whole list to a screen reader, or "" if nothing describes it. The list is named as in Spanish unless another name is given. */
+  static description(listName = ExpectedCompanyList.NAME) {
+    return AccessibleDescription.of(
+      screen.getByRole("group", { name: listName }),
+    );
+  }
+
+  /** Return the details of the company whose radio has the keyboard focus, or null if no radio has it. */
+  static focusedDetails() {
+    const focused = screen
+      .queryAllByRole<HTMLInputElement>("radio")
+      .find((radio) => radio === document.activeElement);
+    return focused ? CompanyList.detailsIn(focused) : null;
+  }
+
+  /** Return the details of any registered company that the label of the radio shows. */
+  private static detailsIn(radio: HTMLInputElement) {
+    const text = [...(radio.labels ?? [])]
+      .map((label) => label.textContent)
+      .join(" ");
+    return RegisteredCompanies.DETAILS.flat().filter((detail) =>
+      text.includes(detail),
+    );
+  }
+}
+
+/** Reads and uses what the page shows instead of the list when there are no companies. */
+class EmptyState {
+  /** Return whether the page shows each part of the empty state: its second-level heading, its text and its button. */
+  static parts() {
+    return {
+      heading:
+        screen.queryByRole("heading", {
+          level: 2,
+          name: ExpectedEmptyState.HEADING,
+        }) !== null,
+      text: screen.queryByText(ExpectedEmptyState.TEXT) !== null,
+      register:
+        screen.queryByRole("button", { name: ExpectedEmptyState.REGISTER }) !==
+        null,
+    };
+  }
+
+  /** Press the button that leads to registering a company. */
+  static register() {
+    fireEvent.click(
+      screen.getByRole("button", { name: ExpectedEmptyState.REGISTER }),
+    );
+  }
+}
+
+/** Reads and uses what the page shows instead of the list when the companies cannot be loaded. */
+class LoadingFailure {
+  /** Return the text of every alert on the page, and whether the page has the button to try again. */
+  static parts() {
+    return {
+      alerts: OpenPage.alertTexts(),
+      retry:
+        screen.queryByRole("button", { name: ExpectedLoadingFailure.RETRY }) !==
+        null,
+    };
+  }
+
+  /** Press the button that asks for the companies again. */
+  static retry() {
+    fireEvent.click(
+      screen.getByRole("button", { name: ExpectedLoadingFailure.RETRY }),
+    );
+  }
+}
+
 /** Uses the company form as a visitor does. */
 class CompanyForm {
+  /** Return the labels of the company fields that the visitor can reach now, in page order. */
+  static shownFields() {
+    return ExpectedDemoPage.FIELDS.filter(
+      (name) => screen.queryByRole("textbox", { name }) !== null,
+    );
+  }
+
   /** Type each value in the field with that label. */
   static fillIn(valuesByLabel: Record<string, string>) {
     Object.entries(valuesByLabel).forEach(([label, value]) =>
@@ -360,18 +760,9 @@ class CompanyForm {
       labels.map((label) => {
         const field = screen.getByLabelText(label);
         const isInvalid = field.getAttribute("aria-invalid") === "true";
-        return [label, isInvalid ? CompanyForm.descriptionOf(field) : null];
+        return [label, isInvalid ? AccessibleDescription.of(field) : null];
       }),
     );
-  }
-
-  /** Return the text of the elements that aria-describedby names, or "" if there are none. */
-  private static descriptionOf(field: HTMLElement) {
-    return (field.getAttribute("aria-describedby") ?? "")
-      .split(/\s+/)
-      .map((id) => document.getElementById(id)?.textContent ?? "")
-      .join(" ")
-      .trim();
   }
 
   /** Return which of those labels names the field with the keyboard focus, or null if none does. */
@@ -617,7 +1008,7 @@ describe("#27 S6 Reject invalid company data", () => {
 });
 
 describe("#27 S7 Keep the visitor's data when saving fails", () => {
-  it.each(SavingFailureExample.ROWS)(
+  it.each(RequestFailureExample.ROWS)(
     "#27 S7.2 tells the visitor to try again when $situation, blames no field and keeps everything the visitor typed",
     async ({ arrangeFailure }) => {
       // Arrange
@@ -685,4 +1076,406 @@ describe("#29 S1 Go back to the home page from the demo", () => {
     expect(window.location.pathname).toBe(ExpectedHomePage.PATH);
     expect(OpenPage.mainHeadings()).toEqual([ExpectedHomePage.HEADING]);
   });
+});
+
+describe("#31 S1 Start with registering a company", () => {
+  it('#31 S1 starts with "Registrar una nueva" pressed and the form shown, hides the form while "Elegir una existente" is pressed, and brings it back with what the visitor typed', () => {
+    // Arrange
+    ServerFake.answer(200, []);
+
+    // Act
+    OpenPage.openDemoInSpanish();
+
+    // Assert
+    expect({
+      headings: OpenPage.mainHeadings(),
+      options: CompanySwitch.options(),
+      fields: CompanyForm.shownFields(),
+    }).toEqual({
+      headings: [ExpectedDemoPage.HEADING],
+      options: ExpectedCompanySwitch.REGISTER_PRESSED,
+      fields: ExpectedDemoPage.FIELDS,
+    });
+
+    // Act
+    CompanyForm.fillIn(RutasDelValle.TYPED);
+    CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
+
+    // Assert
+    expect(CompanySwitch.options()).toEqual(
+      ExpectedCompanySwitch.CHOOSE_PRESSED,
+    );
+    expect(CompanyForm.shownFields()).toEqual([]);
+    expect(
+      screen.queryByRole("button", { name: ExpectedDemoPage.SUBMIT }),
+    ).toBeNull();
+
+    // Act
+    CompanySwitch.press(ExpectedCompanySwitch.REGISTER);
+
+    // Assert
+    expect(CompanySwitch.options()).toEqual(
+      ExpectedCompanySwitch.REGISTER_PRESSED,
+    );
+    expect(CompanyForm.shownFields()).toEqual(ExpectedDemoPage.FIELDS);
+    expect(CompanyForm.valuesOf(ExpectedDemoPage.FIELDS)).toEqual(
+      RutasDelValle.TYPED,
+    );
+  });
+});
+
+describe("#31 S2 List the newest companies", () => {
+  it('#31 S2.2 asks the server for the companies once "Elegir una existente" is pressed, and lists them in its order with their details and none chosen', async () => {
+    // Arrange
+    ServerFake.answer(200, RegisteredCompanies.ANSWER);
+    OpenPage.openDemoInSpanish();
+    expect(await ServerFake.receivedRequests()).toEqual([]);
+
+    // Act
+    CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
+
+    // Assert
+    await CompanyList.showsEveryCardUnchecked();
+    expect(
+      screen.queryByRole("button", { name: ExpectedCompanyList.USE }),
+      `the button '${ExpectedCompanyList.USE}'`,
+    ).not.toBeNull();
+    expect(await ServerFake.receivedRequests()).toEqual([
+      expect.objectContaining({ method: "GET", path: "/api/companies" }),
+    ]);
+  });
+
+  it('#31 S2.3 shows in each card when its company was registered, as "Hoy", "Ayer" or a short date by the calendar of the visitor\'s time zone', async () => {
+    // Arrange
+    BrowserFake.stopClock(
+      CompaniesSeenFromBogota.NOW,
+      CompaniesSeenFromBogota.TIME_ZONE,
+    );
+    ServerFake.answer(200, CompaniesSeenFromBogota.ANSWER);
+    OpenPage.openDemoInSpanish();
+
+    // Act
+    CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
+
+    // Assert
+    await Eventually.passes(() =>
+      expect(CompanyList.datedCards(), "the dates of the cards").toEqual(
+        CompaniesSeenFromBogota.DATED_CARDS,
+      ),
+    );
+  });
+});
+
+describe("#31 S3 Show the chosen company on the bus", () => {
+  it('#31 S3 paints "Tu empresa" on the bus until the visitor chooses a company, then the chosen one, and the typed name again on "Registrar una nueva"', async () => {
+    // Arrange
+    const [nameField] = ExpectedDemoPage.FIELDS;
+    const typedName = "Trans Andes";
+    const firstChoice = "Rutas del Valle";
+    const secondChoice = "Buses El Roble";
+    ServerFake.answer(200, RegisteredCompanies.ANSWER);
+    OpenPage.openDemoInSpanish();
+    CompanyForm.fillIn({ [nameField]: typedName });
+
+    // Act
+    CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
+
+    // Assert
+    await CompanyList.showsEveryCardUnchecked();
+    expect(
+      PreviewBus.textsPaintedFor(ExpectedDemoPage.DEFAULT_COMPANY_NAME),
+    ).toEqual([ExpectedDemoPage.DEFAULT_COMPANY_NAME]);
+
+    // Act
+    CompanyList.choose(firstChoice);
+
+    // Assert
+    expect(PreviewBus.textsPaintedFor(firstChoice)).toEqual([firstChoice]);
+    expect(CompanyList.cards()).toEqual(
+      RegisteredCompanies.cardsWithOnlyChosen(firstChoice),
+    );
+
+    // Act
+    CompanyList.choose(secondChoice);
+
+    // Assert
+    expect(PreviewBus.textsPaintedFor(secondChoice)).toEqual([secondChoice]);
+    expect(CompanyList.cards()).toEqual(
+      RegisteredCompanies.cardsWithOnlyChosen(secondChoice),
+    );
+
+    // Act
+    CompanySwitch.press(ExpectedCompanySwitch.REGISTER);
+
+    // Assert
+    expect(PreviewBus.textsPaintedFor(typedName)).toEqual([typedName]);
+  });
+});
+
+describe("#31 S4 Use the chosen company", () => {
+  it('#31 S4 replaces the switch and the list with the confirmation that the chosen company is selected, keeps its name on the bus and sends nothing else to the server', async () => {
+    // Arrange
+    const chosenName = "Rutas del Valle";
+    ServerFake.answer(200, RegisteredCompanies.ANSWER);
+    OpenPage.openDemoInSpanish();
+    CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
+    await CompanyList.showsEveryCardUnchecked();
+    CompanyList.choose(chosenName);
+
+    // Act
+    CompanyList.confirm();
+
+    // Assert
+    await Eventually.passes(() =>
+      expect(OpenPage.statusText(), "the confirmation").toBe(
+        ExpectedCompanyList.CONFIRMATION,
+      ),
+    );
+    expect(CompanySwitch.options()).toBeNull();
+    expect(CompanyList.cards()).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: ExpectedCompanyList.USE }),
+    ).toBeNull();
+    expect(PreviewBus.textsPaintedFor(chosenName)).toEqual([chosenName]);
+    expect(await ServerFake.receivedRequests()).toEqual([
+      expect.objectContaining({ method: "GET", path: "/api/companies" }),
+    ]);
+  });
+});
+
+describe("#31 S5 Ask for a choice before continuing", () => {
+  it("#31 S5 asks for a company when the visitor confirms after switching tasks cleared their choice, moves the focus to the first one, selects none, and removes the error once they choose", async () => {
+    // Arrange
+    const chosenName = "Rutas del Valle";
+    const [firstDetails] = RegisteredCompanies.DETAILS;
+    ServerFake.answer(200, RegisteredCompanies.ANSWER);
+    OpenPage.openDemoInSpanish();
+    CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
+    await CompanyList.showsEveryCardUnchecked();
+    CompanyList.choose(chosenName);
+    CompanySwitch.press(ExpectedCompanySwitch.REGISTER);
+    CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
+    await CompanyList.showsEveryCardUnchecked();
+    expect(
+      PreviewBus.textsPaintedFor(ExpectedDemoPage.DEFAULT_COMPANY_NAME),
+    ).toEqual([ExpectedDemoPage.DEFAULT_COMPANY_NAME]);
+
+    // Act
+    CompanyList.confirm();
+
+    // Assert
+    await Eventually.passes(() =>
+      expect(CompanyList.description(), "the error of the company list").toBe(
+        ExpectedCompanyList.NOTHING_CHOSEN_ERROR,
+      ),
+    );
+    await Eventually.passes(() =>
+      expect(CompanyList.focusedDetails(), "the focused company").toEqual(
+        firstDetails,
+      ),
+    );
+    expect(OpenPage.statusText() ?? "").toBe("");
+    expect(CompanySwitch.options()).toEqual(
+      ExpectedCompanySwitch.CHOOSE_PRESSED,
+    );
+    expect(CompanyList.cards()).toEqual(RegisteredCompanies.UNCHECKED_CARDS);
+
+    // Act
+    CompanyList.choose(chosenName);
+
+    // Assert
+    await Eventually.passes(() =>
+      expect(
+        screen.queryByText(ExpectedCompanyList.NOTHING_CHOSEN_ERROR),
+      ).toBeNull(),
+    );
+    expect(CompanyList.description()).toBe("");
+    expect(CompanyList.cards()).toEqual(
+      RegisteredCompanies.cardsWithOnlyChosen(chosenName),
+    );
+  });
+});
+
+describe("#31 S6 Offer to register the first company", () => {
+  it('#31 S6 says that there are no companies instead of showing a list, and "Registrar una empresa" opens the form with the focus on its first field', async () => {
+    // Arrange
+    const [firstField] = ExpectedDemoPage.FIELDS;
+    ServerFake.answer(200, []);
+    OpenPage.openDemoInSpanish();
+
+    // Act
+    CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
+
+    // Assert
+    await Eventually.passes(() =>
+      expect(EmptyState.parts(), "the parts of the empty state").toEqual(
+        ExpectedEmptyState.SHOWN,
+      ),
+    );
+    expect(CompanyList.cards()).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: ExpectedCompanyList.USE }),
+    ).toBeNull();
+
+    // Act
+    EmptyState.register();
+
+    // Assert
+    expect(CompanySwitch.options()).toEqual(
+      ExpectedCompanySwitch.REGISTER_PRESSED,
+    );
+    expect(CompanyForm.shownFields()).toEqual(ExpectedDemoPage.FIELDS);
+    expect(EmptyState.parts()).toEqual(ExpectedEmptyState.HIDDEN);
+    await Eventually.passes(() =>
+      expect(
+        CompanyForm.focusedLabel(ExpectedDemoPage.FIELDS),
+        "the focused field",
+      ).toBe(firstField),
+    );
+  });
+});
+
+describe("#31 S7 Try again when the companies cannot be loaded", () => {
+  it.each(RequestFailureExample.ROWS)(
+    '#31 S7.2 shows only the error and "Intentar de nuevo" when $situation, and trying again lists the companies with the focus on the first one and none chosen',
+    async ({ arrangeFailure }) => {
+      // Arrange
+      const [firstDetails] = RegisteredCompanies.DETAILS;
+      const listRequest = expect.objectContaining({
+        method: "GET",
+        path: "/api/companies",
+      });
+      arrangeFailure();
+      OpenPage.openDemoInSpanish();
+
+      // Act
+      CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
+
+      // Assert
+      await Eventually.passes(() =>
+        expect(LoadingFailure.parts(), "the loading failure").toEqual(
+          ExpectedLoadingFailure.SHOWN,
+        ),
+      );
+      expect(CompanyList.cards()).toBeNull();
+      expect(EmptyState.parts()).toEqual(ExpectedEmptyState.HIDDEN);
+      expect(
+        screen.queryByRole("button", { name: ExpectedCompanyList.USE }),
+      ).toBeNull();
+      expect(await ServerFake.receivedRequests()).toEqual([listRequest]);
+
+      // Arrange
+      ServerFake.answer(200, RegisteredCompanies.ANSWER);
+
+      // Act
+      LoadingFailure.retry();
+
+      // Assert
+      await CompanyList.showsEveryCardUnchecked();
+      expect(LoadingFailure.parts()).toEqual(ExpectedLoadingFailure.HIDDEN);
+      await Eventually.passes(() =>
+        expect(CompanyList.focusedDetails(), "the focused company").toEqual(
+          firstDetails,
+        ),
+      );
+      expect(CompanyList.cards()).toEqual(RegisteredCompanies.UNCHECKED_CARDS);
+      expect(await ServerFake.receivedRequests()).toEqual([
+        listRequest,
+        listRequest,
+      ]);
+    },
+  );
+});
+
+describe("#31 S8 Choose a company in English", () => {
+  it("#31 S8 changes the list and its dates from Spanish to English, keeps the choice without asking the server again, and confirms it in English", async () => {
+    // Arrange
+    const chosenName = "Buses El Roble";
+    const [, chosenDetails] = RegisteredCompanies.DETAILS;
+    BrowserFake.stopClock(
+      CompaniesSeenFromBogota.NOW,
+      CompaniesSeenFromBogota.TIME_ZONE,
+    );
+    ServerFake.answer(200, CompaniesSeenFromBogota.ANSWER);
+    OpenPage.openDemoInSpanish();
+    CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
+    await CompanyList.showsEveryCardUnchecked();
+    CompanyList.choose(chosenName);
+
+    // Act
+    HeaderLanguage.choose("English");
+
+    // Assert
+    expect(OpenPage.shownMainCopy()).toEqual(
+      ExpectedEnglishChoosing.copy(
+        ExpectedEnglishChoosing.LIST_TEXTS,
+        chosenName,
+      ),
+    );
+    expect(CompanyList.chosenDetails()).toEqual([chosenDetails]);
+    expect(await ServerFake.receivedRequests()).toEqual([
+      expect.objectContaining({ method: "GET", path: "/api/companies" }),
+    ]);
+
+    // Act
+    CompanyList.confirm(ExpectedEnglishChoosing.USE);
+
+    // Assert
+    await Eventually.passes(() =>
+      expect(OpenPage.statusText(), "the confirmation").toBe(
+        ExpectedEnglishChoosing.CONFIRMATION,
+      ),
+    );
+  });
+
+  it("#31 S8 asks in English for a company when the visitor confirms with none chosen, with the default name in English on the bus", async () => {
+    // Arrange
+    ServerFake.answer(200, RegisteredCompanies.ANSWER);
+    OpenPage.openDemoInSpanish();
+    CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
+    await CompanyList.showsEveryCardUnchecked();
+    HeaderLanguage.choose("English");
+
+    // Act
+    CompanyList.confirm(ExpectedEnglishChoosing.USE);
+
+    // Assert
+    await Eventually.passes(() =>
+      expect(
+        CompanyList.description(ExpectedEnglishChoosing.LIST_NAME),
+        "the error of the company list",
+      ).toBe(ExpectedEnglishChoosing.NOTHING_CHOSEN_ERROR),
+    );
+    expect(OpenPage.shownMainCopy()).toMatchObject({
+      texts: expect.arrayContaining([
+        ExpectedEnglishChoosing.DEFAULT_COMPANY_NAME,
+      ]),
+      imageDescriptions: [
+        'School bus with the name "Your company" painted on it',
+      ],
+    });
+  });
+
+  it.each(ExpectedEnglishChoosing.REPLACEMENTS)(
+    "#31 S8 says in English that $situation, and offers what to do in English",
+    async ({ arrangeServer, texts }) => {
+      // Arrange
+      arrangeServer();
+      OpenPage.openDemoInSpanish();
+      CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
+
+      // Act
+      HeaderLanguage.choose("English");
+
+      // Assert
+      await Eventually.passes(() =>
+        expect(OpenPage.shownMainCopy()).toEqual(
+          ExpectedEnglishChoosing.copy(
+            texts,
+            ExpectedEnglishChoosing.DEFAULT_COMPANY_NAME,
+          ),
+        ),
+      );
+    },
+  );
 });

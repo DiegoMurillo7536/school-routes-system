@@ -7,7 +7,9 @@ import {
 } from "./CompanyFieldRules";
 import { CompanyFieldLimits } from "./constants";
 import DemoTextField from "./DemoTextField";
+import FailureAlert from "./FailureAlert";
 import LocalizedComponent from "./LocalizedComponent";
+import PrimaryButton from "./PrimaryButton";
 
 /** What the form needs: whom to tell about the company name on every change, and about the company once the server has created it. */
 interface CompanyFormProps {
@@ -28,7 +30,7 @@ export default class CompanyForm extends LocalizedComponent<
 > {
   state: CompanyFormState = { fieldErrors: {}, savingFailed: false };
 
-  /** The form element, to find the field that gets the focus when some are rejected. */
+  /** The form element, to find the field that gets the focus. */
   private readonly formElement = createRef<HTMLFormElement>();
 
   /** Whether a registration is waiting for the server's answer. It is not state because a second submit must see it at once. */
@@ -90,6 +92,11 @@ export default class CompanyForm extends LocalizedComponent<
       ?.focus();
   };
 
+  /** Move the keyboard focus to the first field, for a visitor sent to the form from elsewhere on the page. */
+  focusFirstField() {
+    this.formElement.current?.querySelector("input")?.focus();
+  }
+
   /** Remove the error of the field that changed, which was about its previous value, and pass on the company name if it is the one that changed. */
   private changeField(name: FieldName, value: string) {
     this.setState(({ fieldErrors }) => ({
@@ -122,7 +129,7 @@ export default class CompanyForm extends LocalizedComponent<
     };
   }
 
-  /** Render the fields, the alert that saving failed and the submit button. The alert is always there, empty until it has something to say, because screen readers may miss one that appears together with its text. It shares a box with the button so that it takes no space while it is empty. */
+  /** Render the fields, the alert that saving failed and the submit button. The alert shares a box with the button so that it takes no space while it is empty. */
   render() {
     return (
       <form
@@ -137,19 +144,12 @@ export default class CompanyForm extends LocalizedComponent<
           <DemoTextField {...this.fieldProps("role")} />
         </div>
         <div className="mt-1.5">
-          <div role="alert">
-            {this.state.savingFailed && (
-              <p className="mb-4 rounded-xl bg-red-50 px-3.5 py-3 text-[15px] font-medium text-red-800">
-                {this.copy.demoSavingFailed}
-              </p>
-            )}
-          </div>
-          <button
-            type="submit"
-            className="min-h-13 w-full cursor-pointer rounded-[14px] bg-persian-blue-600 px-6 font-display text-[17px] font-semibold text-white hover:bg-persian-blue-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-persian-blue-400"
-          >
-            {this.copy.demoSubmit}
-          </button>
+          <FailureAlert
+            message={
+              this.state.savingFailed ? this.copy.demoSavingFailed : undefined
+            }
+          />
+          <PrimaryButton type="submit">{this.copy.demoSubmit}</PrimaryButton>
         </div>
       </form>
     );

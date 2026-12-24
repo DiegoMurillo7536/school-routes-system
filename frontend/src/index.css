@@ -44,6 +44,12 @@
 /* Page-wide defaults, so the page never falls back to browser styles.
    Headings use the display font by default, so pages need no extra class. */
 @layer base {
+  /* Always show the scrollbar, so the page does not shift sideways when its
+     content grows taller than the window. */
+  html {
+    overflow-y: scroll;
+  }
+
   body {
     background-color: var(--color-slate-50);
     color: var(--color-slate-800);

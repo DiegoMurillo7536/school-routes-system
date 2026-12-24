@@ -19,6 +19,7 @@ export class ApiPaths {
 
 /** The HTTP status codes of the server's answers that the site tells apart. */
 export class HttpStatus {
+  static readonly OK = 200;
   static readonly CREATED = 201;
   static readonly CONFLICT = 409;
 }
@@ -31,6 +32,15 @@ export class CompanyFieldLimits {
     administratorName: 100,
     role: 100,
   } as const;
+}
+
+/** What the visitor can do on the demo page to select a company: register a new one or choose an existing one. */
+export type CompanyTask = "register" | "choose";
+
+/** The tasks offered on the demo page and the one it starts with. */
+export class CompanyTaskOptions {
+  static readonly DEFAULT: CompanyTask = "register";
+  static readonly IN_ORDER: readonly CompanyTask[] = ["register", "choose"];
 }
 
 /** The languages the page is available in, as the codes used in the page's lang attribute. */

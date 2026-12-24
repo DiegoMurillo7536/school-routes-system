@@ -1,4 +1,4 @@
-import { ProductName, type Language } from "./constants";
+import { ProductName, type CompanyTask, type Language } from "./constants";
 
 /** User-visible copy of one process step: its label, its sentence and the accessible name of its illustration. */
 interface ProcessStepCopy {
@@ -83,6 +83,10 @@ export interface PageCopy {
   demoLink: string;
   demoHeading: string;
   demoNotice: string;
+  /** The accessible name of the switch between the tasks of the demo page. */
+  demoTaskSwitchName: string;
+  /** The button of each task of the demo page. */
+  demoTasks: Readonly<Record<CompanyTask, string>>;
   demoFields: Readonly<
     Record<
       "companyName" | "address" | "administratorName" | "role",
@@ -96,8 +100,30 @@ export interface PageCopy {
   demoSubmit: string;
   /** What the demo form says when the company could not be saved and no field is to blame. */
   demoSavingFailed: string;
-  /** What the confirmation says after the quoted name of the company. */
+  /** What the confirmation says after the quoted name of a company just created. */
   demoCompanyCreated: string;
+  /** What the confirmation says after the quoted name of a company chosen in the list. */
+  demoCompanySelected: string;
+  /** The title of the list of existing companies. */
+  demoCompanyListName: string;
+  /** The date of a company registered today. */
+  demoToday: string;
+  /** The date of a company registered yesterday. */
+  demoYesterday: string;
+  /** The button that confirms the company chosen in the list. */
+  demoUseCompany: string;
+  /** What the list says when the visitor confirms with no company chosen. */
+  demoNoCompanyChosen: string;
+  /** What the page says instead of the list when the companies cannot be loaded. */
+  demoLoadingFailed: string;
+  /** The button that loads the companies again after that. */
+  demoLoadAgain: string;
+  /** The heading shown instead of the list while no company is registered. */
+  demoNoCompaniesHeading: string;
+  /** The text below that heading. */
+  demoNoCompaniesText: string;
+  /** The button that leads from there to the form. */
+  demoRegisterFirst: string;
   /** What the bus shows while the company has no name. */
   defaultCompanyName: string;
   /** Return the accessible name of the bus that has that company name painted on it. */
@@ -218,9 +244,14 @@ export class Translations {
         { name: "Portafolio", line: "Otros proyectos que he hecho" },
       ],
       demoLink: "Probar demo",
-      demoHeading: "Registra tu empresa de rutas ficticia",
+      demoHeading: "Selecciona o registra tu empresa de rutas ficticia",
       demoNotice:
         "Es una prueba: usa datos inventados, porque otros visitantes podrán verlos.",
+      demoTaskSwitchName: "Qué quieres hacer",
+      demoTasks: {
+        register: "Registrar una nueva",
+        choose: "Elegir una existente",
+      },
       demoFields: {
         companyName: {
           label: "Nombre de la empresa",
@@ -249,6 +280,17 @@ export class Translations {
       demoSavingFailed: "No pudimos guardar la empresa. Inténtalo de nuevo.",
       demoCompanyCreated:
         "fue creada y es la empresa seleccionada para la demo.",
+      demoCompanySelected: "es la empresa seleccionada para la demo.",
+      demoCompanyListName: "Últimas 5 empresas registradas",
+      demoToday: "Hoy",
+      demoYesterday: "Ayer",
+      demoUseCompany: "Usar esta empresa",
+      demoNoCompanyChosen: "Elige una empresa de la lista",
+      demoLoadingFailed: "No pudimos cargar las empresas.",
+      demoLoadAgain: "Intentar de nuevo",
+      demoNoCompaniesHeading: "Todavía no hay empresas",
+      demoNoCompaniesText: "Registra la primera y aparecerá aquí.",
+      demoRegisterFirst: "Registrar una empresa",
       defaultCompanyName: "Tu empresa",
       /** Name the bus in Spanish. */
       companyBusName: (companyName) =>
@@ -363,9 +405,14 @@ export class Translations {
         { name: "Portfolio", line: "Other projects I've built" },
       ],
       demoLink: "Try demo",
-      demoHeading: "Register your fake route company",
+      demoHeading: "Choose or register your fake route company",
       demoNotice:
         "This is a demo: use made-up data, because other visitors will be able to see it.",
+      demoTaskSwitchName: "What you want to do",
+      demoTasks: {
+        register: "Register a new one",
+        choose: "Choose an existing one",
+      },
       demoFields: {
         companyName: {
           label: "Company name",
@@ -394,6 +441,17 @@ export class Translations {
       demoSavingFailed: "We couldn't save the company. Please try again.",
       demoCompanyCreated:
         "was created and is the company selected for the demo.",
+      demoCompanySelected: "is the company selected for the demo.",
+      demoCompanyListName: "Last 5 registered companies",
+      demoToday: "Today",
+      demoYesterday: "Yesterday",
+      demoUseCompany: "Use this company",
+      demoNoCompanyChosen: "Choose a company from the list",
+      demoLoadingFailed: "We couldn't load the companies.",
+      demoLoadAgain: "Try again",
+      demoNoCompaniesHeading: "There are no companies yet",
+      demoNoCompaniesText: "Register the first one and it will appear here.",
+      demoRegisterFirst: "Register a company",
       defaultCompanyName: "Your company",
       /** Name the bus in English. */
       companyBusName: (companyName) =>

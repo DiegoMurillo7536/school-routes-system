@@ -15,6 +15,7 @@ class CompanyConstants:
     """Fixed settings for companies and their administrators."""
 
     COMPANIES_PATH = "/api/companies"
+    NEWEST_COMPANIES_LIMIT = 5
     TEXT_MIN_LENGTH = 1
     NAME_MAX_LENGTH = 100
     ADDRESS_MAX_LENGTH = 200

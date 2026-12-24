@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Annotated
 
 from pydantic import BaseModel, Field, StringConstraints
@@ -33,3 +34,21 @@ class CompanyResponse(BaseModel):
 
     id: int
     name: str
+
+
+class AdministratorResponse(BaseModel):
+    """The administrator of a listed company."""
+
+    name: str
+    role: str
+
+
+class CompanyDetailsResponse(BaseModel):
+    """A listed company, with its administrator."""
+
+    id: int
+    name: str
+    address: str
+    created_at: datetime
+    # The request logger hides this key, because it holds personal data.
+    administrator: AdministratorResponse

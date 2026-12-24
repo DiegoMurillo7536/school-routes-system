@@ -108,3 +108,28 @@ describe("#35 S1 Change the page without reloading the site", () => {
     },
   );
 });
+
+describe("#35 S2 Go back and forward", () => {
+  it("#35 S2 shows the home page with the back button and the demo again with the forward button", async () => {
+    // Arrange
+    BrowserFake.prefer("es");
+    BrowserFake.openPath(ExpectedPages.HOME.path);
+    render(<App />);
+    LinkClick.isLeftToBrowser(ExpectedPages.DEMO_LINK);
+    await OpenPage.waitFor(ExpectedPages.DEMO.heading);
+
+    // Act
+    window.history.back();
+
+    // Assert
+    await OpenPage.waitFor(ExpectedPages.HOME.heading);
+    expect(OpenPage.current()).toEqual(ExpectedPages.HOME);
+
+    // Act
+    window.history.forward();
+
+    // Assert
+    await OpenPage.waitFor(ExpectedPages.DEMO.heading);
+    expect(OpenPage.current()).toEqual(ExpectedPages.DEMO);
+  });
+});

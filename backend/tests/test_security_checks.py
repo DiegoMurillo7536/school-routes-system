@@ -1,8 +1,11 @@
-import re
+import json
 import tomllib
 
+import pytest
+
+from tests.audit_support import FakeAudits
 from tests.constants import SecurityChecksConstants
-from tests.workflow_support import WorkflowFile
+from tests.workflow_support import InstallCommands, WorkflowFile
 
 
 class TestSamePackagesEverywhere:
@@ -48,32 +51,6 @@ class TestSamePackagesEverywhere:
         dockerfile = SecurityChecksConstants.BACKEND_DOCKERFILE
         return {**places, dockerfile.name: dockerfile.read_text()}
 
-    @staticmethod
-    def commands(text: str) -> list[str]:
-        """Return each command in text on one line, without the comments."""
-        lines = [
-            line for line in text.splitlines() if not line.lstrip().startswith("#")
-        ]
-        joined = re.sub(r"\\\n\s*", " ", "\n".join(lines))
-        return [command.strip() for command in re.split(r"\n|&&|[;|]", joined)]
-
-    def installs_only_from_lock(self, text: str) -> bool:
-        """Tell whether text installs from uv.lock and refuses to change it."""
-        commands = self.commands(text)
-        from_lock = [
-            command
-            for command in commands
-            if re.search(SecurityChecksConstants.LOCK_COMMAND_PATTERN, command)
-        ]
-        return (
-            bool(from_lock)
-            and all("--locked" in command.split() for command in from_lock)
-            and not any(
-                re.search(SecurityChecksConstants.UNLOCKED_INSTALL_PATTERN, command)
-                for command in commands
-            )
-        )
-
     def test_s5_backend_installs_the_same_exact_versions_everywhere(self):
         """GitHub and Docker install the backend from its list of exact versions."""
         # Arrange
@@ -90,7 +67,7 @@ class TestSamePackagesEverywhere:
         not_from_lock = [
             place
             for place, text in places.items()
-            if not self.installs_only_from_lock(text)
+            if not InstallCommands.installs_only_from_lock(text)
         ]
 
         # Assert
@@ -101,3 +78,70 @@ class TestSamePackagesEverywhere:
             "packages without their exact version in uv.lock": [],
             "places that do not install only from uv.lock": [],
         }
+
+
+class TestVulnerablePackages:
+    """Scenarios for blocking a package with a known vulnerability."""
+
+    @pytest.mark.parametrize(
+        ("npm_severity", "pip_audit_finds", "blocked"),
+        [
+            pytest.param("high", False, True, id="frontend"),
+            pytest.param(None, True, True, id="backend"),
+            pytest.param("moderate", False, False, id="nothing serious"),
+        ],
+    )
+    def test_s2_make_audit_fails_for_a_vulnerable_package(
+        self, tmp_path, npm_severity, pip_audit_finds, blocked
+    ):
+        """make audit fails if either part is vulnerable, and always audits both."""
+        # Arrange
+        audits = FakeAudits(tmp_path / "audits", npm_severity, pip_audit_finds)
+
+        # Act
+        result = audits.run_make_audit()
+
+        # Assert
+        output = result.stdout + result.stderr
+        assert audits.completed() == {"npm", "pip-audit"}, output
+        assert (result.returncode != 0) == blocked, output
+
+    def test_s2_pull_request_needs_the_package_security_check(self):
+        """A pull request to main can't be merged until its packages are audited."""
+        # Arrange
+        path = SecurityChecksConstants.SECURITY_WORKFLOW
+        assert path.is_file(), "No workflow runs the security checks"
+        workflow = WorkflowFile(path)
+        ruleset = json.loads(SecurityChecksConstants.RULESET_DEFINITION.read_text())
+
+        # Act
+        job_ids = workflow.job_ids_named(SecurityChecksConstants.PACKAGE_CHECK)
+        required = [
+            check
+            for rule in ruleset["rules"]
+            if rule["type"] == "required_status_checks"
+            for check in rule["parameters"]["required_status_checks"]
+        ]
+
+        # Assert
+        assert workflow.triggers.get("pull_request") == {"branches": ["main"]}
+        assert workflow.triggers.get("push") == {"branches": ["main"]}
+        assert len(job_ids) == 1, "One job must have the name of the check"
+        job = workflow.jobs[job_ids[0]]
+        audit_steps = [
+            step
+            for step in job["steps"]
+            if step.get("run", "").strip() == SecurityChecksConstants.AUDIT_COMMAND
+        ]
+        assert len(audit_steps) == 1, "One step must only run make audit"
+        # GitHub counts a skipped job as passed, and an ignored failure too.
+        for settings in (job, audit_steps[0]):
+            assert "if" not in settings
+            assert "continue-on-error" not in settings
+        assert InstallCommands.installs_only_from_lock(
+            workflow.run_commands(job_ids[0])
+        )
+        assert {
+            "context": SecurityChecksConstants.PACKAGE_CHECK,
+            "integration_id": SecurityChecksConstants.ACTIONS_INTEGRATION_ID,
+        } in required

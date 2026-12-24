@@ -182,9 +182,27 @@ class SecurityChecksConstants:
     BACKEND_LOCK = REPO_ROOT / "backend/uv.lock"
     BACKEND_DOCKERFILE = REPO_ROOT / "backend/Dockerfile"
     CHECKS_WORKFLOW = REPO_ROOT / ".github/workflows/checks.yml"
+    SECURITY_WORKFLOW = REPO_ROOT / ".github/workflows/security.yml"
+    RULESET_DEFINITION = REPO_ROOT / ".github/rulesets/main.json"
     # A job with a step in this folder needs the backend's packages.
     BACKEND_FOLDER = "backend"
     # Both read uv.lock, to install it or to write it as a list for pip.
     LOCK_COMMAND_PATTERN = r"\buv (?:sync|export)\b"
     # The version in pyproject.toml, or the project itself, instead of uv.lock.
     UNLOCKED_INSTALL_PATTERN = r"\bpip install\b.*\s(?:\S*pyproject\.toml|\.)(?=\s|$)"
+    AUDIT_STAND_IN = Path(__file__).resolve().parent / "audit_stand_in.py"
+    AUDIT_TOOLS = ("npm", "uv", "pip-audit")
+    # Nothing listens on this port, so every request through the proxy fails.
+    NO_NETWORK = {
+        "HTTP_PROXY": "http://127.0.0.1:9",
+        "HTTPS_PROXY": "http://127.0.0.1:9",
+        "http_proxy": "http://127.0.0.1:9",
+        "https_proxy": "http://127.0.0.1:9",
+        "NO_PROXY": "",
+        "no_proxy": "",
+    }
+    MAKE_TIMEOUT_SECONDS = 60
+    PACKAGE_CHECK = "Package security"
+    AUDIT_COMMAND = "make audit"
+    # GitHub Actions, the only app whose result counts for a required check.
+    ACTIONS_INTEGRATION_ID = 15368

@@ -53,12 +53,7 @@ class SchoolRouteApi:
         try:
             return self.newest_companies()
         except DatabaseUnavailableError as error:
-            # The cause can contain connection details, so it is only logged.
-            logger.exception("Could not list the companies")
-            raise HTTPException(
-                status.HTTP_503_SERVICE_UNAVAILABLE,
-                CompanyConstants.DATABASE_UNAVAILABLE_MESSAGE,
-            ) from error
+            raise self.unavailable("Could not list the companies") from error
 
     def register_company(self, company: CompanyRequest) -> CompanyResponse:
         """Return the saved company.
@@ -72,9 +67,14 @@ class SchoolRouteApi:
                 status.HTTP_409_CONFLICT, CompanyConstants.NAME_TAKEN_MESSAGE
             ) from error
         except DatabaseUnavailableError as error:
-            # The cause can contain connection details, so it is only logged.
-            logger.exception("Could not register a company")
-            raise HTTPException(
-                status.HTTP_503_SERVICE_UNAVAILABLE,
-                CompanyConstants.DATABASE_UNAVAILABLE_MESSAGE,
-            ) from error
+            raise self.unavailable("Could not register a company") from error
+
+    @staticmethod
+    def unavailable(failure: str) -> HTTPException:
+        """Log failure with the error being handled, and return the 503 to raise."""
+        # The cause can contain connection details, so it is only logged.
+        logger.exception(failure)
+        return HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            CompanyConstants.DATABASE_UNAVAILABLE_MESSAGE,
+        )

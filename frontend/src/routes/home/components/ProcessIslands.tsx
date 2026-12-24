@@ -9,7 +9,7 @@ import {
   Face,
   GroundShadow,
   Legs,
-} from "@/shared/drawings/StorybookParts";
+} from "@/shared/drawings/PersonParts";
 
 /** The props of every island illustration: its accessible name, its step number and how long it waits before it pops in, in seconds. */
 export interface IslandProps {

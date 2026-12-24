@@ -1,3 +1,4 @@
+import { createRef } from "react";
 import { type ListedCompany, type RegisteredCompany } from "./CompaniesApi";
 import CompanyBusIllustration from "./CompanyBusIllustration";
 import CompanyConfirmation from "./CompanyConfirmation";
@@ -35,6 +36,16 @@ export default class DemoPage extends LocalizedComponent<
     if (task !== this.state.task) {
       this.setState({ task, chosenCompany: undefined });
     }
+  };
+
+  /** The form, to move the focus to it. */
+  private readonly companyForm = createRef<CompanyForm>();
+
+  /** Open the form with the focus on its first field, once it is no longer hidden. */
+  private readonly openForm = () => {
+    this.setState({ task: "register", chosenCompany: undefined }, () =>
+      this.companyForm.current?.focusFirstField(),
+    );
   };
 
   /** Keep the company the visitor chose in the list, to check its card and paint its name on the bus. */
@@ -94,6 +105,7 @@ export default class DemoPage extends LocalizedComponent<
                 />
                 <div hidden={task !== "register"}>
                   <CompanyForm
+                    ref={this.companyForm}
                     onCompanyNameChange={this.followCompanyName}
                     onRegistered={this.selectCreatedCompany}
                   />
@@ -103,6 +115,7 @@ export default class DemoPage extends LocalizedComponent<
                     chosenCompany={chosenCompany}
                     onChoose={this.chooseCompany}
                     onConfirm={this.selectChosenCompany}
+                    onRegister={this.openForm}
                   />
                 )}
               </>

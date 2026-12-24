@@ -3,13 +3,15 @@ import { CompaniesApi, type ListedCompany } from "./CompaniesApi";
 import CompanyCard from "./CompanyCard";
 import ErrorText from "./ErrorText";
 import LocalizedComponent from "./LocalizedComponent";
+import NoCompanies from "./NoCompanies";
 import PrimaryButton from "./PrimaryButton";
 
-/** What the list needs: the chosen company, or undefined while none is, and whom to tell when the visitor chooses one and when they confirm the choice. */
+/** What the list needs: the chosen company, or undefined while none is, and whom to tell when the visitor chooses one, when they confirm the choice and when, with none registered, they want to register one. */
 interface CompanyListProps {
   chosenCompany?: ListedCompany;
   onChoose: (company: ListedCompany) => void;
   onConfirm: (company: ListedCompany) => void;
+  onRegister: () => void;
 }
 
 /** The state of CompanyList: the companies the server sent, or undefined until they arrive, and whether the visitor confirmed with none chosen. */
@@ -53,12 +55,15 @@ export default class CompanyList extends LocalizedComponent<
       ?.focus();
   };
 
-  /** Render a card per company in the server's order, the error that asks for a choice, if one is missing, and the button to use the chosen one, or nothing until the companies arrive. */
+  /** Render a card per company in the server's order, the error that asks for a choice, if one is missing, and the button to use the chosen one. Render nothing until the companies arrive, and an offer to register the first one if there are none. */
   render() {
-    const { chosenCompany, onChoose } = this.props;
+    const { chosenCompany, onChoose, onRegister } = this.props;
     const { companies, confirmedWithoutChoice } = this.state;
     if (!companies) {
       return null;
+    }
+    if (companies.length === 0) {
+      return <NoCompanies onRegister={onRegister} />;
     }
     const errorId = "company-error";
     const choiceMissing = confirmedWithoutChoice && !chosenCompany;

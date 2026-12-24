@@ -29,7 +29,7 @@ export default class CompanyForm extends LocalizedComponent<
 > {
   state: CompanyFormState = { fieldErrors: {}, savingFailed: false };
 
-  /** The form element, to find the field that gets the focus when some are rejected. */
+  /** The form element, to find the field that gets the focus. */
   private readonly formElement = createRef<HTMLFormElement>();
 
   /** Whether a registration is waiting for the server's answer. It is not state because a second submit must see it at once. */
@@ -90,6 +90,11 @@ export default class CompanyForm extends LocalizedComponent<
       ?.querySelector<HTMLInputElement>('[aria-invalid="true"]')
       ?.focus();
   };
+
+  /** Move the keyboard focus to the first field, for a visitor sent to the form from elsewhere on the page. */
+  focusFirstField() {
+    this.formElement.current?.querySelector("input")?.focus();
+  }
 
   /** Remove the error of the field that changed, which was about its previous value, and pass on the company name if it is the one that changed. */
   private changeField(name: FieldName, value: string) {

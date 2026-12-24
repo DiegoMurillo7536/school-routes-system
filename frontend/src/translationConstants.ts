@@ -114,6 +114,12 @@ export interface PageCopy {
   demoUseCompany: string;
   /** What the list says when the visitor confirms with no company chosen. */
   demoNoCompanyChosen: string;
+  /** The heading shown instead of the list while no company is registered. */
+  demoNoCompaniesHeading: string;
+  /** The text below that heading. */
+  demoNoCompaniesText: string;
+  /** The button that leads from there to the form. */
+  demoRegisterFirst: string;
   /** What the bus shows while the company has no name. */
   defaultCompanyName: string;
   /** Return the accessible name of the bus that has that company name painted on it. */
@@ -276,6 +282,9 @@ export class Translations {
       demoYesterday: "Ayer",
       demoUseCompany: "Usar esta empresa",
       demoNoCompanyChosen: "Elige una empresa de la lista",
+      demoNoCompaniesHeading: "Todavía no hay empresas",
+      demoNoCompaniesText: "Registra la primera y aparecerá aquí.",
+      demoRegisterFirst: "Registrar una empresa",
       defaultCompanyName: "Tu empresa",
       /** Name the bus in Spanish. */
       companyBusName: (companyName) =>
@@ -432,6 +441,9 @@ export class Translations {
       demoYesterday: "Yesterday",
       demoUseCompany: "Use this company",
       demoNoCompanyChosen: "Choose a company from the list",
+      demoNoCompaniesHeading: "There are no companies yet",
+      demoNoCompaniesText: "Register the first one and it will appear here.",
+      demoRegisterFirst: "Register a company",
       defaultCompanyName: "Your company",
       /** Name the bus in English. */
       companyBusName: (companyName) =>

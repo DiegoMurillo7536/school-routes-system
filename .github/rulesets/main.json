@@ -29,7 +29,8 @@
           { "context": "Backend tests", "integration_id": 15368 },
           { "context": "Frontend tests", "integration_id": 15368 },
           { "context": "Lint", "integration_id": 15368 },
-          { "context": "End-to-end test", "integration_id": 15368 }
+          { "context": "End-to-end test", "integration_id": 15368 },
+          { "context": "Package security", "integration_id": 15368 }
         ]
       }
     },

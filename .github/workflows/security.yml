@@ -1,0 +1,46 @@
+name: Security
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  # The run ID is unique, so runs on main never cancel or replace each other.
+  group: security-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+# Keep these the same as in the Dockerfiles.
+env:
+  PYTHON_VERSION: "3.14.11"
+  UV_VERSION: "0.13.4"
+  NODE_VERSION: "24.24.0"
+
+# .github/rulesets/main.json requires this check by job name, so change both together.
+jobs:
+  package-security:
+    name: Package security
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      # npm audit only reads package-lock.json, so the frontend is not installed.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install the backend
+        working-directory: backend
+        run: |
+          pip install "uv==$UV_VERSION"
+          uv sync --locked --python "$PYTHON_VERSION"
+      - name: Audit every package
+        run: make audit

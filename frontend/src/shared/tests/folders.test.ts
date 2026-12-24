@@ -11,6 +11,11 @@ class SourceFolder {
   private static readonly TEST_NAME = /\.(test\.tsx?|testSupport\.ts)$/;
   private static readonly TEST_PLACE =
     /^(routes\/[^/]+|shared)\/tests\/[^/]+$/;
+  private static readonly ROUTE_FOLDER_PLACE =
+    /^routes\/[^/]+\/(components|services|utils|tests)\/[^/]+$/;
+  private static readonly IN_COMPONENTS = /^routes\/[^/]+\/components\//;
+  private static readonly IN_SERVICES_OR_UTILS =
+    /^routes\/[^/]+\/(services|utils)\//;
 
   /** Return the path of every file, tests included. */
   static allFiles(): string[] {
@@ -58,6 +63,33 @@ class SourceFolder {
             /\.test\.tsx?$/.test(path),
         ),
     );
+  }
+
+  /** Return the path of every file of routes/ that is neither the page or the constants of its route nor directly in one of the folders a route can have. */
+  static misplacedRouteFiles(): string[] {
+    return SourceFolder.allFiles().filter(
+      (path) =>
+        path.startsWith("routes/") &&
+        !SourceFolder.ROUTE_FOLDER_PLACE.test(path) &&
+        !SourceFolder.isLooseRouteFile(path),
+    );
+  }
+
+  /** Return the path of every file, at any depth, whose extension does not belong in the components/, services/ or utils/ folder of its route. */
+  static wrongKindsInRouteFolders(): string[] {
+    return SourceFolder.allFiles().filter(
+      (path) =>
+        (SourceFolder.IN_COMPONENTS.test(path) &&
+          !/\.(tsx|css)$/.test(path)) ||
+        (SourceFolder.IN_SERVICES_OR_UTILS.test(path) && !path.endsWith(".ts")),
+    );
+  }
+
+  /** Say whether the path is the page or the constants file of a route, such as "routes/home/HomePage.tsx". */
+  private static isLooseRouteFile(path: string): boolean {
+    const [, route, ...rest] = path.split("/");
+    const page = `${route.charAt(0).toUpperCase()}${route.slice(1)}Page.tsx`;
+    return [page, "constants.ts"].includes(rest.join("/"));
   }
 
   /** Return the sorted names of the folders directly inside the given folder. */
@@ -257,6 +289,28 @@ describe("#33 S3 Keep the routes independent", () => {
       .soft(
         fromSharedToRoutes,
         `files of shared/ that import a route: ${fromSharedToRoutes.join(", ")}`,
+      )
+      .toEqual([]);
+  });
+});
+
+describe("#33 S4 Group the files of a route by what they are", () => {
+  it("#33 S4 keeps only the page and the constants loose in a route, and the other files in the folder of their kind", () => {
+    // Act
+    const misplacedFiles = SourceFolder.misplacedRouteFiles();
+    const wrongKinds = SourceFolder.wrongKindsInRouteFolders();
+
+    // Assert
+    expect
+      .soft(
+        misplacedFiles,
+        `files outside components/, services/, utils/ and tests/ of their route: ${misplacedFiles.join(", ")}`,
+      )
+      .toEqual([]);
+    expect
+      .soft(
+        wrongKinds,
+        `files of the wrong kind for their folder: ${wrongKinds.join(", ")}`,
       )
       .toEqual([]);
   });

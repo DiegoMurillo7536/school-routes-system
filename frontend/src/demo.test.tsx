@@ -115,6 +115,15 @@ class ExpectedCompanyList {
   static readonly NOTHING_CHOSEN_ERROR = "Elige una empresa de la lista";
 }
 
+/** What replaces the list when no company is registered yet, as it reads in Spanish, written out independently of the production constants. */
+class ExpectedEmptyState {
+  static readonly HEADING = "Todavía no hay empresas";
+  static readonly TEXT = "Registra la primera y aparecerá aquí.";
+  static readonly REGISTER = "Registrar una empresa";
+  static readonly SHOWN = { heading: true, text: true, register: true };
+  static readonly HIDDEN = { heading: false, text: false, register: false };
+}
+
 /** The companies the server already has, newest first as it sends them, and what the card of each one must show. */
 class RegisteredCompanies {
   static readonly ANSWER = [
@@ -574,6 +583,31 @@ class CompanyList {
       .join(" ");
     return RegisteredCompanies.DETAILS.flat().filter((detail) =>
       text.includes(detail),
+    );
+  }
+}
+
+/** Reads and uses what the page shows instead of the list when there are no companies. */
+class EmptyState {
+  /** Return whether the page shows each part of the empty state: its second-level heading, its text and its button. */
+  static parts() {
+    return {
+      heading:
+        screen.queryByRole("heading", {
+          level: 2,
+          name: ExpectedEmptyState.HEADING,
+        }) !== null,
+      text: screen.queryByText(ExpectedEmptyState.TEXT) !== null,
+      register:
+        screen.queryByRole("button", { name: ExpectedEmptyState.REGISTER }) !==
+        null,
+    };
+  }
+
+  /** Press the button that leads to registering a company. */
+  static register() {
+    fireEvent.click(
+      screen.getByRole("button", { name: ExpectedEmptyState.REGISTER }),
     );
   }
 }
@@ -1142,6 +1176,45 @@ describe("#31 S5 Ask for a choice before continuing", () => {
     expect(CompanyList.description()).toBe("");
     expect(CompanyList.cards()).toEqual(
       RegisteredCompanies.cardsWithOnlyChosen(chosenName),
+    );
+  });
+});
+
+describe("#31 S6 Offer to register the first company", () => {
+  it('#31 S6 says that there are no companies instead of showing a list, and "Registrar una empresa" opens the form with the focus on its first field', async () => {
+    // Arrange
+    const [firstField] = ExpectedDemoPage.FIELDS;
+    ServerFake.answer(200, []);
+    OpenPage.openDemoInSpanish();
+
+    // Act
+    CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
+
+    // Assert
+    await Eventually.passes(() =>
+      expect(EmptyState.parts(), "the parts of the empty state").toEqual(
+        ExpectedEmptyState.SHOWN,
+      ),
+    );
+    expect(CompanyList.cards()).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: ExpectedCompanyList.USE }),
+    ).toBeNull();
+
+    // Act
+    EmptyState.register();
+
+    // Assert
+    expect(CompanySwitch.options()).toEqual(
+      ExpectedCompanySwitch.REGISTER_PRESSED,
+    );
+    expect(CompanyForm.shownFields()).toEqual(ExpectedDemoPage.FIELDS);
+    expect(EmptyState.parts()).toEqual(ExpectedEmptyState.HIDDEN);
+    await Eventually.passes(() =>
+      expect(
+        CompanyForm.focusedLabel(ExpectedDemoPage.FIELDS),
+        "the focused field",
+      ).toBe(firstField),
     );
   });
 });

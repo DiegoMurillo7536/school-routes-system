@@ -108,3 +108,19 @@ class TestCompanies:
         assert response.status_code == 503, response.text
         assert database.rows(CompanyConstants.COMPANIES_TABLE) == []
         assert database.rows(CompanyConstants.ADMINISTRATORS_TABLE) == []
+
+    def test_31_s2_1_the_5_newest_companies_are_listed_with_their_details(
+        self, database
+    ):
+        """Issue 31 S2.1: the 5 newest companies are listed, newest first."""
+        # Arrange
+        CompanySupport.save_dated_companies(database)
+
+        # Act
+        response = ApiSupport.list_companies()
+
+        # Assert
+        assert response.status_code == 200, response.text
+        assert CompanySupport.with_parsed_dates(
+            response.json()
+        ) == CompanySupport.newest_companies(database)

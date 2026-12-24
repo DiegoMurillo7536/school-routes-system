@@ -84,6 +84,54 @@ class CompanyConstants:
         "administrator.role": 100,
     }
     OUTER_SPACES = "   "
+    # In the order they are saved. No order by id or by a text matches the dates,
+    # and the oldest one is neither the first nor the last.
+    DATED_COMPANIES = (
+        {
+            "name": "Rutas del Valle",
+            "address": "Calle 45 # 12-30",
+            "created_at": "2026-03-04T09:00:00+00:00",
+            "administrator": {"name": "Laura Gómez", "role": "Coordinadora"},
+        },
+        {
+            "name": "Transporte Arcoíris",
+            "address": "Carrera 7 # 80-15",
+            "created_at": "2026-03-06T09:00:00+00:00",
+            "administrator": {"name": "Andrés Pardo", "role": "Gerente"},
+        },
+        {
+            "name": "Buses La Colina",
+            "address": "Avenida 19 # 100-21",
+            "created_at": "2026-03-01T09:00:00+00:00",
+            "administrator": {"name": "Marta Ruiz", "role": "Directora"},
+        },
+        {
+            "name": "Escolares del Norte",
+            "address": "Calle 170 # 9-50",
+            "created_at": "2026-03-03T09:00:00+00:00",
+            "administrator": {"name": "Julián Torres", "role": "Supervisor"},
+        },
+        {
+            "name": "Viajes El Faro",
+            "address": "Diagonal 61 # 22-14",
+            "created_at": "2026-03-05T09:00:00+00:00",
+            "administrator": {"name": "Carolina Mejía", "role": "Jefa de rutas"},
+        },
+        {
+            "name": "Andina Escolar",
+            "address": "Transversal 3 # 51-08",
+            "created_at": "2026-03-02T09:00:00+00:00",
+            "administrator": {"name": "Felipe Rojas", "role": "Asistente"},
+        },
+    )
+    # The 5 newest of DATED_COMPANIES, newest first.
+    NEWEST_NAMES = (
+        "Transporte Arcoíris",
+        "Viajes El Faro",
+        "Rutas del Valle",
+        "Escolares del Norte",
+        "Andina Escolar",
+    )
 
 
 class ComposeDatabaseConstants:

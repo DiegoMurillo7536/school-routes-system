@@ -1,8 +1,10 @@
+from datetime import datetime
 from typing import Any
 
 import pytest
 
 from tests.constants import CompanyConstants
+from tests.database_support import PostgresDatabase
 
 
 class CompanySupport:
@@ -56,3 +58,51 @@ class CompanySupport:
         assert {column: row.get(column) for column in expected} == expected
         assert row.get("created_at"), f"created_at is not filled in: {row}"
         assert row.get("updated_at"), f"updated_at is not filled in: {row}"
+
+    @staticmethod
+    def save_dated_companies(database: PostgresDatabase) -> None:
+        """Save DATED_COMPANIES straight in database, to control their dates."""
+        administrators = []
+        for company in CompanyConstants.DATED_COMPANIES:
+            company_id = database.insert(
+                CompanyConstants.COMPANIES_TABLE,
+                {
+                    column: company[column]
+                    for column in ("name", "address", "created_at")
+                },
+            )
+            administrators.append(
+                {**company["administrator"], "company_id": company_id}
+            )
+        # Saved in reverse, so no administrator has the same id as its company.
+        for administrator in reversed(administrators):
+            database.insert(CompanyConstants.ADMINISTRATORS_TABLE, administrator)
+
+    @staticmethod
+    def newest_companies(database: PostgresDatabase) -> list[dict[str, Any]]:
+        """Return the 5 newest companies as listed, with their saved id and date."""
+        saved = {
+            row["name"]: row for row in database.rows(CompanyConstants.COMPANIES_TABLE)
+        }
+        companies = {
+            company["name"]: company for company in CompanyConstants.DATED_COMPANIES
+        }
+        return [
+            {
+                **companies[name],
+                "id": saved[name]["id"],
+                "created_at": saved[name]["created_at"],
+            }
+            for name in CompanyConstants.NEWEST_NAMES
+        ]
+
+    @staticmethod
+    def with_parsed_dates(companies: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Return listed companies with created_at read as an ISO 8601 date-time.
+
+        One without a time zone stays without it, so it never equals a saved date.
+        """
+        return [
+            {**company, "created_at": datetime.fromisoformat(company["created_at"])}
+            for company in companies
+        ]

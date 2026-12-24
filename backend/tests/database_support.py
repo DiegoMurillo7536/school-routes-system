@@ -211,6 +211,16 @@ class PostgresDatabase(BaseModel):
         with self.connect() as connection:
             connection.execute(script)
 
+    def insert(self, table: str, values: dict[str, Any]) -> int:
+        """Save one row with values in table and return its id."""
+        query = sql.SQL("INSERT INTO {} ({}) VALUES ({}) RETURNING id").format(
+            sql.Identifier(table),
+            sql.SQL(", ").join(map(sql.Identifier, values)),
+            sql.SQL(", ").join(map(sql.Literal, values.values())),
+        )
+        with self.connect(row_factory=dict_row) as connection:
+            return connection.execute(query).fetchone()["id"]
+
     def rows(self, table: str) -> list[dict[str, Any]]:
         """Return every row of table, failing the test if the table is missing."""
         with self.connect(row_factory=dict_row) as connection:

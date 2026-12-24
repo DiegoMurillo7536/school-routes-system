@@ -48,3 +48,8 @@ class ApiSupport:
             raise_app_exceptions=raise_app_exceptions,
             json=company,
         )
+
+    @staticmethod
+    def list_companies() -> httpx.Response:
+        """Ask the real app for the companies to choose from."""
+        return ApiSupport.send(app, "GET", CompanyConstants.COMPANIES_PATH)

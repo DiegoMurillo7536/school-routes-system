@@ -113,11 +113,11 @@ class DependabotFile:
         )
 
 
-class InstallCommands:
-    """Reads how shell commands install the backend."""
+class ShellCommands:
+    """Reads the shell commands of a workflow, a script or a Dockerfile."""
 
     @staticmethod
-    def commands(text: str) -> list[str]:
+    def split(text: str) -> list[str]:
         """Return each command in text on one line, without the comments."""
         lines = [
             line for line in text.splitlines() if not line.lstrip().startswith("#")
@@ -125,10 +125,14 @@ class InstallCommands:
         joined = re.sub(r"\\\n\s*", " ", "\n".join(lines))
         return [command.strip() for command in re.split(r"\n|&&|[;|]", joined)]
 
-    @classmethod
-    def installs_only_from_lock(cls, text: str) -> bool:
+
+class InstallCommands:
+    """Reads how shell commands install the backend."""
+
+    @staticmethod
+    def installs_only_from_lock(text: str) -> bool:
         """Tell whether text installs from uv.lock and refuses to change it."""
-        commands = cls.commands(text)
+        commands = ShellCommands.split(text)
         from_lock = [
             command
             for command in commands

@@ -1,33 +1,42 @@
 from pathlib import Path
 
 
+class RepositoryConstants:
+    """The folders of the repository that the tests read."""
+
+    TESTS = Path(__file__).resolve().parent
+    BACKEND = TESTS.parent
+    ROOT = BACKEND.parent
+    GITHUB = ROOT / ".github"
+    WORKFLOWS = GITHUB / "workflows"
+    SCRIPTS = GITHUB / "scripts"
+
+
 class MakeConstants:
     """Fixed settings for running the Makefile in tests."""
 
-    REPO_ROOT = Path(__file__).resolve().parents[2]
+    REPO_ROOT = RepositoryConstants.ROOT
     TIMEOUT_SECONDS = 60
 
 
 class ProtectMainConstants:
     """Fixed settings for testing the make protect-main command."""
 
-    REPO_ROOT = Path(__file__).resolve().parents[2]
-    RULESET_DEFINITION = REPO_ROOT / ".github/rulesets/main.json"
+    RULESET_DEFINITION = RepositoryConstants.GITHUB / "rulesets/main.json"
 
 
 class MigrationConstants:
     """Fixed settings for migrating a test database."""
 
-    BACKEND_DIR = Path(__file__).resolve().parents[1]
+    BACKEND_DIR = RepositoryConstants.BACKEND
     MIGRATION_TIMEOUT_SECONDS = 30
 
 
 class PostgresConstants:
     """Fixed settings for the throwaway PostgreSQL that the tests start."""
 
-    REPO_ROOT = Path(__file__).resolve().parents[2]
-    COMPOSE_FILE = REPO_ROOT / "compose.yaml"
-    ENV_EXAMPLE_FILE = REPO_ROOT / ".env.example"
+    COMPOSE_FILE = RepositoryConstants.ROOT / "compose.yaml"
+    ENV_EXAMPLE_FILE = RepositoryConstants.ROOT / ".env.example"
     COMPOSE_SERVICE = "db"
     NAME_PREFIX = "school-route-tests-"
     HOST = "127.0.0.1"
@@ -183,20 +192,19 @@ class RequestLoggingConstants:
 class SecurityChecksConstants:
     """Fixed settings for testing how the repository is kept secure."""
 
-    REPO_ROOT = Path(__file__).resolve().parents[2]
-    BACKEND_PROJECT = REPO_ROOT / "backend/pyproject.toml"
-    BACKEND_LOCK = REPO_ROOT / "backend/uv.lock"
-    BACKEND_DOCKERFILE = REPO_ROOT / "backend/Dockerfile"
-    CHECKS_WORKFLOW = REPO_ROOT / ".github/workflows/checks.yml"
-    SECURITY_WORKFLOW = REPO_ROOT / ".github/workflows/security.yml"
-    RULESET_DEFINITION = REPO_ROOT / ".github/rulesets/main.json"
+    BACKEND_PROJECT = RepositoryConstants.BACKEND / "pyproject.toml"
+    BACKEND_LOCK = RepositoryConstants.BACKEND / "uv.lock"
+    BACKEND_DOCKERFILE = RepositoryConstants.BACKEND / "Dockerfile"
+    CHECKS_WORKFLOW = RepositoryConstants.WORKFLOWS / "checks.yml"
+    SECURITY_WORKFLOW = RepositoryConstants.WORKFLOWS / "security.yml"
+    RULESET_DEFINITION = ProtectMainConstants.RULESET_DEFINITION
     # A job with a step in this folder needs the backend's packages.
     BACKEND_FOLDER = "backend"
     # Both read uv.lock, to install it or to write it as a list for pip.
     LOCK_COMMAND_PATTERN = r"\buv (?:sync|export)\b"
     # The version in pyproject.toml, or the project itself, instead of uv.lock.
     UNLOCKED_INSTALL_PATTERN = r"\bpip install\b.*\s(?:\S*pyproject\.toml|\.)(?=\s|$)"
-    AUDIT_STAND_IN = Path(__file__).resolve().parent / "audit_stand_in.py"
+    AUDIT_STAND_IN = RepositoryConstants.TESTS / "audit_stand_in.py"
     AUDIT_TOOLS = ("npm", "uv", "pip-audit")
     # Nothing listens on this port, so every request through the proxy fails.
     CLOSED_PROXY = "http://127.0.0.1:9"
@@ -229,8 +237,8 @@ class SecurityReportConstants:
     """Fixed settings for testing how the weekly check reports its problems."""
 
     SCRIPT_PATH = ".github/scripts/report_security_problems.py"
-    SCRIPT = Path(__file__).resolve().parents[2] / SCRIPT_PATH
-    ISSUES_STAND_IN = Path(__file__).resolve().parent / "issues_stand_in.py"
+    SCRIPT = RepositoryConstants.ROOT / SCRIPT_PATH
+    ISSUES_STAND_IN = RepositoryConstants.TESTS / "issues_stand_in.py"
     TIMEOUT_SECONDS = 30
     REPOSITORY = "example-owner/example-repo"
     RUN_URL = f"https://github.com/{REPOSITORY}/actions/runs/1001"
@@ -251,10 +259,7 @@ class SecurityReportConstants:
 class PackageUpdatesConstants:
     """Fixed settings for testing how the updates of the packages arrive."""
 
-    GITHUB_FOLDER = Path(__file__).resolve().parents[2] / ".github"
-    DEPENDABOT = GITHUB_FOLDER / "dependabot.yml"
-    WORKFLOWS_FOLDER = GITHUB_FOLDER / "workflows"
-    SCRIPTS_FOLDER = GITHUB_FOLDER / "scripts"
+    DEPENDABOT = RepositoryConstants.GITHUB / "dependabot.yml"
     # Each ecosystem of Dependabot, with the folder of its packages.
     UPDATED_PACKAGES = [
         ("github-actions", "/"),

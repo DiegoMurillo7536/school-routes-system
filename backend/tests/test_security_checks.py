@@ -7,6 +7,7 @@ import pytest
 from tests.audit_support import FakeAudits
 from tests.constants import (
     PackageUpdatesConstants,
+    RepositoryConstants,
     SecurityChecksConstants,
     SecurityReportConstants,
 )
@@ -16,6 +17,7 @@ from tests.workflow_support import (
     InstallCommands,
     JobCondition,
     RulesetFile,
+    ShellCommands,
     WorkflowFile,
 )
 
@@ -422,17 +424,17 @@ class TestPackageUpdates:
         """Return the workflows and scripts that could merge or approve by themselves."""
         workflows = [
             path
-            for path in PackageUpdatesConstants.WORKFLOWS_FOLDER.iterdir()
+            for path in RepositoryConstants.WORKFLOWS.iterdir()
             if path.suffix in (".yml", ".yaml")
         ]
         assert workflows, "No workflow was found"
-        scripts = PackageUpdatesConstants.SCRIPTS_FOLDER.glob("*.py")
+        scripts = RepositoryConstants.SCRIPTS.glob("*.py")
         with_merge = [
             path.name
             for path in [*workflows, *scripts]
             if any(
                 re.search(PackageUpdatesConstants.MERGE_PATTERN, command)
-                for command in InstallCommands.commands(path.read_text())
+                for command in ShellCommands.split(path.read_text())
             )
         ]
         with_permission = [

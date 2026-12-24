@@ -47,7 +47,10 @@ class CompanyRepository:
             raise DatabaseUnavailableError from error
 
     def newest(self) -> list[CompanyDetailsResponse]:
-        """Return the newest companies with their administrators, newest first."""
+        """Return the newest companies with their administrators, newest first.
+
+        Raises DatabaseUnavailableError if the database cannot be used.
+        """
         # Each company is loaded in the same query as its administrator.
         query = (
             select(Administrator)
@@ -56,19 +59,22 @@ class CompanyRepository:
             .order_by(Company.created_at.desc())
             .limit(CompanyConstants.NEWEST_COMPANIES_LIMIT)
         )
-        with Session(self.database.engine()) as session:
-            return [
-                CompanyDetailsResponse(
-                    id=administrator.company.id,
-                    name=administrator.company.name,
-                    address=administrator.company.address,
-                    created_at=administrator.company.created_at,
-                    administrator=AdministratorResponse(
-                        name=administrator.name, role=administrator.role
-                    ),
-                )
-                for administrator in session.scalars(query)
-            ]
+        try:
+            with Session(self.database.engine()) as session:
+                return [
+                    CompanyDetailsResponse(
+                        id=administrator.company.id,
+                        name=administrator.company.name,
+                        address=administrator.company.address,
+                        created_at=administrator.company.created_at,
+                        administrator=AdministratorResponse(
+                            name=administrator.name, role=administrator.role
+                        ),
+                    )
+                    for administrator in session.scalars(query)
+                ]
+        except OperationalError as error:
+            raise DatabaseUnavailableError from error
 
     @staticmethod
     def is_name_taken(error: IntegrityError) -> bool:

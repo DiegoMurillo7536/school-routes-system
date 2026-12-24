@@ -46,8 +46,19 @@ class SchoolRouteApi:
         return {"api": "ok", "database": "unavailable"}
 
     def list_companies(self) -> list[CompanyDetailsResponse]:
-        """Return the newest companies with their details, newest first."""
-        return self.newest_companies()
+        """Return the newest companies with their details, newest first.
+
+        Answers 503 when the database is unavailable.
+        """
+        try:
+            return self.newest_companies()
+        except DatabaseUnavailableError as error:
+            # The cause can contain connection details, so it is only logged.
+            logger.exception("Could not list the companies")
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE,
+                CompanyConstants.DATABASE_UNAVAILABLE_MESSAGE,
+            ) from error
 
     def register_company(self, company: CompanyRequest) -> CompanyResponse:
         """Return the saved company.

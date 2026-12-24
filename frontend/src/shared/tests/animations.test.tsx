@@ -29,50 +29,43 @@ class MovementExample {
       movement: "drive in",
       mark: "drive-in",
       /** Return the props of a part that drives in. */
-      partProps: (options?: DelayOptions): object =>
-        Animation.driveIn(options),
+      partProps: (options?: DelayOptions): object => Animation.driveIn(options),
     },
     {
       movement: "turn",
       mark: "turn",
       /** Return the props of a part that turns. */
-      partProps: (options?: DelayOptions): object =>
-        Animation.turn(options),
+      partProps: (options?: DelayOptions): object => Animation.turn(options),
     },
     {
       movement: "wave",
       mark: "wave",
       /** Return the props of a part that waves. */
-      partProps: (options?: DelayOptions): object =>
-        Animation.wave(options),
+      partProps: (options?: DelayOptions): object => Animation.wave(options),
     },
     {
       movement: "blink",
       mark: "blink",
       /** Return the props of a part that blinks. */
-      partProps: (options?: DelayOptions): object =>
-        Animation.blink(options),
+      partProps: (options?: DelayOptions): object => Animation.blink(options),
     },
     {
       movement: "pop in",
       mark: "pop-in",
       /** Return the props of a part that pops in. */
-      partProps: (options?: DelayOptions): object =>
-        Animation.popIn(options),
+      partProps: (options?: DelayOptions): object => Animation.popIn(options),
     },
     {
       movement: "rise",
       mark: "rise",
       /** Return the props of a part that rises. */
-      partProps: (options?: DelayOptions): object =>
-        Animation.rise(options),
+      partProps: (options?: DelayOptions): object => Animation.rise(options),
     },
     {
       movement: "draw",
       mark: "draw",
       /** Return the props of a part that is drawn. */
-      partProps: (options?: DelayOptions): object =>
-        Animation.draw(options),
+      partProps: (options?: DelayOptions): object => Animation.draw(options),
     },
   ];
 }

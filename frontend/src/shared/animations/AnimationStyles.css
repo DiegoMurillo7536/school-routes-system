@@ -49,8 +49,7 @@
     [data-movement="blink"] {
     transform-box: fill-box;
     transform-origin: center;
-    animation: movement-blink 3.4s linear
-      var(--movement-delay) both;
+    animation: movement-blink 3.4s linear var(--movement-delay) both;
   }
 
   :is([data-animation="waiting"], [data-animation="playing"])
@@ -63,14 +62,12 @@
 
   :is([data-animation="waiting"], [data-animation="playing"])
     [data-movement="rise"] {
-    animation: movement-rise 0.5s ease-out
-      var(--movement-delay) both;
+    animation: movement-rise 0.5s ease-out var(--movement-delay) both;
   }
 
   :is([data-animation="waiting"], [data-animation="playing"])
     [data-movement="draw"] {
-    animation: movement-draw 3s linear
-      var(--movement-delay) both;
+    animation: movement-draw 3s linear var(--movement-delay) both;
   }
 
   /* Pauses every animation of a part. It comes after the movements because their

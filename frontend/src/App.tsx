@@ -6,19 +6,27 @@ import DemoPage from "@/routes/demo/DemoPage";
 import HomePage from "@/routes/home/HomePage";
 import LanguageProvider from "@/shared/language/LanguageProvider";
 import SiteLayout from "@/shared/layout/SiteLayout";
+import { HistoryEntryKey } from "@/shared/navigation/HistoryEntryKey";
 
 /** The site in the visitor's language. The demo path shows the demo page, and every other path shows the home page. */
 export default class App extends Component {
   /** Shows the page for the current path and changes it without loading the site again. It belongs to this App because it reads the path when it is created and listens to the browser until it is disposed. */
-  private readonly router = createBrowserRouter([
-    {
-      Component: SiteLayout,
-      children: [
-        { path: PagePaths.DEMO, Component: DemoPage },
-        { path: PagePaths.ANY_OTHER, Component: HomePage },
-      ],
-    },
-  ]);
+  private readonly router: ReturnType<typeof createBrowserRouter>;
+
+  /** Create the router, once the open page has its own key in the browser history. */
+  constructor(props: object) {
+    super(props);
+    HistoryEntryKey.ensure();
+    this.router = createBrowserRouter([
+      {
+        Component: SiteLayout,
+        children: [
+          { path: PagePaths.DEMO, Component: DemoPage },
+          { path: PagePaths.ANY_OTHER, Component: HomePage },
+        ],
+      },
+    ]);
+  }
 
   /** Stop listening to the browser when the site is removed. */
   componentWillUnmount() {

@@ -1,4 +1,5 @@
 import { act } from "@testing-library/react";
+import { vi } from "vitest";
 
 /** A stand-in for the browser's IntersectionObserver that records what it watches and reports visibility only when a test scrolls. */
 class FakeIntersectionObserver {
@@ -57,12 +58,12 @@ class FakeIntersectionObserver {
   }
 }
 
-/** Controls what the page can read from the visitor's browser: the preferred languages, the saved data, the motion setting and the path the page is opened at. */
+/** Controls what the page can read from the visitor's browser: the preferred languages, the saved data, the motion setting, the clock with its time zone and the path the page is opened at. */
 export class BrowserFake {
   /** The media query a browser answers with true when the device asks for reduced motion. */
   static readonly REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
-  /** The functions that undo each storage or media fake in use, latest first. */
+  /** The functions that undo each storage, media or clock fake in use, latest first. */
   private static restorers: (() => void)[] = [];
 
   /** Make the browser prefer the given language, both in navigator.languages and in navigator.language. */
@@ -80,6 +81,21 @@ export class BrowserFake {
   /** Open the page at the given path, as a visitor who types that address does, before the app starts. */
   static openPath(path: string) {
     window.history.pushState({}, "", path);
+  }
+
+  /** Stop the visitor's clock at that instant, in that time zone. Only Date is faked, so timers keep running. Throw if the test environment ignores the time zone. */
+  static stopClock(instant: string, timeZone: string) {
+    BrowserFake.restorers.unshift(() => {
+      vi.useRealTimers();
+      vi.unstubAllEnvs();
+    });
+    vi.stubEnv("TZ", timeZone);
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(instant) });
+    const actual = new Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const inZone = new Date().toLocaleString("en", { timeZone });
+    if (actual !== timeZone || new Date().toLocaleString("en") !== inZone) {
+      throw new Error(`Cannot fake "${timeZone}": the zone is "${actual}"`);
+    }
   }
 
   /** Block the storage, as a browser set to refuse site data does: just reading window.localStorage throws. */
@@ -204,7 +220,7 @@ export class BrowserFake {
     );
   }
 
-  /** Remove the faked languages, storage, motion setting and visibility check, so the test browser's own ones show again, clear the saved data and go back to the home page path. */
+  /** Remove the faked languages, storage, motion setting, visibility check and clock, so the test browser's own ones show again, clear the saved data and go back to the home page path. */
   static reset() {
     window.history.pushState({}, "", "/");
     Reflect.deleteProperty(window.navigator, "languages");

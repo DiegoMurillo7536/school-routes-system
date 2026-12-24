@@ -162,6 +162,34 @@ class RegisteredCompanies {
   );
 }
 
+/** A visitor in Bogotá, five hours behind UTC, on the evening of December 1, when it is already December 2 in UTC; and companies whose dates come out wrong if the page uses the UTC day or counts periods of 24 hours. */
+class CompaniesSeenFromBogota {
+  static readonly NOW = "2026-12-02T01:30:00Z";
+  static readonly TIME_ZONE = "America/Bogota";
+  static readonly DATES = [
+    // December 1 at 00:10 in Bogotá, but the day before the visitor's in UTC.
+    { dateTime: "2026-12-01T05:10:00Z", text: "Hoy" },
+    // November 30 at 23:50 in Bogotá, less than 24 hours ago.
+    { dateTime: "2026-12-01T04:50:00Z", text: "Ayer" },
+    // November 30 at 00:20 in Bogotá, but two days before the visitor's in UTC.
+    { dateTime: "2026-11-30T05:20:00Z", text: "Ayer" },
+    // November 29 at 22:00 in Bogotá, less than 48 hours ago and November 30 in UTC.
+    { dateTime: "2026-11-30T03:00:00Z", text: "29 nov" },
+    // October 19 at 21:00 in Bogotá, but October 20 in UTC.
+    { dateTime: "2026-10-20T02:00:00Z", text: "19 oct" },
+  ];
+  static readonly ANSWER = RegisteredCompanies.ANSWER.map((company, index) => ({
+    ...company,
+    created_at: CompaniesSeenFromBogota.DATES[index].dateTime,
+  }));
+  static readonly DATED_CARDS = RegisteredCompanies.ANSWER.map(
+    ({ name }, index) => ({
+      names: [name],
+      dates: [CompaniesSeenFromBogota.DATES[index]],
+    }),
+  );
+}
+
 /** The company the visitor registers: what they type under each label, the request it must become and the server's answer. */
 class RutasDelValle {
   static readonly TYPED = {
@@ -455,6 +483,24 @@ class CompanyList {
             details: CompanyList.detailsIn(radio),
           }))
       : null;
+  }
+
+  /** Return, for each radio on the page in page order, the names of the registered companies that its own label shows, and the text and the machine-readable value of each time element in that label. */
+  static datedCards() {
+    return screen.queryAllByRole<HTMLInputElement>("radio").map((radio) => {
+      const details = CompanyList.detailsIn(radio);
+      return {
+        names: RegisteredCompanies.ANSWER.map(({ name }) => name).filter(
+          (name) => details.includes(name),
+        ),
+        dates: [...(radio.labels ?? [])]
+          .flatMap((label) => [...label.querySelectorAll("time")])
+          .map((time) => ({
+            dateTime: time.getAttribute("datetime"),
+            text: time.textContent,
+          })),
+      };
+    });
   }
 
   /** Return the details of any registered company that the label of the radio shows. */
@@ -896,5 +942,25 @@ describe("#31 S2 List the newest companies", () => {
     expect(await ServerFake.receivedRequests()).toEqual([
       expect.objectContaining({ method: "GET", path: "/api/companies" }),
     ]);
+  });
+
+  it('#31 S2.3 shows in each card when its company was registered, as "Hoy", "Ayer" or a short date by the calendar of the visitor\'s time zone', async () => {
+    // Arrange
+    BrowserFake.stopClock(
+      CompaniesSeenFromBogota.NOW,
+      CompaniesSeenFromBogota.TIME_ZONE,
+    );
+    ServerFake.answer(200, CompaniesSeenFromBogota.ANSWER);
+    OpenPage.openDemoInSpanish();
+
+    // Act
+    CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
+
+    // Assert
+    await Eventually.passes(() =>
+      expect(CompanyList.datedCards(), "the dates of the cards").toEqual(
+        CompaniesSeenFromBogota.DATED_CARDS,
+      ),
+    );
   });
 });

@@ -1,5 +1,9 @@
 import { Component, type ComponentType, type ReactNode } from "react";
-import { ProcessIllustrationPalette as Palette } from "@/routes/home/constants";
+import {
+  ProcessIllustrationPalette as Palette,
+  ProcessIslandPop,
+} from "@/routes/home/constants";
+import { Animation } from "@/shared/animations/Animation";
 import {
   Arm,
   Face,
@@ -7,15 +11,17 @@ import {
   Legs,
 } from "@/routes/home/components/StorybookParts";
 
-/** The props of every island illustration: its accessible name and its step number. */
+/** The props of every island illustration: its accessible name, its step number and how long it waits before it pops in, in seconds. */
 export interface IslandProps {
   label: string;
   number: number;
+  delay: number;
 }
 
-/** The props of Island: its accessible name, the marker in its corner and the scene drawn on it. */
+/** The props of Island: its accessible name, how long it waits before it pops in, in seconds, the marker in its corner and the scene drawn on it. */
 interface IslandFrameProps {
   label: string;
+  delay: number;
   marker: ReactNode;
   children: ReactNode;
 }
@@ -24,9 +30,9 @@ interface IslandFrameProps {
 class Island extends Component<IslandFrameProps> {
   /** Render the sand, the grass and its tufts, then the scene and the marker on top. */
   render() {
-    const { label, marker, children } = this.props;
+    const { label, delay, marker, children } = this.props;
     return (
-      <svg viewBox="0 0 220 150" role="img" aria-label={label} className="process-island h-auto w-full max-w-[220px]">
+      <svg {...Animation.popIn({ delay, fromScale: ProcessIslandPop.FROM_SCALE })} viewBox="0 0 220 150" role="img" aria-label={label} className="h-auto w-full max-w-[220px]">
         <ellipse cx="110" cy="124" rx="102" ry="22" fill={Palette.SAND} />
         <ellipse cx="110" cy="115" rx="84" ry="15" fill={Palette.ISLAND_GRASS} />
         <path d="M44 113 Q52 109 60 113 M156 117 Q164 113 172 117" stroke={Palette.GRASS_TUFT} strokeWidth="2" fill="none" strokeLinecap="round" />
@@ -203,7 +209,7 @@ class RegistrationIsland extends Component<IslandProps> {
   /** Render the island with the card and the three people. */
   render() {
     return (
-      <Island label={this.props.label} marker={<NumberMarker number={this.props.number} />}>
+      <Island label={this.props.label} delay={this.props.delay} marker={<NumberMarker number={this.props.number} />}>
         {this.renderCard()}
         {this.renderLeftTutor()}
         {this.renderRightTutor()}
@@ -301,7 +307,7 @@ class PickUpIsland extends Component<IslandProps> {
   /** Render the island with the school, the children and the monitor. */
   render() {
     return (
-      <Island label={this.props.label} marker={<NumberMarker number={this.props.number} />}>
+      <Island label={this.props.label} delay={this.props.delay} marker={<NumberMarker number={this.props.number} />}>
         {this.renderSchool()}
         {this.renderLeftChild()}
         {this.renderRightChild()}
@@ -353,7 +359,7 @@ class AttendanceIsland extends Component<IslandProps> {
   /** Render the island with the tutor, the clipboard and the pencil. */
   render() {
     return (
-      <Island label={this.props.label} marker={<NumberMarker number={this.props.number} />}>
+      <Island label={this.props.label} delay={this.props.delay} marker={<NumberMarker number={this.props.number} />}>
         {this.renderTutor()}
         {this.renderClipboard()}
         {this.renderPencil()}
@@ -406,7 +412,7 @@ class NotificationIsland extends Component<IslandProps> {
   /** Render the island with the parent, the phone and the bell. */
   render() {
     return (
-      <Island label={this.props.label} marker={<NumberMarker number={this.props.number} />}>
+      <Island label={this.props.label} delay={this.props.delay} marker={<NumberMarker number={this.props.number} />}>
         {this.renderParent()}
         {this.renderPhone()}
         {this.renderBell()}
@@ -485,7 +491,7 @@ class ArrivalIsland extends Component<IslandProps> {
   /** Render the island with the house, the child, the mother and the notification, marked with the treasure X. */
   render() {
     return (
-      <Island label={this.props.label} marker={<TreasureMarker />}>
+      <Island label={this.props.label} delay={this.props.delay} marker={<TreasureMarker />}>
         {this.renderHouse()}
         {this.renderChild()}
         {this.renderMother()}

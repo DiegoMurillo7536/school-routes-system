@@ -1,9 +1,7 @@
-import { HomeAnimationClasses } from "@/routes/home/constants";
 import { ProductName } from "@/shared/constants";
 import HeroIllustration from "@/routes/home/components/HeroIllustration";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 import PlayOnOpen from "@/shared/animations/PlayOnOpen";
-import "@/routes/home/components/HomeAnimations.css";
 
 /** Introduction with the system name, its description and the bus stop illustration. */
 export default class Hero extends LocalizedComponent {
@@ -20,9 +18,7 @@ export default class Hero extends LocalizedComponent {
               {this.copy.description}
             </p>
           </div>
-          <PlayOnOpen
-            className={`${HomeAnimationClasses.HERO} mt-12 overflow-hidden rounded-[28px] bg-sky-100`}
-          >
+          <PlayOnOpen className="mt-12 overflow-hidden rounded-[28px] bg-sky-100">
             <HeroIllustration />
           </PlayOnOpen>
         </div>

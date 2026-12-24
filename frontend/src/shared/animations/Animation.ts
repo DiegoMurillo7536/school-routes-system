@@ -3,6 +3,7 @@ import {
   Movement,
   MovementDefaults,
   PopInDefaults,
+  Shown,
   WaveDefaults,
 } from "@/shared/animations/constants";
 
@@ -10,6 +11,11 @@ import {
 interface MovementProps {
   [Movement.ATTRIBUTE]: string;
   style: CSSProperties;
+}
+
+/** The props that tell when the SVG or HTML element they are spread on is shown. */
+interface ShownProps {
+  [Shown.ATTRIBUTE]: string;
 }
 
 /** What every ready-made movement takes; MovementDefaults has the value of each option left out. */
@@ -91,6 +97,11 @@ export class Animation {
   /** Return the props of a part that is revealed from left to right, as if it were being drawn. */
   static draw({ delay }: MovementOptions = {}): MovementProps {
     return Animation.propsOf(Movement.DRAW, delay);
+  }
+
+  /** Return the props of a detail that shows only while its wrapper plays, such as the spokes that let a wheel be seen turning. */
+  static shownWhilePlaying(): ShownProps {
+    return { [Shown.ATTRIBUTE]: Shown.WHILE_PLAYING };
   }
 
   /** Return the props that mark a part with its movement, with the CSS custom properties that AnimationStyles.css reads for it. The delay is always set, so that a part never inherits the one of a part around it. */

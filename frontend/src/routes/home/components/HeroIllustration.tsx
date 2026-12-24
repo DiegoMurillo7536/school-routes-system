@@ -1,5 +1,9 @@
 import { Component } from "react";
-import { HeroIllustrationPalette as Palette } from "@/routes/home/constants";
+import {
+  HeroAnimationTimes,
+  HeroIllustrationPalette as Palette,
+} from "@/routes/home/constants";
+import { Animation } from "@/shared/animations/Animation";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 import {
   Arm,
@@ -39,21 +43,20 @@ interface WheelProps {
   cy: number;
 }
 
-/** A bus wheel: a dark tire around a light hubcap, with spokes that stay hidden unless an animation shows them turning. */
+/** A bus wheel: a dark tire around a light hubcap, with spokes that show only while the wheel turns. */
 class Wheel extends Component<WheelProps> {
-  /** Render the tire, its hubcap and the hidden spokes. */
+  /** Render the tire, its hubcap and the spokes. */
   render() {
     const { cx, cy } = this.props;
     return (
-      <g className="hero-bus-wheel">
+      <g {...Animation.turn()}>
         <circle cx={cx} cy={cy} r="27" fill={Palette.INK} />
         <circle cx={cx} cy={cy} r="11" fill={Palette.HUBCAP} />
         <path
-          className="hero-bus-wheel-spokes"
+          {...Animation.shownWhilePlaying()}
           d={`M${cx - 11} ${cy} H${cx + 11} M${cx} ${cy - 11} V${cy + 11}`}
           stroke={Palette.INK}
           strokeWidth="3"
-          opacity="0"
         />
       </g>
     );
@@ -113,7 +116,7 @@ export default class HeroIllustration extends LocalizedComponent {
   /** Render the school bus, mirrored so it drives in from the right, and its sign. */
   private renderSchoolBus() {
     return (
-      <g className="hero-bus">
+      <g {...Animation.driveIn()}>
         <g transform="translate(1150 -8) scale(-1 1)">
           <ellipse cx="190" cy="378" rx="160" ry="8" fill={Palette.SHADOW} opacity="0.15" />
           <rect x="40" y="196" width="300" height="152" rx="40" fill={Palette.SCHOOL_YELLOW} />
@@ -163,7 +166,7 @@ export default class HeroIllustration extends LocalizedComponent {
         <GroundShadow cx={272} cy={341.5} rx={37.5} ry={7.5} />
         <Legs xs={[252, 277]} y={289} width={15} height={50} rx={7.5} color={Palette.NAVY} />
         <Arm fromX={249.5} fromY={234} toX={226} toY={270} thickness={15} sleeveColor={Palette.MONITOR_UNIFORM} handRadius={8} skinColor={Palette.MONITOR_SKIN} />
-        <g className="hero-waving-arm">
+        <g {...Animation.wave({ delay: HeroAnimationTimes.MONITOR_WAVE_DELAY })}>
           <Arm fromX={294.5} fromY={234} toX={330} toY={168} thickness={15} sleeveColor={Palette.MONITOR_UNIFORM} handRadius={8} skinColor={Palette.MONITOR_SKIN} />
         </g>
         <rect x="242" y="219" width="60" height="85" rx="27.5" fill={Palette.MONITOR_UNIFORM} />

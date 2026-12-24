@@ -5,6 +5,13 @@
    paused at its first frame, so that their final picture never flashes before
    the start; a part with a delay stays at that first frame until its turn.
    Nothing moves when the device asks for reduced motion. */
+
+/* A detail marked in data-shown (Shown in constants.ts) is hidden unless its
+   wrapper plays. */
+[data-shown="while-playing"] {
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   /* Comes in from the right and stops with a small bounce. */
   :is([data-animation="waiting"], [data-animation="playing"])
@@ -54,6 +61,7 @@
 
   :is([data-animation="waiting"], [data-animation="playing"])
     [data-movement="pop-in"] {
+    /* On an HTML element or an outer <svg>, fill-box means its content box. */
     transform-box: fill-box;
     transform-origin: center bottom;
     animation: movement-pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)
@@ -74,6 +82,10 @@
      animation shorthand sets the play state too. */
   [data-animation="waiting"] [data-movement] {
     animation-play-state: paused;
+  }
+
+  [data-animation="playing"] [data-shown="while-playing"] {
+    opacity: 1;
   }
 
   @keyframes movement-drive-in {

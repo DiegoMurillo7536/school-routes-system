@@ -1,4 +1,5 @@
 import { Component } from "react";
+import { Animation } from "@/shared/animations/Animation";
 
 /** The props of ProcessRoute: the classes that place and show the route. */
 interface ProcessRouteProps {
@@ -7,10 +8,11 @@ interface ProcessRouteProps {
 
 /** The dashed treasure-map route that joins the five process islands when they share one row. */
 export default class ProcessRoute extends Component<ProcessRouteProps> {
-  /** Render the route as a decorative drawing stretched over the row of islands. */
+  /** Render the route as a decorative drawing stretched over the row of islands, revealed from left to right. */
   render() {
     return (
       <svg
+        {...Animation.draw()}
         viewBox="0 0 1000 150"
         preserveAspectRatio="none"
         aria-hidden="true"

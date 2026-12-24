@@ -169,12 +169,40 @@ export class ContactWayLinks {
   ] as const;
 }
 
-/** The class of the wrapper around each animated home page illustration; every rule in HomeAnimations.css is scoped under one of them. */
-export class HomeAnimationClasses {
-  /** The hero's bus stop illustration, which plays as soon as the page opens. */
-  static readonly HERO = "home-hero-animation";
-  /** The process steps and their route, which play when they scroll into view. */
-  static readonly PROCESS = "home-process-animation";
-  /** The assistant illustration, which plays when it scrolls into view. */
-  static readonly ASSISTANT = "home-assistant-animation";
+/** When the parts of the hero illustration start to move, in seconds. */
+export class HeroAnimationTimes {
+  /** The monitor waves once the bus has stopped. */
+  static readonly MONITOR_WAVE_DELAY = 1.9;
+}
+
+/** When the process steps come in, in seconds, so that each one appears as the route reaches it. */
+export class ProcessAnimationTimes {
+  static readonly FIRST_STEP_DELAY = 0.15;
+  /** How long each step waits after the one before. */
+  static readonly STEP_INTERVAL = 0.6;
+}
+
+/** How the process islands pop in. */
+export class ProcessIslandPop {
+  /** The size an island starts at, where 1 is its final size. */
+  static readonly FROM_SCALE = 0.8;
+}
+
+/** How the robot of the assistant illustration waves. */
+export class RobotWave {
+  static readonly OPTIONS = {
+    times: 3,
+    angle: 18,
+    backAngle: -8,
+    swingSeconds: 0.7,
+    origin: "right bottom",
+    delay: 0.2,
+  } as const;
+}
+
+/** When each bubble of the assistant illustration pops in, in seconds: the question, the typing robot, then the answer. */
+export class AssistantBubbleDelays {
+  static readonly QUESTION = 0.6;
+  static readonly TYPING = 1.3;
+  static readonly ANSWERED = 2;
 }

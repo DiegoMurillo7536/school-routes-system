@@ -31,6 +31,14 @@ export class Movement {
   static readonly DRAW = "draw";
 }
 
+/** The attribute on a detail that does not move by itself and tells when it is shown, and the values it takes. AnimationStyles.css has the rules for each value. */
+export class Shown {
+  /** The name of the attribute that AnimationStyles.css reads to show or hide the detail. */
+  static readonly ATTRIBUTE = "data-shown";
+  /** The detail shows only while its wrapper plays. */
+  static readonly WHILE_PLAYING = "while-playing";
+}
+
 /** How any part moves when its component does not say otherwise. */
 export class MovementDefaults {
   /** How long the part waits before it moves, in seconds. */

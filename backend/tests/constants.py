@@ -1,12 +1,18 @@
 from pathlib import Path
 
 
+class MakeConstants:
+    """Fixed settings for running the Makefile in tests."""
+
+    REPO_ROOT = Path(__file__).resolve().parents[2]
+    TIMEOUT_SECONDS = 60
+
+
 class ProtectMainConstants:
     """Fixed settings for testing the make protect-main command."""
 
     REPO_ROOT = Path(__file__).resolve().parents[2]
     RULESET_DEFINITION = REPO_ROOT / ".github/rulesets/main.json"
-    MAKE_TIMEOUT_SECONDS = 60
 
 
 class MigrationConstants:
@@ -193,15 +199,15 @@ class SecurityChecksConstants:
     AUDIT_STAND_IN = Path(__file__).resolve().parent / "audit_stand_in.py"
     AUDIT_TOOLS = ("npm", "uv", "pip-audit")
     # Nothing listens on this port, so every request through the proxy fails.
+    CLOSED_PROXY = "http://127.0.0.1:9"
     NO_NETWORK = {
-        "HTTP_PROXY": "http://127.0.0.1:9",
-        "HTTPS_PROXY": "http://127.0.0.1:9",
-        "http_proxy": "http://127.0.0.1:9",
-        "https_proxy": "http://127.0.0.1:9",
+        "HTTP_PROXY": CLOSED_PROXY,
+        "HTTPS_PROXY": CLOSED_PROXY,
+        "http_proxy": CLOSED_PROXY,
+        "https_proxy": CLOSED_PROXY,
         "NO_PROXY": "",
         "no_proxy": "",
     }
-    MAKE_TIMEOUT_SECONDS = 60
     PACKAGE_CHECK = "Package security"
     AUDIT_COMMAND = "make audit"
     # GitHub Actions, the only app whose result counts for a required check.

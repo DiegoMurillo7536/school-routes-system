@@ -1,5 +1,4 @@
 import json
-import os
 import subprocess
 import sys
 from pathlib import Path
@@ -8,6 +7,7 @@ from typing import Any
 from pydantic import BaseModel
 
 from tests.constants import ProtectMainConstants
+from tests.make_support import MakeCommand
 
 # Runs as the "gh" executable. It keeps its state next to itself: it answers from
 # rulesets.json and appends every call to calls.jsonl.
@@ -162,25 +162,9 @@ class TestProtectMain:
     @staticmethod
     def run_protect_main(github: FakeGitHub) -> subprocess.CompletedProcess[str]:
         """Run make protect-main at the repo root against the fake GitHub."""
-        # This test also runs under the real "make test", so the outer make's
-        # variables must not leak in.
-        env = {
-            name: value
-            for name, value in os.environ.items()
-            if not name.startswith(("MAKE", "MFLAGS"))
-        }
-        env["PATH"] = f"{github.directory}{os.pathsep}{env['PATH']}"
         # Even a real gh, called by its full path, could not change GitHub.
-        env["GH_TOKEN"] = "not-a-real-token"
-        return subprocess.run(
-            ["make", "protect-main"],
-            cwd=ProtectMainConstants.REPO_ROOT,
-            env=env,
-            stdin=subprocess.DEVNULL,
-            capture_output=True,
-            text=True,
-            timeout=ProtectMainConstants.MAKE_TIMEOUT_SECONDS,
-        )
+        variables = {"GH_TOKEN": "not-a-real-token"}
+        return MakeCommand.run("protect-main", github.directory, variables)
 
     def protect(self, github: FakeGitHub) -> list[GhCall]:
         """Run the command, check that it and its gh calls succeed, return the calls."""

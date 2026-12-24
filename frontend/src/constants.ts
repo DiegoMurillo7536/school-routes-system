@@ -33,6 +33,15 @@ export class CompanyFieldLimits {
   } as const;
 }
 
+/** What the visitor can do on the demo page to select a company: register a new one or choose an existing one. */
+export type CompanyTask = "register" | "choose";
+
+/** The tasks offered on the demo page and the one it starts with. */
+export class CompanyTaskOptions {
+  static readonly DEFAULT: CompanyTask = "register";
+  static readonly IN_ORDER: readonly CompanyTask[] = ["register", "choose"];
+}
+
 /** The languages the page is available in, as the codes used in the page's lang attribute. */
 export type Language = "es" | "en";
 

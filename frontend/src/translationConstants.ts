@@ -1,4 +1,4 @@
-import { ProductName, type Language } from "./constants";
+import { ProductName, type CompanyTask, type Language } from "./constants";
 
 /** User-visible copy of one process step: its label, its sentence and the accessible name of its illustration. */
 interface ProcessStepCopy {
@@ -83,6 +83,10 @@ export interface PageCopy {
   demoLink: string;
   demoHeading: string;
   demoNotice: string;
+  /** The accessible name of the switch between the tasks of the demo page. */
+  demoTaskSwitchName: string;
+  /** The button of each task of the demo page. */
+  demoTasks: Readonly<Record<CompanyTask, string>>;
   demoFields: Readonly<
     Record<
       "companyName" | "address" | "administratorName" | "role",
@@ -218,9 +222,14 @@ export class Translations {
         { name: "Portafolio", line: "Otros proyectos que he hecho" },
       ],
       demoLink: "Probar demo",
-      demoHeading: "Registra tu empresa de rutas ficticia",
+      demoHeading: "Selecciona o registra tu empresa de rutas ficticia",
       demoNotice:
         "Es una prueba: usa datos inventados, porque otros visitantes podrán verlos.",
+      demoTaskSwitchName: "Qué quieres hacer",
+      demoTasks: {
+        register: "Registrar una nueva",
+        choose: "Elegir una existente",
+      },
       demoFields: {
         companyName: {
           label: "Nombre de la empresa",
@@ -363,9 +372,14 @@ export class Translations {
         { name: "Portfolio", line: "Other projects I've built" },
       ],
       demoLink: "Try demo",
-      demoHeading: "Register your fake route company",
+      demoHeading: "Choose or register your fake route company",
       demoNotice:
         "This is a demo: use made-up data, because other visitors will be able to see it.",
+      demoTaskSwitchName: "What you want to do",
+      demoTasks: {
+        register: "Register a new one",
+        choose: "Choose an existing one",
+      },
       demoFields: {
         companyName: {
           label: "Company name",

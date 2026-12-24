@@ -1,6 +1,6 @@
-import json
 import re
 import tomllib
+from typing import Any
 
 import pytest
 
@@ -81,7 +81,33 @@ class TestSamePackagesEverywhere:
         }
 
 
-class TestVulnerablePackages:
+class RequiredCheckAssertions:
+    """What every check that blocks a pull request to main must meet."""
+
+    @staticmethod
+    def assert_required_on_main(
+        workflow: WorkflowFile, job_ids: list[str], check: str
+    ) -> None:
+        """Assert that one job reports check on main, and that merging needs it."""
+        assert workflow.triggers.get("pull_request") == {"branches": ["main"]}
+        assert workflow.triggers.get("push") == {"branches": ["main"]}
+        assert len(job_ids) == 1, "One job must have the name of the check"
+        ruleset = RulesetFile(SecurityChecksConstants.RULESET_DEFINITION)
+        assert {
+            "context": check,
+            "integration_id": SecurityChecksConstants.ACTIONS_INTEGRATION_ID,
+        } in ruleset.required_checks()
+
+    @staticmethod
+    def assert_failure_counts(*parts: dict[str, Any]) -> None:
+        """Assert that no part, a job or a step, can be skipped or fail unnoticed."""
+        # GitHub counts a skipped job as passed, and an ignored failure too.
+        for settings in parts:
+            assert "if" not in settings
+            assert "continue-on-error" not in settings
+
+
+class TestVulnerablePackages(RequiredCheckAssertions):
     """Scenarios for blocking a package with a known vulnerability."""
 
     @pytest.mark.parametrize(
@@ -113,21 +139,14 @@ class TestVulnerablePackages:
         path = SecurityChecksConstants.SECURITY_WORKFLOW
         assert path.is_file(), "No workflow runs the security checks"
         workflow = WorkflowFile(path)
-        ruleset = json.loads(SecurityChecksConstants.RULESET_DEFINITION.read_text())
 
         # Act
         job_ids = workflow.job_ids_named(SecurityChecksConstants.PACKAGE_CHECK)
-        required = [
-            check
-            for rule in ruleset["rules"]
-            if rule["type"] == "required_status_checks"
-            for check in rule["parameters"]["required_status_checks"]
-        ]
 
         # Assert
-        assert workflow.triggers.get("pull_request") == {"branches": ["main"]}
-        assert workflow.triggers.get("push") == {"branches": ["main"]}
-        assert len(job_ids) == 1, "One job must have the name of the check"
+        self.assert_required_on_main(
+            workflow, job_ids, SecurityChecksConstants.PACKAGE_CHECK
+        )
         job = workflow.jobs[job_ids[0]]
         audit_steps = [
             step
@@ -135,20 +154,13 @@ class TestVulnerablePackages:
             if step.get("run", "").strip() == SecurityChecksConstants.AUDIT_COMMAND
         ]
         assert len(audit_steps) == 1, "One step must only run make audit"
-        # GitHub counts a skipped job as passed, and an ignored failure too.
-        for settings in (job, audit_steps[0]):
-            assert "if" not in settings
-            assert "continue-on-error" not in settings
+        self.assert_failure_counts(job, audit_steps[0])
         assert InstallCommands.installs_only_from_lock(
             workflow.run_commands(job_ids[0])
         )
-        assert {
-            "context": SecurityChecksConstants.PACKAGE_CHECK,
-            "integration_id": SecurityChecksConstants.ACTIONS_INTEGRATION_ID,
-        } in required
 
 
-class TestSecurityMistakes:
+class TestSecurityMistakes(RequiredCheckAssertions):
     """Scenarios for blocking a security mistake in our code."""
 
     def test_s1_pull_request_is_blocked_by_a_serious_security_mistake(self):
@@ -161,9 +173,9 @@ class TestSecurityMistakes:
         job_ids = workflow.job_ids_named(SecurityChecksConstants.CODE_CHECK)
 
         # Assert
-        assert workflow.triggers.get("pull_request") == {"branches": ["main"]}
-        assert workflow.triggers.get("push") == {"branches": ["main"]}
-        assert len(job_ids) == 1, "One job must have the name of the check"
+        self.assert_required_on_main(
+            workflow, job_ids, SecurityChecksConstants.CODE_CHECK
+        )
         job = workflow.jobs[job_ids[0]]
         # A matrix adds its values to the name, so the required check never arrives.
         assert "strategy" not in job
@@ -173,10 +185,7 @@ class TestSecurityMistakes:
         [analyze] = workflow.steps_using(
             job_ids[0], SecurityChecksConstants.CODEQL_ANALYZE
         )
-        # GitHub counts a skipped job as passed, and an ignored failure too.
-        for settings in (job, init, analyze):
-            assert "if" not in settings
-            assert "continue-on-error" not in settings
+        self.assert_failure_counts(job, init, analyze)
         assert job["steps"].index(init) < job["steps"].index(analyze)
         commits = {step["uses"].partition("@")[2] for step in (init, analyze)}
         assert len(commits) == 1, "Both steps must use the same version of CodeQL"
@@ -188,8 +197,4 @@ class TestSecurityMistakes:
         # Only an uploaded result is shown with its file and line.
         assert analyze.get("with", {}).get("upload", "always") == "always"
         assert workflow.jobs_that_can_write("security-events") == job_ids
-        assert {
-            "context": SecurityChecksConstants.CODE_CHECK,
-            "integration_id": SecurityChecksConstants.ACTIONS_INTEGRATION_ID,
-        } in ruleset.required_checks()
         assert SecurityChecksConstants.CODEQL_RULE in ruleset.code_scanning_tools()

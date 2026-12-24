@@ -1,4 +1,4 @@
-import { Component, type ComponentProps } from "react";
+import { Component, type ComponentProps, type ReactNode } from "react";
 import { Arm, Face, GroundShadow, Legs } from "@/shared/drawings/PersonParts";
 import PlacedPiece, { type PlacementProps } from "@/shared/drawings/PlacedPiece";
 
@@ -14,9 +14,27 @@ interface FigureShapes {
   arm: Pick<ComponentProps<typeof Arm>, "fromY" | "thickness" | "handRadius">;
   shirt: { x: number; y: number; width: number; height: number; rx: number };
   face: Omit<ComponentProps<typeof Face>, "skinColor" | "hairColor" | "children">;
+  /** The bun on the right of the head. */
+  bun: { cx: number; cy: number; r: number };
+  /** The two strands of long hair: the left edge of each and their shared size. */
+  strands: { xs: readonly [number, number]; y: number; width: number; height: number; rx: number };
+  /** The backpack: its left edge on each side of the drawing and its size. */
+  backpack: {
+    xs: Record<Backpack["side"], number>;
+    y: number;
+    width: number;
+    height: number;
+    rx: number;
+  };
 }
 
-/** The props of Person: where they stand, their figure, their colors and where each hand is. */
+/** A backpack: its color and the side of the drawing where it shows behind the body. */
+interface Backpack {
+  color: string;
+  side: "left" | "right";
+}
+
+/** The props of Person: where they stand, their figure, their colors, where each hand is and what they hold and wear. */
 interface PersonProps extends PlacementProps {
   /** The proportions of the body: "adult" by default. */
   figure?: "adult" | "child";
@@ -28,6 +46,14 @@ interface PersonProps extends PlacementProps {
   leftHand?: Point;
   /** Where the hand on the right of the drawing is; without it, that arm is not drawn. */
   rightHand?: Point;
+  /** The hair around the face: "short" by default, "bun" on the right of the drawing or "long". */
+  hairStyle?: "short" | "bun" | "long";
+  /** The backpack on their back, behind the arms and the shirt; without it, they carry none. */
+  backpack?: Backpack;
+  /** Clothes over the shirt and under the face, such as a safety vest, drawn relative to the person in their own units. */
+  wearing?: ReactNode;
+  /** What they have in their hands, such as a phone, drawn over everything, relative to the person in their own units. */
+  holding?: ReactNode;
 }
 
 /**
@@ -40,7 +66,9 @@ interface PersonProps extends PlacementProps {
  *   <Person
  *     x={100} y={110} scale={1.5}
  *     skinColor="#E8B58F" hairColor="#3B2A20" shirtColor="#2563EB" trousersColor="#1E293B"
- *     rightHand={[14, -22]}
+ *     rightHand={[14, -22]} hairStyle="bun"
+ *     wearing={<rect x={-9} y={-46} width={18} height={28} rx={8} fill="#F97316" />}
+ *     holding={<rect x={11} y={-32} width={6} height={10} rx={2} fill="#18174F" />}
  *   />
  * </svg>
  */
@@ -58,6 +86,9 @@ export default class Person extends Component<PersonProps> {
       cheekXs: [-7.2, 7.2], cheekY: -55.5, cheekRadius: 2.3,
       smilePath: "M-2.8 -55.4 Q0 -52.4 2.8 -55.4", smileWidth: 1.2,
     },
+    bun: { cx: 9, cy: -71.8, r: 5.04 },
+    strands: { xs: [-13.2, 8.2], y: -63, width: 5, height: 18, rx: 2.5 },
+    backpack: { xs: { left: -18.7, right: 8 }, y: -45.8, width: 10.7, height: 25.4, rx: 4.6 },
   };
 
   /** A child has a bigger head for their body than an adult. */
@@ -74,25 +105,53 @@ export default class Person extends Component<PersonProps> {
       cheekXs: [-4.8, 4.8], cheekY: -31.9, cheekRadius: 1.6,
       smilePath: "M-2.2 -31.8 Q0 -29.5 2.2 -31.8", smileWidth: 0.9,
     },
+    bun: { cx: 6.8, cy: -44.3, r: 3.8 },
+    strands: { xs: [-9.9, 6.1], y: -37.7, width: 3.8, height: 13.5, rx: 1.9 },
+    backpack: { xs: { left: -13.3, right: 5.7 }, y: -26.7, width: 7.6, height: 14.2, rx: 3.3 },
   };
 
-  /** Render the shadow, the legs, the arms and the shirt of the person's figure, then the face on top. */
+  /** Render what the hair style adds to the hair cap: a bun, two long strands or nothing. */
+  private renderHairStyle({ bun, strands: { xs, ...strand } }: FigureShapes) {
+    const { hairStyle = "short", hairColor } = this.props;
+    switch (hairStyle) {
+      case "bun":
+        return <circle {...bun} fill={hairColor} />;
+      case "long":
+        return xs.map((x) => <rect key={x} x={x} {...strand} fill={hairColor} />);
+      case "short":
+        return null;
+    }
+  }
+
+  /** Render the backpack on its side of the body, if they carry one. */
+  private renderBackpack({ backpack: { xs, ...shape } }: FigureShapes) {
+    const { backpack } = this.props;
+    return backpack && <rect x={xs[backpack.side]} {...shape} fill={backpack.color} />;
+  }
+
+  /** Render the person from back to front: shadow, legs, backpack, arms, shirt, what they wear, face and what they hold. */
   render() {
     const {
       x, y, scale, figure = "adult",
       skinColor, hairColor, shirtColor, trousersColor, leftHand, rightHand,
+      wearing, holding,
     } = this.props;
-    const { shadow, legs, shoulderX, arm, shirt, face } =
-      figure === "adult" ? Person.ADULT : Person.CHILD;
+    const shapes = figure === "adult" ? Person.ADULT : Person.CHILD;
+    const { shadow, legs, shoulderX, arm, shirt, face } = shapes;
     const armStyle = { ...arm, sleeveColor: shirtColor, skinColor };
     return (
       <PlacedPiece x={x} y={y} scale={scale}>
         <GroundShadow cx={0} cy={0} {...shadow} />
         <Legs {...legs} color={trousersColor} />
+        {this.renderBackpack(shapes)}
         {leftHand && <Arm {...armStyle} fromX={-shoulderX} toX={leftHand[0]} toY={leftHand[1]} />}
         {rightHand && <Arm {...armStyle} fromX={shoulderX} toX={rightHand[0]} toY={rightHand[1]} />}
         <rect {...shirt} fill={shirtColor} />
-        <Face {...face} skinColor={skinColor} hairColor={hairColor} />
+        {wearing}
+        <Face {...face} skinColor={skinColor} hairColor={hairColor}>
+          {this.renderHairStyle(shapes)}
+        </Face>
+        {holding}
       </PlacedPiece>
     );
   }

@@ -1,6 +1,6 @@
 import { Component } from "react";
 import { Animation } from "@/shared/animations/Animation";
-import { DrawingFont, DrawingPalette as Palette } from "@/shared/drawings/constants";
+import { BusSign, DrawingFont, DrawingPalette as Palette } from "@/shared/drawings/constants";
 import PlacedPiece, { type PlacementProps } from "@/shared/drawings/PlacedPiece";
 
 /** The props of Bus: its place, the text of its sign and the side it faces. */
@@ -39,7 +39,7 @@ export default class Bus extends Component<BusProps> {
         <path d="M120 -234 H160 Q170 -234 173 -224 L186 -172 H120Z" fill={Palette.BUS_WINDOW} />
         <circle cx="228" cy="-114" r="11" fill={Palette.HEADLIGHT} />
         <rect x="226" y="-66" width="30" height="14" rx="7" fill={Palette.NAVY} />
-        <rect x="-226" y="-154" width="418" height="60" rx="12" fill={Palette.WHITE} />
+        <rect x={BusSign.CENTER_X - BusSign.WIDTH / 2} y="-154" width={BusSign.WIDTH} height="60" rx="12" fill={Palette.WHITE} />
       </>
     );
   }
@@ -48,7 +48,7 @@ export default class Bus extends Component<BusProps> {
   private renderSignText() {
     const { sign, signFontSize } = this.props;
     return (
-      <text x={-17 * this.direction} y="-124" textAnchor="middle" dominantBaseline="central" fontFamily={DrawingFont.FAMILY} fontWeight="700" fontSize={signFontSize} fill={Palette.NAVY}>{sign}</text>
+      <text x={BusSign.CENTER_X * this.direction} y="-124" textAnchor="middle" dominantBaseline="central" fontFamily={DrawingFont.FAMILY} fontWeight="700" fontSize={signFontSize} fill={Palette.NAVY}>{sign}</text>
     );
   }
 

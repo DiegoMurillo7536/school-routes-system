@@ -18,6 +18,13 @@ export class DrawingFont {
   static readonly FAMILY = "Lexend Variable, sans-serif";
 }
 
+/** The white sign on the side of the bus, in the units of the bus. */
+export class BusSign {
+  /** The middle of the sign, where its text is centered. */
+  static readonly CENTER_X = -17;
+  static readonly WIDTH = 418;
+}
+
 /** The style that every speech bubble shares, in the units of the bubble. */
 export class SpeechBubbleStyle {
   static readonly CORNER_RADIUS = 18;

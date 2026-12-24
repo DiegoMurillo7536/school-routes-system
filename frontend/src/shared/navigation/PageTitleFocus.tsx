@@ -1,24 +1,15 @@
-import { Component, type ContextType } from "react";
-import { UNSAFE_LocationContext as LocationContext } from "react-router";
+import { Component } from "react";
 
-/** Moves the keyboard focus to the title of the new page when the page changes, so that screen readers announce it. It does nothing when the site opens, because the browser already announces that page. It shows nothing. It reads the location from the router's context because the router's public way to read it is a hook, which a class cannot use. */
-export default class PageTitleFocus extends Component {
-  static contextType = LocationContext;
-  declare context: ContextType<typeof LocationContext>;
+/** The path of the open page. */
+interface PageTitleFocusProps {
+  pathname: string;
+}
 
-  /** The path of the page that was open after the last update. */
-  private openPath?: string;
-
-  /** Remember the path the site opened at. */
-  componentDidMount() {
-    this.openPath = this.context.location.pathname;
-  }
-
+/** Moves the keyboard focus to the title of the new page when the page changes, so that screen readers announce it. It does nothing when the site opens, because the browser already announces that page. It shows nothing. */
+export default class PageTitleFocus extends Component<PageTitleFocusProps> {
   /** Focus the title if the path changed since the last update. */
-  componentDidUpdate() {
-    const { pathname } = this.context.location;
-    if (pathname !== this.openPath) {
-      this.openPath = pathname;
+  componentDidUpdate(previousProps: PageTitleFocusProps) {
+    if (previousProps.pathname !== this.props.pathname) {
       this.focusTitle();
     }
   }

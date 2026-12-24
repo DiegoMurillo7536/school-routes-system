@@ -2,7 +2,7 @@ import { Component } from "react";
 import { Outlet, ScrollRestoration } from "react-router";
 import SiteFooter from "@/shared/layout/SiteFooter";
 import SiteHeader from "@/shared/layout/SiteHeader";
-import PageTitleFocus from "@/shared/navigation/PageTitleFocus";
+import RoutedPageTitleFocus from "@/shared/navigation/RoutedPageTitleFocus";
 
 /** What every page shares: the header above the page and the footer below it. It stays in place when the page changes. A page opened from a link starts at the top, and going back or forward returns to where the visitor was. In both cases the focus moves to the title of the page. */
 export default class SiteLayout extends Component {
@@ -14,7 +14,7 @@ export default class SiteLayout extends Component {
         <Outlet />
         <SiteFooter />
         <ScrollRestoration />
-        <PageTitleFocus />
+        <RoutedPageTitleFocus />
       </div>
     );
   }

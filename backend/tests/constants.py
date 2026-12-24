@@ -212,3 +212,14 @@ class SecurityChecksConstants:
     AUDIT_COMMAND = "make audit"
     # GitHub Actions, the only app whose result counts for a required check.
     ACTIONS_INTEGRATION_ID = 15368
+    CODE_CHECK = "Code security"
+    CODEQL_INIT = "github/codeql-action/init"
+    CODEQL_ANALYZE = "github/codeql-action/analyze"
+    CODEQL_LANGUAGES = {"actions", "javascript-typescript", "python"}
+    COMMIT_PATTERN = r"[0-9a-f]{40}"
+    # Each severity is the lowest one that blocks a pull request.
+    CODEQL_RULE = {
+        "tool": "CodeQL",
+        "security_alerts_threshold": "high_or_higher",
+        "alerts_threshold": "errors",
+    }

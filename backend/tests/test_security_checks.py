@@ -1,11 +1,12 @@
 import json
+import re
 import tomllib
 
 import pytest
 
 from tests.audit_support import FakeAudits
 from tests.constants import SecurityChecksConstants
-from tests.workflow_support import InstallCommands, WorkflowFile
+from tests.workflow_support import InstallCommands, RulesetFile, WorkflowFile
 
 
 class TestSamePackagesEverywhere:
@@ -145,3 +146,50 @@ class TestVulnerablePackages:
             "context": SecurityChecksConstants.PACKAGE_CHECK,
             "integration_id": SecurityChecksConstants.ACTIONS_INTEGRATION_ID,
         } in required
+
+
+class TestSecurityMistakes:
+    """Scenarios for blocking a security mistake in our code."""
+
+    def test_s1_pull_request_is_blocked_by_a_serious_security_mistake(self):
+        """CodeQL reads all our code, and its serious alerts block the merge."""
+        # Arrange
+        workflow = WorkflowFile(SecurityChecksConstants.SECURITY_WORKFLOW)
+        ruleset = RulesetFile(SecurityChecksConstants.RULESET_DEFINITION)
+
+        # Act
+        job_ids = workflow.job_ids_named(SecurityChecksConstants.CODE_CHECK)
+
+        # Assert
+        assert workflow.triggers.get("pull_request") == {"branches": ["main"]}
+        assert workflow.triggers.get("push") == {"branches": ["main"]}
+        assert len(job_ids) == 1, "One job must have the name of the check"
+        job = workflow.jobs[job_ids[0]]
+        # A matrix adds its values to the name, so the required check never arrives.
+        assert "strategy" not in job
+        # GitHub skips the job if one that it needs fails.
+        assert "needs" not in job
+        [init] = workflow.steps_using(job_ids[0], SecurityChecksConstants.CODEQL_INIT)
+        [analyze] = workflow.steps_using(
+            job_ids[0], SecurityChecksConstants.CODEQL_ANALYZE
+        )
+        # GitHub counts a skipped job as passed, and an ignored failure too.
+        for settings in (job, init, analyze):
+            assert "if" not in settings
+            assert "continue-on-error" not in settings
+        assert job["steps"].index(init) < job["steps"].index(analyze)
+        commits = {step["uses"].partition("@")[2] for step in (init, analyze)}
+        assert len(commits) == 1, "Both steps must use the same version of CodeQL"
+        assert re.fullmatch(SecurityChecksConstants.COMMIT_PATTERN, commits.pop())
+        languages = init["with"]["languages"].split(",")
+        assert {
+            language.strip() for language in languages
+        } == SecurityChecksConstants.CODEQL_LANGUAGES
+        # Only an uploaded result is shown with its file and line.
+        assert analyze.get("with", {}).get("upload", "always") == "always"
+        assert workflow.jobs_that_can_write("security-events") == job_ids
+        assert {
+            "context": SecurityChecksConstants.CODE_CHECK,
+            "integration_id": SecurityChecksConstants.ACTIONS_INTEGRATION_ID,
+        } in ruleset.required_checks()
+        assert SecurityChecksConstants.CODEQL_RULE in ruleset.code_scanning_tools()

@@ -1,3 +1,4 @@
+import json
 import re
 from pathlib import Path
 from typing import Any
@@ -16,6 +17,7 @@ class WorkflowFile:
         # YAML 1.1, which PyYAML follows, reads the key "on" as true.
         self.triggers: dict[str, Any] = workflow[True]
         self.jobs: dict[str, dict[str, Any]] = workflow["jobs"]
+        self.permissions: dict[str, str] | str | None = workflow.get("permissions")
 
     def job_ids_named(self, name: str) -> list[str]:
         """Return the ID of each job that GitHub shows with this name."""
@@ -25,6 +27,29 @@ class WorkflowFile:
         """Return the shell commands that the steps of a job run, in order."""
         steps = self.jobs[job_id].get("steps", [])
         return "\n".join(step["run"] for step in steps if "run" in step)
+
+    def steps_using(self, job_id: str, action: str) -> list[dict[str, Any]]:
+        """Return the steps of a job that use action, at any version."""
+        return [
+            step
+            for step in self.jobs[job_id].get("steps", [])
+            if step.get("uses", "").partition("@")[0] == action
+        ]
+
+    def jobs_that_can_write(self, scope: str) -> list[str]:
+        """Return the ID of each job whose token can write to scope."""
+        return [
+            job_id
+            for job_id, job in self.jobs.items()
+            if self._can_write(job.get("permissions", self.permissions), scope)
+        ]
+
+    @staticmethod
+    def _can_write(permissions: dict[str, str] | str | None, scope: str) -> bool:
+        """Tell whether permissions, a list or a word for all of them, write to scope."""
+        if isinstance(permissions, dict):
+            return permissions.get(scope) == "write"
+        return permissions == "write-all"
 
     def jobs_working_in(self, folder: str) -> list[str]:
         """Return the ID of each job that runs commands in folder."""
@@ -41,6 +66,31 @@ class WorkflowFile:
         return [
             settings.get("working-directory")
             for settings in [default, *job.get("steps", [])]
+        ]
+
+
+class RulesetFile:
+    """The rules that GitHub applies to a branch, read from their file."""
+
+    def __init__(self, path: Path) -> None:
+        """Read the ruleset in path."""
+        self.rules: list[dict[str, Any]] = json.loads(path.read_text())["rules"]
+
+    def required_checks(self) -> list[dict[str, Any]]:
+        """Return the checks that must pass before merging."""
+        return self._items("required_status_checks", "required_status_checks")
+
+    def code_scanning_tools(self) -> list[dict[str, str]]:
+        """Return the tools whose alerts block a merge, with their severities."""
+        return self._items("code_scanning", "code_scanning_tools")
+
+    def _items(self, rule_type: str, parameter: str) -> list[dict[str, Any]]:
+        """Return what the rules of one type list in a parameter."""
+        return [
+            item
+            for rule in self.rules
+            if rule["type"] == rule_type
+            for item in rule["parameters"][parameter]
         ]
 
 

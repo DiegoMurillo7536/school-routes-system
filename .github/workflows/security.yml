@@ -5,6 +5,10 @@ on:
     branches: [main]
   push:
     branches: [main]
+  schedule:
+    # Every Monday at 6:17 in Colombia (UTC-5). GitHub is busier at round hours.
+    - cron: "17 11 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -63,3 +67,27 @@ jobs:
         with:
           languages: actions, javascript-typescript, python
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+
+  # It reports the alerts of main, even when somebody starts it from another branch.
+  report-problems:
+    name: Report security problems
+    needs: [package-security, code-security]
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      security-events: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Open an issue or comment on the open one
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          PACKAGE_SECURITY_RESULT: ${{ needs.package-security.result }}
+          CODE_SECURITY_RESULT: ${{ needs.code-security.result }}
+        run: python3 .github/scripts/report_security_problems.py

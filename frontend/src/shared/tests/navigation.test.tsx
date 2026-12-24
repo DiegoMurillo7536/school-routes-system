@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "@/App";
 import { BrowserFake } from "@/shared/tests/BrowserFake.testSupport";
 
@@ -96,7 +96,44 @@ class LinkClick {
   }
 }
 
+/** Tells where the keyboard focus is and how the site moved it. */
+class KeyboardFocus {
+  /** Say what has the focus: nothing (the body), the title of the open page, or the tag of another element. */
+  static current() {
+    const focused = document.activeElement;
+    if (!focused || focused === document.body) {
+      return "nothing";
+    }
+    return focused === KeyboardFocus.title()
+      ? "the page title"
+      : focused.localName;
+  }
+
+  /** Say whether the title of the open page can be reached with the Tab key. */
+  static isTitleInTabOrder() {
+    return KeyboardFocus.title().tabIndex >= 0;
+  }
+
+  /** Watch the calls that move the focus, which still move it, and return a function that says whether each call on the title of the open page asked the browser not to scroll. The test browser never scrolls to the focused element, so the scroll position alone cannot tell. */
+  static watchScrollRequests() {
+    const focus = vi.spyOn(HTMLElement.prototype, "focus");
+    /** Return one answer for each time the title of the open page was focused. */
+    return () =>
+      focus.mock.calls
+        .filter(
+          (_, index) => focus.mock.contexts[index] === KeyboardFocus.title(),
+        )
+        .map(([options]) => options?.preventScroll === true);
+  }
+
+  /** Return the title of the open page. */
+  private static title() {
+    return screen.getByRole("heading", { level: 1 });
+  }
+}
+
 afterEach(() => {
+  vi.restoreAllMocks();
   BrowserFake.reset();
 });
 
@@ -227,6 +264,55 @@ describe("#35 S3.2 Start at the top when the address is typed", () => {
     expect(OpenPage.current()).toEqual(ExpectedPages.HOME);
     expect(window.scrollY, "the scroll position back on the home page").toBe(
       homePosition,
+    );
+  });
+});
+
+describe("#35 S4 Tell screen readers that the page changed", () => {
+  it("#35 S4 moves the focus to the title of the new page, and keeps the scroll position on going back", async () => {
+    // Arrange
+    const homePosition = 1200;
+    const readScrollPrevented = KeyboardFocus.watchScrollRequests();
+
+    // Act
+    OpenPage.startAtHome();
+    await OpenPage.settle();
+
+    // Assert
+    expect(KeyboardFocus.current(), "the focus when the site opens").toBe(
+      "nothing",
+    );
+    expect(KeyboardFocus.isTitleInTabOrder()).toBe(false);
+
+    // Act
+    window.scrollTo(0, homePosition);
+    LinkClick.isLeftToBrowser(ExpectedPages.DEMO_LINK);
+    await OpenPage.waitFor(ExpectedPages.DEMO.heading);
+    await OpenPage.settle();
+
+    // Assert
+    expect(KeyboardFocus.current(), "the focus on the demo page").toBe(
+      "the page title",
+    );
+    expect(KeyboardFocus.isTitleInTabOrder()).toBe(false);
+
+    // Act
+    window.history.back();
+    await OpenPage.waitFor(ExpectedPages.HOME.heading);
+    await OpenPage.settle();
+
+    // Assert
+    expect(KeyboardFocus.current(), "the focus back on the home page").toBe(
+      "the page title",
+    );
+    expect(KeyboardFocus.isTitleInTabOrder()).toBe(false);
+    expect(window.scrollY, "the scroll position back on the home page").toBe(
+      homePosition,
+    );
+    const scrollPrevented = readScrollPrevented();
+    expect(scrollPrevented).not.toHaveLength(0);
+    expect(scrollPrevented, "focusing the title must not scroll").not.toContain(
+      false,
     );
   });
 });

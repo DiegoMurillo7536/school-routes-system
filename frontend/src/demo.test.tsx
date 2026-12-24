@@ -496,6 +496,15 @@ class CompanyList {
       : null;
   }
 
+  /** Wait until the list shows the card of every registered company, in the server's order and with none chosen, and fail if it never does. */
+  static async showsEveryCardUnchecked() {
+    await Eventually.passes(() =>
+      expect(CompanyList.cards(), "the cards of the company list").toEqual(
+        RegisteredCompanies.UNCHECKED_CARDS,
+      ),
+    );
+  }
+
   /** Return, for each radio on the page in page order, the names of the registered companies that its own label shows, and the text and the machine-readable value of each time element in that label. */
   static datedCards() {
     return screen.queryAllByRole<HTMLInputElement>("radio").map((radio) => {
@@ -957,11 +966,7 @@ describe("#31 S2 List the newest companies", () => {
     CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
 
     // Assert
-    await Eventually.passes(() =>
-      expect(CompanyList.cards(), "the cards of the company list").toEqual(
-        RegisteredCompanies.UNCHECKED_CARDS,
-      ),
-    );
+    await CompanyList.showsEveryCardUnchecked();
     expect(
       screen.queryByRole("button", { name: ExpectedCompanyList.USE }),
       `the button '${ExpectedCompanyList.USE}'`,
@@ -1007,11 +1012,7 @@ describe("#31 S3 Show the chosen company on the bus", () => {
     CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
 
     // Assert
-    await Eventually.passes(() =>
-      expect(CompanyList.cards(), "the cards of the company list").toEqual(
-        RegisteredCompanies.UNCHECKED_CARDS,
-      ),
-    );
+    await CompanyList.showsEveryCardUnchecked();
     expect(
       PreviewBus.textsPaintedFor(ExpectedDemoPage.DEFAULT_COMPANY_NAME),
     ).toEqual([ExpectedDemoPage.DEFAULT_COMPANY_NAME]);
@@ -1049,11 +1050,7 @@ describe("#31 S4 Use the chosen company", () => {
     ServerFake.answer(200, RegisteredCompanies.ANSWER);
     OpenPage.openDemoInSpanish();
     CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
-    await Eventually.passes(() =>
-      expect(CompanyList.cards(), "the cards of the company list").toEqual(
-        RegisteredCompanies.UNCHECKED_CARDS,
-      ),
-    );
+    await CompanyList.showsEveryCardUnchecked();
     CompanyList.choose(chosenName);
 
     // Act

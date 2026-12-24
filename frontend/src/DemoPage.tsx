@@ -7,12 +7,17 @@ import CompanyTaskSwitch from "./CompanyTaskSwitch";
 import { CompanyTaskOptions, type CompanyTask } from "./constants";
 import LocalizedComponent from "./LocalizedComponent";
 
+/** The company selected for the demo, and whether it was just created instead of chosen in the list. */
+interface SelectedCompany extends RegisteredCompany {
+  created: boolean;
+}
+
 /** The state of DemoPage: the task the visitor is on, the company name in the form, the company chosen in the list, or undefined while none is, and the company selected for the demo, or undefined until one is registered or confirmed in the list. */
 interface DemoPageState {
   task: CompanyTask;
   typedCompanyName: string;
   chosenCompany?: ListedCompany;
-  selectedCompany?: RegisteredCompany;
+  selectedCompany?: SelectedCompany;
 }
 
 /** Demo page content: the notice to use made-up data, the switch between registering a fake route company and choosing an existing one, and the form or the list for it, replaced by a confirmation once a company is selected, beside a bus with the company name painted on it. */
@@ -43,13 +48,16 @@ export default class DemoPage extends LocalizedComponent<
   };
 
   /** Select the company just registered, which replaces the switch and what is below it with the confirmation. */
-  private readonly selectCompany = (selectedCompany: RegisteredCompany) => {
-    this.setState({ selectedCompany });
+  private readonly selectCreatedCompany = (company: RegisteredCompany) => {
+    this.setState({ selectedCompany: { ...company, created: true } });
   };
 
   /** Select the company chosen in the list for the demo. With none chosen, nothing changes. */
-  private readonly confirmChoice = () => {
-    this.setState(({ chosenCompany }) => ({ selectedCompany: chosenCompany }));
+  private readonly selectChosenCompany = () => {
+    const { chosenCompany } = this.state;
+    if (chosenCompany) {
+      this.setState({ selectedCompany: { ...chosenCompany, created: false } });
+    }
   };
 
   /** Return the company name to paint on the bus: the selected company's or, until there is one, the typed name while registering and the chosen company's in the list. It is empty when there is none, so that the bus shows the default name. */
@@ -76,7 +84,7 @@ export default class DemoPage extends LocalizedComponent<
             {selectedCompany ? (
               <CompanyConfirmation
                 companyName={selectedCompany.name}
-                created={selectedCompany !== chosenCompany}
+                created={selectedCompany.created}
               />
             ) : (
               <>
@@ -90,14 +98,14 @@ export default class DemoPage extends LocalizedComponent<
                 <div hidden={task !== "register"}>
                   <CompanyForm
                     onCompanyNameChange={this.followCompanyName}
-                    onRegistered={this.selectCompany}
+                    onRegistered={this.selectCreatedCompany}
                   />
                 </div>
                 {task === "choose" && (
                   <CompanyList
                     chosenCompany={chosenCompany}
                     onChoose={this.chooseCompany}
-                    onConfirm={this.confirmChoice}
+                    onConfirm={this.selectChosenCompany}
                   />
                 )}
               </>

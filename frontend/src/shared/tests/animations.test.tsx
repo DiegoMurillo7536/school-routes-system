@@ -16,6 +16,12 @@ class AnimationContract {
   static readonly MOVEMENT_ATTRIBUTE = "data-movement";
 }
 
+/** The option that every ready-made movement takes. */
+interface DelayOptions {
+  /** How long the part waits before it moves, in seconds. */
+  delay?: number;
+}
+
 /** The rows of the S1 examples table: each ready-made movement, the mark it leaves on a part and how a developer asks for its props. */
 class MovementExample {
   static readonly ROWS = [
@@ -23,43 +29,50 @@ class MovementExample {
       movement: "drive in",
       mark: "drive-in",
       /** Return the props of a part that drives in. */
-      partProps: (): object => Animation.driveIn(),
+      partProps: (options?: DelayOptions): object =>
+        Animation.driveIn(options),
     },
     {
       movement: "turn",
       mark: "turn",
       /** Return the props of a part that turns. */
-      partProps: (): object => Animation.turn(),
+      partProps: (options?: DelayOptions): object =>
+        Animation.turn(options),
     },
     {
       movement: "wave",
       mark: "wave",
       /** Return the props of a part that waves. */
-      partProps: (): object => Animation.wave(),
+      partProps: (options?: DelayOptions): object =>
+        Animation.wave(options),
     },
     {
       movement: "blink",
       mark: "blink",
       /** Return the props of a part that blinks. */
-      partProps: (): object => Animation.blink(),
+      partProps: (options?: DelayOptions): object =>
+        Animation.blink(options),
     },
     {
       movement: "pop in",
       mark: "pop-in",
       /** Return the props of a part that pops in. */
-      partProps: (): object => Animation.popIn(),
+      partProps: (options?: DelayOptions): object =>
+        Animation.popIn(options),
     },
     {
       movement: "rise",
       mark: "rise",
       /** Return the props of a part that rises. */
-      partProps: (): object => Animation.rise(),
+      partProps: (options?: DelayOptions): object =>
+        Animation.rise(options),
     },
     {
       movement: "draw",
       mark: "draw",
       /** Return the props of a part that is drawn. */
-      partProps: (): object => Animation.draw(),
+      partProps: (options?: DelayOptions): object =>
+        Animation.draw(options),
     },
   ];
 }
@@ -101,6 +114,31 @@ class KiteDrawing extends Component<KiteDrawingProps> {
   }
 }
 
+/** The props of KiteTail: the ones that a ready-made movement gives to each of its animated parts. */
+interface KiteTailProps {
+  bows: object[];
+}
+
+/** A made-up drawing with several animated parts that share one wrapper, so that they all start together unless they have delays. */
+class KiteTail extends Component<KiteTailProps> {
+  static readonly BOW_ID = "bow";
+
+  /** Render the parts in order inside one wrapper. */
+  render() {
+    return (
+      <PlayOnOpen className="kite-tail">
+        <svg viewBox="0 0 30 10">
+          {this.props.bows.map((bowProps, index) => (
+            <g key={index} data-testid={KiteTail.BOW_ID} {...bowProps}>
+              <path d="M0 0 L10 10 L10 0 L0 10 Z" />
+            </g>
+          ))}
+        </svg>
+      </PlayOnOpen>
+    );
+  }
+}
+
 /** Reads what a visitor would see of an animated part at one moment. */
 class PartSnapshot {
   /** Return the state its wrapper tells, the keyframes the shared styles give the part and whether these are running or paused. */
@@ -112,6 +150,22 @@ class PartSnapshot {
       keyframes: AnimationStyles.keyframesPlayedBy(part, mark),
       playState: window.getComputedStyle(part).animationPlayState,
     };
+  }
+}
+
+/** Reads how long the animations of a part wait before they start, once the shared styles are applied. */
+class StartDelays {
+  /** Return the delay of each animation of the part, in whole milliseconds and in the order the styles list them. */
+  static of(part: Element): number[] {
+    return window
+      .getComputedStyle(part)
+      .animationDelay.split(",")
+      .map((delay) => StartDelays.toMilliseconds(delay.trim()));
+  }
+
+  /** Convert a CSS time in "s" or "ms" to whole milliseconds. */
+  private static toMilliseconds(time: string): number {
+    return Math.round(parseFloat(time) * (time.endsWith("ms") ? 1 : 1000));
   }
 }
 
@@ -249,6 +303,48 @@ describe("#37 S2 Choose when the animation starts", () => {
       expect(outOfViewAgain).toEqual(playing);
       expect(inViewAgain).toEqual(playing);
       expect(screen.getByTestId("when-visible")).toBe(partWhenVisible);
+    },
+  );
+});
+
+describe("#37 S3 Make the parts appear one by one", () => {
+  it("#37 S3 starts each of three parts that pop in after its own delay", () => {
+    // Arrange
+    AnimationStyles.apply();
+
+    // Act
+    render(
+      <KiteTail
+        bows={[0, 0.5, 1].map((delay) => Animation.popIn({ delay }))}
+      />,
+    );
+
+    // Assert
+    const delays = screen.getAllByTestId(KiteTail.BOW_ID).map(StartDelays.of);
+    expect(delays).toEqual([[0], [500], [1000]]);
+  });
+
+  it.each(MovementExample.ROWS)(
+    "#37 S3 starts the $movement movement at once by default, and all of it later with a delay",
+    ({ partProps }) => {
+      // Arrange
+      AnimationStyles.apply();
+
+      // Act
+      render(
+        <>
+          <KiteDrawing partProps={partProps()} partId="at-once" />
+          <KiteDrawing partProps={partProps({ delay: 0.5 })} partId="later" />
+        </>,
+      );
+
+      // Assert
+      const atOnce = StartDelays.of(screen.getByTestId("at-once"));
+      const later = StartDelays.of(screen.getByTestId("later"));
+      expect(atOnce[0]).toBe(0);
+      // A movement made of several animations in a row, such as the wave, keeps
+      // the time between them: the delay is added to each one.
+      expect(later).toEqual(atOnce.map((delay) => delay + 500));
     },
   );
 });

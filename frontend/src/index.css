@@ -65,4 +65,10 @@
   h6 {
     font-family: var(--font-display);
   }
+
+  /* The page title takes the focus when the page changes, only so that screen
+     readers announce it. It is not a control, so it shows no focus outline. */
+  h1:focus {
+    outline: none;
+  }
 }

@@ -1,4 +1,4 @@
-import { act } from "@testing-library/react";
+import { act, cleanup } from "@testing-library/react";
 import { vi } from "vitest";
 
 /** A stand-in for the browser's IntersectionObserver that records what it watches and reports visibility only when a test scrolls. */
@@ -58,13 +58,73 @@ class FakeIntersectionObserver {
   }
 }
 
-/** Controls what the page can read from the visitor's browser: the preferred languages, the saved data, the motion setting, the clock with its time zone and the path the page is opened at. */
+/** A stand-in for the window's scroll position, which the test browser keeps at zero because it has no layout. It has no page height, so it does not limit how far down the page scrolls. */
+class FakeScroll {
+  /** How far the window is scrolled, in pixels. */
+  private static position = { left: 0, top: 0 };
+
+  /** Make the window scroll with this fake and tell its position in both pairs of properties. */
+  static install() {
+    Object.defineProperty(window, "scrollTo", {
+      value: FakeScroll.scrollTo,
+      configurable: true,
+      writable: true,
+    });
+    for (const property of ["scrollX", "pageXOffset"]) {
+      FakeScroll.defineReader(property, "left");
+    }
+    for (const property of ["scrollY", "pageYOffset"]) {
+      FakeScroll.defineReader(property, "top");
+    }
+  }
+
+  /** Go back to the top left corner. */
+  static reset() {
+    FakeScroll.position = { left: 0, top: 0 };
+  }
+
+  /** Scroll at once, as window.scrollTo does with either two coordinates or an options object, where a missing side stays as it is. */
+  private static scrollTo(
+    this: void,
+    ...args: [ScrollToOptions?] | [number, number]
+  ) {
+    const [first, second] = args;
+    const target =
+      typeof first === "number" ? { left: first, top: second } : first;
+    const { left, top } = FakeScroll.position;
+    FakeScroll.position = {
+      left: Math.max(0, target?.left ?? left),
+      top: Math.max(0, target?.top ?? top),
+    };
+  }
+
+  /** Make the window property tell the current position on that side. */
+  private static defineReader(property: string, side: "left" | "top") {
+    Object.defineProperty(window, property, {
+      /** Return the current position. */
+      get: () => FakeScroll.position[side],
+      configurable: true,
+    });
+  }
+}
+
+/** Controls what the page can read from the visitor's browser: the preferred languages, the saved data, the motion setting, the scroll position, the clock with its time zone and the path the page is opened at. */
 export class BrowserFake {
+  // The scroll fake is always in use, since the test browser's own scrollTo
+  // only prints a "not implemented" error in every test that changes pages.
+  static {
+    FakeScroll.install();
+  }
+
   /** The media query a browser answers with true when the device asks for reduced motion. */
   static readonly REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
   /** The functions that undo each storage, media or clock fake in use, latest first. */
   private static restorers: (() => void)[] = [];
+
+  /** The sessionStorage item in which react-router keeps the scroll positions between page loads. It does not export this name. */
+  private static readonly SCROLL_POSITIONS_ITEM =
+    "react-router-scroll-positions";
 
   /** Make the browser prefer the given language, both in navigator.languages and in navigator.language. */
   static prefer(language: string) {
@@ -78,9 +138,16 @@ export class BrowserFake {
     });
   }
 
-  /** Open the page at the given path, as a visitor who types that address does, before the app starts. */
+  /** Open the given path, as a visitor who types that address does, before the app starts. As in a real browser, the new history entry has no state. */
   static openPath(path: string) {
-    window.history.pushState({}, "", path);
+    window.history.pushState(null, "", path);
+  }
+
+  /** Leave the open page as a browser does before it loads another one or the same one again: tell the page, remove it and start the next one at the top. The history and the saved data stay. */
+  static leavePage() {
+    window.dispatchEvent(new Event("pagehide"));
+    cleanup();
+    FakeScroll.reset();
   }
 
   /** Stop the visitor's clock at that instant, in that time zone. Only Date is faked, so timers keep running. Throw if the test environment ignores the time zone. */
@@ -220,12 +287,17 @@ export class BrowserFake {
     );
   }
 
-  /** Remove the faked languages, storage, motion setting, visibility check and clock, so the test browser's own ones show again, clear the saved data and go back to the home page path. */
+  /** Remove the faked languages, storage, motion setting, visibility check and clock, so the test browser's own ones show again, clear the saved data, forget the scroll positions, scroll to the top and go back to the home page path. */
   static reset() {
-    window.history.pushState({}, "", "/");
+    BrowserFake.openPath("/");
     Reflect.deleteProperty(window.navigator, "languages");
     Reflect.deleteProperty(window.navigator, "language");
     BrowserFake.restorers.splice(0).forEach((restore) => restore());
     window.localStorage.clear();
+    window.sessionStorage.clear();
+    // The router's copy in memory outlives a test, and only a saved item
+    // replaces it when the next page is opened.
+    window.sessionStorage.setItem(BrowserFake.SCROLL_POSITIONS_ITEM, "{}");
+    FakeScroll.reset();
   }
 }

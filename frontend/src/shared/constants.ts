@@ -10,6 +10,8 @@ export class ProductName {
 export class PagePaths {
   static readonly HOME = "/";
   static readonly DEMO = "/demo";
+  /** The router's pattern for every path without its own page. */
+  static readonly ANY_OTHER = "*";
 }
 
 /** What the visitor can do on the demo page to select a company: register a new one or choose an existing one. */

@@ -7,7 +7,7 @@ import CompanyTaskSwitch from "./CompanyTaskSwitch";
 import { CompanyTaskOptions, type CompanyTask } from "./constants";
 import LocalizedComponent from "./LocalizedComponent";
 
-/** The state of DemoPage: the task the visitor is on, the company name in the form, the company chosen in the list, or undefined while none is, and the company selected for the demo, or undefined until one is registered. */
+/** The state of DemoPage: the task the visitor is on, the company name in the form, the company chosen in the list, or undefined while none is, and the company selected for the demo, or undefined until one is registered or confirmed in the list. */
 interface DemoPageState {
   task: CompanyTask;
   typedCompanyName: string;
@@ -15,7 +15,7 @@ interface DemoPageState {
   selectedCompany?: RegisteredCompany;
 }
 
-/** Demo page content: the notice to use made-up data, the switch between registering a fake route company and choosing an existing one, and the form or the list for it, replaced by a confirmation once the company is created, beside a bus with the company name painted on it. */
+/** Demo page content: the notice to use made-up data, the switch between registering a fake route company and choosing an existing one, and the form or the list for it, replaced by a confirmation once a company is selected, beside a bus with the company name painted on it. */
 export default class DemoPage extends LocalizedComponent<
   object,
   DemoPageState
@@ -47,6 +47,11 @@ export default class DemoPage extends LocalizedComponent<
     this.setState({ selectedCompany });
   };
 
+  /** Select the company chosen in the list for the demo. With none chosen, nothing changes. */
+  private readonly confirmChoice = () => {
+    this.setState(({ chosenCompany }) => ({ selectedCompany: chosenCompany }));
+  };
+
   /** Return the company name to paint on the bus: the selected company's or, until there is one, the typed name while registering and the chosen company's in the list. It is empty when there is none, so that the bus shows the default name. */
   private get busCompanyName() {
     const { chosenCompany, selectedCompany, task, typedCompanyName } =
@@ -69,7 +74,10 @@ export default class DemoPage extends LocalizedComponent<
               {demoHeading}
             </h1>
             {selectedCompany ? (
-              <CompanyConfirmation companyName={selectedCompany.name} />
+              <CompanyConfirmation
+                companyName={selectedCompany.name}
+                created={selectedCompany !== chosenCompany}
+              />
             ) : (
               <>
                 <p className="mt-3 text-[17px] leading-normal text-slate-700">
@@ -89,6 +97,7 @@ export default class DemoPage extends LocalizedComponent<
                   <CompanyList
                     chosenCompany={chosenCompany}
                     onChoose={this.chooseCompany}
+                    onConfirm={this.confirmChoice}
                   />
                 )}
               </>

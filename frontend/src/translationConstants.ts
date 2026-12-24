@@ -100,8 +100,10 @@ export interface PageCopy {
   demoSubmit: string;
   /** What the demo form says when the company could not be saved and no field is to blame. */
   demoSavingFailed: string;
-  /** What the confirmation says after the quoted name of the company. */
+  /** What the confirmation says after the quoted name of a company just created. */
   demoCompanyCreated: string;
+  /** What the confirmation says after the quoted name of a company chosen in the list. */
+  demoCompanySelected: string;
   /** The title of the list of existing companies. */
   demoCompanyListName: string;
   /** The date of a company registered today. */
@@ -266,6 +268,7 @@ export class Translations {
       demoSavingFailed: "No pudimos guardar la empresa. Inténtalo de nuevo.",
       demoCompanyCreated:
         "fue creada y es la empresa seleccionada para la demo.",
+      demoCompanySelected: "es la empresa seleccionada para la demo.",
       demoCompanyListName: "Últimas 5 empresas registradas",
       demoToday: "Hoy",
       demoYesterday: "Ayer",
@@ -420,6 +423,7 @@ export class Translations {
       demoSavingFailed: "We couldn't save the company. Please try again.",
       demoCompanyCreated:
         "was created and is the company selected for the demo.",
+      demoCompanySelected: "is the company selected for the demo.",
       demoCompanyListName: "Last 5 registered companies",
       demoToday: "Today",
       demoYesterday: "Yesterday",

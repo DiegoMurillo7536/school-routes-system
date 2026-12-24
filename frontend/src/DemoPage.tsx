@@ -78,13 +78,13 @@ export default class DemoPage extends LocalizedComponent<
     return task === "register" ? typedCompanyName : (chosenCompany?.name ?? "");
   }
 
-  /** Render the heading, the notice with the switch and the form or the list of companies, or the confirmation, and the bus, inside the main landmark: in two columns on wide screens, with the bus on the right, and in one column with the bus last on the others. The form is only hidden while the visitor is on the other task, so that it keeps what they typed. The list is only on the page while its task is open, so that it loads again each time. */
+  /** Render the heading, the notice with the switch and the form or the list of companies, or the confirmation, and the bus, inside the main landmark: in two columns on wide screens, with the bus on the right, aligned to the top so that it stays in place when the left column changes height, and in one column with the bus last on the others. The form is only hidden while the visitor is on the other task, so that it keeps what they typed. The list is only on the page while its task is open, so that it loads again each time. */
   render() {
     const { demoHeading, demoNotice } = this.copy;
     const { chosenCompany, selectedCompany, task } = this.state;
     return (
       <main className="flex-1 bg-white">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-2">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-12 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-2">
           <div>
             <h1 className="text-3xl leading-tight font-bold text-balance text-persian-blue-950 sm:text-4xl">
               {demoHeading}

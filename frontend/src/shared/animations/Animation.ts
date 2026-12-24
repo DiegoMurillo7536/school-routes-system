@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import {
   Movement,
+  MovementDefaults,
   PopInDefaults,
   WaveDefaults,
 } from "@/shared/animations/constants";
@@ -8,11 +9,17 @@ import {
 /** The props that give a ready-made movement to the SVG or HTML element they are spread on. */
 interface MovementProps {
   [Movement.ATTRIBUTE]: string;
-  style?: CSSProperties;
+  style: CSSProperties;
+}
+
+/** What every ready-made movement takes; MovementDefaults has the value of each option left out. */
+interface MovementOptions {
+  /** How long the part waits before it moves, in seconds. */
+  delay?: number;
 }
 
 /** How a part waves; WaveDefaults has the value of each option left out. */
-interface WaveOptions {
+interface WaveOptions extends MovementOptions {
   /** How many times the part swings. */
   times?: number;
   /** How far each swing goes, in degrees; a negative angle turns to the left. */
@@ -26,7 +33,7 @@ interface WaveOptions {
 }
 
 /** How a part pops in; PopInDefaults has the value of each option left out. */
-interface PopInOptions {
+interface PopInOptions extends MovementOptions {
   /** The size the part starts at, where 1 is its final size. */
   fromScale?: number;
 }
@@ -34,24 +41,25 @@ interface PopInOptions {
 /** The ready-made movements: each method returns the props to spread on the part that moves, inside a wrapper such as PlayOnOpen. */
 export class Animation {
   /** Return the props of a part that drives in from the right and stops with a small bounce. */
-  static driveIn(): MovementProps {
-    return Animation.propsOf(Movement.DRIVE_IN);
+  static driveIn({ delay }: MovementOptions = {}): MovementProps {
+    return Animation.propsOf(Movement.DRIVE_IN, delay);
   }
 
   /** Return the props of a part that turns around its center, like a wheel, until it stops. */
-  static turn(): MovementProps {
-    return Animation.propsOf(Movement.TURN);
+  static turn({ delay }: MovementOptions = {}): MovementProps {
+    return Animation.propsOf(Movement.TURN, delay);
   }
 
   /** Return the props of a part that waves, like an arm. */
   static wave({
+    delay,
     times = WaveDefaults.TIMES,
     angle = WaveDefaults.ANGLE,
     backAngle = WaveDefaults.BACK_ANGLE,
     swingSeconds = WaveDefaults.SWING_SECONDS,
     origin = WaveDefaults.ORIGIN,
   }: WaveOptions = {}): MovementProps {
-    return Animation.propsOf(Movement.WAVE, {
+    return Animation.propsOf(Movement.WAVE, delay, {
       "--wave-times": times,
       "--wave-angle": `${angle}deg`,
       "--wave-back-angle": `${backAngle}deg`,
@@ -61,37 +69,39 @@ export class Animation {
   }
 
   /** Return the props of a part that blinks twice, like an eye. */
-  static blink(): MovementProps {
-    return Animation.propsOf(Movement.BLINK);
+  static blink({ delay }: MovementOptions = {}): MovementProps {
+    return Animation.propsOf(Movement.BLINK, delay);
   }
 
   /** Return the props of a part that appears while it grows to its final size. */
   static popIn({
+    delay,
     fromScale = PopInDefaults.FROM_SCALE,
   }: PopInOptions = {}): MovementProps {
-    return Animation.propsOf(Movement.POP_IN, {
+    return Animation.propsOf(Movement.POP_IN, delay, {
       "--pop-in-from-scale": fromScale,
     });
   }
 
   /** Return the props of a part that appears while it slides up to its place. */
-  static rise(): MovementProps {
-    return Animation.propsOf(Movement.RISE);
+  static rise({ delay }: MovementOptions = {}): MovementProps {
+    return Animation.propsOf(Movement.RISE, delay);
   }
 
   /** Return the props of a part that is revealed from left to right, as if it were being drawn. */
-  static draw(): MovementProps {
-    return Animation.propsOf(Movement.DRAW);
+  static draw({ delay }: MovementOptions = {}): MovementProps {
+    return Animation.propsOf(Movement.DRAW, delay);
   }
 
-  /** Return the props that mark a part with its movement, with the CSS custom properties that AnimationStyles.css reads for it, if any. */
+  /** Return the props that mark a part with its movement, with the CSS custom properties that AnimationStyles.css reads for it. The delay is always set, so that a part never inherits the one of a part around it. */
   private static propsOf(
     movement: string,
-    values?: Record<`--${string}`, string | number>,
+    delay: number = MovementDefaults.DELAY,
+    values: Record<`--${string}`, string | number> = {},
   ): MovementProps {
     return {
       [Movement.ATTRIBUTE]: movement,
-      ...(values && { style: values as CSSProperties }),
+      style: { "--movement-delay": `${delay}s`, ...values } as CSSProperties,
     };
   }
 }

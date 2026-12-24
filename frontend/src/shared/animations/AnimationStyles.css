@@ -3,19 +3,22 @@
    here; the wrapper around it tells the animation state in data-animation
    (AnimationState). While it waits, the parts already have their movement,
    paused at its first frame, so that their final picture never flashes before
-   the start. Nothing moves when the device asks for reduced motion. */
+   the start; a part with a delay stays at that first frame until its turn.
+   Nothing moves when the device asks for reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
   /* Comes in from the right and stops with a small bounce. */
   :is([data-animation="waiting"], [data-animation="playing"])
     [data-movement="drive-in"] {
-    animation: movement-drive-in 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: movement-drive-in 1.8s cubic-bezier(0.22, 1, 0.36, 1)
+      var(--movement-delay) both;
   }
 
   :is([data-animation="waiting"], [data-animation="playing"])
     [data-movement="turn"] {
     transform-box: fill-box;
     transform-origin: center;
-    animation: movement-turn 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: movement-turn 1.6s cubic-bezier(0.22, 1, 0.36, 1)
+      var(--movement-delay) both;
   }
 
   /* Three animations in a row, each half a swing per step, so that the part can
@@ -30,8 +33,12 @@
     animation-duration: var(--wave-half-swing);
     animation-timing-function: ease-in-out;
     animation-delay:
-      0s, var(--wave-half-swing),
-      calc(var(--wave-half-swing) * (2 * var(--wave-times) - 1));
+      var(--movement-delay),
+      calc(var(--movement-delay) + var(--wave-half-swing)),
+      calc(
+        var(--movement-delay) + var(--wave-half-swing) *
+          (2 * var(--wave-times) - 1)
+      );
     animation-iteration-count: 1, calc(2 * var(--wave-times) - 2), 1;
     animation-direction: normal, alternate, normal;
     animation-fill-mode: both, forwards, forwards;
@@ -42,24 +49,28 @@
     [data-movement="blink"] {
     transform-box: fill-box;
     transform-origin: center;
-    animation: movement-blink 3.4s linear both;
+    animation: movement-blink 3.4s linear
+      var(--movement-delay) both;
   }
 
   :is([data-animation="waiting"], [data-animation="playing"])
     [data-movement="pop-in"] {
     transform-box: fill-box;
     transform-origin: center bottom;
-    animation: movement-pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation: movement-pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)
+      var(--movement-delay) both;
   }
 
   :is([data-animation="waiting"], [data-animation="playing"])
     [data-movement="rise"] {
-    animation: movement-rise 0.5s ease-out both;
+    animation: movement-rise 0.5s ease-out
+      var(--movement-delay) both;
   }
 
   :is([data-animation="waiting"], [data-animation="playing"])
     [data-movement="draw"] {
-    animation: movement-draw 3s linear both;
+    animation: movement-draw 3s linear
+      var(--movement-delay) both;
   }
 
   /* Pauses every animation of a part. It comes after the movements because their

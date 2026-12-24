@@ -31,6 +31,12 @@ export class Movement {
   static readonly DRAW = "draw";
 }
 
+/** How any part moves when its component does not say otherwise. */
+export class MovementDefaults {
+  /** How long the part waits before it moves, in seconds. */
+  static readonly DELAY = 0;
+}
+
 /** How a part waves when its component does not say otherwise. */
 export class WaveDefaults {
   static readonly TIMES = 2;

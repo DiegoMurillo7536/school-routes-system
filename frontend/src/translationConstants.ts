@@ -104,6 +104,10 @@ export interface PageCopy {
   demoCompanyCreated: string;
   /** The title of the list of existing companies. */
   demoCompanyListName: string;
+  /** The date of a company registered today. */
+  demoToday: string;
+  /** The date of a company registered yesterday. */
+  demoYesterday: string;
   /** The button that confirms the company chosen in the list. */
   demoUseCompany: string;
   /** What the bus shows while the company has no name. */
@@ -263,6 +267,8 @@ export class Translations {
       demoCompanyCreated:
         "fue creada y es la empresa seleccionada para la demo.",
       demoCompanyListName: "Últimas 5 empresas registradas",
+      demoToday: "Hoy",
+      demoYesterday: "Ayer",
       demoUseCompany: "Usar esta empresa",
       defaultCompanyName: "Tu empresa",
       /** Name the bus in Spanish. */
@@ -415,6 +421,8 @@ export class Translations {
       demoCompanyCreated:
         "was created and is the company selected for the demo.",
       demoCompanyListName: "Last 5 registered companies",
+      demoToday: "Today",
+      demoYesterday: "Yesterday",
       demoUseCompany: "Use this company",
       defaultCompanyName: "Your company",
       /** Name the bus in English. */

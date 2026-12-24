@@ -10,7 +10,10 @@ interface IslandProps extends PlacementProps {
   children?: ReactNode;
 }
 
-/** A small sandy island with a grassy top to place in any scene. Its x and y are the center of the grass. */
+/**
+ * A small sandy island with a grassy top to place in any scene. Its x and y are the center of the
+ * grass. At scale 1, the island is 204 wide and its grass, 168 wide and 30 tall.
+ */
 export default class Island extends Component<IslandProps> {
   /** Render the sand, the grass and its tufts, then what is on the island. */
   render() {

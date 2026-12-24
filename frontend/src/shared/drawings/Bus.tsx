@@ -14,8 +14,9 @@ interface BusProps extends PlacementProps {
 
 /**
  * A school bus with a white sign on its side to place in any scene. Its x and y are the point of
- * the ground under its middle: the center of its shadow. Its wheels turn inside a wrapper that
- * plays movements, such as PlayOnOpen, and are still elsewhere.
+ * the ground under its middle: the center of its shadow. At scale 1, it is about 500 wide and 262
+ * tall. Its wheels turn inside a wrapper that plays movements, such as PlayOnOpen, and are still
+ * elsewhere.
  */
 export default class Bus extends Component<BusProps> {
   /** Return 1 for a bus that faces right, as it is drawn, or -1 for one that faces left. */

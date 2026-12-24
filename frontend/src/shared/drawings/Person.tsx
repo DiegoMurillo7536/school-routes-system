@@ -25,15 +25,15 @@ interface PersonProps extends PlacementProps {
   leftHand?: Point;
   /** Where the hand on the right of the drawing is; without it, that arm is not drawn. */
   rightHand?: Point;
-  /** How the arm on the left of the drawing moves, such as Animation.wave(); without it, that arm is still. */
+  /** How the arm on the left of the drawing moves, such as Animation.wave({ angle: 22, origin: "right bottom" }) if it is raised; without it, that arm is still. */
   leftArmMovement?: MovementProps;
-  /** How the arm on the right of the drawing moves, such as Animation.wave(); without it, that arm is still. */
+  /** How the arm on the right of the drawing moves, such as Animation.wave() if it is raised; without it, that arm is still. */
   rightArmMovement?: MovementProps;
   /** The hair around the face: "short" by default, "bun" on the right of the drawing or "long". */
   hairStyle?: "short" | "bun" | "long";
   /** The backpack on their back, behind the arms and the shirt; without it, they carry none. */
   backpack?: Backpack;
-  /** Clothes over the shirt and under the face, such as a safety vest, drawn relative to the person in their own units. */
+  /** Clothes over the shirt and under the face, such as SafetyVest or Badge, drawn relative to the person in their own units. */
   wearing?: ReactNode;
   /** What they have in their hands, such as a phone, drawn over everything, relative to the person in their own units. */
   holding?: ReactNode;
@@ -41,8 +41,13 @@ interface PersonProps extends PlacementProps {
 
 /**
  * A standing person to place in any scene. Their x and y are the point of the ground where they
- * stand: the center of their shadow. At scale 1, the head of an adult has a radius of 12 and that
- * of a child, 9.
+ * stand: the center of their shadow. Their hands, what they wear and what they hold are placed in
+ * their own units, from that point, so what is above the ground has a negative y:
+ *
+ * - An adult is 73 tall, with a head of radius 12, the shoulders at (-9, -43) and (9, -43) and a
+ *   shirt from y -49 to -15.
+ * - A child is about 45 tall, with a head of radius 9, the shoulders at (-5.7, -23.8) and
+ *   (5.7, -23.8) and a shirt from y -28.5 to -9.5.
  *
  * @example
  * <svg viewBox="0 0 200 120">
@@ -50,7 +55,7 @@ interface PersonProps extends PlacementProps {
  *     x={100} y={110} scale={1.5}
  *     skinColor="#E8B58F" hairColor="#3B2A20" shirtColor="#2563EB" trousersColor="#1E293B"
  *     rightHand={[14, -22]} hairStyle="bun"
- *     wearing={<rect x={-9} y={-46} width={18} height={28} rx={8} fill="#F97316" />}
+ *     wearing={<SafetyVest />}
  *     holding={<rect x={11} y={-32} width={6} height={10} rx={2} fill="#18174F" />}
  *   />
  * </svg>

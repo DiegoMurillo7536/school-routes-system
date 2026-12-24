@@ -10,7 +10,7 @@ interface SpeechBubbleTail {
   /** Where the tail starts and ends along the bottom edge, from the left edge of the bubble. */
   fromX: number;
   toX: number;
-  /** The point of the tail, relative to the bubble. */
+  /** The point of the tail, relative to the top left corner of the bubble; its y is greater than the height of the bubble. */
   tip: readonly [number, number];
 }
 
@@ -25,6 +25,7 @@ interface SpeechBubbleProps extends PlacementProps {
   cornerRadius?: number;
   /** How thick the border of an outlined bubble is: the style that every bubble shares by default. */
   borderWidth?: number;
+  /** The tail that points at who speaks; without it, the bubble has none. */
   tail?: SpeechBubbleTail;
   /** What is drawn in the bubble, relative to its top left corner. */
   children?: ReactNode;

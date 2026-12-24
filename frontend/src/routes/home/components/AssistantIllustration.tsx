@@ -1,62 +1,17 @@
-import { Component, type ReactNode } from "react";
 import {
   AssistantBubbleDelays,
   AssistantIllustrationSymbols,
   AssistantIllustrationPalette as Palette,
+  AssistantPeople,
   RobotWave,
 } from "@/routes/home/constants";
 import { Animation } from "@/shared/animations/Animation";
+import Badge from "@/shared/drawings/Badge";
+import Person from "@/shared/drawings/Person";
+import { Arm, GroundShadow, Legs } from "@/shared/drawings/PersonParts";
+import SafetyVest from "@/shared/drawings/SafetyVest";
+import SpeechBubble from "@/shared/drawings/SpeechBubble";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
-import {
-  Arm,
-  Face,
-  GroundShadow,
-  Legs,
-} from "@/shared/drawings/PersonParts";
-
-/** The props of Person: where they stand, their colors and where each hand reaches, relative to x. */
-interface PersonProps {
-  x: number;
-  shirtColor: string;
-  skinColor: string;
-  hairColor: string;
-  leftHand: readonly [number, number];
-  rightHand: readonly [number, number];
-  /** Hair accessories, such as a bun, drawn relative to x. */
-  hairAccessory?: ReactNode;
-  /** Clothing details drawn over the shirt, relative to x. */
-  children?: ReactNode;
-}
-
-/** A person who talks to the assistant, drawn around a vertical axis at x. */
-class Person extends Component<PersonProps> {
-  /** Render the shadow, the legs and the arms, then the shirt, its details and the face. */
-  render() {
-    const {
-      x, shirtColor, skinColor, hairColor, leftHand, rightHand, hairAccessory, children,
-    } = this.props;
-    return (
-      <g transform={`translate(${x} 0)`}>
-        <GroundShadow cx={0} cy={363.7} rx={25.5} ry={5.1} />
-        <Legs xs={[-13.6, 3.4]} y={328} width={10.2} height={34} rx={5.1} color={Palette.NAVY} />
-        <Arm fromX={-15.3} fromY={290.6} toX={leftHand[0]} toY={leftHand[1]} thickness={10.2} sleeveColor={shirtColor} handRadius={5.4} skinColor={skinColor} />
-        <Arm fromX={15.3} fromY={290.6} toX={rightHand[0]} toY={rightHand[1]} thickness={10.2} sleeveColor={shirtColor} handRadius={5.4} skinColor={skinColor} />
-        <rect x="-20.4" y="280.4" width="40.8" height="57.8" rx="18.7" fill={shirtColor} />
-        {children}
-        <Face
-          headX={0} headY={260} headRadius={20.4} skinColor={skinColor}
-          hairPath="M-20.4 259.1 A20.4 20.4 0 0 1 20.4 259.1 Q9.2 248.8 0 250.8 Q-9.2 248.8 -20.4 259.1Z"
-          hairColor={hairColor}
-          eyeXs={[-7.1, 7.1]} eyeY={263.1} eyeRadius={2.5}
-          cheekXs={[-12.2, 12.2]} cheekY={269.4} cheekRadius={3.9}
-          smilePath="M-4.8 269.5 Q0 274.6 4.8 269.5" smileWidth={2}
-        >
-          {hairAccessory}
-        </Face>
-      </g>
-    );
-  }
-}
 
 /** Storybook drawing of a friendly robot that answers a father, a route monitor and a route administrator. */
 export default class AssistantIllustration extends LocalizedComponent {
@@ -125,15 +80,18 @@ export default class AssistantIllustration extends LocalizedComponent {
   /** Render the father, with a phone in his raised hand. */
   private renderFather() {
     return (
-      <>
-        <Person
-          x={88} shirtColor={Palette.FATHER_SHIRT} skinColor={Palette.FATHER_SKIN} hairColor={Palette.FATHER_HAIR}
-          leftHand={[-22, 322]} rightHand={[40, 270]}
-        />
-        <rect x="120" y="246" width="18" height="30" rx="5" fill={Palette.NAVY} />
-        <rect x="123" y="250" width="12" height="20" rx="2" fill={Palette.SCREEN_BLUE} />
-        <circle cx="128" cy="270" r="5.4" fill={Palette.FATHER_SKIN} />
-      </>
+      <Person
+        x={88} y={AssistantPeople.GROUND_Y} scale={AssistantPeople.SCALE}
+        skinColor={Palette.FATHER_SKIN} hairColor={Palette.FATHER_HAIR} shirtColor={Palette.FATHER_SHIRT} trousersColor={Palette.NAVY}
+        leftHand={[-12.9, -24.5]} rightHand={[23.5, -55.1]}
+        holding={
+          <>
+            <rect x="18.8" y="-69.2" width="10.6" height="17.6" rx="2.9" fill={Palette.NAVY} />
+            <rect x="20.6" y="-66.9" width="7.1" height="11.8" rx="1.2" fill={Palette.SCREEN_BLUE} />
+            <circle cx="23.5" cy="-55.1" r="3.2" fill={Palette.FATHER_SKIN} />
+          </>
+        }
+      />
     );
   }
 
@@ -141,29 +99,29 @@ export default class AssistantIllustration extends LocalizedComponent {
   private renderMonitor() {
     return (
       <Person
-        x={400} shirtColor={Palette.MONITOR_UNIFORM} skinColor={Palette.MONITOR_SKIN} hairColor={Palette.MONITOR_HAIR}
-        leftHand={[-36, 262]} rightHand={[20, 322]}
-        hairAccessory={<circle cx="15.3" cy="241.6" r="8.6" fill={Palette.MONITOR_HAIR} />}
-      >
-        <rect x="-15.3" y="285.5" width="30.6" height="47.6" rx="13.6" fill={Palette.SAFETY_VEST} />
-        <rect x="-15.3" y="305.9" width="30.6" height="5.1" fill={Palette.VEST_STRIPE} />
-      </Person>
+        x={400} y={AssistantPeople.GROUND_Y} scale={AssistantPeople.SCALE}
+        skinColor={Palette.MONITOR_SKIN} hairColor={Palette.MONITOR_HAIR} shirtColor={Palette.MONITOR_UNIFORM} trousersColor={Palette.NAVY}
+        leftHand={[-21.2, -59.8]} rightHand={[11.8, -24.5]}
+        hairStyle="bun" wearing={<SafetyVest />}
+      />
     );
   }
 
   /** Render the route administrator, holding a clipboard with both hands. */
   private renderAdministrator() {
     return (
-      <>
-        <Person
-          x={470} shirtColor={Palette.ADMIN_SHIRT} skinColor={Palette.ADMIN_SKIN} hairColor={Palette.ADMIN_HAIR}
-          leftHand={[-14, 312]} rightHand={[16, 312]}
-        >
-          <rect x="-5.1" y="290.6" width="10.2" height="13.6" rx="2.5" fill={Palette.WHITE} />
-        </Person>
-        <rect x="448" y="298" width="44" height="30" rx="5" fill={Palette.WHITE} stroke={Palette.CLIPBOARD_OUTLINE} strokeWidth="2" />
-        <path d="M455 308 H484 M455 316 H476" stroke={Palette.CLIPBOARD_LINE} strokeWidth="3" strokeLinecap="round" />
-      </>
+      <Person
+        x={470} y={AssistantPeople.GROUND_Y} scale={AssistantPeople.SCALE}
+        skinColor={Palette.ADMIN_SKIN} hairColor={Palette.ADMIN_HAIR} shirtColor={Palette.ADMIN_SHIRT} trousersColor={Palette.NAVY}
+        leftHand={[-8.2, -30.4]} rightHand={[9.4, -30.4]}
+        wearing={<Badge />}
+        holding={
+          <>
+            <rect x="-12.9" y="-38.6" width="25.9" height="17.6" rx="2.9" fill={Palette.WHITE} stroke={Palette.CLIPBOARD_OUTLINE} strokeWidth="1.2" />
+            <path d="M-8.8 -32.8 H8.2 M-8.8 -28.1 H3.5" stroke={Palette.CLIPBOARD_LINE} strokeWidth="1.8" strokeLinecap="round" />
+          </>
+        }
+      />
     );
   }
 
@@ -171,10 +129,9 @@ export default class AssistantIllustration extends LocalizedComponent {
   private renderQuestionBubble() {
     return (
       <g {...Animation.popIn({ delay: AssistantBubbleDelays.QUESTION })}>
-        <rect x="44" y="160" width="76" height="46" rx="18" fill={Palette.WHITE} stroke={Palette.BRAND_BLUE} strokeWidth="2.5" />
-        <path d="M86 205 L96 222 L100 205Z" fill={Palette.WHITE} stroke={Palette.BRAND_BLUE} strokeWidth="2.5" strokeLinejoin="round" />
-        <rect x="85" y="200" width="16" height="6" fill={Palette.WHITE} />
-        <text x="82" y="194" textAnchor="middle" fontFamily="Lexend Variable, sans-serif" fontWeight="700" fontSize="28" fill={Palette.BRAND_BLUE}>{AssistantIllustrationSymbols.QUESTION_MARK}</text>
+        <SpeechBubble x={44} y={160} width={76} height={46} color={Palette.BRAND_BLUE} outlined tail={{ fromX: 42, toX: 56, tip: [52, 62] }}>
+          <text x="38" y="34" textAnchor="middle" fontFamily="Lexend Variable, sans-serif" fontWeight="700" fontSize="28" fill={Palette.BRAND_BLUE}>{AssistantIllustrationSymbols.QUESTION_MARK}</text>
+        </SpeechBubble>
       </g>
     );
   }
@@ -183,11 +140,11 @@ export default class AssistantIllustration extends LocalizedComponent {
   private renderTypingBubble() {
     return (
       <g {...Animation.popIn({ delay: AssistantBubbleDelays.TYPING })}>
-        <rect x="330" y="62" width="78" height="42" rx="18" fill={Palette.BRAND_BLUE} />
-        <path d="M344 102 L336 118 L356 103Z" fill={Palette.BRAND_BLUE} />
-        {[352, 369, 386].map((x) => (
-          <circle key={x} cx={x} cy="83" r="5" fill={Palette.WHITE} />
-        ))}
+        <SpeechBubble x={330} y={62} width={78} height={42} color={Palette.BRAND_BLUE} tail={{ fromX: 13.5, toX: 26, tip: [6, 56] }}>
+          {[22, 39, 56].map((x) => (
+            <circle key={x} cx={x} cy="21" r="5" fill={Palette.WHITE} />
+          ))}
+        </SpeechBubble>
       </g>
     );
   }
@@ -196,10 +153,9 @@ export default class AssistantIllustration extends LocalizedComponent {
   private renderAnsweredBubble() {
     return (
       <g {...Animation.popIn({ delay: AssistantBubbleDelays.ANSWERED })}>
-        <rect x="446" y="168" width="58" height="42" rx="18" fill={Palette.WHITE} stroke={Palette.GREEN} strokeWidth="2.5" />
-        <path d="M462 209 L458 226 L476 209Z" fill={Palette.WHITE} stroke={Palette.GREEN} strokeWidth="2.5" strokeLinejoin="round" />
-        <rect x="461" y="204" width="17" height="6" fill={Palette.WHITE} />
-        <path d="M463 189 l8 8 l15 -15" stroke={Palette.GREEN} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <SpeechBubble x={446} y={168} width={58} height={42} color={Palette.GREEN} outlined tail={{ fromX: 16, toX: 30, tip: [12, 58] }}>
+          <path d="M17 21 l8 8 l15 -15" stroke={Palette.GREEN} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        </SpeechBubble>
       </g>
     );
   }

@@ -21,6 +21,10 @@ interface SpeechBubbleProps extends PlacementProps {
   color: string;
   /** Whether the bubble is white with a border of its color, instead of filled with it. */
   outlined?: boolean;
+  /** How round the corners are: the style that every bubble shares by default. */
+  cornerRadius?: number;
+  /** How thick the border of an outlined bubble is: the style that every bubble shares by default. */
+  borderWidth?: number;
   tail?: SpeechBubbleTail;
   /** What is drawn in the bubble, relative to its top left corner. */
   children?: ReactNode;
@@ -30,9 +34,9 @@ interface SpeechBubbleProps extends PlacementProps {
 export default class SpeechBubble extends Component<SpeechBubbleProps> {
   /** Return the fill and the border that the bubble and its tail share. */
   private get paint() {
-    const { color, outlined = false } = this.props;
+    const { color, outlined = false, borderWidth = SpeechBubbleStyle.BORDER_WIDTH } = this.props;
     return outlined
-      ? { fill: Palette.WHITE, stroke: color, strokeWidth: SpeechBubbleStyle.BORDER_WIDTH }
+      ? { fill: Palette.WHITE, stroke: color, strokeWidth: borderWidth }
       : { fill: color };
   }
 
@@ -52,10 +56,13 @@ export default class SpeechBubble extends Component<SpeechBubbleProps> {
 
   /** Render the bubble and its tail, then what it says. */
   render() {
-    const { x, y, scale, width, height, tail, children } = this.props;
+    const {
+      x, y, scale, width, height, tail, children,
+      cornerRadius = SpeechBubbleStyle.CORNER_RADIUS,
+    } = this.props;
     return (
       <PlacedPiece x={x} y={y} scale={scale}>
-        <rect width={width} height={height} rx={SpeechBubbleStyle.CORNER_RADIUS} {...this.paint} />
+        <rect width={width} height={height} rx={cornerRadius} {...this.paint} />
         {tail && this.renderTail(tail)}
         {children}
       </PlacedPiece>

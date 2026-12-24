@@ -29,8 +29,6 @@ export class ProcessIllustrationPalette {
   static readonly SCHOOL_YELLOW = "#F5B700";
   static readonly CHILD_TROUSERS = "#1E3A8A";
   static readonly RED_BACKPACK = "#EF4444";
-  static readonly SAFETY_VEST = "#FB923C";
-  static readonly VEST_STRIPE = "#FEF3C7";
   static readonly SCHOOL_WALL = "#FDE68A";
   static readonly SCHOOL_ROOF = "#B5542B";
   static readonly DOOR = "#8A5A2B";
@@ -68,8 +66,6 @@ export class HeroIllustrationPalette {
   static readonly MONITOR_UNIFORM = "#7C3AED";
   static readonly MONITOR_SKIN = "#E0AC69";
   static readonly MONITOR_HAIR = "#5B3A1A";
-  static readonly SAFETY_VEST = "#FB923C";
-  static readonly VEST_STRIPE = "#FEF3C7";
 }
 
 /** Tailwind classes that set a process step card and its label apart, depending on whether the step is the destination. */
@@ -102,8 +98,6 @@ export class AssistantIllustrationPalette {
   static readonly MONITOR_UNIFORM = "#7C3AED";
   static readonly MONITOR_SKIN = "#E0AC69";
   static readonly MONITOR_HAIR = "#5B3A1A";
-  static readonly SAFETY_VEST = "#FB923C";
-  static readonly VEST_STRIPE = "#FEF3C7";
   static readonly ADMIN_SHIRT = "#0EA5E9";
   static readonly ADMIN_SKIN = "#8D5524";
   static readonly ADMIN_HAIR = "#111827";
@@ -178,6 +172,21 @@ export class ProcessAnimationTimes {
 export class ProcessIslandPop {
   /** The size an island starts at, where 1 is its final size. */
   static readonly FROM_SCALE = 0.8;
+}
+
+/** The people who stand on the process islands. */
+export class ProcessIslandPeople {
+  /** The ground where they stand, in the coordinates of the island's image. */
+  static readonly GROUND_Y = 114;
+  /** The size of the adults who are drawn a little smaller, to fit in a group. */
+  static readonly SMALLER_ADULT_SCALE = 0.95;
+}
+
+/** The people who talk to the robot of the assistant illustration. */
+export class AssistantPeople {
+  /** The ground where they stand. */
+  static readonly GROUND_Y = 363.7;
+  static readonly SCALE = 1.7;
 }
 
 /** How the robot of the assistant illustration waves. */

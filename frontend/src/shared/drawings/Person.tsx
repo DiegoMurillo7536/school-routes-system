@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from "react";
+import type { MovementProps } from "@/shared/animations/Animation";
 import { type FigureShapes, PersonFigures } from "@/shared/drawings/PersonFigures";
 import { Arm, Face, GroundShadow, Legs } from "@/shared/drawings/PersonParts";
 import PlacedPiece, { type PlacementProps } from "@/shared/drawings/PlacedPiece";
@@ -24,6 +25,10 @@ interface PersonProps extends PlacementProps {
   leftHand?: Point;
   /** Where the hand on the right of the drawing is; without it, that arm is not drawn. */
   rightHand?: Point;
+  /** How the arm on the left of the drawing moves, such as Animation.wave(); without it, that arm is still. */
+  leftArmMovement?: MovementProps;
+  /** How the arm on the right of the drawing moves, such as Animation.wave(); without it, that arm is still. */
+  rightArmMovement?: MovementProps;
   /** The hair around the face: "short" by default, "bun" on the right of the drawing or "long". */
   hairStyle?: "short" | "bun" | "long";
   /** The backpack on their back, behind the arms and the shirt; without it, they carry none. */
@@ -70,23 +75,32 @@ export default class Person extends Component<PersonProps> {
     return backpack && <rect x={xs[backpack.side]} {...shape} fill={backpack.color} />;
   }
 
+  /** Render the arm from a shoulder to its hand, if it has one, in its own group only when it moves. */
+  private renderArm({ arm }: FigureShapes, shoulderX: number, hand?: Point, movement?: MovementProps) {
+    const { shirtColor, skinColor } = this.props;
+    if (!hand) return null;
+    const drawing = (
+      <Arm {...arm} fromX={shoulderX} toX={hand[0]} toY={hand[1]} sleeveColor={shirtColor} skinColor={skinColor} />
+    );
+    return movement ? <g {...movement}>{drawing}</g> : drawing;
+  }
+
   /** Render the person from back to front: shadow, legs, backpack, arms, shirt, what they wear, face and what they hold. */
   render() {
     const {
       x, y, scale, figure = "adult",
       skinColor, hairColor, shirtColor, trousersColor, leftHand, rightHand,
-      wearing, holding,
+      leftArmMovement, rightArmMovement, wearing, holding,
     } = this.props;
     const shapes = figure === "adult" ? PersonFigures.ADULT : PersonFigures.CHILD;
-    const { shadow, legs, shoulderX, arm, shirt, face } = shapes;
-    const armStyle = { ...arm, sleeveColor: shirtColor, skinColor };
+    const { shadow, legs, shoulderX, shirt, face } = shapes;
     return (
       <PlacedPiece x={x} y={y} scale={scale}>
         <GroundShadow cx={0} cy={0} {...shadow} />
         <Legs {...legs} color={trousersColor} />
         {this.renderBackpack(shapes)}
-        {leftHand && <Arm {...armStyle} fromX={-shoulderX} toX={leftHand[0]} toY={leftHand[1]} />}
-        {rightHand && <Arm {...armStyle} fromX={shoulderX} toX={rightHand[0]} toY={rightHand[1]} />}
+        {this.renderArm(shapes, -shoulderX, leftHand, leftArmMovement)}
+        {this.renderArm(shapes, shoulderX, rightHand, rightArmMovement)}
         <rect {...shirt} fill={shirtColor} />
         {wearing}
         <Face {...face} skinColor={skinColor} hairColor={hairColor}>

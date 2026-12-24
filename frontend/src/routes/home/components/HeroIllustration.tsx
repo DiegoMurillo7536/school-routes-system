@@ -5,13 +5,9 @@ import {
 } from "@/routes/home/constants";
 import { Animation } from "@/shared/animations/Animation";
 import Bus from "@/shared/drawings/Bus";
+import Person from "@/shared/drawings/Person";
+import SafetyVest from "@/shared/drawings/SafetyVest";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
-import {
-  Arm,
-  Face,
-  GroundShadow,
-  Legs,
-} from "@/shared/drawings/PersonParts";
 
 /** The props of Tree: where the trunk stands and how big and green the canopy is. */
 interface TreeProps {
@@ -100,48 +96,24 @@ export default class HeroIllustration extends LocalizedComponent {
   /** Render the child with a backpack, reaching up to hold the monitor's hand. */
   private renderChild() {
     return (
-      <g>
-        <GroundShadow cx={196} cy={341.5} rx={27.5} ry={6} />
-        <Legs xs={[181, 198.5]} y={311.5} width={12.5} height={27.5} rx={6.2} color={Palette.CHILD_TROUSERS} />
-        <rect x="161" y="271.5" width="20" height="37.5" rx="8.8" fill={Palette.BRAND_BLUE} />
-        <Arm fromX={211} fromY={279} toX={226} toY={270} thickness={11.2} sleeveColor={Palette.SCHOOL_YELLOW} handRadius={6.5} skinColor={Palette.CHILD_SKIN} />
-        <rect x="173.5" y="266.5" width="45" height="50" rx="20" fill={Palette.SCHOOL_YELLOW} />
-        <Face
-          headX={196} headY={246.5} headRadius={23.8} skinColor={Palette.CHILD_SKIN}
-          hairPath="M172.2 245.2 A23.8 23.8 0 0 1 219.8 245.2 Q206.7 233.4 196 235.8 Q185.3 233.4 172.2 245.2Z"
-          hairColor={Palette.CHILD_HAIR}
-          eyeXs={[188.6, 203.4]} eyeY={250.2} eyeRadius={3.1}
-          cheekXs={[183.3, 208.7]} cheekY={257.8} cheekRadius={4.3}
-          smilePath="M190.3 258 Q196 264.1 201.7 258" smileWidth={2.5}
-        />
-      </g>
+      <Person
+        figure="child" x={196} y={342} scale={2.64}
+        skinColor={Palette.CHILD_SKIN} hairColor={Palette.CHILD_HAIR} shirtColor={Palette.SCHOOL_YELLOW} trousersColor={Palette.CHILD_TROUSERS}
+        rightHand={[11.4, -27.3]} backpack={{ color: Palette.BRAND_BLUE, side: "left" }}
+      />
     );
   }
 
   /** Render the route monitor in a safety vest, holding the child's hand and waving. */
   private renderMonitor() {
     return (
-      <g>
-        <GroundShadow cx={272} cy={341.5} rx={37.5} ry={7.5} />
-        <Legs xs={[252, 277]} y={289} width={15} height={50} rx={7.5} color={Palette.NAVY} />
-        <Arm fromX={249.5} fromY={234} toX={226} toY={270} thickness={15} sleeveColor={Palette.MONITOR_UNIFORM} handRadius={8} skinColor={Palette.MONITOR_SKIN} />
-        <g {...Animation.wave({ delay: HeroAnimationTimes.MONITOR_WAVE_DELAY })}>
-          <Arm fromX={294.5} fromY={234} toX={330} toY={168} thickness={15} sleeveColor={Palette.MONITOR_UNIFORM} handRadius={8} skinColor={Palette.MONITOR_SKIN} />
-        </g>
-        <rect x="242" y="219" width="60" height="85" rx="27.5" fill={Palette.MONITOR_UNIFORM} />
-        <rect x="249.5" y="226.5" width="45" height="70" rx="20" fill={Palette.SAFETY_VEST} />
-        <rect x="249.5" y="256.5" width="45" height="7.5" fill={Palette.VEST_STRIPE} />
-        <Face
-          headX={272} headY={189} headRadius={30} skinColor={Palette.MONITOR_SKIN}
-          hairPath="M242 187.8 A30 30 0 0 1 302 187.8 Q285.5 172.5 272 175.5 Q258.5 172.5 242 187.8Z"
-          hairColor={Palette.MONITOR_HAIR}
-          eyeXs={[261.5, 282.5]} eyeY={193.5} eyeRadius={3.8}
-          cheekXs={[254, 290]} cheekY={202.8} cheekRadius={5.8}
-          smilePath="M265 203 Q272 210.5 279 203" smileWidth={3}
-        >
-          <circle cx="294.5" cy="162" r="12.6" fill={Palette.MONITOR_HAIR} />
-        </Face>
-      </g>
+      <Person
+        x={272} y={341.5} scale={2.5}
+        skinColor={Palette.MONITOR_SKIN} hairColor={Palette.MONITOR_HAIR} shirtColor={Palette.MONITOR_UNIFORM} trousersColor={Palette.NAVY}
+        leftHand={[-18.4, -28.6]} rightHand={[23.2, -69.4]}
+        rightArmMovement={Animation.wave({ delay: HeroAnimationTimes.MONITOR_WAVE_DELAY })}
+        hairStyle="bun" wearing={<SafetyVest />}
+      />
     );
   }
 

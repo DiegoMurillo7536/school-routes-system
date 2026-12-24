@@ -11,6 +11,8 @@ export class DrawingPalette {
   static readonly HEADLIGHT = "#FFF7D6";
   static readonly HUBCAP = "#CBD5E1";
   static readonly WHEEL_HUB = "#475569";
+  static readonly SAFETY_VEST = "#FB923C";
+  static readonly VEST_STRIPE = "#FEF3C7";
 }
 
 /** The font of the text painted on the drawings. */

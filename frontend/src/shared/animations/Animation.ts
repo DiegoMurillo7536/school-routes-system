@@ -8,7 +8,7 @@ import {
 } from "@/shared/animations/constants";
 
 /** The props that give a ready-made movement to the SVG or HTML element they are spread on. */
-interface MovementProps {
+export interface MovementProps {
   [Movement.ATTRIBUTE]: string;
   style: CSSProperties;
 }

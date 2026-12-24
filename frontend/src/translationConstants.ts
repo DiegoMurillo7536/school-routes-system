@@ -114,6 +114,10 @@ export interface PageCopy {
   demoUseCompany: string;
   /** What the list says when the visitor confirms with no company chosen. */
   demoNoCompanyChosen: string;
+  /** What the page says instead of the list when the companies cannot be loaded. */
+  demoLoadingFailed: string;
+  /** The button that loads the companies again after that. */
+  demoLoadAgain: string;
   /** The heading shown instead of the list while no company is registered. */
   demoNoCompaniesHeading: string;
   /** The text below that heading. */
@@ -282,6 +286,8 @@ export class Translations {
       demoYesterday: "Ayer",
       demoUseCompany: "Usar esta empresa",
       demoNoCompanyChosen: "Elige una empresa de la lista",
+      demoLoadingFailed: "No pudimos cargar las empresas.",
+      demoLoadAgain: "Intentar de nuevo",
       demoNoCompaniesHeading: "Todavía no hay empresas",
       demoNoCompaniesText: "Registra la primera y aparecerá aquí.",
       demoRegisterFirst: "Registrar una empresa",
@@ -441,6 +447,8 @@ export class Translations {
       demoYesterday: "Yesterday",
       demoUseCompany: "Use this company",
       demoNoCompanyChosen: "Choose a company from the list",
+      demoLoadingFailed: "We couldn't load the companies.",
+      demoLoadAgain: "Try again",
       demoNoCompaniesHeading: "There are no companies yet",
       demoNoCompaniesText: "Register the first one and it will appear here.",
       demoRegisterFirst: "Register a company",

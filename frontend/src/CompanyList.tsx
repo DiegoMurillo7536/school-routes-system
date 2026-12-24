@@ -1,5 +1,6 @@
 import { createRef } from "react";
 import { CompaniesApi, type ListedCompany } from "./CompaniesApi";
+import CompaniesLoadingFailure from "./CompaniesLoadingFailure";
 import CompanyCard from "./CompanyCard";
 import ErrorText from "./ErrorText";
 import LocalizedComponent from "./LocalizedComponent";
@@ -14,9 +15,10 @@ interface CompanyListProps {
   onRegister: () => void;
 }
 
-/** The state of CompanyList: the companies the server sent, or undefined until they arrive, and whether the visitor confirmed with none chosen. */
+/** The state of CompanyList: the companies the server sent, or undefined until they arrive, whether the last request for them failed or is a retry after a failure, or undefined if neither, and whether the visitor confirmed with none chosen. */
 interface CompanyListState {
   companies?: ListedCompany[];
+  loadingFailure?: "failed" | "retrying";
   confirmedWithoutChoice: boolean;
 }
 
@@ -30,13 +32,34 @@ export default class CompanyList extends LocalizedComponent<
   /** The group of cards, to find the radio that gets the focus when no company is chosen. */
   private readonly cardsElement = createRef<HTMLFieldSetElement>();
 
+  /** Whether a retry is waiting for the server's answer. It is not state because a second press must see it at once. */
+  private isRetrying = false;
+
   /** Load the companies as soon as the list is on the page. */
   async componentDidMount() {
+    await this.loadCompanies();
+  }
+
+  /** Ask the server for the companies and keep them, or the fact that they could not be loaded. Once the page shows the companies, call back. */
+  private async loadCompanies(onShown?: () => void) {
     const result = await CompaniesApi.listNewest();
     if (result.status === "loaded") {
-      this.setState({ companies: result.companies });
+      this.setState({ companies: result.companies }, onShown);
+    } else {
+      this.setState({ loadingFailure: "failed" });
     }
   }
+
+  /** Load the companies again, unless a retry is already on its way, and move the keyboard focus from the button, which is gone once they arrive, to the first card. */
+  private readonly retryLoading = async () => {
+    if (this.isRetrying) {
+      return;
+    }
+    this.isRetrying = true;
+    this.setState({ loadingFailure: "retrying" });
+    await this.loadCompanies(this.focusFirstCard);
+    this.isRetrying = false;
+  };
 
   /** Confirm the chosen company or, if there is none, ask for one and move the keyboard focus to the first card without choosing it. */
   private readonly confirmChoice = () => {
@@ -55,12 +78,19 @@ export default class CompanyList extends LocalizedComponent<
       ?.focus();
   };
 
-  /** Render a card per company in the server's order, the error that asks for a choice, if one is missing, and the button to use the chosen one. Render nothing until the companies arrive, and an offer to register the first one if there are none. */
+  /** Render a card per company in the server's order, the error that asks for a choice, if one is missing, and the button to use the chosen one. Until the companies arrive, render nothing or, if they could not be loaded, an offer to try again. If there are none, render an offer to register the first one. */
   render() {
     const { chosenCompany, onChoose, onRegister } = this.props;
-    const { companies, confirmedWithoutChoice } = this.state;
+    const { companies, loadingFailure, confirmedWithoutChoice } = this.state;
     if (!companies) {
-      return null;
+      return (
+        loadingFailure && (
+          <CompaniesLoadingFailure
+            retrying={loadingFailure === "retrying"}
+            onRetry={this.retryLoading}
+          />
+        )
+      );
     }
     if (companies.length === 0) {
       return <NoCompanies onRegister={onRegister} />;

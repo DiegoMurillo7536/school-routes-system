@@ -1,6 +1,5 @@
 import { Component, type ComponentType, type ReactNode } from "react";
 import {
-  ProcessIllustrationPalette as Palette,
   ProcessIslandPeople as People,
   ProcessIslandPop,
 } from "@/routes/home/constants";
@@ -10,6 +9,7 @@ import Island from "@/shared/drawings/Island";
 import Person from "@/shared/drawings/Person";
 import SafetyVest from "@/shared/drawings/SafetyVest";
 import SpeechBubble from "@/shared/drawings/SpeechBubble";
+import { DrawingFont, DrawingPalette as Palette } from "@/shared/drawings/constants";
 
 /** The props of every island illustration: its accessible name, its step number and how long it waits before it pops in, in seconds. */
 export interface IslandProps {
@@ -33,7 +33,7 @@ class IslandFrame extends Component<IslandFrameProps> {
     const { label, delay, marker, children } = this.props;
     return (
       <svg {...Animation.popIn({ delay, fromScale: ProcessIslandPop.FROM_SCALE })} viewBox="0 0 220 150" role="img" aria-label={label} className="h-auto w-full max-w-[220px]">
-        <Island x={110} y={115} sandColor={Palette.SAND} grassColor={Palette.ISLAND_GRASS} tuftColor={Palette.GRASS_TUFT} />
+        <Island x={110} y={115} sandColor={Palette.ISLAND_SAND} grassColor={Palette.ISLAND_GRASS} tuftColor={Palette.LEAF_GREEN} />
         {children}
         {marker}
       </svg>
@@ -53,7 +53,7 @@ class NumberMarker extends Component<NumberMarkerProps> {
     return (
       <>
         <circle cx="26" cy="26" r="20" fill={Palette.BRAND_BLUE} />
-        <text x="26" y="33" textAnchor="middle" fontFamily="Lexend, sans-serif" fontWeight="700" fontSize="20" fill={Palette.WHITE}>
+        <text x="26" y="33" textAnchor="middle" fontFamily={DrawingFont.FAMILY} fontWeight="700" fontSize="20" fill={Palette.WHITE}>
           {this.props.number}
         </text>
       </>
@@ -67,7 +67,7 @@ class TreasureMarker extends Component {
   render() {
     return (
       <>
-        <circle cx="26" cy="26" r="20" fill={Palette.HOME_GREEN} />
+        <circle cx="26" cy="26" r="20" fill={Palette.DEEP_GREEN} />
         <path d="M19 19 L33 33 M33 19 L19 33" stroke={Palette.WHITE} strokeWidth="4" strokeLinecap="round" />
       </>
     );
@@ -83,7 +83,7 @@ class RegistrationIsland extends Component<IslandProps> {
         <rect x="160" y="8" width="50" height="36" rx="10" fill={Palette.WHITE} stroke={Palette.BRAND_BLUE} strokeWidth="2" />
         <circle cx="172" cy="21" r="5" fill={Palette.BRAND_BLUE} />
         <path d="M164 35 Q172 27 180 35" stroke={Palette.BRAND_BLUE} strokeWidth="3" fill="none" strokeLinecap="round" />
-        <path d="M185 19 H202 M185 27 H199 M185 35 H194" stroke={Palette.SKETCH_LINE} strokeWidth="3" strokeLinecap="round" />
+        <path d="M185 19 H202 M185 27 H199 M185 35 H194" stroke={Palette.SLATE} strokeWidth="3" strokeLinecap="round" />
       </>
     );
   }
@@ -93,7 +93,7 @@ class RegistrationIsland extends Component<IslandProps> {
     return (
       <Person
         x={76} y={People.GROUND_Y} scale={People.SMALLER_ADULT_SCALE}
-        skinColor={Palette.DEEP_SKIN} hairColor={Palette.BLACK_HAIR} shirtColor={Palette.TUTOR_PURPLE} trousersColor={Palette.NAVY}
+        skinColor={Palette.DEEP_SKIN} hairColor={Palette.BLACK_HAIR} shirtColor={Palette.PURPLE_SHIRT} trousersColor={Palette.NAVY}
         leftHand={[-12.6, -23.2]} hairStyle="long" wearing={<Badge />}
       />
     );
@@ -104,7 +104,7 @@ class RegistrationIsland extends Component<IslandProps> {
     return (
       <Person
         x={144} y={People.GROUND_Y} scale={People.SMALLER_ADULT_SCALE}
-        skinColor={Palette.LIGHT_SKIN} hairColor={Palette.BROWN_HAIR} shirtColor={Palette.SKY_SHIRT} trousersColor={Palette.NAVY}
+        skinColor={Palette.LIGHT_SKIN} hairColor={Palette.BROWN_HAIR} shirtColor={Palette.SKY_BLUE_SHIRT} trousersColor={Palette.NAVY}
         rightHand={[12.6, -23.2]} hairStyle="bun" wearing={<Badge />}
       />
     );
@@ -115,7 +115,7 @@ class RegistrationIsland extends Component<IslandProps> {
     return (
       <Person
         x={110} y={116}
-        skinColor={Palette.MONITOR_SKIN} hairColor={Palette.MONITOR_HAIR} shirtColor={Palette.BRAND_BLUE} trousersColor={Palette.NAVY}
+        skinColor={Palette.MEDIUM_SKIN} hairColor={Palette.DARK_BROWN_HAIR} shirtColor={Palette.BRAND_BLUE} trousersColor={Palette.NAVY}
         leftHand={[-14, -24]} rightHand={[14, -24]} wearing={<SafetyVest />}
       />
     );
@@ -142,10 +142,10 @@ class PickUpIsland extends Component<IslandProps> {
       <>
         <rect x="34" y="72" width="56" height="40" rx="6" fill={Palette.SCHOOL_WALL} stroke={Palette.AMBER_OUTLINE} strokeWidth="1.5" />
         <path d="M28 76 Q62 44 96 76Z" fill={Palette.SCHOOL_ROOF} />
-        <rect x="56" y="90" width="13" height="22" rx="6" fill={Palette.DOOR} />
-        <rect x="40" y="80" width="10" height="9" rx="3" fill={Palette.WINDOW} />
-        <rect x="74" y="80" width="10" height="9" rx="3" fill={Palette.WINDOW} />
-        <path d="M62 54 V36" stroke={Palette.OUTLINE} strokeWidth="2" />
+        <rect x="56" y="90" width="13" height="22" rx="6" fill={Palette.WOOD_BROWN} />
+        <rect x="40" y="80" width="10" height="9" rx="3" fill={Palette.PALE_SKY_BLUE} />
+        <rect x="74" y="80" width="10" height="9" rx="3" fill={Palette.PALE_SKY_BLUE} />
+        <path d="M62 54 V36" stroke={Palette.DARK_SLATE} strokeWidth="2" />
         <path d="M62 36 Q70 37 76 40 Q70 43 62 44Z" fill={Palette.BRAND_BLUE} />
       </>
     );
@@ -157,7 +157,7 @@ class PickUpIsland extends Component<IslandProps> {
       <Person
         figure="child" x={120} y={People.GROUND_Y}
         skinColor={Palette.DEEP_SKIN} hairColor={Palette.BLACK_HAIR} shirtColor={Palette.SCHOOL_YELLOW} trousersColor={Palette.CHILD_TROUSERS}
-        rightHand={[11, -26]} backpack={{ color: Palette.RED_BACKPACK, side: "left" }}
+        rightHand={[11, -26]} backpack={{ color: Palette.BRIGHT_RED, side: "left" }}
       />
     );
   }
@@ -178,7 +178,7 @@ class PickUpIsland extends Component<IslandProps> {
     return (
       <Person
         x={151} y={People.GROUND_Y} scale={People.SMALLER_ADULT_SCALE}
-        skinColor={Palette.MONITOR_SKIN} hairColor={Palette.MONITOR_HAIR} shirtColor={Palette.TUTOR_PURPLE} trousersColor={Palette.NAVY}
+        skinColor={Palette.MEDIUM_SKIN} hairColor={Palette.DARK_BROWN_HAIR} shirtColor={Palette.PURPLE_SHIRT} trousersColor={Palette.NAVY}
         leftHand={[-20, -27.4]} rightHand={[20, -27.4]} hairStyle="long" wearing={<SafetyVest />}
       />
     );
@@ -204,7 +204,7 @@ class AttendanceIsland extends Component<IslandProps> {
     return (
       <Person
         x={76} y={People.GROUND_Y}
-        skinColor={Palette.TAN_SKIN} hairColor={Palette.BLACK_HAIR} shirtColor={Palette.SKY_SHIRT} trousersColor={Palette.NAVY}
+        skinColor={Palette.TAN_SKIN} hairColor={Palette.BLACK_HAIR} shirtColor={Palette.SKY_BLUE_SHIRT} trousersColor={Palette.NAVY}
         leftHand={[-12, -20]} rightHand={[28, -34]}
       />
     );
@@ -214,16 +214,16 @@ class AttendanceIsland extends Component<IslandProps> {
   private renderClipboard() {
     return (
       <>
-        <rect x="102" y="34" width="60" height="74" rx="8" fill={Palette.WHITE} stroke={Palette.OUTLINE} strokeWidth="2" />
-        <rect x="121" y="29" width="22" height="10" rx="4" fill={Palette.SKETCH_LINE} />
+        <rect x="102" y="34" width="60" height="74" rx="8" fill={Palette.WHITE} stroke={Palette.DARK_SLATE} strokeWidth="2" />
+        <rect x="121" y="29" width="22" height="10" rx="4" fill={Palette.SLATE} />
         {[54, 72].map((y) => (
           <g key={y}>
             <circle cx="114" cy={y} r="7" fill={Palette.CHECK_BACKGROUND} />
             <path d={`M110 ${y} l3 3 l6 -6`} stroke={Palette.CHECK_GREEN} strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
           </g>
         ))}
-        <circle cx="114" cy="90" r="6" fill="none" stroke={Palette.SKETCH_LINE} strokeWidth="2" />
-        <path d="M127 54 H154 M127 72 H154 M127 90 H150" stroke={Palette.FAINT_LINE} strokeWidth="4" strokeLinecap="round" />
+        <circle cx="114" cy="90" r="6" fill="none" stroke={Palette.SLATE} strokeWidth="2" />
+        <path d="M127 54 H154 M127 72 H154 M127 90 H150" stroke={Palette.LIGHT_SLATE} strokeWidth="4" strokeLinecap="round" />
         <circle cx="104" cy="80" r="3.2" fill={Palette.TAN_SKIN} />
       </>
     );
@@ -269,11 +269,11 @@ class NotificationIsland extends Component<IslandProps> {
         <rect x="109" y="30" width="42" height="70" rx="8" fill={Palette.PHONE_SCREEN} />
         <rect x="112" y="38" width="36" height="26" rx="8" fill={Palette.WHITE} stroke={Palette.BRAND_BLUE} strokeWidth="2" />
         <rect x="116" y="44" width="12" height="12" rx="4" fill={Palette.SCHOOL_YELLOW} />
-        <path d="M132 47 H144 M132 54 H140" stroke={Palette.SKETCH_LINE} strokeWidth="2.5" strokeLinecap="round" />
-        <rect x="112" y="70" width="36" height="9" rx="4.5" fill={Palette.PHONE_BAR} />
-        <rect x="112" y="84" width="26" height="9" rx="4.5" fill={Palette.PHONE_BAR} />
+        <path d="M132 47 H144 M132 54 H140" stroke={Palette.SLATE} strokeWidth="2.5" strokeLinecap="round" />
+        <rect x="112" y="70" width="36" height="9" rx="4.5" fill={Palette.PHONE_TEXT_BAR} />
+        <rect x="112" y="84" width="26" height="9" rx="4.5" fill={Palette.PHONE_TEXT_BAR} />
         <circle cx="104" cy="78" r="3.2" fill={Palette.LIGHT_SKIN} />
-        <circle cx="155" cy="22" r="7" fill={Palette.ALERT_RED} />
+        <circle cx="155" cy="22" r="7" fill={Palette.DEEP_RED} />
       </>
     );
   }
@@ -282,7 +282,7 @@ class NotificationIsland extends Component<IslandProps> {
   private renderBell() {
     return (
       <>
-        <path d="M170 46 Q169 26 180 26 Q191 26 190 46 Z" fill={Palette.BELL} stroke={Palette.AMBER_OUTLINE} strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="M170 46 Q169 26 180 26 Q191 26 190 46 Z" fill={Palette.SUN_YELLOW} stroke={Palette.AMBER_OUTLINE} strokeWidth="1.5" strokeLinejoin="round" />
         <circle cx="180" cy="49" r="3" fill={Palette.AMBER_OUTLINE} />
         <path d="M165 28 Q161 37 165 46 M195 28 Q199 37 195 46" stroke={Palette.BELL_RING} strokeWidth="2.5" fill="none" strokeLinecap="round" />
       </>
@@ -307,10 +307,10 @@ class ArrivalIsland extends Component<IslandProps> {
   private renderHouse() {
     return (
       <>
-        <rect x="136" y="70" width="58" height="42" rx="6" fill={Palette.WHITE} stroke={Palette.SKETCH_LINE} strokeWidth="1.5" />
-        <path d="M128 74 Q165 38 202 74Z" fill={Palette.HOME_GREEN} />
+        <rect x="136" y="70" width="58" height="42" rx="6" fill={Palette.WHITE} stroke={Palette.SLATE} strokeWidth="1.5" />
+        <path d="M128 74 Q165 38 202 74Z" fill={Palette.DEEP_GREEN} />
         <rect x="168" y="88" width="14" height="24" rx="7" fill={Palette.BRAND_BLUE} />
-        <rect x="144" y="80" width="12" height="11" rx="3" fill={Palette.WINDOW} stroke={Palette.SKETCH_LINE} strokeWidth="1" />
+        <rect x="144" y="80" width="12" height="11" rx="3" fill={Palette.PALE_SKY_BLUE} stroke={Palette.SLATE} strokeWidth="1" />
       </>
     );
   }
@@ -335,7 +335,7 @@ class ArrivalIsland extends Component<IslandProps> {
           skinColor={Palette.DEEP_SKIN} hairColor={Palette.BLACK_HAIR} shirtColor={Palette.PINK_SHIRT} trousersColor={Palette.NAVY}
           leftHand={[-19, -29]} rightHand={[12, -22]} hairStyle="long"
         />
-        <path d="M100 60 C95 53 104 50 100 57 C104 50 113 53 100 65Z" fill={Palette.HEART} transform="translate(-6 -12)" />
+        <path d="M100 60 C95 53 104 50 100 57 C104 50 113 53 100 65Z" fill={Palette.BRIGHT_RED} transform="translate(-6 -12)" />
       </>
     );
   }
@@ -346,7 +346,7 @@ class ArrivalIsland extends Component<IslandProps> {
       <SpeechBubble x={62} y={8} width={64} height={30} color={Palette.CHECK_GREEN} outlined cornerRadius={12} borderWidth={2}>
         <circle cx="16" cy="15" r="8" fill={Palette.CHECK_GREEN} />
         <path d="M12 15 l3 3 l5 -6" stroke={Palette.WHITE} strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M30 11 H56 M30 19 H48" stroke={Palette.SKETCH_LINE} strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M30 11 H56 M30 19 H48" stroke={Palette.SLATE} strokeWidth="2.5" strokeLinecap="round" />
       </SpeechBubble>
     );
   }

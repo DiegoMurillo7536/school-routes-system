@@ -53,10 +53,11 @@ interface PersonProps extends PlacementProps {
  * <svg viewBox="0 0 200 120">
  *   <Person
  *     x={100} y={110} scale={1.5}
- *     skinColor="#E8B58F" hairColor="#3B2A20" shirtColor="#2563EB" trousersColor="#1E293B"
+ *     skinColor={DrawingPalette.LIGHT_SKIN} hairColor={DrawingPalette.BROWN_HAIR}
+ *     shirtColor={DrawingPalette.SKY_BLUE_SHIRT} trousersColor={DrawingPalette.NAVY}
  *     rightHand={[14, -22]} hairStyle="bun"
  *     wearing={<SafetyVest />}
- *     holding={<rect x={11} y={-32} width={6} height={10} rx={2} fill="#18174F" />}
+ *     holding={<rect x={11} y={-32} width={6} height={10} rx={2} fill={DrawingPalette.NAVY} />}
  *   />
  * </svg>
  */

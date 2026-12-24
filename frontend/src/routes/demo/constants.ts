@@ -29,17 +29,6 @@ export class CompanyTaskOptions {
   static readonly IN_ORDER: readonly CompanyTask[] = ["register", "choose"];
 }
 
-/** Named colors of the company bus illustration, named by what they paint, or by their tone when several parts share them. */
-export class CompanyBusIllustrationPalette {
-  static readonly SKY = "#CFE8F7";
-  static readonly SUN = "#FCD34D";
-  static readonly WHITE = "#FFFFFF";
-  static readonly FAR_HILL = "#9ED39A";
-  static readonly NEAR_HILL = "#6DBE6B";
-  static readonly ASPHALT = "#475569";
-  static readonly LIGHT_SLATE = "#CBD5E1";
-}
-
 /** The frame of the company bus illustration. */
 export class CompanyBusScene {
   /** The id of the clip path that rounds the drawing's corners, which no other element of the page may use. */

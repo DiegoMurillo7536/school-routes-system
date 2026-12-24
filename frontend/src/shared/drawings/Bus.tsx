@@ -28,16 +28,16 @@ export default class Bus extends Component<BusProps> {
   private renderBody() {
     return (
       <>
-        <ellipse cx="0" cy="0" rx="250" ry="14" fill={Palette.SHADOW} opacity="0.25" />
+        <ellipse cx="0" cy="0" rx="250" ry="14" fill={Palette.NEAR_BLACK} opacity="0.25" />
         <path d="M-214 -262 H156 Q186 -262 194 -232 L208 -170 Q246 -164 246 -130 V-62 Q246 -42 226 -42 H-226 Q-246 -42 -246 -62 V-230 Q-246 -262 -214 -262Z" fill={Palette.SCHOOL_YELLOW} />
         <path d="M-246 -80 H246 V-62 Q246 -42 226 -42 H-226 Q-246 -42 -246 -62Z" fill={Palette.BUS_LOWER_BODY} />
         {[-218, -134, -50, 34].map((x) => (
           <g key={x}>
-            <rect x={x} y="-234" width="70" height="62" rx="12" fill={Palette.BUS_WINDOW} />
+            <rect x={x} y="-234" width="70" height="62" rx="12" fill={Palette.PALE_SKY_BLUE} />
             <path d={`M${x + 12} -184 L${x + 42} -226`} stroke={Palette.WHITE} strokeWidth="7" strokeLinecap="round" opacity="0.7" />
           </g>
         ))}
-        <path d="M120 -234 H160 Q170 -234 173 -224 L186 -172 H120Z" fill={Palette.BUS_WINDOW} />
+        <path d="M120 -234 H160 Q170 -234 173 -224 L186 -172 H120Z" fill={Palette.PALE_SKY_BLUE} />
         <circle cx="228" cy="-114" r="11" fill={Palette.HEADLIGHT} />
         <rect x="226" y="-66" width="30" height="14" rx="7" fill={Palette.NAVY} />
         <rect x={BusSign.CENTER_X - BusSign.WIDTH / 2} y="-154" width={BusSign.WIDTH} height="60" rx="12" fill={Palette.WHITE} />
@@ -58,9 +58,9 @@ export default class Bus extends Component<BusProps> {
     return [-134, 126].map((cx) => (
       <g key={cx} {...Animation.turn()}>
         <circle cx={cx} cy="-38" r="36" fill={Palette.NAVY} />
-        <circle cx={cx} cy="-38" r="16" fill={Palette.HUBCAP} />
+        <circle cx={cx} cy="-38" r="16" fill={Palette.LIGHT_SLATE} />
         <path {...Animation.shownWhilePlaying()} d={`M${cx - 16} -38 H${cx + 16} M${cx} -54 V-22`} stroke={Palette.NAVY} strokeWidth="4" />
-        <circle cx={cx} cy="-38" r="6" fill={Palette.WHEEL_HUB} />
+        <circle cx={cx} cy="-38" r="6" fill={Palette.DARK_SLATE} />
       </g>
     ));
   }

@@ -1,8 +1,6 @@
-import {
-  CompanyBusIllustrationPalette as Palette,
-  CompanyBusScene,
-} from "@/routes/demo/constants";
+import { CompanyBusScene } from "@/routes/demo/constants";
 import Bus from "@/shared/drawings/Bus";
+import { DrawingPalette as Palette } from "@/shared/drawings/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 import { PaintedCompanyName } from "@/routes/demo/utils/PaintedCompanyName";
 
@@ -17,8 +15,8 @@ export default class CompanyBusIllustration extends LocalizedComponent<CompanyBu
   private renderLandscape() {
     return (
       <>
-        <rect width="560" height="520" fill={Palette.SKY} />
-        <circle cx="462" cy="82" r="38" fill={Palette.SUN} />
+        <rect width="560" height="520" fill={Palette.PALE_SKY_BLUE} />
+        <circle cx="462" cy="82" r="38" fill={Palette.SUN_YELLOW} />
         <g fill={Palette.WHITE}>
           <ellipse cx="120" cy="76" rx="52" ry="17" />
           <circle cx="104" cy="62" r="21" />
@@ -34,7 +32,7 @@ export default class CompanyBusIllustration extends LocalizedComponent<CompanyBu
   private renderRoad() {
     return (
       <>
-        <rect y="358" width="560" height="162" fill={Palette.ASPHALT} />
+        <rect y="358" width="560" height="162" fill={Palette.DARK_SLATE} />
         <rect y="358" width="560" height="10" fill={Palette.LIGHT_SLATE} />
         <path d="M20 446 H560" stroke={Palette.WHITE} strokeWidth="8" strokeDasharray="52 36" />
       </>

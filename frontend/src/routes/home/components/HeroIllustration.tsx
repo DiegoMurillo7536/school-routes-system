@@ -1,12 +1,10 @@
 import { Component } from "react";
-import {
-  HeroAnimationTimes,
-  HeroIllustrationPalette as Palette,
-} from "@/routes/home/constants";
+import { HeroAnimationTimes } from "@/routes/home/constants";
 import { Animation } from "@/shared/animations/Animation";
 import Bus from "@/shared/drawings/Bus";
 import Person from "@/shared/drawings/Person";
 import SafetyVest from "@/shared/drawings/SafetyVest";
+import { DrawingPalette as Palette } from "@/shared/drawings/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
 /** The props of Tree: where the trunk stands and how big and green the canopy is. */
@@ -27,7 +25,7 @@ class Tree extends Component<TreeProps> {
       this.props;
     return (
       <>
-        <rect x={x - 5} y={trunkTop} width="10" height={trunkHeight} rx="5" fill={Palette.TREE_TRUNK} />
+        <rect x={x - 5} y={trunkTop} width="10" height={trunkHeight} rx="5" fill={Palette.WOOD_BROWN} />
         <circle cx={x} cy={canopyY} r={canopyRadius} fill={canopyColor} />
       </>
     );
@@ -40,7 +38,7 @@ export default class HeroIllustration extends LocalizedComponent {
   private renderSky() {
     return (
       <>
-        <circle cx="980" cy="80" r="40" fill={Palette.SUN} />
+        <circle cx="980" cy="80" r="40" fill={Palette.SUN_YELLOW} />
         <ellipse cx="220" cy="80" rx="60" ry="18" fill={Palette.WHITE} />
         <ellipse cx="640" cy="60" rx="46" ry="14" fill={Palette.WHITE} />
       </>
@@ -51,11 +49,11 @@ export default class HeroIllustration extends LocalizedComponent {
   private renderLandscape() {
     return (
       <>
-        <path d="M0 220 Q300 120 600 200 T1120 160 V345 H0Z" fill={Palette.FAR_HILL} />
-        <path d="M0 260 Q200 180 420 240 T820 220 T1120 210 V345 H0Z" fill={Palette.GRASS} />
-        <Tree x={522} trunkTop={250} trunkHeight={40} canopyY={236} canopyRadius={28} canopyColor={Palette.DARK_LEAVES} />
-        <Tree x={602} trunkTop={258} trunkHeight={34} canopyY={246} canopyRadius={22} canopyColor={Palette.LIGHT_LEAVES} />
-        <Tree x={690} trunkTop={246} trunkHeight={44} canopyY={230} canopyRadius={32} canopyColor={Palette.DARK_LEAVES} />
+        <path d="M0 220 Q300 120 600 200 T1120 160 V345 H0Z" fill={Palette.HERO_FAR_HILL} />
+        <path d="M0 260 Q200 180 420 240 T820 220 T1120 210 V345 H0Z" fill={Palette.HERO_GRASS} />
+        <Tree x={522} trunkTop={250} trunkHeight={40} canopyY={236} canopyRadius={28} canopyColor={Palette.DARK_TREE_LEAVES} />
+        <Tree x={602} trunkTop={258} trunkHeight={34} canopyY={246} canopyRadius={22} canopyColor={Palette.LEAF_GREEN} />
+        <Tree x={690} trunkTop={246} trunkHeight={44} canopyY={230} canopyRadius={32} canopyColor={Palette.DARK_TREE_LEAVES} />
       </>
     );
   }
@@ -65,9 +63,9 @@ export default class HeroIllustration extends LocalizedComponent {
     return (
       <>
         <rect x="0" y="330" width="1120" height="15" fill={Palette.SIDEWALK} />
-        <rect x="0" y="345" width="1120" height="50" fill={Palette.ROAD} />
+        <rect x="0" y="345" width="1120" height="50" fill={Palette.HERO_ROAD} />
         <path d="M0 370 H1120" stroke={Palette.LANE_MARKING} strokeWidth="3" strokeDasharray="18 14" />
-        <rect x="0" y="395" width="1120" height="25" fill={Palette.GRASS} />
+        <rect x="0" y="395" width="1120" height="25" fill={Palette.HERO_GRASS} />
       </>
     );
   }
@@ -76,7 +74,7 @@ export default class HeroIllustration extends LocalizedComponent {
   private renderBusStopSign() {
     return (
       <>
-        <rect x="397" y="246" width="7" height="92" rx="3.5" fill={Palette.SIGN_POLE} />
+        <rect x="397" y="246" width="7" height="92" rx="3.5" fill={Palette.DARK_SLATE} />
         <circle cx="400" cy="240" r="24" fill={Palette.BRAND_BLUE} />
         <rect x="389" y="229" width="22" height="17" rx="5" fill="none" stroke={Palette.WHITE} strokeWidth="2.5" />
         <path d="M389 238 H411 M394 246 V251 M406 246 V251" stroke={Palette.WHITE} strokeWidth="2.5" strokeLinecap="round" />
@@ -98,7 +96,7 @@ export default class HeroIllustration extends LocalizedComponent {
     return (
       <Person
         figure="child" x={196} y={342} scale={2.64}
-        skinColor={Palette.CHILD_SKIN} hairColor={Palette.CHILD_HAIR} shirtColor={Palette.SCHOOL_YELLOW} trousersColor={Palette.CHILD_TROUSERS}
+        skinColor={Palette.LIGHT_SKIN} hairColor={Palette.BLACK_HAIR} shirtColor={Palette.SCHOOL_YELLOW} trousersColor={Palette.CHILD_TROUSERS}
         rightHand={[11.4, -27.3]} backpack={{ color: Palette.BRAND_BLUE, side: "left" }}
       />
     );
@@ -109,7 +107,7 @@ export default class HeroIllustration extends LocalizedComponent {
     return (
       <Person
         x={272} y={341.5} scale={2.5}
-        skinColor={Palette.MONITOR_SKIN} hairColor={Palette.MONITOR_HAIR} shirtColor={Palette.MONITOR_UNIFORM} trousersColor={Palette.NAVY}
+        skinColor={Palette.MEDIUM_SKIN} hairColor={Palette.DARK_BROWN_HAIR} shirtColor={Palette.PURPLE_SHIRT} trousersColor={Palette.NAVY}
         leftHand={[-18.4, -28.6]} rightHand={[23.2, -69.4]}
         rightArmMovement={Animation.wave({ delay: HeroAnimationTimes.MONITOR_WAVE_DELAY })}
         hairStyle="bun" wearing={<SafetyVest />}

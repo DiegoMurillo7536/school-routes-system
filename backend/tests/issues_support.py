@@ -15,7 +15,7 @@ class FakeRepository:
     def __init__(
         self,
         directory: Path,
-        alerts: list[dict[str, Any]] | None = None,
+        alerts: list[dict[str, Any]],
         broken_command: str | None = None,
     ) -> None:
         """Install the stand-in in directory, with the alerts that main has.
@@ -27,7 +27,7 @@ class FakeRepository:
         self._save(
             {
                 "repository": SecurityReportConstants.REPOSITORY,
-                "alerts": alerts or [],
+                "alerts": alerts,
                 "issues": [],
                 "broken_command": broken_command,
             }
@@ -113,19 +113,13 @@ class CodeAlert:
     """Builds CodeQL alerts with the fields that GitHub's API gives."""
 
     @staticmethod
-    def build(
-        severity: str | None,
-        rule: str = "py/example-rule",
-        path: str = "backend/app/example.py",
-        line: int = 1,
-        state: str = "open",
-    ) -> dict[str, Any]:
+    def build(severity: str | None, state: str = "open") -> dict[str, Any]:
         """Return an alert on main. A severity of None means it is not about security."""
         return {
             "state": state,
             "html_url": f"{SecurityReportConstants.ALERTS_URL}/7",
             "rule": {
-                "id": rule,
+                "id": "py/example-rule",
                 "description": "An example problem",
                 "severity": "warning",
                 "security_severity_level": severity,
@@ -133,17 +127,21 @@ class CodeAlert:
             "tool": {"name": "CodeQL"},
             "most_recent_instance": {
                 "ref": "refs/heads/main",
-                "location": {"path": path, "start_line": line},
+                "location": {
+                    "path": "backend/app/example.py",
+                    "start_line": SecurityReportConstants.ALERT_LINE,
+                },
             },
         }
 
     @staticmethod
     def private_texts(alert: dict[str, Any]) -> tuple[str, ...]:
         """Return what a public issue must not say about an alert."""
-        # The path also covers the path with its line.
+        location = alert["most_recent_instance"]["location"]
         return (
             alert["rule"]["id"],
             alert["rule"]["description"],
-            alert["most_recent_instance"]["location"]["path"],
+            location["path"],
+            str(location["start_line"]),
             alert["html_url"],
         )

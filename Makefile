@@ -1,6 +1,7 @@
 BACKEND_TEST ?= .venv/bin/python -m pytest
 FRONTEND_TEST ?= npm test
-BACKEND_LINT ?= .venv/bin/python -m ruff check
+# It also checks the scripts of the workflows, with the rules of the backend.
+BACKEND_LINT ?= .venv/bin/python -m ruff check . ../.github/scripts
 FRONTEND_LINT ?= npm run lint
 FRONTEND_TYPE_CHECK ?= node_modules/.bin/tsc
 FRONTEND_AUDIT ?= npm audit --audit-level=high

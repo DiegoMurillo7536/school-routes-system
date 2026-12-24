@@ -210,16 +210,6 @@ class TestWeeklyCheck:
     """Scenarios for finding new problems without changing the code."""
 
     @staticmethod
-    def serious_alert(severity: str) -> dict[str, Any]:
-        """Return an open alert that must be reported without its details."""
-        return CodeAlert.build(
-            severity,
-            rule=SecurityReportConstants.ALERT_RULE,
-            path=SecurityReportConstants.ALERT_PATH,
-            line=SecurityReportConstants.ALERT_LINE,
-        )
-
-    @staticmethod
     def harmless_alerts() -> list[dict[str, Any]]:
         """Return more than one page of alerts that must not be reported."""
         return [
@@ -276,7 +266,7 @@ class TestWeeklyCheck:
         # Arrange
         alerts = [
             *self.harmless_alerts(),
-            *[self.serious_alert(severity) for severity in severities],
+            *[CodeAlert.build(severity) for severity in severities],
         ]
         repository = FakeRepository(tmp_path / "github", alerts)
 
@@ -299,7 +289,6 @@ class TestWeeklyCheck:
             assert text not in body
         # Anybody can read the issue, but only the administrator sees the alerts.
         private = {text for alert in alerts for text in CodeAlert.private_texts(alert)}
-        private.add(str(SecurityReportConstants.ALERT_LINE))
         assert {text for text in private if text in body} == set()
         if severities:
             assert len(severities) in self.numbers_in(body)
@@ -318,7 +307,7 @@ class TestWeeklyCheck:
     ):
         """A new problem goes to the open issue, and to a new one if it was closed."""
         # Arrange: the first week finds one problem and the second week another.
-        repository = FakeRepository(tmp_path / "github", [self.serious_alert("high")])
+        repository = FakeRepository(tmp_path / "github", [CodeAlert.build("high")])
         first = repository.report("success", "success", SecurityReportConstants.RUN_URL)
         assert first.returncode == 0, first.stdout + first.stderr
         [earlier] = repository.issues()
@@ -350,7 +339,7 @@ class TestWeeklyCheck:
         # Arrange
         repository = FakeRepository(
             tmp_path / "github",
-            [self.serious_alert("high")],
+            [CodeAlert.build("high")],
             broken_command=broken_command,
         )
 

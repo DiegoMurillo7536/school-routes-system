@@ -237,8 +237,7 @@ class SecurityReportConstants:
     NEXT_RUN_URL = f"https://github.com/{REPOSITORY}/actions/runs/1002"
     # GitHub shows this page only to people who can write to the repository.
     ALERTS_URL = f"https://github.com/{REPOSITORY}/security/code-scanning"
-    ALERT_RULE = "py/sql-injection"
-    ALERT_PATH = "backend/app/companies.py"
+    # No other number in an issue is the same, so finding it means a leak.
     ALERT_LINE = 4173
     # More alerts than GitHub gives in its largest page, which has 100.
     MORE_THAN_ONE_PAGE = 101

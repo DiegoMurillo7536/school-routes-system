@@ -124,6 +124,17 @@ class ExpectedEmptyState {
   static readonly HIDDEN = { heading: false, text: false, register: false };
 }
 
+/** What replaces the list when the companies cannot be loaded, as it reads in Spanish, written out independently of the production constants. */
+class ExpectedLoadingFailure {
+  static readonly ERROR = "No pudimos cargar las empresas.";
+  static readonly RETRY = "Intentar de nuevo";
+  static readonly SHOWN = {
+    alerts: [ExpectedLoadingFailure.ERROR],
+    retry: true,
+  };
+  static readonly HIDDEN = { alerts: [], retry: false };
+}
+
 /** The companies the server already has, newest first as it sends them, and what the card of each one must show. */
 class RegisteredCompanies {
   static readonly ANSWER = [
@@ -335,15 +346,15 @@ class InvalidValueExample {
   ];
 }
 
-/** One case of a company that cannot be saved: what goes wrong and how to make the server fake do it. */
-interface SavingFailureRow {
+/** One case of a request that fails: what goes wrong and how to make the server fake do it. */
+interface RequestFailureRow {
   situation: string;
   arrangeFailure: () => void;
 }
 
-/** The ways in which saving the company fails without any field being wrong. */
-class SavingFailureExample {
-  static readonly ROWS: SavingFailureRow[] = [
+/** The ways in which any request fails without the visitor having done anything wrong. */
+class RequestFailureExample {
+  static readonly ROWS: RequestFailureRow[] = [
     {
       situation: "the server answers 503",
       /** Make the server answer that it is unavailable. */
@@ -608,6 +619,26 @@ class EmptyState {
   static register() {
     fireEvent.click(
       screen.getByRole("button", { name: ExpectedEmptyState.REGISTER }),
+    );
+  }
+}
+
+/** Reads and uses what the page shows instead of the list when the companies cannot be loaded. */
+class LoadingFailure {
+  /** Return the text of every alert on the page, and whether the page has the button to try again. */
+  static parts() {
+    return {
+      alerts: OpenPage.alertTexts(),
+      retry:
+        screen.queryByRole("button", { name: ExpectedLoadingFailure.RETRY }) !==
+        null,
+    };
+  }
+
+  /** Press the button that asks for the companies again. */
+  static retry() {
+    fireEvent.click(
+      screen.getByRole("button", { name: ExpectedLoadingFailure.RETRY }),
     );
   }
 }
@@ -892,7 +923,7 @@ describe("#27 S6 Reject invalid company data", () => {
 });
 
 describe("#27 S7 Keep the visitor's data when saving fails", () => {
-  it.each(SavingFailureExample.ROWS)(
+  it.each(RequestFailureExample.ROWS)(
     "#27 S7.2 tells the visitor to try again when $situation, blames no field and keeps everything the visitor typed",
     async ({ arrangeFailure }) => {
       // Arrange
@@ -1217,4 +1248,56 @@ describe("#31 S6 Offer to register the first company", () => {
       ).toBe(firstField),
     );
   });
+});
+
+describe("#31 S7 Try again when the companies cannot be loaded", () => {
+  it.each(RequestFailureExample.ROWS)(
+    '#31 S7.2 shows only the error and "Intentar de nuevo" when $situation, and trying again lists the companies with the focus on the first one and none chosen',
+    async ({ arrangeFailure }) => {
+      // Arrange
+      const [firstDetails] = RegisteredCompanies.DETAILS;
+      const listRequest = expect.objectContaining({
+        method: "GET",
+        path: "/api/companies",
+      });
+      arrangeFailure();
+      OpenPage.openDemoInSpanish();
+
+      // Act
+      CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
+
+      // Assert
+      await Eventually.passes(() =>
+        expect(LoadingFailure.parts(), "the loading failure").toEqual(
+          ExpectedLoadingFailure.SHOWN,
+        ),
+      );
+      expect(CompanyList.cards()).toBeNull();
+      expect(EmptyState.parts()).toEqual(ExpectedEmptyState.HIDDEN);
+      expect(
+        screen.queryByRole("button", { name: ExpectedCompanyList.USE }),
+      ).toBeNull();
+      expect(await ServerFake.receivedRequests()).toEqual([listRequest]);
+
+      // Arrange
+      ServerFake.answer(200, RegisteredCompanies.ANSWER);
+
+      // Act
+      LoadingFailure.retry();
+
+      // Assert
+      await CompanyList.showsEveryCardUnchecked();
+      expect(LoadingFailure.parts()).toEqual(ExpectedLoadingFailure.HIDDEN);
+      await Eventually.passes(() =>
+        expect(CompanyList.focusedDetails(), "the focused company").toEqual(
+          firstDetails,
+        ),
+      );
+      expect(CompanyList.cards()).toEqual(RegisteredCompanies.UNCHECKED_CARDS);
+      expect(await ServerFake.receivedRequests()).toEqual([
+        listRequest,
+        listRequest,
+      ]);
+    },
+  );
 });

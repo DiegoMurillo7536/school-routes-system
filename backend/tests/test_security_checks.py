@@ -2,6 +2,7 @@ import re
 import tomllib
 
 from tests.constants import SecurityChecksConstants
+from tests.workflow_support import WorkflowFile
 
 
 class TestSamePackagesEverywhere:
@@ -35,15 +36,13 @@ class TestSamePackagesEverywhere:
 
     @staticmethod
     def places_that_install() -> dict[str, str]:
-        """Return the text of the Dockerfile and of each job that uses the backend."""
-        workflow = SecurityChecksConstants.CHECKS_WORKFLOW.read_text()
-        jobs = workflow.partition("\njobs:\n")[2]
-        # Splitting by a pattern with a group gives: "", ID, text, ID, text...
-        parts = re.split(SecurityChecksConstants.JOB_START_PATTERN, jobs)[1:]
+        """Return the commands of the Dockerfile and of each job that uses the backend."""
+        workflow = WorkflowFile(SecurityChecksConstants.CHECKS_WORKFLOW)
         places = {
-            job: text
-            for job, text in zip(parts[::2], parts[1::2], strict=True)
-            if SecurityChecksConstants.BACKEND_STEP in text
+            job_id: workflow.run_commands(job_id)
+            for job_id in workflow.jobs_working_in(
+                SecurityChecksConstants.BACKEND_FOLDER
+            )
         }
         assert places, "No job of checks.yml uses the backend"
         dockerfile = SecurityChecksConstants.BACKEND_DOCKERFILE

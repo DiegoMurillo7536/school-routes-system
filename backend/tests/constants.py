@@ -183,9 +183,7 @@ class SecurityChecksConstants:
     BACKEND_DOCKERFILE = REPO_ROOT / "backend/Dockerfile"
     CHECKS_WORKFLOW = REPO_ROOT / ".github/workflows/checks.yml"
     # A job with a step in this folder needs the backend's packages.
-    BACKEND_STEP = "working-directory: backend"
-    # The start of each job: its ID, alone on a line with two spaces before it.
-    JOB_START_PATTERN = r"(?m)^  ([\w-]+):[ ]*$"
+    BACKEND_FOLDER = "backend"
     # Both read uv.lock, to install it or to write it as a list for pip.
     LOCK_COMMAND_PATTERN = r"\buv (?:sync|export)\b"
     # The version in pyproject.toml, or the project itself, instead of uv.lock.

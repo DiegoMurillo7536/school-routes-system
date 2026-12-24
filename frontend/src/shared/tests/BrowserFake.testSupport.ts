@@ -1,4 +1,4 @@
-import { act } from "@testing-library/react";
+import { act, cleanup } from "@testing-library/react";
 import { vi } from "vitest";
 
 /** A stand-in for the browser's IntersectionObserver that records what it watches and reports visibility only when a test scrolls. */
@@ -122,8 +122,9 @@ export class BrowserFake {
   /** The functions that undo each storage, media or clock fake in use, latest first. */
   private static restorers: (() => void)[] = [];
 
-  /** How many times a page was opened, which tells the visits apart. */
-  private static visits = 0;
+  /** The sessionStorage item in which react-router keeps the scroll positions between page loads. It does not export this name. */
+  private static readonly SCROLL_POSITIONS_ITEM =
+    "react-router-scroll-positions";
 
   /** Make the browser prefer the given language, both in navigator.languages and in navigator.language. */
   static prefer(language: string) {
@@ -137,11 +138,16 @@ export class BrowserFake {
     });
   }
 
-  /** Open the page at the given path, as a visitor who types that address does, before the app starts. Each visit has its own history key: the router remembers scroll positions by key in memory, which outlives a test, and uses one shared key for entries without any. */
+  /** Open the given path, as a visitor who types that address does, before the app starts. As in a real browser, the new history entry has no state. */
   static openPath(path: string) {
-    BrowserFake.visits += 1;
-    const key = `visit-${BrowserFake.visits}`;
-    window.history.pushState({ key }, "", path);
+    window.history.pushState(null, "", path);
+  }
+
+  /** Leave the open page as a browser does before it loads another one or the same one again: tell the page, remove it and start the next one at the top. The history and the saved data stay. */
+  static leavePage() {
+    window.dispatchEvent(new Event("pagehide"));
+    cleanup();
+    FakeScroll.reset();
   }
 
   /** Stop the visitor's clock at that instant, in that time zone. Only Date is faked, so timers keep running. Throw if the test environment ignores the time zone. */
@@ -281,7 +287,7 @@ export class BrowserFake {
     );
   }
 
-  /** Remove the faked languages, storage, motion setting, visibility check and clock, so the test browser's own ones show again, clear the saved data, scroll to the top and go back to the home page path. */
+  /** Remove the faked languages, storage, motion setting, visibility check and clock, so the test browser's own ones show again, clear the saved data, forget the scroll positions, scroll to the top and go back to the home page path. */
   static reset() {
     BrowserFake.openPath("/");
     Reflect.deleteProperty(window.navigator, "languages");
@@ -289,6 +295,9 @@ export class BrowserFake {
     BrowserFake.restorers.splice(0).forEach((restore) => restore());
     window.localStorage.clear();
     window.sessionStorage.clear();
+    // The router's copy in memory outlives a test, and only a saved item
+    // replaces it when the next page is opened.
+    window.sessionStorage.setItem(BrowserFake.SCROLL_POSITIONS_ITEM, "{}");
     FakeScroll.reset();
   }
 }

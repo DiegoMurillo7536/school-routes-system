@@ -42,6 +42,39 @@ class OpenPage {
   }
 }
 
+/** Loads the whole site again, as the browser does when the visitor does not use a link of the site. */
+class FullLoad {
+  /** Type an address in the tab of the open page. */
+  static async typeAddress(path: string) {
+    BrowserFake.leavePage();
+    BrowserFake.openPath(path);
+    await FullLoad.start();
+  }
+
+  /** Reload the open page, which keeps its history entry. */
+  static async reload() {
+    BrowserFake.leavePage();
+    await FullLoad.start();
+  }
+
+  /** Go back to a page that was open before the last full load, which keeps its history entry. */
+  static async goBack() {
+    BrowserFake.leavePage();
+    const arrival = new Promise((resolve) =>
+      window.addEventListener("popstate", resolve, { once: true }),
+    );
+    window.history.back();
+    await arrival;
+    await FullLoad.start();
+  }
+
+  /** Start the site at the current address and let it finish opening. */
+  private static async start() {
+    render(<App />);
+    await OpenPage.settle();
+  }
+}
+
 /** Clicks the links of the site and tells who handles each click: the site or the browser. */
 class LinkClick {
   /** Click the link with that name, holding the given keys, and say whether the site left the click to the browser, which then loads the address. The test browser cannot load pages, so the click is stopped after the site has handled it. */
@@ -156,6 +189,42 @@ describe("#35 S3 Start at the top of the new page", () => {
     await OpenPage.settle();
 
     // Assert
+    expect(window.scrollY, "the scroll position back on the home page").toBe(
+      homePosition,
+    );
+  });
+});
+
+describe("#35 S3.2 Start at the top when the address is typed", () => {
+  it("#35 S3.2 shows the demo from the top when its address is typed, and keeps the position of each page on reload and on going back", async () => {
+    // Arrange
+    const homePosition = 1200;
+    const demoPosition = 300;
+    OpenPage.startAtHome();
+    window.scrollTo(0, homePosition);
+
+    // Act
+    await FullLoad.typeAddress(ExpectedPages.DEMO.path);
+
+    // Assert
+    expect(OpenPage.current()).toEqual(ExpectedPages.DEMO);
+    expect(window.scrollY, "the scroll position on the demo page").toBe(0);
+
+    // Act
+    window.scrollTo(0, demoPosition);
+    await FullLoad.reload();
+
+    // Assert
+    expect(OpenPage.current()).toEqual(ExpectedPages.DEMO);
+    expect(window.scrollY, "the scroll position after reloading").toBe(
+      demoPosition,
+    );
+
+    // Act
+    await FullLoad.goBack();
+
+    // Assert
+    expect(OpenPage.current()).toEqual(ExpectedPages.HOME);
     expect(window.scrollY, "the scroll position back on the home page").toBe(
       homePosition,
     );

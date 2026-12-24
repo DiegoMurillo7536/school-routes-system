@@ -338,13 +338,11 @@ interface OutfitExample {
 /** The rows of the S2 examples table: all that the people of the site hold and wear. */
 class OutfitExamples {
   private static readonly SKIN = "#c30001";
-  private static readonly HAIR = "#c30002";
+  static readonly HAIR = "#c30002";
   private static readonly SHIRT = "#c30003";
   private static readonly VEST = "#c30005";
   private static readonly PHONE = "#c30006";
   private static readonly BACKPACK = "#c30007";
-
-  static readonly HAIR_COLOR = OutfitExamples.HAIR;
 
   private static readonly PERSON: PersonOptions = {
     skinColor: OutfitExamples.SKIN,
@@ -467,7 +465,7 @@ describe("#39 S2 Move a person with what they hold and wear", () => {
         "colors inside the person's group, from back to front",
       ).toEqual(backToFront);
       expect(
-        PaintOrder.of(person).filter((color) => color === OutfitExamples.HAIR_COLOR).length,
+        PaintOrder.of(person).filter((color) => color === OutfitExamples.HAIR).length,
         "shapes in the hair color",
       ).toBeGreaterThanOrEqual(leastHairShapes);
       expect(person.innerHTML, "the shapes of another outfit").not.toBe(stillNeighbor.innerHTML);

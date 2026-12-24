@@ -1,9 +1,9 @@
 import { Component, createRef, type ReactNode } from "react";
-import { HomeAnimationState } from "@/routes/home/constants";
-import { MotionPreference } from "@/routes/home/utils/MotionPreference";
-import "@/routes/home/components/HomeAnimations.css";
+import { AnimationState } from "@/shared/animations/constants";
+import { MotionPreference } from "@/shared/animations/MotionPreference";
+import "@/shared/animations/AnimationStyles.css";
 
-/** The props of PlayWhenVisible: the classes of its wrapper and the illustration it animates. */
+/** The props of PlayWhenVisible: the classes of its wrapper and the content whose parts it animates. */
 interface PlayWhenVisibleProps {
   className: string;
   children: ReactNode;
@@ -14,7 +14,7 @@ interface PlayWhenVisibleState {
   animation: string;
 }
 
-/** A wrapper that keeps its illustration's animation waiting until the wrapper scrolls into view, then plays it once for good. */
+/** A wrapper that keeps the movements of its parts waiting until it scrolls into view, then plays them once for good. */
 export default class PlayWhenVisible extends Component<
   PlayWhenVisibleProps,
   PlayWhenVisibleState
@@ -34,11 +34,11 @@ export default class PlayWhenVisible extends Component<
   /** Return the animation state the wrapper starts in. */
   private static initialAnimation() {
     if (MotionPreference.prefersReduced()) {
-      return HomeAnimationState.STILL;
+      return AnimationState.STILL;
     }
     return PlayWhenVisible.canWatchVisibility()
-      ? HomeAnimationState.WAITING
-      : HomeAnimationState.PLAYING;
+      ? AnimationState.WAITING
+      : AnimationState.PLAYING;
   }
 
   /** Tell whether the browser has a visibility check (IntersectionObserver). */
@@ -49,11 +49,11 @@ export default class PlayWhenVisible extends Component<
   /** Start watching the wrapper, when the animation is waiting to be seen. */
   componentDidMount() {
     const wrapper = this.wrapper.current;
-    if (this.state.animation !== HomeAnimationState.WAITING || !wrapper) {
+    if (this.state.animation !== AnimationState.WAITING || !wrapper) {
       return;
     }
     this.observer = new window.IntersectionObserver(this.handleVisibility, {
-      threshold: HomeAnimationState.VISIBLE_THRESHOLD,
+      threshold: AnimationState.VISIBLE_THRESHOLD,
     });
     this.observer.observe(wrapper);
   }
@@ -71,7 +71,7 @@ export default class PlayWhenVisible extends Component<
       return;
     }
     this.stopWatching();
-    this.setState({ animation: HomeAnimationState.PLAYING });
+    this.setState({ animation: AnimationState.PLAYING });
   };
 
   /** Disconnect the visibility check, if it is still watching. */
@@ -80,13 +80,13 @@ export default class PlayWhenVisible extends Component<
     this.observer = null;
   }
 
-  /** Render the wrapper with its animation state around the illustration. */
+  /** Render the wrapper with its animation state around the content. */
   render() {
     return (
       <div
         ref={this.wrapper}
         className={this.props.className}
-        {...{ [HomeAnimationState.ATTRIBUTE]: this.state.animation }}
+        {...{ [AnimationState.ATTRIBUTE]: this.state.animation }}
       >
         {this.props.children}
       </div>

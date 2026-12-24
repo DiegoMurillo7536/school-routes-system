@@ -1,9 +1,8 @@
 import AssistantAudienceList from "@/routes/home/components/AssistantAudienceList";
 import AssistantIllustration from "@/routes/home/components/AssistantIllustration";
 import AssistantTopicList from "@/routes/home/components/AssistantTopicList";
-import { HomeAnimationClasses } from "@/routes/home/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
-import PlayWhenVisible from "@/routes/home/components/PlayWhenVisible";
+import PlayWhenVisible from "@/shared/animations/PlayWhenVisible";
 import SectionIntro from "@/routes/home/components/SectionIntro";
 
 /** Section that introduces the AI assistant that answers questions about the route. */
@@ -18,9 +17,7 @@ export default class AssistantSection extends LocalizedComponent {
             intro={this.copy.assistantIntro}
           />
           <div className="mt-12 grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
-            <PlayWhenVisible
-              className={`${HomeAnimationClasses.ASSISTANT} mx-auto w-full max-w-[540px]`}
-            >
+            <PlayWhenVisible className="mx-auto w-full max-w-[540px]">
               <AssistantIllustration />
             </PlayWhenVisible>
             <AssistantTopicList />

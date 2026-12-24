@@ -1,0 +1,187 @@
+/* The ready-made movements. Animation.ts marks a part with its movement in
+   data-movement (Movement in constants.ts) and sets the custom properties read
+   here; the wrapper around it tells the animation state in data-animation
+   (AnimationState). While it waits, the parts already have their movement,
+   paused at its first frame, so that their final picture never flashes before
+   the start; a part with a delay stays at that first frame until its turn.
+   Nothing moves when the device asks for reduced motion. */
+
+/* A detail marked in data-shown (Shown in constants.ts) is hidden unless its
+   wrapper plays. */
+[data-shown="while-playing"] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Comes in from the right and stops with a small bounce. */
+  :is([data-animation="waiting"], [data-animation="playing"])
+    [data-movement="drive-in"] {
+    animation: movement-drive-in 1.8s cubic-bezier(0.22, 1, 0.36, 1)
+      var(--movement-delay) both;
+  }
+
+  :is([data-animation="waiting"], [data-animation="playing"])
+    [data-movement="turn"] {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: movement-turn 1.6s cubic-bezier(0.22, 1, 0.36, 1)
+      var(--movement-delay) both;
+  }
+
+  /* Three animations in a row, each half a swing per step, so that the part can
+     swing any number of times: out to the angle, back and out again for every
+     other swing, and home. Each one takes over from the one before. */
+  :is([data-animation="waiting"], [data-animation="playing"])
+    [data-movement="wave"] {
+    --wave-half-swing: calc(var(--wave-swing) / 2);
+    transform-box: fill-box;
+    transform-origin: var(--wave-origin);
+    animation-name: movement-wave-out, movement-wave-swing, movement-wave-home;
+    animation-duration: var(--wave-half-swing);
+    animation-timing-function: ease-in-out;
+    animation-delay:
+      var(--movement-delay),
+      calc(var(--movement-delay) + var(--wave-half-swing)),
+      calc(
+        var(--movement-delay) + var(--wave-half-swing) *
+          (2 * var(--wave-times) - 1)
+      );
+    animation-iteration-count: 1, calc(2 * var(--wave-times) - 2), 1;
+    animation-direction: normal, alternate, normal;
+    animation-fill-mode: both, forwards, forwards;
+  }
+
+  /* Closes twice, with a pause between. */
+  :is([data-animation="waiting"], [data-animation="playing"])
+    [data-movement="blink"] {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: movement-blink 3.4s linear var(--movement-delay) both;
+  }
+
+  :is([data-animation="waiting"], [data-animation="playing"])
+    [data-movement="pop-in"] {
+    /* On an HTML element or an outer <svg>, fill-box means its content box. */
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: movement-pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)
+      var(--movement-delay) both;
+  }
+
+  :is([data-animation="waiting"], [data-animation="playing"])
+    [data-movement="rise"] {
+    animation: movement-rise 0.5s ease-out var(--movement-delay) both;
+  }
+
+  :is([data-animation="waiting"], [data-animation="playing"])
+    [data-movement="draw"] {
+    animation: movement-draw 3s linear var(--movement-delay) both;
+  }
+
+  /* Pauses every animation of a part. It comes after the movements because their
+     animation shorthand sets the play state too. */
+  [data-animation="waiting"] [data-movement] {
+    animation-play-state: paused;
+  }
+
+  [data-animation="playing"] [data-shown="while-playing"] {
+    opacity: 1;
+  }
+
+  @keyframes movement-drive-in {
+    0% {
+      transform: translateX(480px);
+    }
+    70% {
+      transform: translateX(-14px);
+    }
+    85% {
+      transform: translateX(5px);
+    }
+    100% {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes movement-turn {
+    from {
+      transform: rotate(-720deg);
+    }
+    to {
+      transform: rotate(0);
+    }
+  }
+
+  @keyframes movement-wave-out {
+    from {
+      transform: rotate(0);
+    }
+    to {
+      transform: rotate(var(--wave-angle));
+    }
+  }
+
+  @keyframes movement-wave-swing {
+    from {
+      transform: rotate(var(--wave-angle));
+    }
+    to {
+      transform: rotate(var(--wave-back-angle));
+    }
+  }
+
+  @keyframes movement-wave-home {
+    from {
+      transform: rotate(var(--wave-angle));
+    }
+    to {
+      transform: rotate(0);
+    }
+  }
+
+  @keyframes movement-blink {
+    0%,
+    27%,
+    33%,
+    67%,
+    73%,
+    100% {
+      transform: scaleY(1);
+    }
+    30%,
+    70% {
+      transform: scaleY(0.1);
+    }
+  }
+
+  @keyframes movement-pop-in {
+    from {
+      opacity: 0;
+      transform: scale(var(--pop-in-from-scale));
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes movement-rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes movement-draw {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+}

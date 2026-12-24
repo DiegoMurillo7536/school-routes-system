@@ -1,6 +1,13 @@
 import { render, screen, within } from "@testing-library/react";
+// @ts-expect-error: the project does not install the types of Node.
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import App from "@/App";
+import {
+  AnimationContract,
+  AnimationStyles,
+  StartDelays,
+} from "@/shared/tests/AnimationStyles.testSupport";
 import { BrowserFake } from "@/shared/tests/BrowserFake.testSupport";
 
 /** The approved accessible names of the animated illustrations on the home page, written out independently of the production constants. */
@@ -75,7 +82,107 @@ class AnimationStateQuery {
   }
 }
 
+/** One row of the S5 table: an animated illustration on the home page, the accessible name of an image inside it and its moving parts. */
+class MovingPartsExample {
+  /** Every animated illustration in page order, each with its parts in drawing order: their movement and when it starts, in milliseconds. */
+  static readonly ROWS = [
+    {
+      illustration: "hero",
+      imageName: ExpectedHomeIllustration.SPANISH_HERO,
+      parts: [
+        // The bus, its two wheels and the monitor's arm.
+        { movement: "drive-in", delay: 0 },
+        { movement: "turn", delay: 0 },
+        { movement: "turn", delay: 0 },
+        { movement: "wave", delay: 1900 },
+      ],
+    },
+    {
+      illustration: "process",
+      imageName: ExpectedHomeIllustration.SPANISH_FIRST_PROCESS_ISLAND,
+      parts: [
+        // The route, then the island and the card of each of the five steps.
+        { movement: "draw", delay: 0 },
+        { movement: "pop-in", delay: 150 },
+        { movement: "rise", delay: 150 },
+        { movement: "pop-in", delay: 750 },
+        { movement: "rise", delay: 750 },
+        { movement: "pop-in", delay: 1350 },
+        { movement: "rise", delay: 1350 },
+        { movement: "pop-in", delay: 1950 },
+        { movement: "rise", delay: 1950 },
+        { movement: "pop-in", delay: 2550 },
+        { movement: "rise", delay: 2550 },
+      ],
+    },
+    {
+      illustration: "assistant",
+      imageName: ExpectedHomeIllustration.SPANISH_ASSISTANT,
+      parts: [
+        // The robot's arm and two eyes, then the three bubbles.
+        { movement: "wave", delay: 200 },
+        { movement: "blink", delay: 0 },
+        { movement: "blink", delay: 0 },
+        { movement: "pop-in", delay: 600 },
+        { movement: "pop-in", delay: 1300 },
+        { movement: "pop-in", delay: 2000 },
+      ],
+    },
+  ];
+}
+
+/** Reads the parts that the shared animations move inside a home page illustration. */
+class MovingParts {
+  /** Return the movement of each part around the image with that accessible name and when it starts, in milliseconds and in drawing order. */
+  static around(imageName: string) {
+    const parts =
+      AnimationStateQuery.wrapperAround(imageName)?.querySelectorAll(
+        `[${AnimationContract.MOVEMENT_ATTRIBUTE}]`,
+      ) ?? [];
+    return [...parts].map((part) => ({
+      movement: part.getAttribute(AnimationContract.MOVEMENT_ATTRIBUTE),
+      delay: StartDelays.of(part)[0],
+    }));
+  }
+}
+
+/** Reads the spokes of the hero's wheels, which show that the wheels turn. */
+class WheelSpokes {
+  /** The shared mark of a detail that AnimationStyles.css shows only while its wrapper plays, inside a part that turns. */
+  private static readonly SELECTOR = `[${AnimationContract.MOVEMENT_ATTRIBUTE}="turn"] [${AnimationContract.SHOWN_ATTRIBUTE}="while-playing"]`;
+
+  /** Return the opacity that the applied styles give to the spokes of each wheel. */
+  static opacities(): string[] {
+    const hero = AnimationStateQuery.wrapperAround(
+      ExpectedHomeIllustration.SPANISH_HERO,
+    );
+    return [...(hero?.querySelectorAll(WheelSpokes.SELECTOR) ?? [])].map(
+      (spokes) => window.getComputedStyle(spokes).opacity,
+    );
+  }
+}
+
+/** Reads the CSS files of the home page from disk, because Vitest empties every CSS module. Tests run from the frontend folder. */
+class HomeStyles {
+  /** Lazy loaders by path: only the paths are read. */
+  private static readonly FILES = import.meta.glob("/src/routes/home/**/*.css");
+  private static readonly COMMENT = /\/\*[\s\S]*?\*\//g;
+  /** Matches keyframes, or a declaration of animation or of any of its longhands. */
+  private static readonly ANIMATION =
+    /@(?:-webkit-)?keyframes\b|(?:^|[{;\s])(?:-webkit-)?animation(?:-[a-z-]+)?\s*:/;
+
+  /** Return the path of every CSS file of the home page that defines or uses an animation. */
+  static filesWithAnimations(): string[] {
+    return Object.keys(HomeStyles.FILES).filter((path) =>
+      HomeStyles.ANIMATION.test(
+        readFileSync(path.slice(1), "utf8").replace(HomeStyles.COMMENT, ""),
+      ),
+    );
+  }
+}
+
 afterEach(() => {
+  AnimationStyles.remove();
   BrowserFake.reset();
   document.documentElement.removeAttribute("lang");
 });
@@ -198,5 +305,58 @@ describe("#25 S4 Remove the test page", () => {
         name: RemovedTestPage.SPANISH_FOOTER_LINK,
       }),
     ).toBeNull();
+  });
+});
+
+describe("#37 S5 Build the home page with the shared animations", () => {
+  it.each(MovingPartsExample.ROWS)(
+    "#37 S5 moves the parts of the $illustration illustration with the same movements, times and order as before",
+    ({ imageName, parts }) => {
+      // Arrange
+      BrowserFake.prefer("es-CO");
+      BrowserFake.openPath("/");
+      AnimationStyles.apply();
+
+      // Act
+      render(<App />);
+
+      // Assert
+      expect(MovingParts.around(imageName)).toEqual(parts);
+    },
+  );
+
+  it("#37 S5 shows the spokes of the hero's wheels while it plays", () => {
+    // Arrange
+    BrowserFake.prefer("es-CO");
+    BrowserFake.openPath("/");
+    AnimationStyles.apply();
+
+    // Act
+    render(<App />);
+
+    // Assert
+    expect(WheelSpokes.opacities()).toEqual(["1", "1"]);
+  });
+
+  it("#37 S5 hides the spokes of the hero's wheels when it is still", () => {
+    // Arrange
+    BrowserFake.prefer("es-CO");
+    BrowserFake.preferReducedMotion();
+    BrowserFake.openPath("/");
+    AnimationStyles.apply();
+
+    // Act
+    render(<App />);
+
+    // Assert
+    expect(WheelSpokes.opacities()).toEqual(["0", "0"]);
+  });
+
+  it("#37 S5 has no animation CSS of its own in the home page", () => {
+    // Act
+    const files = HomeStyles.filesWithAnimations();
+
+    // Assert
+    expect(files, "home CSS files with animations").toEqual([]);
   });
 });

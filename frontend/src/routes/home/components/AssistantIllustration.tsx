@@ -1,8 +1,11 @@
 import { Component, type ReactNode } from "react";
 import {
+  AssistantBubbleDelays,
   AssistantIllustrationSymbols,
   AssistantIllustrationPalette as Palette,
+  RobotWave,
 } from "@/routes/home/constants";
+import { Animation } from "@/shared/animations/Animation";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 import {
   Arm,
@@ -73,7 +76,7 @@ export default class AssistantIllustration extends LocalizedComponent {
       <>
         <GroundShadow cx={260} cy={364} rx={72} ry={9} />
         <Legs xs={[232, 270]} y={318} width={18} height={44} rx={9} color={Palette.NAVY} />
-        <g className="assistant-robot-waving-arm">
+        <g {...Animation.wave(RobotWave.OPTIONS)}>
           <Arm fromX={209} fromY={262} toX={177} toY={228} thickness={16} sleeveColor={Palette.SCHOOL_YELLOW} handRadius={11} skinColor={Palette.LIGHT_YELLOW} />
         </g>
         <Arm fromX={311} fromY={268} toX={339} toY={301} thickness={16} sleeveColor={Palette.SCHOOL_YELLOW} handRadius={11} skinColor={Palette.LIGHT_YELLOW} />
@@ -97,7 +100,7 @@ export default class AssistantIllustration extends LocalizedComponent {
         <rect x="200" y="130" width="120" height="98" rx="40" fill={Palette.SCHOOL_YELLOW} />
         <rect x="216" y="146" width="88" height="66" rx="26" fill={Palette.NAVY} />
         {[243, 277].map((x) => (
-          <g key={x} className="assistant-robot-eye">
+          <g key={x} {...Animation.blink()}>
             <ellipse cx={x} cy="174" rx="7" ry="9" fill={Palette.SCREEN_BLUE} />
             <circle cx={x + 2} cy="171" r="2.4" fill={Palette.WHITE} />
           </g>
@@ -167,7 +170,7 @@ export default class AssistantIllustration extends LocalizedComponent {
   /** Render the father's bubble, with a question mark. */
   private renderQuestionBubble() {
     return (
-      <g className="assistant-bubble assistant-bubble-question">
+      <g {...Animation.popIn({ delay: AssistantBubbleDelays.QUESTION })}>
         <rect x="44" y="160" width="76" height="46" rx="18" fill={Palette.WHITE} stroke={Palette.BRAND_BLUE} strokeWidth="2.5" />
         <path d="M86 205 L96 222 L100 205Z" fill={Palette.WHITE} stroke={Palette.BRAND_BLUE} strokeWidth="2.5" strokeLinejoin="round" />
         <rect x="85" y="200" width="16" height="6" fill={Palette.WHITE} />
@@ -179,7 +182,7 @@ export default class AssistantIllustration extends LocalizedComponent {
   /** Render the robot's bubble, with the three dots of an answer being written. */
   private renderTypingBubble() {
     return (
-      <g className="assistant-bubble assistant-bubble-typing">
+      <g {...Animation.popIn({ delay: AssistantBubbleDelays.TYPING })}>
         <rect x="330" y="62" width="78" height="42" rx="18" fill={Palette.BRAND_BLUE} />
         <path d="M344 102 L336 118 L356 103Z" fill={Palette.BRAND_BLUE} />
         {[352, 369, 386].map((x) => (
@@ -192,7 +195,7 @@ export default class AssistantIllustration extends LocalizedComponent {
   /** Render the administrator's bubble, with the check mark of a solved question. */
   private renderAnsweredBubble() {
     return (
-      <g className="assistant-bubble assistant-bubble-answered">
+      <g {...Animation.popIn({ delay: AssistantBubbleDelays.ANSWERED })}>
         <rect x="446" y="168" width="58" height="42" rx="18" fill={Palette.WHITE} stroke={Palette.GREEN} strokeWidth="2.5" />
         <path d="M462 209 L458 226 L476 209Z" fill={Palette.WHITE} stroke={Palette.GREEN} strokeWidth="2.5" strokeLinejoin="round" />
         <rect x="461" y="204" width="17" height="6" fill={Palette.WHITE} />

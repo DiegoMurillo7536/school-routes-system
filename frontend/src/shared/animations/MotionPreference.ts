@@ -1,4 +1,4 @@
-import { MediaQueries } from "@/routes/home/constants";
+import { MediaQueries } from "@/shared/animations/constants";
 
 /** Reads whether the visitor's device asks for reduced motion. */
 export class MotionPreference {

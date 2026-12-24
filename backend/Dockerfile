@@ -2,9 +2,12 @@ FROM python:3.14.11-slim
 
 WORKDIR /app
 
-COPY pyproject.toml ./
+COPY pyproject.toml uv.lock ./
 RUN pip install --no-cache-dir uv==0.13.4 \
-    && uv pip install --system --no-cache -r pyproject.toml
+    && uv sync --locked --no-dev --no-cache
+
+# entrypoint.sh calls the installed programs by name.
+ENV PATH="/app/.venv/bin:$PATH"
 
 COPY . .
 

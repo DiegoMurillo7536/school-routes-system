@@ -1,5 +1,5 @@
 import { Component, type ReactNode } from "react";
-import { HeroIllustrationPalette as Palette } from "@/routes/home/constants";
+import { DrawingPalette as Palette } from "@/shared/drawings/constants";
 
 /** The props of GroundShadow: the soft oval a figure casts on the sidewalk. */
 interface GroundShadowProps {
@@ -14,7 +14,7 @@ export class GroundShadow extends Component<GroundShadowProps> {
   /** Render the shadow as a translucent ellipse. */
   render() {
     const { cx, cy, rx, ry } = this.props;
-    return <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={Palette.SHADOW} opacity="0.12" />;
+    return <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={Palette.NEAR_BLACK} opacity="0.12" />;
   }
 }
 

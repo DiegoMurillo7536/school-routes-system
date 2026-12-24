@@ -1,7 +1,6 @@
-import {
-  CompanyBusIllustrationPalette as Palette,
-  CompanyBusScene,
-} from "@/routes/demo/constants";
+import { CompanyBusScene } from "@/routes/demo/constants";
+import Bus from "@/shared/drawings/Bus";
+import { DrawingPalette as Palette } from "@/shared/drawings/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 import { PaintedCompanyName } from "@/routes/demo/utils/PaintedCompanyName";
 
@@ -16,8 +15,8 @@ export default class CompanyBusIllustration extends LocalizedComponent<CompanyBu
   private renderLandscape() {
     return (
       <>
-        <rect width="560" height="520" fill={Palette.SKY} />
-        <circle cx="462" cy="82" r="38" fill={Palette.SUN} />
+        <rect width="560" height="520" fill={Palette.PALE_SKY_BLUE} />
+        <circle cx="462" cy="82" r="38" fill={Palette.SUN_YELLOW} />
         <g fill={Palette.WHITE}>
           <ellipse cx="120" cy="76" rx="52" ry="17" />
           <circle cx="104" cy="62" r="21" />
@@ -29,56 +28,15 @@ export default class CompanyBusIllustration extends LocalizedComponent<CompanyBu
     );
   }
 
-  /** Render the road with its curb and lane marking, and the shadow of the bus on it. */
+  /** Render the road with its curb and lane marking. */
   private renderRoad() {
     return (
       <>
-        <rect y="358" width="560" height="162" fill={Palette.ASPHALT} />
+        <rect y="358" width="560" height="162" fill={Palette.DARK_SLATE} />
         <rect y="358" width="560" height="10" fill={Palette.LIGHT_SLATE} />
         <path d="M20 446 H560" stroke={Palette.WHITE} strokeWidth="8" strokeDasharray="52 36" />
-        <ellipse cx="280" cy="384" rx="250" ry="14" fill={Palette.SHADOW} opacity="0.25" />
       </>
     );
-  }
-
-  /** Render the bus body with its windows, windshield, headlight and bumper. */
-  private renderBody() {
-    return (
-      <>
-        <path d="M66 122 H436 Q466 122 474 152 L488 214 Q526 220 526 254 V322 Q526 342 506 342 H54 Q34 342 34 322 V154 Q34 122 66 122Z" fill={Palette.SCHOOL_YELLOW} />
-        <path d="M34 304 H526 V322 Q526 342 506 342 H54 Q34 342 34 322Z" fill={Palette.LOWER_BODY} />
-        {[62, 146, 230, 314].map((x) => (
-          <g key={x}>
-            <rect x={x} y="150" width="70" height="62" rx="12" fill={Palette.WINDOW} />
-            <path d={`M${x + 12} 200 L${x + 42} 158`} stroke={Palette.WHITE} strokeWidth="7" strokeLinecap="round" opacity="0.7" />
-          </g>
-        ))}
-        <path d="M400 150 H440 Q450 150 453 160 L466 212 H400Z" fill={Palette.WINDOW} />
-        <circle cx="508" cy="270" r="11" fill={Palette.HEADLIGHT} />
-        <rect x="506" y="318" width="30" height="14" rx="7" fill={Palette.NAVY} />
-      </>
-    );
-  }
-
-  /** Render the white sign with the company name centered on it. */
-  private renderSign({ text, fontSize }: PaintedCompanyName) {
-    return (
-      <>
-        <rect x="54" y="230" width="418" height="60" rx="12" fill={Palette.WHITE} />
-        <text x="263" y="260" textAnchor="middle" dominantBaseline="central" fontFamily="Lexend Variable, sans-serif" fontWeight="700" fontSize={fontSize} fill={Palette.NAVY}>{text}</text>
-      </>
-    );
-  }
-
-  /** Render the two wheels: a tire, its hubcap and the hub. */
-  private renderWheels() {
-    return [146, 406].map((cx) => (
-      <g key={cx}>
-        <circle cx={cx} cy="346" r="36" fill={Palette.NAVY} />
-        <circle cx={cx} cy="346" r="16" fill={Palette.LIGHT_SLATE} />
-        <circle cx={cx} cy="346" r="6" fill={Palette.ASPHALT} />
-      </g>
-    ));
   }
 
   /** Render the accessible drawing, back to front, clipped to a rounded frame. */
@@ -97,9 +55,7 @@ export default class CompanyBusIllustration extends LocalizedComponent<CompanyBu
         <g clipPath={`url(#${CompanyBusScene.CLIP_ID})`}>
           {this.renderLandscape()}
           {this.renderRoad()}
-          {this.renderBody()}
-          {this.renderSign(paintedName)}
-          {this.renderWheels()}
+          <Bus x={280} y={384} sign={paintedName.text} signFontSize={paintedName.fontSize} />
         </g>
       </svg>
     );

@@ -37,10 +37,3 @@ export class LanguageOptions {
     { language: "en", label: "EN", name: "English" },
   ];
 }
-
-/** Named colors of the Trayo logo. */
-export class TrayoLogoPalette {
-  static readonly BRAND_BLUE = "#3C3AF1";
-  static readonly WHITE = "#FFFFFF";
-  static readonly SCHOOL_YELLOW = "#F5B700";
-}

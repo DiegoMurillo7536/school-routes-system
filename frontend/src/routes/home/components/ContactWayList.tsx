@@ -1,16 +1,14 @@
-import {
-  ContactIllustrationPalette,
-  ContactWayLinks,
-} from "@/routes/home/constants";
+import { ContactWayLinks } from "@/routes/home/constants";
+import { DrawingPalette as Palette } from "@/shared/drawings/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
 /** List of the ways to make contact, each a white rounded card that is entirely a link, with a colored dot, its name above its line, and an arrow. */
 export default class ContactWayList extends LocalizedComponent {
   /** The dot color of each way, matching the stops in the contact illustration, in the same order as the ways in the page copy. */
   private static readonly DOT_COLORS_IN_ORDER = [
-    ContactIllustrationPalette.NAVY,
-    ContactIllustrationPalette.BRAND_BLUE,
-    ContactIllustrationPalette.GREEN,
+    Palette.NAVY,
+    Palette.BRAND_BLUE,
+    Palette.DEEP_GREEN,
   ] as const;
 
   /** Render the ways one above the other, each opening its address in the same tab, with the dot and the arrow hidden from assistive technology. */

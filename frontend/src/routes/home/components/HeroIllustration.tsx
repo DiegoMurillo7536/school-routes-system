@@ -1,16 +1,11 @@
 import { Component } from "react";
-import {
-  HeroAnimationTimes,
-  HeroIllustrationPalette as Palette,
-} from "@/routes/home/constants";
+import { HeroAnimationTimes } from "@/routes/home/constants";
 import { Animation } from "@/shared/animations/Animation";
+import Bus from "@/shared/drawings/Bus";
+import Person from "@/shared/drawings/Person";
+import SafetyVest from "@/shared/drawings/SafetyVest";
+import { DrawingPalette as Palette } from "@/shared/drawings/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
-import {
-  Arm,
-  Face,
-  GroundShadow,
-  Legs,
-} from "@/routes/home/components/StorybookParts";
 
 /** The props of Tree: where the trunk stands and how big and green the canopy is. */
 interface TreeProps {
@@ -30,35 +25,9 @@ class Tree extends Component<TreeProps> {
       this.props;
     return (
       <>
-        <rect x={x - 5} y={trunkTop} width="10" height={trunkHeight} rx="5" fill={Palette.TREE_TRUNK} />
+        <rect x={x - 5} y={trunkTop} width="10" height={trunkHeight} rx="5" fill={Palette.WOOD_BROWN} />
         <circle cx={x} cy={canopyY} r={canopyRadius} fill={canopyColor} />
       </>
-    );
-  }
-}
-
-/** The props of Wheel: the center of the wheel. */
-interface WheelProps {
-  cx: number;
-  cy: number;
-}
-
-/** A bus wheel: a dark tire around a light hubcap, with spokes that show only while the wheel turns. */
-class Wheel extends Component<WheelProps> {
-  /** Render the tire, its hubcap and the spokes. */
-  render() {
-    const { cx, cy } = this.props;
-    return (
-      <g {...Animation.turn()}>
-        <circle cx={cx} cy={cy} r="27" fill={Palette.INK} />
-        <circle cx={cx} cy={cy} r="11" fill={Palette.HUBCAP} />
-        <path
-          {...Animation.shownWhilePlaying()}
-          d={`M${cx - 11} ${cy} H${cx + 11} M${cx} ${cy - 11} V${cy + 11}`}
-          stroke={Palette.INK}
-          strokeWidth="3"
-        />
-      </g>
     );
   }
 }
@@ -69,7 +38,7 @@ export default class HeroIllustration extends LocalizedComponent {
   private renderSky() {
     return (
       <>
-        <circle cx="980" cy="80" r="40" fill={Palette.SUN} />
+        <circle cx="980" cy="80" r="40" fill={Palette.SUN_YELLOW} />
         <ellipse cx="220" cy="80" rx="60" ry="18" fill={Palette.WHITE} />
         <ellipse cx="640" cy="60" rx="46" ry="14" fill={Palette.WHITE} />
       </>
@@ -80,11 +49,11 @@ export default class HeroIllustration extends LocalizedComponent {
   private renderLandscape() {
     return (
       <>
-        <path d="M0 220 Q300 120 600 200 T1120 160 V345 H0Z" fill={Palette.FAR_HILL} />
-        <path d="M0 260 Q200 180 420 240 T820 220 T1120 210 V345 H0Z" fill={Palette.GRASS} />
-        <Tree x={522} trunkTop={250} trunkHeight={40} canopyY={236} canopyRadius={28} canopyColor={Palette.DARK_LEAVES} />
-        <Tree x={602} trunkTop={258} trunkHeight={34} canopyY={246} canopyRadius={22} canopyColor={Palette.LIGHT_LEAVES} />
-        <Tree x={690} trunkTop={246} trunkHeight={44} canopyY={230} canopyRadius={32} canopyColor={Palette.DARK_LEAVES} />
+        <path d="M0 220 Q300 120 600 200 T1120 160 V345 H0Z" fill={Palette.HERO_FAR_HILL} />
+        <path d="M0 260 Q200 180 420 240 T820 220 T1120 210 V345 H0Z" fill={Palette.HERO_GRASS} />
+        <Tree x={522} trunkTop={250} trunkHeight={40} canopyY={236} canopyRadius={28} canopyColor={Palette.DARK_TREE_LEAVES} />
+        <Tree x={602} trunkTop={258} trunkHeight={34} canopyY={246} canopyRadius={22} canopyColor={Palette.LEAF_GREEN} />
+        <Tree x={690} trunkTop={246} trunkHeight={44} canopyY={230} canopyRadius={32} canopyColor={Palette.DARK_TREE_LEAVES} />
       </>
     );
   }
@@ -94,9 +63,9 @@ export default class HeroIllustration extends LocalizedComponent {
     return (
       <>
         <rect x="0" y="330" width="1120" height="15" fill={Palette.SIDEWALK} />
-        <rect x="0" y="345" width="1120" height="50" fill={Palette.ROAD} />
+        <rect x="0" y="345" width="1120" height="50" fill={Palette.HERO_ROAD} />
         <path d="M0 370 H1120" stroke={Palette.LANE_MARKING} strokeWidth="3" strokeDasharray="18 14" />
-        <rect x="0" y="395" width="1120" height="25" fill={Palette.GRASS} />
+        <rect x="0" y="395" width="1120" height="25" fill={Palette.HERO_GRASS} />
       </>
     );
   }
@@ -105,7 +74,7 @@ export default class HeroIllustration extends LocalizedComponent {
   private renderBusStopSign() {
     return (
       <>
-        <rect x="397" y="246" width="7" height="92" rx="3.5" fill={Palette.SIGN_POLE} />
+        <rect x="397" y="246" width="7" height="92" rx="3.5" fill={Palette.DARK_SLATE} />
         <circle cx="400" cy="240" r="24" fill={Palette.BRAND_BLUE} />
         <rect x="389" y="229" width="22" height="17" rx="5" fill="none" stroke={Palette.WHITE} strokeWidth="2.5" />
         <path d="M389 238 H411 M394 246 V251 M406 246 V251" stroke={Palette.WHITE} strokeWidth="2.5" strokeLinecap="round" />
@@ -113,27 +82,11 @@ export default class HeroIllustration extends LocalizedComponent {
     );
   }
 
-  /** Render the school bus, mirrored so it drives in from the right, and its sign. */
+  /** Render the school bus, which drives in from the right and faces left. */
   private renderSchoolBus() {
     return (
       <g {...Animation.driveIn()}>
-        <g transform="translate(1150 -8) scale(-1 1)">
-          <ellipse cx="190" cy="378" rx="160" ry="8" fill={Palette.SHADOW} opacity="0.15" />
-          <rect x="40" y="196" width="300" height="152" rx="40" fill={Palette.SCHOOL_YELLOW} />
-          {[62, 124, 186].map((x) => (
-            <rect key={x} x={x} y="216" width="54" height="52" rx="16" fill={Palette.BUS_WINDOW} />
-          ))}
-          <path d="M72 228 Q82 222 92 228 M134 228 Q144 222 154 228 M196 228 Q206 222 216 228" stroke={Palette.WHITE} strokeWidth="5" strokeLinecap="round" fill="none" />
-          <rect x="250" y="212" width="42" height="120" rx="14" fill={Palette.BUS_WINDOW} />
-          <path d="M271 218 V326" stroke={Palette.BUS_DOOR_SEAM} strokeWidth="3" />
-          <rect x="298" y="212" width="34" height="64" rx="16" fill={Palette.BUS_WINDOW} />
-          <rect x="40" y="286" width="210" height="10" rx="5" fill={Palette.NAVY} />
-          <circle cx="326" cy="314" r="9" fill={Palette.HEADLIGHT} />
-          <rect x="30" y="336" width="320" height="16" rx="8" fill={Palette.BUMPER} />
-          <Wheel cx={100} cy={352} />
-          <Wheel cx={284} cy={352} />
-        </g>
-        <text x="1005" y="314" textAnchor="middle" fontFamily="Lexend, sans-serif" fontWeight="700" fontSize="20" fill={Palette.NAVY}>{this.copy.busSign}</text>
+        <Bus facing="left" x={941.6} y={372.1} scale={0.68} sign={this.copy.busSign} signFontSize={38} />
       </g>
     );
   }
@@ -141,48 +94,24 @@ export default class HeroIllustration extends LocalizedComponent {
   /** Render the child with a backpack, reaching up to hold the monitor's hand. */
   private renderChild() {
     return (
-      <g>
-        <GroundShadow cx={196} cy={341.5} rx={27.5} ry={6} />
-        <Legs xs={[181, 198.5]} y={311.5} width={12.5} height={27.5} rx={6.2} color={Palette.CHILD_TROUSERS} />
-        <rect x="161" y="271.5" width="20" height="37.5" rx="8.8" fill={Palette.BRAND_BLUE} />
-        <Arm fromX={211} fromY={279} toX={226} toY={270} thickness={11.2} sleeveColor={Palette.SCHOOL_YELLOW} handRadius={6.5} skinColor={Palette.CHILD_SKIN} />
-        <rect x="173.5" y="266.5" width="45" height="50" rx="20" fill={Palette.SCHOOL_YELLOW} />
-        <Face
-          headX={196} headY={246.5} headRadius={23.8} skinColor={Palette.CHILD_SKIN}
-          hairPath="M172.2 245.2 A23.8 23.8 0 0 1 219.8 245.2 Q206.7 233.4 196 235.8 Q185.3 233.4 172.2 245.2Z"
-          hairColor={Palette.CHILD_HAIR}
-          eyeXs={[188.6, 203.4]} eyeY={250.2} eyeRadius={3.1}
-          cheekXs={[183.3, 208.7]} cheekY={257.8} cheekRadius={4.3}
-          smilePath="M190.3 258 Q196 264.1 201.7 258" smileWidth={2.5}
-        />
-      </g>
+      <Person
+        figure="child" x={196} y={342} scale={2.64}
+        skinColor={Palette.LIGHT_SKIN} hairColor={Palette.BLACK_HAIR} shirtColor={Palette.SCHOOL_YELLOW} trousersColor={Palette.CHILD_TROUSERS}
+        rightHand={[11.4, -27.3]} backpack={{ color: Palette.BRAND_BLUE, side: "left" }}
+      />
     );
   }
 
   /** Render the route monitor in a safety vest, holding the child's hand and waving. */
   private renderMonitor() {
     return (
-      <g>
-        <GroundShadow cx={272} cy={341.5} rx={37.5} ry={7.5} />
-        <Legs xs={[252, 277]} y={289} width={15} height={50} rx={7.5} color={Palette.NAVY} />
-        <Arm fromX={249.5} fromY={234} toX={226} toY={270} thickness={15} sleeveColor={Palette.MONITOR_UNIFORM} handRadius={8} skinColor={Palette.MONITOR_SKIN} />
-        <g {...Animation.wave({ delay: HeroAnimationTimes.MONITOR_WAVE_DELAY })}>
-          <Arm fromX={294.5} fromY={234} toX={330} toY={168} thickness={15} sleeveColor={Palette.MONITOR_UNIFORM} handRadius={8} skinColor={Palette.MONITOR_SKIN} />
-        </g>
-        <rect x="242" y="219" width="60" height="85" rx="27.5" fill={Palette.MONITOR_UNIFORM} />
-        <rect x="249.5" y="226.5" width="45" height="70" rx="20" fill={Palette.SAFETY_VEST} />
-        <rect x="249.5" y="256.5" width="45" height="7.5" fill={Palette.VEST_STRIPE} />
-        <Face
-          headX={272} headY={189} headRadius={30} skinColor={Palette.MONITOR_SKIN}
-          hairPath="M242 187.8 A30 30 0 0 1 302 187.8 Q285.5 172.5 272 175.5 Q258.5 172.5 242 187.8Z"
-          hairColor={Palette.MONITOR_HAIR}
-          eyeXs={[261.5, 282.5]} eyeY={193.5} eyeRadius={3.8}
-          cheekXs={[254, 290]} cheekY={202.8} cheekRadius={5.8}
-          smilePath="M265 203 Q272 210.5 279 203" smileWidth={3}
-        >
-          <circle cx="294.5" cy="162" r="12.6" fill={Palette.MONITOR_HAIR} />
-        </Face>
-      </g>
+      <Person
+        x={272} y={341.5} scale={2.5}
+        skinColor={Palette.MEDIUM_SKIN} hairColor={Palette.DARK_BROWN_HAIR} shirtColor={Palette.PURPLE_SHIRT} trousersColor={Palette.NAVY}
+        leftHand={[-18.4, -28.6]} rightHand={[23.2, -69.4]}
+        rightArmMovement={Animation.wave({ delay: HeroAnimationTimes.MONITOR_WAVE_DELAY })}
+        hairStyle="bun" wearing={<SafetyVest />}
+      />
     );
   }
 

@@ -1,4 +1,5 @@
 import { type CompanyTask } from "@/shared/constants";
+import { BusSign } from "@/shared/drawings/constants";
 
 /** The paths of the server's API. */
 export class ApiPaths {
@@ -28,33 +29,18 @@ export class CompanyTaskOptions {
   static readonly IN_ORDER: readonly CompanyTask[] = ["register", "choose"];
 }
 
-/** Named colors of the company bus illustration, named by what they paint, or by their tone when several parts share them. */
-export class CompanyBusIllustrationPalette {
-  static readonly SKY = "#CFE8F7";
-  static readonly SUN = "#FCD34D";
-  static readonly WHITE = "#FFFFFF";
-  static readonly FAR_HILL = "#9ED39A";
-  static readonly NEAR_HILL = "#6DBE6B";
-  static readonly ASPHALT = "#475569";
-  static readonly LIGHT_SLATE = "#CBD5E1";
-  static readonly SHADOW = "#0F172A";
-  static readonly SCHOOL_YELLOW = "#F5B700";
-  static readonly LOWER_BODY = "#D99A00";
-  static readonly WINDOW = "#CFE8F7";
-  static readonly HEADLIGHT = "#FFF7D6";
-  static readonly NAVY = "#18174F";
-}
-
 /** The frame of the company bus illustration. */
 export class CompanyBusScene {
   /** The id of the clip path that rounds the drawing's corners, which no other element of the page may use. */
   static readonly CLIP_ID = "company-bus-scene-clip";
 }
 
-/** The measures that keep the company name inside the sign on the bus, in the units of the drawing. */
+/** The measures that keep the company name inside the sign on the bus, in the units of the bus. */
 export class CompanyBusSign {
-  /** The room for the name: the 418 units of the sign less 16 of padding on each side. */
-  static readonly TEXT_WIDTH = 386;
+  /** The room left free on each side of the name. */
+  static readonly PADDING = 16;
+  /** The room for the name: the sign less its padding. */
+  static readonly TEXT_WIDTH = BusSign.WIDTH - 2 * CompanyBusSign.PADDING;
   static readonly MAX_FONT_SIZE = 34;
   /** The most characters of a name that are painted, counting the ellipsis that ends a shortened one. */
   static readonly MAX_CHARACTERS = 24;

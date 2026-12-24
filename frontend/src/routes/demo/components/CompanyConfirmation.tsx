@@ -1,3 +1,4 @@
+import { DrawingPalette as Palette } from "@/shared/drawings/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
 /** What the confirmation needs: the name of the company as the server saved it, and whether it was just created instead of chosen in the list. */
@@ -27,7 +28,7 @@ export default class CompanyConfirmation extends LocalizedComponent<CompanyConfi
           <circle cx="16" cy="16" r="16" fill="currentColor" />
           <path
             d="M9.5 16.5 l4.5 4.5 l8.5 -9"
-            stroke="white"
+            stroke={Palette.WHITE}
             strokeWidth="3"
             fill="none"
             strokeLinecap="round"

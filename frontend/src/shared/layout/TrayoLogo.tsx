@@ -1,4 +1,4 @@
-import { TrayoLogoPalette as Palette } from "@/shared/constants";
+import { DrawingPalette as Palette } from "@/shared/drawings/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
 /** The props of TrayoLogo: extra classes that size the logo. */

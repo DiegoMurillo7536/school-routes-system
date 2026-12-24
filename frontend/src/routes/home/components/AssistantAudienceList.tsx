@@ -1,7 +1,7 @@
 import { Component, type ReactNode } from "react";
-import { AssistantIllustrationPalette as Palette } from "@/routes/home/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
-import { Face } from "@/routes/home/components/StorybookParts";
+import { Face } from "@/shared/drawings/PersonParts";
+import { DrawingPalette as Palette } from "@/shared/drawings/constants";
 
 /** The props of Avatar: its accessible name and the colors of the person. */
 interface AvatarProps {
@@ -25,7 +25,7 @@ class Avatar extends Component<AvatarProps> {
         aria-label={accessibleName}
         className="size-16 shrink-0 overflow-hidden rounded-full"
       >
-        <circle cx="32" cy="32" r="32" fill={Palette.BACKDROP} />
+        <circle cx="32" cy="32" r="32" fill={Palette.ASSISTANT_BACKDROP} />
         <rect x="14" y="44" width="36" height="26" rx="13" fill={shirtColor} />
         <Face
           headX={32} headY={30} headRadius={15} skinColor={skinColor}
@@ -54,7 +54,7 @@ class FatherAvatar extends Component<PersonAvatarProps> {
     return (
       <Avatar
         accessibleName={this.props.accessibleName}
-        shirtColor={Palette.FATHER_SHIRT} skinColor={Palette.FATHER_SKIN} hairColor={Palette.FATHER_HAIR}
+        shirtColor={Palette.GREEN_SHIRT} skinColor={Palette.LIGHT_SKIN} hairColor={Palette.BROWN_HAIR}
       />
     );
   }
@@ -67,7 +67,7 @@ class AdministratorAvatar extends Component<PersonAvatarProps> {
     return (
       <Avatar
         accessibleName={this.props.accessibleName}
-        shirtColor={Palette.ADMIN_SHIRT} skinColor={Palette.ADMIN_SKIN} hairColor={Palette.ADMIN_HAIR}
+        shirtColor={Palette.SKY_BLUE_SHIRT} skinColor={Palette.DEEP_SKIN} hairColor={Palette.BLACK_HAIR}
       />
     );
   }
@@ -80,9 +80,9 @@ class MonitorAvatar extends Component<PersonAvatarProps> {
     return (
       <Avatar
         accessibleName={this.props.accessibleName}
-        shirtColor={Palette.MONITOR_UNIFORM} skinColor={Palette.MONITOR_SKIN} hairColor={Palette.MONITOR_HAIR}
+        shirtColor={Palette.PURPLE_SHIRT} skinColor={Palette.MEDIUM_SKIN} hairColor={Palette.DARK_BROWN_HAIR}
       >
-        <circle cx="43.2" cy="16.5" r="6.3" fill={Palette.MONITOR_HAIR} />
+        <circle cx="43.2" cy="16.5" r="6.3" fill={Palette.DARK_BROWN_HAIR} />
       </Avatar>
     );
   }

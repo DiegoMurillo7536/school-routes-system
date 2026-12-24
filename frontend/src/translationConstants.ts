@@ -112,6 +112,8 @@ export interface PageCopy {
   demoYesterday: string;
   /** The button that confirms the company chosen in the list. */
   demoUseCompany: string;
+  /** What the list says when the visitor confirms with no company chosen. */
+  demoNoCompanyChosen: string;
   /** What the bus shows while the company has no name. */
   defaultCompanyName: string;
   /** Return the accessible name of the bus that has that company name painted on it. */
@@ -273,6 +275,7 @@ export class Translations {
       demoToday: "Hoy",
       demoYesterday: "Ayer",
       demoUseCompany: "Usar esta empresa",
+      demoNoCompanyChosen: "Elige una empresa de la lista",
       defaultCompanyName: "Tu empresa",
       /** Name the bus in Spanish. */
       companyBusName: (companyName) =>
@@ -428,6 +431,7 @@ export class Translations {
       demoToday: "Today",
       demoYesterday: "Yesterday",
       demoUseCompany: "Use this company",
+      demoNoCompanyChosen: "Choose a company from the list",
       defaultCompanyName: "Your company",
       /** Name the bus in English. */
       companyBusName: (companyName) =>

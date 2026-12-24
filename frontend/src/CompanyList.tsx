@@ -1,3 +1,4 @@
+import { createRef } from "react";
 import { CompaniesApi, type ListedCompany } from "./CompaniesApi";
 import CompanyCard from "./CompanyCard";
 import LocalizedComponent from "./LocalizedComponent";
@@ -10,9 +11,10 @@ interface CompanyListProps {
   onConfirm: () => void;
 }
 
-/** The state of CompanyList: the companies the server sent, or undefined until they arrive. */
+/** The state of CompanyList: the companies the server sent, or undefined until they arrive, and whether the visitor confirmed with none chosen. */
 interface CompanyListState {
   companies?: ListedCompany[];
+  confirmedWithoutChoice: boolean;
 }
 
 /** The newest registered companies, to choose one of them. It asks the server for them each time it is put on the page. */
@@ -20,7 +22,10 @@ export default class CompanyList extends LocalizedComponent<
   CompanyListProps,
   CompanyListState
 > {
-  state: CompanyListState = {};
+  state: CompanyListState = { confirmedWithoutChoice: false };
+
+  /** The group of cards, to find the radio that gets the focus when no company is chosen. */
+  private readonly cardsElement = createRef<HTMLFieldSetElement>();
 
   /** Load the companies as soon as the list is on the page. */
   async componentDidMount() {
@@ -30,16 +35,38 @@ export default class CompanyList extends LocalizedComponent<
     }
   }
 
-  /** Render a card per company in the server's order and the button to use the chosen one, or nothing until the companies arrive. */
+  /** Confirm the chosen company or, if there is none, ask for one and move the keyboard focus to the first card without choosing it. */
+  private readonly confirmChoice = () => {
+    if (this.props.chosenCompany) {
+      this.props.onConfirm();
+      return;
+    }
+    this.setState({ confirmedWithoutChoice: true }, this.focusFirstCard);
+  };
+
+  /** Move the keyboard focus to the radio of the first card. */
+  private readonly focusFirstCard = () => {
+    this.cardsElement.current
+      ?.querySelector<HTMLInputElement>('input[type="radio"]')
+      ?.focus();
+  };
+
+  /** Render a card per company in the server's order, the error that asks for a choice, if one is missing, and the button to use the chosen one, or nothing until the companies arrive. */
   render() {
-    const { chosenCompany, onChoose, onConfirm } = this.props;
-    const { companies } = this.state;
+    const { chosenCompany, onChoose } = this.props;
+    const { companies, confirmedWithoutChoice } = this.state;
     if (!companies) {
       return null;
     }
+    const errorId = "company-error";
+    const choiceMissing = confirmedWithoutChoice && !chosenCompany;
     return (
       <div className="mt-6 flex flex-col gap-6">
-        <fieldset className="flex min-w-0 flex-col gap-2.5">
+        <fieldset
+          ref={this.cardsElement}
+          aria-describedby={choiceMissing ? errorId : undefined}
+          className="flex min-w-0 flex-col gap-2.5"
+        >
           <legend className="mb-3 font-display text-[17px] font-semibold text-persian-blue-950">
             {this.copy.demoCompanyListName}
           </legend>
@@ -51,8 +78,13 @@ export default class CompanyList extends LocalizedComponent<
               onChoose={onChoose}
             />
           ))}
+          {choiceMissing && (
+            <p id={errorId} className="text-[15px] font-medium text-red-700">
+              {this.copy.demoNoCompanyChosen}
+            </p>
+          )}
         </fieldset>
-        <PrimaryButton type="button" onClick={onConfirm}>
+        <PrimaryButton type="button" onClick={this.confirmChoice}>
           {this.copy.demoUseCompany}
         </PrimaryButton>
       </div>

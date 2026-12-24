@@ -169,7 +169,7 @@ export class ContactWayLinks {
   ] as const;
 }
 
-/** The media queries the site asks the browser about. */
+/** The media queries the home page asks the browser about. */
 export class MediaQueries {
   /** Matches when the visitor's device asks for reduced motion. */
   static readonly REDUCED_MOTION = "(prefers-reduced-motion: reduce)";

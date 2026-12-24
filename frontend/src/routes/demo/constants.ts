@@ -5,7 +5,7 @@ export class ApiPaths {
   static readonly COMPANIES = "/api/companies";
 }
 
-/** The HTTP status codes of the server's answers that the site tells apart. */
+/** The HTTP status codes of the server's answers that the demo page tells apart. */
 export class HttpStatus {
   static readonly OK = 200;
   static readonly CREATED = 201;

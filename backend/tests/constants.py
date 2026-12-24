@@ -223,3 +223,25 @@ class SecurityChecksConstants:
         "security_alerts_threshold": "high_or_higher",
         "alerts_threshold": "errors",
     }
+
+
+class SecurityReportConstants:
+    """Fixed settings for testing how the weekly check reports its problems."""
+
+    SCRIPT_PATH = ".github/scripts/report_security_problems.py"
+    SCRIPT = Path(__file__).resolve().parents[2] / SCRIPT_PATH
+    ISSUES_STAND_IN = Path(__file__).resolve().parent / "issues_stand_in.py"
+    TIMEOUT_SECONDS = 30
+    REPOSITORY = "example-owner/example-repo"
+    RUN_URL = f"https://github.com/{REPOSITORY}/actions/runs/1001"
+    NEXT_RUN_URL = f"https://github.com/{REPOSITORY}/actions/runs/1002"
+    ALERT_RULE = "py/sql-injection"
+    ALERT_PATH = "backend/app/companies.py"
+    ALERT_LINE = 4173
+    # More alerts than GitHub gives in its largest page, which has 100.
+    MORE_THAN_ONE_PAGE = 101
+    # Five fields: any minute and hour, every Monday.
+    MONDAY_PATTERN = r"\d+ \d+ \* \* (?:1|MON)"
+    WEEKLY_EVENTS = {"schedule", "workflow_dispatch"}
+    CHANGE_EVENTS = {"pull_request", "push"}
+    CHECKOUT = "actions/checkout"

@@ -5,8 +5,14 @@ from typing import Any
 import pytest
 
 from tests.audit_support import FakeAudits
-from tests.constants import SecurityChecksConstants
-from tests.workflow_support import InstallCommands, RulesetFile, WorkflowFile
+from tests.constants import SecurityChecksConstants, SecurityReportConstants
+from tests.issues_support import CodeAlert, FakeRepository
+from tests.workflow_support import (
+    InstallCommands,
+    JobCondition,
+    RulesetFile,
+    WorkflowFile,
+)
 
 
 class TestSamePackagesEverywhere:
@@ -198,3 +204,208 @@ class TestSecurityMistakes(RequiredCheckAssertions):
         assert analyze.get("with", {}).get("upload", "always") == "always"
         assert workflow.jobs_that_can_write("security-events") == job_ids
         assert SecurityChecksConstants.CODEQL_RULE in ruleset.code_scanning_tools()
+
+
+class TestWeeklyCheck:
+    """Scenarios for finding new problems without changing the code."""
+
+    SERIOUS_ALERT_TEXTS = (
+        SecurityReportConstants.ALERT_RULE,
+        SecurityReportConstants.ALERT_PATH,
+        str(SecurityReportConstants.ALERT_LINE),
+    )
+
+    @staticmethod
+    def serious_alert(severity: str) -> dict[str, Any]:
+        """Return the open alert that the tests look for in an issue."""
+        return CodeAlert.build(
+            severity,
+            rule=SecurityReportConstants.ALERT_RULE,
+            path=SecurityReportConstants.ALERT_PATH,
+            line=SecurityReportConstants.ALERT_LINE,
+        )
+
+    @staticmethod
+    def harmless_alerts() -> list[dict[str, Any]]:
+        """Return more than one page of alerts that must not be reported."""
+        return [
+            CodeAlert.build("critical", state="fixed"),
+            CodeAlert.build("high", state="dismissed"),
+            CodeAlert.build(None),
+            *[CodeAlert.build("medium")] * SecurityReportConstants.MORE_THAN_ONE_PAGE,
+        ]
+
+    @pytest.mark.parametrize(
+        ("package_result", "code_result", "severity", "named", "not_named"),
+        [
+            pytest.param("success", "success", None, None, (), id="no problem"),
+            pytest.param(
+                "failure",
+                "success",
+                None,
+                (SecurityChecksConstants.PACKAGE_CHECK,),
+                (SecurityChecksConstants.CODE_CHECK,),
+                id="vulnerable package",
+            ),
+            pytest.param(
+                "success",
+                "cancelled",
+                None,
+                (SecurityChecksConstants.CODE_CHECK,),
+                (SecurityChecksConstants.PACKAGE_CHECK,),
+                id="cancelled check",
+            ),
+            pytest.param(
+                "success", "success", "high", SERIOUS_ALERT_TEXTS, (), id="high alert"
+            ),
+            pytest.param(
+                "success",
+                "success",
+                "critical",
+                SERIOUS_ALERT_TEXTS,
+                (),
+                id="critical alert",
+            ),
+        ],
+    )
+    def test_s3_weekly_check_opens_an_issue_only_for_a_problem(
+        self, tmp_path, package_result, code_result, severity, named, not_named
+    ):
+        """One issue says what is wrong and where, and there is none without a problem."""
+        # Arrange
+        alerts = self.harmless_alerts()
+        if severity is not None:
+            alerts.append(self.serious_alert(severity))
+        repository = FakeRepository(tmp_path / "github", alerts)
+
+        # Act
+        result = repository.report(
+            package_result, code_result, SecurityReportConstants.RUN_URL
+        )
+
+        # Assert
+        assert result.returncode == 0, result.stdout + result.stderr
+        issues = repository.issues()
+        if named is None:
+            assert issues == []
+            return
+        assert len(issues) == 1
+        body = issues[0]["body"]
+        for text in (SecurityReportConstants.RUN_URL, *named):
+            assert text in body
+        for text in (*not_named, "py/example-rule"):
+            assert text not in body
+        assert issues[0]["comments"] == []
+
+    @pytest.mark.parametrize(
+        ("closed", "expected_issues"),
+        [
+            pytest.param(False, 1, id="still open"),
+            pytest.param(True, 2, id="already closed"),
+        ],
+    )
+    def test_s3_weekly_check_comments_on_the_open_issue_of_an_earlier_week(
+        self, tmp_path, closed, expected_issues
+    ):
+        """A new problem goes to the open issue, and to a new one if it was closed."""
+        # Arrange: the first week finds one problem and the second week another.
+        repository = FakeRepository(tmp_path / "github", [self.serious_alert("high")])
+        first = repository.report("success", "success", SecurityReportConstants.RUN_URL)
+        assert first.returncode == 0, first.stdout + first.stderr
+        [earlier] = repository.issues()
+        # Its title has the same words, but it is about something else.
+        repository.add_issue(f"Improve the text of: {earlier['title']}")
+        if closed:
+            repository.close_issues()
+
+        # Act
+        second = repository.report(
+            "failure", "success", SecurityReportConstants.NEXT_RUN_URL
+        )
+
+        # Assert
+        assert second.returncode == 0, second.stdout + second.stderr
+        earlier, by_hand, *new = repository.issues()
+        assert by_hand["comments"] == []
+        assert 1 + len(new) == expected_issues
+        texts = [issue["body"] for issue in new] if closed else earlier["comments"]
+        assert len(texts) == 1
+        assert SecurityReportConstants.NEXT_RUN_URL in texts[0]
+        assert SecurityChecksConstants.PACKAGE_CHECK in texts[0]
+
+    @pytest.mark.parametrize("broken_command", ["api", "issue list", "issue create"])
+    def test_s3_weekly_check_fails_when_it_cannot_use_github(
+        self, tmp_path, broken_command
+    ):
+        """An error of GitHub makes the check fail instead of hiding the problem."""
+        # Arrange
+        repository = FakeRepository(
+            tmp_path / "github",
+            [self.serious_alert("high")],
+            broken_command=broken_command,
+        )
+
+        # Act
+        result = repository.report(
+            "success", "success", SecurityReportConstants.RUN_URL
+        )
+
+        # Assert
+        assert broken_command in repository.calls(), result.stderr
+        assert result.returncode != 0
+        assert repository.issues() == []
+
+    def test_s3_security_checks_run_every_monday_and_report_their_result(self):
+        """Every Monday, or by hand, a last job reports how the checks ended."""
+        # Arrange
+        workflow = WorkflowFile(SecurityChecksConstants.SECURITY_WORKFLOW)
+        [package_job] = workflow.job_ids_named(SecurityChecksConstants.PACKAGE_CHECK)
+        [code_job] = workflow.job_ids_named(SecurityChecksConstants.CODE_CHECK)
+
+        # Act
+        crons = [entry["cron"] for entry in workflow.triggers.get("schedule", [])]
+        report_jobs = [
+            job_id
+            for job_id in workflow.jobs
+            if SecurityReportConstants.SCRIPT_PATH in workflow.run_commands(job_id)
+        ]
+
+        # Assert
+        assert len(crons) == 1, "The security checks must run once a week"
+        assert re.fullmatch(SecurityReportConstants.MONDAY_PATTERN, crons[0])
+        assert "workflow_dispatch" in workflow.triggers
+        assert len(report_jobs) == 1, "One job must run the script"
+        job = workflow.jobs[report_jobs[0]]
+        assert set(job["needs"]) == {package_job, code_job}
+        condition = JobCondition(job)
+        events = (
+            SecurityReportConstants.WEEKLY_EVENTS
+            | SecurityReportConstants.CHANGE_EVENTS
+        )
+        for needs_passed in (True, False):
+            assert {
+                event for event in events if condition.runs(event, needs_passed)
+            } == SecurityReportConstants.WEEKLY_EVENTS
+        assert workflow.jobs_that_can_write("issues") == report_jobs
+        assert job["permissions"] == {
+            "contents": "read",
+            "issues": "write",
+            "security-events": "read",
+        }
+        assert workflow.steps_using(report_jobs[0], SecurityReportConstants.CHECKOUT)
+        [step] = [
+            step
+            for step in job["steps"]
+            if SecurityReportConstants.SCRIPT_PATH in step.get("run", "")
+        ]
+        RequiredCheckAssertions.assert_failure_counts(step)
+        assert "continue-on-error" not in job
+        env = {
+            name: re.sub(r"\s", "", str(value))
+            for name, value in {**job.get("env", {}), **step.get("env", {})}.items()
+        }
+        assert env["PACKAGE_SECURITY_RESULT"] == f"${{{{needs.{package_job}.result}}}}"
+        assert env["CODE_SECURITY_RESULT"] == f"${{{{needs.{code_job}.result}}}}"
+        assert env["GH_REPO"] == "${{github.repository}}"
+        assert env["GH_TOKEN"] in ("${{github.token}}", "${{secrets.GITHUB_TOKEN}}")
+        assert "${{github.run_id}}" in env["RUN_URL"]

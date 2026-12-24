@@ -1,6 +1,7 @@
 import json
 import re
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import yaml
@@ -123,3 +124,35 @@ class InstallCommands:
                 for command in commands
             )
         )
+
+
+class JobCondition:
+    """The "if" of a job, evaluated the way GitHub does.
+
+    It understands github.event_name, the status functions, comparisons and the
+    operators !, && and ||.
+    """
+
+    STATUS_FUNCTION_PATTERN = r"\b(?:always|cancelled|failure|success)\(\)"
+
+    def __init__(self, job: dict[str, Any]) -> None:
+        """Read the condition of a job, which always runs on success without one."""
+        condition = str(job.get("if", "success()")).strip()
+        condition = condition.removeprefix("${{").removesuffix("}}")
+        # GitHub adds success() to a condition without any status function.
+        if not re.search(self.STATUS_FUNCTION_PATTERN, condition):
+            condition = f"success() && ({condition})"
+        condition = condition.replace("&&", " and ").replace("||", " or ")
+        self.expression = " ".join(re.sub(r"!(?!=)", " not ", condition).split())
+
+    def runs(self, event: str, needs_passed: bool) -> bool:
+        """Tell whether the job runs for an event, given how the needed jobs ended."""
+        names = {
+            "github": SimpleNamespace(event_name=event),
+            "always": lambda: True,
+            "cancelled": lambda: False,
+            "failure": lambda: not needs_passed,
+            "success": lambda: needs_passed,
+        }
+        # The expression comes from this repository, not from a user.
+        return bool(eval(self.expression, {"__builtins__": {}}, names))

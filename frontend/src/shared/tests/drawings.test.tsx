@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
-import { Component, type ReactElement, type ReactNode } from "react";
+import { Component, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import Bus from "@/shared/drawings/Bus";
+import { DrawingPalette } from "@/shared/drawings/constants";
 import Island from "@/shared/drawings/Island";
 import Person from "@/shared/drawings/Person";
 import SpeechBubble from "@/shared/drawings/SpeechBubble";
@@ -315,6 +316,161 @@ describe("#39 S1 Draw a scene with ready-made pieces", () => {
         secondOptions.filter((option) => first.options.includes(option)),
         "options of the first piece in the second one",
       ).toEqual([]);
+    },
+  );
+});
+
+/** The options of a person, without their place in the scene. */
+type PersonOptions = Omit<ComponentProps<typeof Person>, keyof Placement>;
+
+/** One row of the examples table: something a person holds or wears, and how it must be drawn. */
+interface OutfitExample {
+  outfit: string;
+  options: PersonOptions;
+  /** Someone with the same colors and another outfit, who must look different. */
+  neighbor: PersonOptions;
+  /** The colors to compare, from the back of the drawing to the front. */
+  backToFront: string[];
+  /** The least shapes in the hair color: one is the hair that everybody has. */
+  leastHairShapes: number;
+}
+
+/** The rows of the S2 examples table: all that the people of the site hold and wear. */
+class OutfitExamples {
+  private static readonly SKIN = "#c30001";
+  private static readonly HAIR = "#c30002";
+  private static readonly SHIRT = "#c30003";
+  private static readonly VEST = "#c30005";
+  private static readonly PHONE = "#c30006";
+  private static readonly BACKPACK = "#c30007";
+
+  static readonly HAIR_COLOR = OutfitExamples.HAIR;
+
+  private static readonly PERSON: PersonOptions = {
+    skinColor: OutfitExamples.SKIN,
+    hairColor: OutfitExamples.HAIR,
+    shirtColor: OutfitExamples.SHIRT,
+    trousersColor: "#c30004",
+    leftHand: [-14, -22],
+    rightHand: [14, -22],
+  };
+  private static readonly BUN: PersonOptions = { ...OutfitExamples.PERSON, hairStyle: "bun" };
+  private static readonly LONG_HAIR: PersonOptions = { ...OutfitExamples.PERSON, hairStyle: "long" };
+  private static readonly LEFT_BACKPACK: PersonOptions = {
+    ...OutfitExamples.PERSON,
+    figure: "child",
+    backpack: { color: OutfitExamples.BACKPACK, side: "left" },
+  };
+  private static readonly RIGHT_BACKPACK: PersonOptions = {
+    ...OutfitExamples.PERSON,
+    figure: "child",
+    backpack: { color: OutfitExamples.BACKPACK, side: "right" },
+  };
+
+  static readonly ROWS: OutfitExample[] = [
+    {
+      outfit: "a phone in one hand and a safety vest",
+      options: {
+        ...OutfitExamples.PERSON,
+        holding: <rect x={11} y={-32} width={6} height={10} fill={OutfitExamples.PHONE} />,
+        wearing: <rect x={-9} y={-46} width={18} height={28} fill={OutfitExamples.VEST} />,
+      },
+      neighbor: OutfitExamples.PERSON,
+      backToFront: [
+        OutfitExamples.SHIRT,
+        OutfitExamples.VEST,
+        OutfitExamples.SKIN,
+        DrawingPalette.INK,
+        OutfitExamples.PHONE,
+      ],
+      leastHairShapes: 1,
+    },
+    {
+      outfit: "a bun",
+      options: OutfitExamples.BUN,
+      neighbor: OutfitExamples.LONG_HAIR,
+      backToFront: [OutfitExamples.SHIRT, OutfitExamples.SKIN, OutfitExamples.HAIR],
+      leastHairShapes: 2,
+    },
+    {
+      outfit: "long hair",
+      options: OutfitExamples.LONG_HAIR,
+      neighbor: OutfitExamples.BUN,
+      backToFront: [OutfitExamples.SHIRT, OutfitExamples.SKIN, OutfitExamples.HAIR],
+      leastHairShapes: 2,
+    },
+    {
+      outfit: "a backpack on the left",
+      options: OutfitExamples.LEFT_BACKPACK,
+      neighbor: OutfitExamples.RIGHT_BACKPACK,
+      backToFront: [OutfitExamples.BACKPACK, OutfitExamples.SHIRT, OutfitExamples.SKIN],
+      leastHairShapes: 1,
+    },
+    {
+      outfit: "a backpack on the right",
+      options: OutfitExamples.RIGHT_BACKPACK,
+      neighbor: OutfitExamples.LEFT_BACKPACK,
+      backToFront: [OutfitExamples.BACKPACK, OutfitExamples.SHIRT, OutfitExamples.SKIN],
+      leastHairShapes: 1,
+    },
+  ];
+}
+
+/** Reads the colors of a piece in the order they are painted, where the later ones cover the earlier ones. */
+class PaintOrder {
+  /** Return the color of every painted shape inside the piece, from back to front. */
+  static of(piece: Element): string[] {
+    return [...piece.querySelectorAll("[fill], [stroke]")].flatMap((shape) =>
+      ["fill", "stroke"]
+        .map((attribute) => shape.getAttribute(attribute))
+        .filter((color): color is string => color !== null && color !== "none"),
+    );
+  }
+
+  /** Return which of the given colors are in the piece, sorted by the last shape painted with each: the shirt after its sleeves, the face after the hands. */
+  static lastOfEach(piece: Element, colors: string[]): string[] {
+    const painted = PaintOrder.of(piece);
+    return colors
+      .filter((color) => painted.includes(color))
+      .sort((one, other) => painted.lastIndexOf(one) - painted.lastIndexOf(other));
+  }
+}
+
+describe("#39 S2 Move a person with what they hold and wear", () => {
+  it.each(OutfitExamples.ROWS)(
+    "#39 S2 moves a person with $outfit, all together",
+    ({ options, neighbor, backToFront, leastHairShapes }) => {
+      // Arrange
+      const start = { x: 40, y: 90, scale: 2 };
+      const end = { x: 210, y: 130, scale: 2 };
+      /** Return the scene with the person at the given place, next to a neighbor who stays still. */
+      const sceneAt = (placement: Placement) => (
+        <BeachScene>
+          <Person {...placement} {...options} />
+          <Person {...start} {...neighbor} />
+        </BeachScene>
+      );
+      const { rerender } = render(sceneAt(start));
+      const scene = screen.getByTestId(BeachScene.SCENE_ID);
+      const shapesAtStart = scene.children[0].innerHTML;
+
+      // Act
+      rerender(sceneAt(end));
+
+      // Assert
+      const [person, stillNeighbor] = scene.children;
+      expect(scene.children, "the groups of the scene: one per person").toHaveLength(2);
+      expect(DrawnTransform.of(person)).toEqual({ x: end.x, y: end.y, scaleX: 2, scaleY: 2 });
+      expect(person.innerHTML, "the shapes relative to the person").toBe(shapesAtStart);
+      expect(
+        PaintOrder.lastOfEach(person, backToFront),
+        "colors inside the person's group, from back to front",
+      ).toEqual(backToFront);
+      expect(
+        PaintOrder.of(person).filter((color) => color === OutfitExamples.HAIR_COLOR).length,
+        "shapes in the hair color",
+      ).toBeGreaterThanOrEqual(leastHairShapes);
+      expect(person.innerHTML, "the shapes of another outfit").not.toBe(stillNeighbor.innerHTML);
     },
   );
 });

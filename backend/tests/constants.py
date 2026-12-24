@@ -172,3 +172,21 @@ class RequestLoggingConstants:
     SERVED_APP = "app.asgi:app"
     SERVE_ONE_REQUEST_MODULE = "tests.serve_one_request"
     SERVE_TIMEOUT_SECONDS = 30
+
+
+class SecurityChecksConstants:
+    """Fixed settings for testing how the repository is kept secure."""
+
+    REPO_ROOT = Path(__file__).resolve().parents[2]
+    BACKEND_PROJECT = REPO_ROOT / "backend/pyproject.toml"
+    BACKEND_LOCK = REPO_ROOT / "backend/uv.lock"
+    BACKEND_DOCKERFILE = REPO_ROOT / "backend/Dockerfile"
+    CHECKS_WORKFLOW = REPO_ROOT / ".github/workflows/checks.yml"
+    # A job with a step in this folder needs the backend's packages.
+    BACKEND_STEP = "working-directory: backend"
+    # The start of each job: its ID, alone on a line with two spaces before it.
+    JOB_START_PATTERN = r"(?m)^  ([\w-]+):[ ]*$"
+    # Both read uv.lock, to install it or to write it as a list for pip.
+    LOCK_COMMAND_PATTERN = r"\buv (?:sync|export)\b"
+    # The version in pyproject.toml, or the project itself, instead of uv.lock.
+    UNLOCKED_INSTALL_PATTERN = r"\bpip install\b.*\s(?:\S*pyproject\.toml|\.)(?=\s|$)"

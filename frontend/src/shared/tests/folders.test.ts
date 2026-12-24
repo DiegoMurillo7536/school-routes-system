@@ -7,6 +7,10 @@ class SourceFolder {
   static readonly ROOT = "/src/";
   /** Lazy loaders by path: only the paths are read, so no module runs. */
   private static readonly FILES = import.meta.glob("/src/**/*");
+  /** This test file, which import.meta.glob leaves out because it is the one that calls it. */
+  private static readonly THIS_FILE = import.meta.url
+    .split(SourceFolder.ROOT)
+    .slice(-1);
   private static readonly IN_TESTS_FOLDER = /(^|\/)tests\//;
   private static readonly TEST_NAME = /\.(test\.tsx?|testSupport\.ts)$/;
   private static readonly TEST_PLACE =
@@ -19,9 +23,10 @@ class SourceFolder {
 
   /** Return the path of every file, tests included. */
   static allFiles(): string[] {
-    return Object.keys(SourceFolder.FILES).map((path) =>
+    const otherFiles = Object.keys(SourceFolder.FILES).map((path) =>
       path.slice(SourceFolder.ROOT.length),
     );
+    return [...otherFiles, ...SourceFolder.THIS_FILE];
   }
 
   /** Return the path of every file that is not a test or a test helper. */
@@ -103,9 +108,10 @@ class SourceFolder {
   }
 }
 
-/** One import: the importing file and what it imports, as a path inside src for a file or as a name for a package. */
+/** One import: the importing file, the path as it is written, and what it imports, as a path inside src for a file or as a name for a package. */
 interface SourceImport {
   file: string;
+  writtenPath: string;
   target: string;
 }
 
@@ -118,6 +124,16 @@ class SourceImports {
   /** Matches the path of a CSS import that has url() without quotes. */
   private static readonly UNQUOTED_CSS_PATH =
     /@import\s+url\(\s*([^"'\s)]+)\s*\)/g;
+  /** Matches the patterns of an import.meta.glob call, one or an array of them, with any comments between them. */
+  private static readonly GLOB_PATTERNS =
+    /\bimport\.meta\.glob\s*(?:<[\s\S]*?>)?\s*\(((?:[\s,[]|\/\*[\s\S]*?\*\/|\/\/.*\n|"[^"\n]*"|'[^'\n]*'|`[^`]*`)*)/g;
+  /** Matches a comment, or a quoted text and what is inside its quotes. */
+  private static readonly COMMENT_OR_QUOTED =
+    /\/\*[\s\S]*?\*\/|\/\/.*\n|(["'`])(.*?)\1/g;
+  /** Matches a path that starts at the folder of its file, also in a glob pattern that excludes files with "!". */
+  private static readonly RELATIVE_PATH = /^!?\.\.?(\/|$)/;
+  /** Matches the start of a path written from the src folder. */
+  private static readonly SRC_ALIAS = /^@\//;
 
   /** Return every import of every file, tests included. */
   static all(): SourceImport[] {
@@ -125,9 +141,10 @@ class SourceImports {
       .filter((file) => SourceImports.SOURCE_NAME.test(file))
       .flatMap((file) =>
         SourceImports.pathsIn(SourceImports.textOf(file)).map(
-          (importedPath) => ({
+          (writtenPath) => ({
             file,
-            target: SourceImports.resolve(file, importedPath),
+            writtenPath,
+            target: SourceImports.resolve(file, writtenPath),
           }),
         ),
       );
@@ -154,6 +171,15 @@ class SourceImports {
     );
   }
 
+  /** Return the "file -> path as written" pairs whose path is relative to the file. */
+  static relative(): string[] {
+    return SourceImports.all()
+      .filter(({ writtenPath }) =>
+        SourceImports.RELATIVE_PATH.test(writtenPath),
+      )
+      .map(({ file, writtenPath }) => `${file} -> ${writtenPath}`);
+  }
+
   /** Return what the given file imports. */
   static targetsOf(file: string): string[] {
     return SourceImports.all()
@@ -173,16 +199,30 @@ class SourceImports {
       ...[...text.matchAll(SourceImports.UNQUOTED_CSS_PATH)].map(
         (match) => match[1],
       ),
+      ...[...text.matchAll(SourceImports.GLOB_PATTERNS)].flatMap((match) =>
+        SourceImports.quotedTextsIn(match[1]),
+      ),
     ];
   }
 
-  /** Return the path inside src that a relative or root path points to from the given file, or a package name unchanged. */
+  /** Return the quoted texts of the given source text, without those inside comments. */
+  private static quotedTextsIn(text: string): string[] {
+    return [...text.matchAll(SourceImports.COMMENT_OR_QUOTED)]
+      .map((match) => match[2])
+      .filter((quoted) => quoted !== undefined);
+  }
+
+  /** Return the path inside src that a relative, root or "@/" path points to from the given file, or a package name unchanged. */
   private static resolve(file: string, importedPath: string): string {
-    if (!/^[./]/.test(importedPath)) {
-      return importedPath;
+    const path = importedPath.replace(
+      SourceImports.SRC_ALIAS,
+      SourceFolder.ROOT,
+    );
+    if (!/^[./]/.test(path)) {
+      return path;
     }
     const { pathname } = new URL(
-      importedPath,
+      path,
       `file://${SourceFolder.ROOT}${file}`,
     );
     return pathname.startsWith(SourceFolder.ROOT)
@@ -301,6 +341,23 @@ describe("#33 S4 Group the files of a route by what they are", () => {
     PathExpectations.expectNone(
       wrongKinds,
       "files of the wrong kind for their folder",
+    );
+  });
+});
+
+describe("#33 S5 Import with absolute paths", () => {
+  it("#33 S5 never imports a file with a path relative to the importing file", () => {
+    // Act
+    const relativeImports = SourceImports.relative();
+    const globTargets = SourceImports.targetsOf("shared/tests/folders.test.ts");
+
+    // Assert
+    expect
+      .soft(globTargets, "glob patterns read in folders.test.ts")
+      .toContain("**/*");
+    PathExpectations.expectNone(
+      relativeImports,
+      "imports with a path relative to their file",
     );
   });
 });

@@ -5,9 +5,14 @@ from typing import Any
 import pytest
 
 from tests.audit_support import FakeAudits
-from tests.constants import SecurityChecksConstants, SecurityReportConstants
+from tests.constants import (
+    PackageUpdatesConstants,
+    SecurityChecksConstants,
+    SecurityReportConstants,
+)
 from tests.issues_support import CodeAlert, FakeRepository
 from tests.workflow_support import (
+    DependabotFile,
     InstallCommands,
     JobCondition,
     RulesetFile,
@@ -407,3 +412,63 @@ class TestWeeklyCheck:
         assert env["GH_REPO"] == "${{github.repository}}"
         assert env["GH_TOKEN"] in ("${{github.token}}", "${{secrets.GITHUB_TOKEN}}")
         assert "${{github.run_id}}" in env["RUN_URL"]
+
+
+class TestPackageUpdates:
+    """Scenarios for receiving the updates of the packages as pull requests."""
+
+    @staticmethod
+    def places_that_merge() -> list[str]:
+        """Return the workflows and scripts that could merge or approve by themselves."""
+        workflows = [
+            path
+            for path in PackageUpdatesConstants.WORKFLOWS_FOLDER.iterdir()
+            if path.suffix in (".yml", ".yaml")
+        ]
+        assert workflows, "No workflow was found"
+        scripts = PackageUpdatesConstants.SCRIPTS_FOLDER.glob("*.py")
+        with_merge = [
+            path.name
+            for path in [*workflows, *scripts]
+            if any(
+                re.search(PackageUpdatesConstants.MERGE_PATTERN, command)
+                for command in InstallCommands.commands(path.read_text())
+            )
+        ]
+        with_permission = [
+            f"{path.name}: {job_id} can write {scope}"
+            for path in workflows
+            for scope in PackageUpdatesConstants.MERGE_SCOPES
+            for job_id in WorkflowFile(path).jobs_that_can_write(scope)
+        ]
+        return with_merge + with_permission
+
+    def test_s4_updates_arrive_weekly_in_pull_requests_that_nothing_merges(self):
+        """Every Monday each part gets one pull request, and a person merges it."""
+        # Arrange
+        dependabot = DependabotFile(PackageUpdatesConstants.DEPENDABOT)
+
+        # Act
+        updated = dependabot.updated_packages()
+        merging = self.places_that_merge()
+
+        # Assert
+        assert merging == []
+        assert updated == PackageUpdatesConstants.UPDATED_PACKAGES, (
+            "Dependabot must update the frontend, the backend and the actions"
+        )
+        assert dependabot.version == 2
+        for update in dependabot.updates:
+            assert update["schedule"]["interval"] == "weekly"
+            # Dependabot uses Monday when the day is not set.
+            assert update["schedule"].get("day", "monday") == "monday"
+            [group] = update["groups"].values()
+            # Any other setting would leave some updates out of the group.
+            assert {"applies-to": "version-updates", **group} == {
+                "applies-to": "version-updates",
+                "patterns": ["*"],
+            }
+            # A limit of 0 turns the weekly updates off.
+            assert update.get("open-pull-requests-limit") != 0
+            # The required checks only run in pull requests to main.
+            assert update.get("target-branch", "main") == "main"

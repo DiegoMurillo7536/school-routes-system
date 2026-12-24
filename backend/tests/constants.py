@@ -246,3 +246,25 @@ class SecurityReportConstants:
     WEEKLY_EVENTS = {"schedule", "workflow_dispatch"}
     CHANGE_EVENTS = {"pull_request", "push"}
     CHECKOUT = "actions/checkout"
+
+
+class PackageUpdatesConstants:
+    """Fixed settings for testing how the updates of the packages arrive."""
+
+    GITHUB_FOLDER = Path(__file__).resolve().parents[2] / ".github"
+    DEPENDABOT = GITHUB_FOLDER / "dependabot.yml"
+    WORKFLOWS_FOLDER = GITHUB_FOLDER / "workflows"
+    SCRIPTS_FOLDER = GITHUB_FOLDER / "scripts"
+    # Each ecosystem of Dependabot, with the folder of its packages.
+    UPDATED_PACKAGES = [
+        ("github-actions", "/"),
+        ("npm", "/frontend"),
+        ("uv", "/backend"),
+    ]
+    # A token needs one of these to merge or approve a pull request.
+    MERGE_SCOPES = ("contents", "pull-requests")
+    # The commands, actions and API calls that merge or approve a pull request.
+    MERGE_PATTERN = (
+        r"(?i)gh pr merge|gh pr review\b.*\s-a\b|\bapprove\b|auto-?merge"
+        r"|merge_?pull_?request|pulls\.merge|pulls/\S+/merge"
+    )

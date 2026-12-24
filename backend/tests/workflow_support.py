@@ -95,6 +95,24 @@ class RulesetFile:
         ]
 
 
+class DependabotFile:
+    """The updates that Dependabot looks for, read from its file."""
+
+    def __init__(self, path: Path) -> None:
+        """Read the settings in path, or none if the file does not exist."""
+        settings = yaml.safe_load(path.read_text()) if path.is_file() else {}
+        self.version: int | None = settings.get("version")
+        self.updates: list[dict[str, Any]] = settings.get("updates", [])
+
+    def updated_packages(self) -> list[tuple[str, str]]:
+        """Return each ecosystem with each of its folders, in order."""
+        return sorted(
+            (update["package-ecosystem"], folder)
+            for update in self.updates
+            for folder in update.get("directories", [update.get("directory")])
+        )
+
+
 class InstallCommands:
     """Reads how shell commands install the backend."""
 

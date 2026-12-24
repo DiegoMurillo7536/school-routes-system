@@ -236,12 +236,12 @@ class PaintedNameExample {
     {
       situation: "nothing is typed yet",
       typed: {},
-      painted: "Tu empresa",
+      painted: ExpectedDemoPage.DEFAULT_COMPANY_NAME,
     },
     {
       situation: "only spaces are typed",
       typed: { "Nombre de la empresa": "   " },
-      painted: "Tu empresa",
+      painted: ExpectedDemoPage.DEFAULT_COMPANY_NAME,
     },
     {
       situation: "the name has exactly 24 characters",
@@ -477,7 +477,7 @@ class CompanySwitch {
   }
 }
 
-/** Reads the list of existing companies. */
+/** Reads the list of existing companies and chooses one of them. */
 class CompanyList {
   /** Return, for each radio of the list in page order, whether it is checked and which details of the registered companies its own label shows, whatever else the label says; or null if the page has no fieldset with the list's name. */
   static cards() {

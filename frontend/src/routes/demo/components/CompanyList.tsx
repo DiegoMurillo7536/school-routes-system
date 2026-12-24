@@ -1,11 +1,14 @@
 import { createRef } from "react";
-import { CompaniesApi, type ListedCompany } from "../services/CompaniesApi";
-import CompaniesLoadingFailure from "./CompaniesLoadingFailure";
-import CompanyCard from "./CompanyCard";
-import ErrorText from "./ErrorText";
-import LocalizedComponent from "../../../shared/language/LocalizedComponent";
-import NoCompanies from "./NoCompanies";
-import PrimaryButton from "./PrimaryButton";
+import {
+  CompaniesApi,
+  type ListedCompany,
+} from "@/routes/demo/services/CompaniesApi";
+import CompaniesLoadingFailure from "@/routes/demo/components/CompaniesLoadingFailure";
+import CompanyCard from "@/routes/demo/components/CompanyCard";
+import ErrorText from "@/routes/demo/components/ErrorText";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
+import NoCompanies from "@/routes/demo/components/NoCompanies";
+import PrimaryButton from "@/routes/demo/components/PrimaryButton";
 
 /** What the list needs: the chosen company, or undefined while none is, and whom to tell when the visitor chooses one, when they confirm the choice and when, with none registered, they want to register one. */
 interface CompanyListProps {

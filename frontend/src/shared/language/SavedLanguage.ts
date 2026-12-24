@@ -1,4 +1,4 @@
-import { LanguageOptions, type Language } from "../constants";
+import { LanguageOptions, type Language } from "@/shared/constants";
 
 /** Keeps the language the visitor chose in their browser, so the next visit opens in it. */
 export class SavedLanguage {

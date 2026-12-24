@@ -1,4 +1,8 @@
-import { ProductName, type CompanyTask, type Language } from "../constants";
+import {
+  ProductName,
+  type CompanyTask,
+  type Language,
+} from "@/shared/constants";
 
 /** User-visible copy of one process step: its label, its sentence and the accessible name of its illustration. */
 interface ProcessStepCopy {

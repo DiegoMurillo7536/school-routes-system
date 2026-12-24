@@ -1,5 +1,5 @@
-import { SpreadsheetIcon } from "./AttendanceIllustrations";
-import LocalizedComponent from "../../../shared/language/LocalizedComponent";
+import { SpreadsheetIcon } from "@/routes/home/components/AttendanceIllustrations";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
 /** Dark band below the ways to record attendance that tells the visitor the attendance can be exported to Excel. */
 export default class AttendanceExportBand extends LocalizedComponent {

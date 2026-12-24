@@ -1,4 +1,4 @@
-import LocalizedComponent from "../language/LocalizedComponent";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
 /** Small, muted footer with the product name. */
 export default class SiteFooter extends LocalizedComponent {

@@ -1,4 +1,4 @@
-import { CompanyBusSign } from "../constants";
+import { CompanyBusSign } from "@/routes/demo/constants";
 
 /** A company name as it is painted on the bus: its text and the font size that fits it on the sign. */
 export class PaintedCompanyName {

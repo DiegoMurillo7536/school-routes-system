@@ -2,15 +2,15 @@ import { createRef } from "react";
 import {
   type ListedCompany,
   type RegisteredCompany,
-} from "./services/CompaniesApi";
-import CompanyBusIllustration from "./components/CompanyBusIllustration";
-import CompanyConfirmation from "./components/CompanyConfirmation";
-import CompanyForm from "./components/CompanyForm";
-import CompanyList from "./components/CompanyList";
-import CompanyTaskSwitch from "./components/CompanyTaskSwitch";
-import { CompanyTaskOptions } from "./constants";
-import { type CompanyTask } from "../../shared/constants";
-import LocalizedComponent from "../../shared/language/LocalizedComponent";
+} from "@/routes/demo/services/CompaniesApi";
+import CompanyBusIllustration from "@/routes/demo/components/CompanyBusIllustration";
+import CompanyConfirmation from "@/routes/demo/components/CompanyConfirmation";
+import CompanyForm from "@/routes/demo/components/CompanyForm";
+import CompanyList from "@/routes/demo/components/CompanyList";
+import CompanyTaskSwitch from "@/routes/demo/components/CompanyTaskSwitch";
+import { CompanyTaskOptions } from "@/routes/demo/constants";
+import { type CompanyTask } from "@/shared/constants";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
 /** The company selected for the demo, and whether it was just created instead of chosen in the list. */
 interface SelectedCompany extends RegisteredCompany {

@@ -1,4 +1,4 @@
-import { type CompanyTask } from "../../shared/constants";
+import { type CompanyTask } from "@/shared/constants";
 
 /** The paths of the server's API. */
 export class ApiPaths {

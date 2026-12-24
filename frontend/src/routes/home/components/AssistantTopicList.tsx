@@ -1,5 +1,5 @@
 import { Component, type ReactNode } from "react";
-import LocalizedComponent from "../../../shared/language/LocalizedComponent";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
 /** The props of TopicIcon: the classes that color its square and the shapes drawn in it. */
 interface TopicIconProps {

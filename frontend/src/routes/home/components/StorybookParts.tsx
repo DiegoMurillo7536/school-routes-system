@@ -1,5 +1,5 @@
 import { Component, type ReactNode } from "react";
-import { HeroIllustrationPalette as Palette } from "../constants";
+import { HeroIllustrationPalette as Palette } from "@/routes/home/constants";
 
 /** The props of GroundShadow: the soft oval a figure casts on the sidewalk. */
 interface GroundShadowProps {

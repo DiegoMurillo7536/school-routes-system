@@ -1,10 +1,10 @@
-import AssistantAudienceList from "./AssistantAudienceList";
-import AssistantIllustration from "./AssistantIllustration";
-import AssistantTopicList from "./AssistantTopicList";
-import { HomeAnimationClasses } from "../constants";
-import LocalizedComponent from "../../../shared/language/LocalizedComponent";
-import PlayWhenVisible from "./PlayWhenVisible";
-import SectionIntro from "./SectionIntro";
+import AssistantAudienceList from "@/routes/home/components/AssistantAudienceList";
+import AssistantIllustration from "@/routes/home/components/AssistantIllustration";
+import AssistantTopicList from "@/routes/home/components/AssistantTopicList";
+import { HomeAnimationClasses } from "@/routes/home/constants";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
+import PlayWhenVisible from "@/routes/home/components/PlayWhenVisible";
+import SectionIntro from "@/routes/home/components/SectionIntro";
 
 /** Section that introduces the AI assistant that answers questions about the route. */
 export default class AssistantSection extends LocalizedComponent {

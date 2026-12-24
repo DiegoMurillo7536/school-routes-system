@@ -2,9 +2,14 @@ import { Component, type ReactNode } from "react";
 import {
   AssistantIllustrationSymbols,
   AssistantIllustrationPalette as Palette,
-} from "../constants";
-import LocalizedComponent from "../../../shared/language/LocalizedComponent";
-import { Arm, Face, GroundShadow, Legs } from "./StorybookParts";
+} from "@/routes/home/constants";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
+import {
+  Arm,
+  Face,
+  GroundShadow,
+  Legs,
+} from "@/routes/home/components/StorybookParts";
 
 /** The props of Person: where they stand, their colors and where each hand reaches, relative to x. */
 interface PersonProps {

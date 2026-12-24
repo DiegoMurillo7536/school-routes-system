@@ -1,9 +1,9 @@
 import {
   CompanyBusIllustrationPalette as Palette,
   CompanyBusScene,
-} from "../constants";
-import LocalizedComponent from "../../../shared/language/LocalizedComponent";
-import { PaintedCompanyName } from "../utils/PaintedCompanyName";
+} from "@/routes/demo/constants";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
+import { PaintedCompanyName } from "@/routes/demo/utils/PaintedCompanyName";
 
 /** What the bus needs: the company name to paint on its side. */
 interface CompanyBusIllustrationProps {

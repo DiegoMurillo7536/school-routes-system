@@ -1,15 +1,18 @@
 import { createRef, type SubmitEvent } from "react";
-import { CompaniesApi, type RegisteredCompany } from "../services/CompaniesApi";
+import {
+  CompaniesApi,
+  type RegisteredCompany,
+} from "@/routes/demo/services/CompaniesApi";
 import {
   CompanyFieldRules,
   type FieldErrors,
   type FieldName,
-} from "../utils/CompanyFieldRules";
-import { CompanyFieldLimits } from "../constants";
-import DemoTextField from "./DemoTextField";
-import FailureAlert from "./FailureAlert";
-import LocalizedComponent from "../../../shared/language/LocalizedComponent";
-import PrimaryButton from "./PrimaryButton";
+} from "@/routes/demo/utils/CompanyFieldRules";
+import { CompanyFieldLimits } from "@/routes/demo/constants";
+import DemoTextField from "@/routes/demo/components/DemoTextField";
+import FailureAlert from "@/routes/demo/components/FailureAlert";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
+import PrimaryButton from "@/routes/demo/components/PrimaryButton";
 
 /** What the form needs: whom to tell about the company name on every change, and about the company once the server has created it. */
 interface CompanyFormProps {

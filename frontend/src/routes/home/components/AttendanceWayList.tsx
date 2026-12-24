@@ -1,9 +1,9 @@
-import { AttendanceWayCardClasses } from "../constants";
+import { AttendanceWayCardClasses } from "@/routes/home/constants";
 import {
   PhotoAttendanceIllustration,
   WebAttendanceIllustration,
-} from "./AttendanceIllustrations";
-import LocalizedComponent from "../../../shared/language/LocalizedComponent";
+} from "@/routes/home/components/AttendanceIllustrations";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
 /** List of the ways to record attendance, each a rounded card with its illustration on top, then its title and sentence. */
 export default class AttendanceWayList extends LocalizedComponent {

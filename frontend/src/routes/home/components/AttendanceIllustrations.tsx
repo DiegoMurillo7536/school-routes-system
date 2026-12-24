@@ -1,5 +1,5 @@
 import { Component, type ReactNode } from "react";
-import { AttendanceIllustrationPalette as Palette } from "../constants";
+import { AttendanceIllustrationPalette as Palette } from "@/routes/home/constants";
 
 /** The props of an attendance illustration: its accessible name. */
 interface AttendanceIllustrationProps {

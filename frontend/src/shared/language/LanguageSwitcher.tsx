@@ -1,5 +1,5 @@
-import { LanguageOptions } from "../constants";
-import LocalizedComponent from "./LocalizedComponent";
+import { LanguageOptions } from "@/shared/constants";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
 /** A named group with one button per language, separated by a thin line, with the language being shown underlined. */
 export default class LanguageSwitcher extends LocalizedComponent {

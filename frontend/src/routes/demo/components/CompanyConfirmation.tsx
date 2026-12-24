@@ -1,4 +1,4 @@
-import LocalizedComponent from "../../../shared/language/LocalizedComponent";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
 /** What the confirmation needs: the name of the company as the server saved it, and whether it was just created instead of chosen in the list. */
 interface CompanyConfirmationProps {

@@ -1,5 +1,8 @@
-import { ContactIllustrationPalette, ContactWayLinks } from "../constants";
-import LocalizedComponent from "../../../shared/language/LocalizedComponent";
+import {
+  ContactIllustrationPalette,
+  ContactWayLinks,
+} from "@/routes/home/constants";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
 /** List of the ways to make contact, each a white rounded card that is entirely a link, with a colored dot, its name above its line, and an arrow. */
 export default class ContactWayList extends LocalizedComponent {

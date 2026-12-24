@@ -1,6 +1,9 @@
 import { createContext } from "react";
-import { LanguageOptions, type Language } from "../constants";
-import { Translations, type PageCopy } from "./translationConstants";
+import { LanguageOptions, type Language } from "@/shared/constants";
+import {
+  Translations,
+  type PageCopy,
+} from "@/shared/language/translationConstants";
 
 /** What every component can reach: the language being shown, the page copy in it and how to choose another one. */
 export interface LanguageContextValue {

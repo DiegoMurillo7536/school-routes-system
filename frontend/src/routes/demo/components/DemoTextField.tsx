@@ -1,6 +1,6 @@
 import { type ChangeEvent, Component } from "react";
-import ErrorText from "./ErrorText";
-import { type DemoFieldCopy } from "../../../shared/language/translationConstants";
+import ErrorText from "@/routes/demo/components/ErrorText";
+import { type DemoFieldCopy } from "@/shared/language/translationConstants";
 
 /** What a demo form field needs: the name that identifies it in the form, its copy, whom to tell on every change and, optionally, the error to show. */
 interface DemoTextFieldProps {

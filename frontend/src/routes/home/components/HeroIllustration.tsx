@@ -1,7 +1,12 @@
 import { Component } from "react";
-import { HeroIllustrationPalette as Palette } from "../constants";
-import LocalizedComponent from "../../../shared/language/LocalizedComponent";
-import { Arm, Face, GroundShadow, Legs } from "./StorybookParts";
+import { HeroIllustrationPalette as Palette } from "@/routes/home/constants";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
+import {
+  Arm,
+  Face,
+  GroundShadow,
+  Legs,
+} from "@/routes/home/components/StorybookParts";
 
 /** The props of Tree: where the trunk stands and how big and green the canopy is. */
 interface TreeProps {

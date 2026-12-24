@@ -1,7 +1,7 @@
 import { Component, createRef, type ReactNode } from "react";
-import { HomeAnimationState } from "../constants";
-import { MotionPreference } from "../utils/MotionPreference";
-import "./HomeAnimations.css";
+import { HomeAnimationState } from "@/routes/home/constants";
+import { MotionPreference } from "@/routes/home/utils/MotionPreference";
+import "@/routes/home/components/HomeAnimations.css";
 
 /** The props of PlayWhenVisible: the classes of its wrapper and the illustration it animates. */
 interface PlayWhenVisibleProps {

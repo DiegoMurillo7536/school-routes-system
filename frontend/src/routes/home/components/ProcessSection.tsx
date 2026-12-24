@@ -1,5 +1,5 @@
-import LocalizedComponent from "../../../shared/language/LocalizedComponent";
-import ProcessStepList from "./ProcessStepList";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
+import ProcessStepList from "@/routes/home/components/ProcessStepList";
 
 /** Section that introduces how our process works and shows its five steps as islands on a treasure map. */
 export default class ProcessSection extends LocalizedComponent {

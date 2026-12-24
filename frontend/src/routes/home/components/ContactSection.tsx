@@ -1,6 +1,6 @@
-import ContactIllustration from "./ContactIllustration";
-import ContactWayList from "./ContactWayList";
-import LocalizedComponent from "../../../shared/language/LocalizedComponent";
+import ContactIllustration from "@/routes/home/components/ContactIllustration";
+import ContactWayList from "@/routes/home/components/ContactWayList";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
 /** Section that introduces the person who built the system and invites visitors to get in touch with that person. */
 export default class ContactSection extends LocalizedComponent {

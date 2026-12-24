@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import App from "../../App";
-import { BrowserFake } from "./BrowserFake.testSupport";
+import App from "@/App";
+import { BrowserFake } from "@/shared/tests/BrowserFake.testSupport";
 
 /** What the page shows in each language: its lang, the state of the language buttons, what a screen reader announces for them and the approved copy in page order, written out independently of the production constants. */
 class ExpectedPage {

@@ -1,11 +1,11 @@
 import {
   HomeAnimationClasses,
   ProcessStepHighlightClasses,
-} from "../constants";
-import LocalizedComponent from "../../../shared/language/LocalizedComponent";
-import { ProcessIslands } from "./ProcessIslands";
-import PlayWhenVisible from "./PlayWhenVisible";
-import ProcessRoute from "./ProcessRoute";
+} from "@/routes/home/constants";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
+import { ProcessIslands } from "@/routes/home/components/ProcessIslands";
+import PlayWhenVisible from "@/routes/home/components/PlayWhenVisible";
+import ProcessRoute from "@/routes/home/components/ProcessRoute";
 
 /** Ordered list of the five process steps, each an island illustration above a card with its label and sentence, joined by a treasure-map route. */
 export default class ProcessStepList extends LocalizedComponent {

@@ -1,7 +1,7 @@
-import { PagePaths, ProductName } from "../constants";
-import LanguageSwitcher from "../language/LanguageSwitcher";
-import LocalizedComponent from "../language/LocalizedComponent";
-import TrayoLogo from "./TrayoLogo";
+import { PagePaths, ProductName } from "@/shared/constants";
+import LanguageSwitcher from "@/shared/language/LanguageSwitcher";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
+import TrayoLogo from "@/shared/layout/TrayoLogo";
 
 /** Top bar with the logo mark and the product name as a wordmark, which together link to the home page, the link to the demo and the language switcher. */
 export default class SiteHeader extends LocalizedComponent {

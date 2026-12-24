@@ -1,5 +1,5 @@
-import { ContactIllustrationPalette as Palette } from "../constants";
-import LocalizedComponent from "../../../shared/language/LocalizedComponent";
+import { ContactIllustrationPalette as Palette } from "@/routes/home/constants";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
 /** Drawing of a bus stop sign that reads "last stop" beside a road that leads to three stops. The sign's words follow the page language. */
 export default class ContactIllustration extends LocalizedComponent {

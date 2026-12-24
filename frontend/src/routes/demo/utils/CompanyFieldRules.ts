@@ -1,5 +1,5 @@
-import { CompanyFieldLimits } from "../constants";
-import { type PageCopy } from "../../../shared/language/translationConstants";
+import { CompanyFieldLimits } from "@/routes/demo/constants";
+import { type PageCopy } from "@/shared/language/translationConstants";
 
 /** The name that identifies each field of the company form, in the form and in the page copy. */
 export type FieldName = keyof PageCopy["demoFields"];

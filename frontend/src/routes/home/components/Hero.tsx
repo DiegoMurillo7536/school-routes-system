@@ -1,8 +1,8 @@
-import { HomeAnimationClasses } from "../constants";
-import { ProductName } from "../../../shared/constants";
-import HeroIllustration from "./HeroIllustration";
-import LocalizedComponent from "../../../shared/language/LocalizedComponent";
-import PlayOnOpen from "./PlayOnOpen";
+import { HomeAnimationClasses } from "@/routes/home/constants";
+import { ProductName } from "@/shared/constants";
+import HeroIllustration from "@/routes/home/components/HeroIllustration";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
+import PlayOnOpen from "@/routes/home/components/PlayOnOpen";
 
 /** Introduction with the system name, its description and the bus stop illustration. */
 export default class Hero extends LocalizedComponent {

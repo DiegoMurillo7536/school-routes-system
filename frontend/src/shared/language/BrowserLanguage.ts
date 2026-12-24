@@ -1,4 +1,4 @@
-import { LanguageOptions, type Language } from "../constants";
+import { LanguageOptions, type Language } from "@/shared/constants";
 
 /** Chooses the page's language from what the visitor's browser prefers. */
 export class BrowserLanguage {

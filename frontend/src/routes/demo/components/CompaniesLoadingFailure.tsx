@@ -1,6 +1,6 @@
-import FailureAlert from "./FailureAlert";
-import LocalizedComponent from "../../../shared/language/LocalizedComponent";
-import PrimaryButton from "./PrimaryButton";
+import FailureAlert from "@/routes/demo/components/FailureAlert";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
+import PrimaryButton from "@/routes/demo/components/PrimaryButton";
 
 /** What the message needs: whether the companies are being loaded again, and what to do when the visitor asks for that. */
 interface CompaniesLoadingFailureProps {

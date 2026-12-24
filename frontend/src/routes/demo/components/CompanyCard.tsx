@@ -1,6 +1,6 @@
-import { type ListedCompany } from "../services/CompaniesApi";
-import LocalizedComponent from "../../../shared/language/LocalizedComponent";
-import { RegistrationDate } from "../utils/RegistrationDate";
+import { type ListedCompany } from "@/routes/demo/services/CompaniesApi";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
+import { RegistrationDate } from "@/routes/demo/utils/RegistrationDate";
 
 /** What the card needs: the company it shows, whether it is the chosen one and whom to tell when the visitor chooses it. */
 interface CompanyCardProps {

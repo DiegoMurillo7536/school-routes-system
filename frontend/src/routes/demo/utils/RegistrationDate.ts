@@ -1,5 +1,5 @@
-import { type Language } from "../../../shared/constants";
-import { type PageCopy } from "../../../shared/language/translationConstants";
+import { type Language } from "@/shared/constants";
+import { type PageCopy } from "@/shared/language/translationConstants";
 
 /** Says when a company was registered, by the calendar of the visitor's time zone. */
 export class RegistrationDate {

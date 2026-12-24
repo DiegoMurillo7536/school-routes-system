@@ -1,5 +1,5 @@
-import LocalizedComponent from "../../../shared/language/LocalizedComponent";
-import PrimaryButton from "./PrimaryButton";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
+import PrimaryButton from "@/routes/demo/components/PrimaryButton";
 
 /** What the panel needs: what to do when the visitor wants to register a company. */
 interface NoCompaniesProps {

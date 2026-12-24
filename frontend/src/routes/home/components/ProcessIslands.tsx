@@ -1,6 +1,11 @@
 import { Component, type ComponentType, type ReactNode } from "react";
-import { ProcessIllustrationPalette as Palette } from "../constants";
-import { Arm, Face, GroundShadow, Legs } from "./StorybookParts";
+import { ProcessIllustrationPalette as Palette } from "@/routes/home/constants";
+import {
+  Arm,
+  Face,
+  GroundShadow,
+  Legs,
+} from "@/routes/home/components/StorybookParts";
 
 /** The props of every island illustration: its accessible name and its step number. */
 export interface IslandProps {

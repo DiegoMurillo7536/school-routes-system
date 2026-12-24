@@ -1,9 +1,9 @@
 import { Component, type ReactNode } from "react";
-import { BrowserLanguage } from "./BrowserLanguage";
-import { type Language } from "../constants";
-import { LanguageContext } from "./LanguageContext";
-import { SavedLanguage } from "./SavedLanguage";
-import { Translations } from "./translationConstants";
+import { BrowserLanguage } from "@/shared/language/BrowserLanguage";
+import { type Language } from "@/shared/constants";
+import { LanguageContext } from "@/shared/language/LanguageContext";
+import { SavedLanguage } from "@/shared/language/SavedLanguage";
+import { Translations } from "@/shared/language/translationConstants";
 
 /** The props of LanguageProvider: the part of the page that depends on the language. */
 interface LanguageProviderProps {

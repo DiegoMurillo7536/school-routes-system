@@ -1,4 +1,4 @@
-import { ApiPaths, HttpStatus } from "../constants";
+import { ApiPaths, HttpStatus } from "@/routes/demo/constants";
 
 /** What the visitor enters to register a company, in the shape the server expects. */
 export interface CompanyRegistration {

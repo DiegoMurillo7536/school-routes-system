@@ -1,6 +1,6 @@
-import { CompanyTaskOptions } from "../constants";
-import { type CompanyTask } from "../../../shared/constants";
-import LocalizedComponent from "../../../shared/language/LocalizedComponent";
+import { CompanyTaskOptions } from "@/routes/demo/constants";
+import { type CompanyTask } from "@/shared/constants";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
 /** What the switch needs: the current task and whom to tell when the visitor chooses one. */
 interface CompanyTaskSwitchProps {

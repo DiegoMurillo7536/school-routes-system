@@ -7,9 +7,9 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import App from "../../../App";
-import { BrowserFake } from "../../../shared/tests/BrowserFake.testSupport";
-import { ServerFake } from "./ServerFake.testSupport";
+import App from "@/App";
+import { BrowserFake } from "@/shared/tests/BrowserFake.testSupport";
+import { ServerFake } from "@/routes/demo/tests/ServerFake.testSupport";
 
 /** What the demo page shows in Spanish, written out independently of the production constants. */
 class ExpectedDemoPage {

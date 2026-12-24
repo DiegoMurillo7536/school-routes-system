@@ -1,7 +1,7 @@
-import AttendanceExportBand from "./AttendanceExportBand";
-import AttendanceWayList from "./AttendanceWayList";
-import LocalizedComponent from "../../../shared/language/LocalizedComponent";
-import SectionIntro from "./SectionIntro";
+import AttendanceExportBand from "@/routes/home/components/AttendanceExportBand";
+import AttendanceWayList from "@/routes/home/components/AttendanceWayList";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
+import SectionIntro from "@/routes/home/components/SectionIntro";
 
 /** Section that presents how route administrators and monitors record attendance. */
 export default class AttendanceSection extends LocalizedComponent {

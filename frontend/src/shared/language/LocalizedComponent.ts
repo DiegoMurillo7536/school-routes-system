@@ -1,6 +1,6 @@
 import { Component, type ContextType } from "react";
-import { LanguageContext } from "./LanguageContext";
-import { type PageCopy } from "./translationConstants";
+import { LanguageContext } from "@/shared/language/LanguageContext";
+import { type PageCopy } from "@/shared/language/translationConstants";
 
 /** Base of the components that depend on the language being shown, mostly to show page copy. */
 export default abstract class LocalizedComponent<

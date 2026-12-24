@@ -1,14 +1,18 @@
 /* The ready-made movements. Animation.ts marks a part with its movement in
    data-movement (Movement in constants.ts) and sets the custom properties read
    here; the wrapper around it tells the animation state in data-animation
-   (AnimationState). Nothing moves when the device asks for reduced motion. */
+   (AnimationState). While it waits, the parts already have their movement,
+   paused at its first frame, so that their final picture never flashes before
+   the start. Nothing moves when the device asks for reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
   /* Comes in from the right and stops with a small bounce. */
-  [data-animation="playing"] [data-movement="drive-in"] {
+  :is([data-animation="waiting"], [data-animation="playing"])
+    [data-movement="drive-in"] {
     animation: movement-drive-in 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  [data-animation="playing"] [data-movement="turn"] {
+  :is([data-animation="waiting"], [data-animation="playing"])
+    [data-movement="turn"] {
     transform-box: fill-box;
     transform-origin: center;
     animation: movement-turn 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -17,7 +21,8 @@
   /* Three animations in a row, each half a swing per step, so that the part can
      swing any number of times: out to the angle, back and out again for every
      other swing, and home. Each one takes over from the one before. */
-  [data-animation="playing"] [data-movement="wave"] {
+  :is([data-animation="waiting"], [data-animation="playing"])
+    [data-movement="wave"] {
     --wave-half-swing: calc(var(--wave-swing) / 2);
     transform-box: fill-box;
     transform-origin: var(--wave-origin);
@@ -33,24 +38,34 @@
   }
 
   /* Closes twice, with a pause between. */
-  [data-animation="playing"] [data-movement="blink"] {
+  :is([data-animation="waiting"], [data-animation="playing"])
+    [data-movement="blink"] {
     transform-box: fill-box;
     transform-origin: center;
     animation: movement-blink 3.4s linear both;
   }
 
-  [data-animation="playing"] [data-movement="pop-in"] {
+  :is([data-animation="waiting"], [data-animation="playing"])
+    [data-movement="pop-in"] {
     transform-box: fill-box;
     transform-origin: center bottom;
     animation: movement-pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   }
 
-  [data-animation="playing"] [data-movement="rise"] {
+  :is([data-animation="waiting"], [data-animation="playing"])
+    [data-movement="rise"] {
     animation: movement-rise 0.5s ease-out both;
   }
 
-  [data-animation="playing"] [data-movement="draw"] {
+  :is([data-animation="waiting"], [data-animation="playing"])
+    [data-movement="draw"] {
     animation: movement-draw 3s linear both;
+  }
+
+  /* Pauses every animation of a part. It comes after the movements because their
+     animation shorthand sets the play state too. */
+  [data-animation="waiting"] [data-movement] {
+    animation-play-state: paused;
   }
 
   @keyframes movement-drive-in {

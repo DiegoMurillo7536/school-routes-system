@@ -1,10 +1,9 @@
 import { Component, createRef, type ReactNode } from "react";
 import { AnimationState } from "@/shared/animations/constants";
 import { MotionPreference } from "@/shared/animations/MotionPreference";
-import "@/routes/home/components/HomeAnimations.css";
 import "@/shared/animations/AnimationStyles.css";
 
-/** The props of PlayWhenVisible: the classes of its wrapper and the illustration it animates. */
+/** The props of PlayWhenVisible: the classes of its wrapper and the content whose parts it animates. */
 interface PlayWhenVisibleProps {
   className: string;
   children: ReactNode;
@@ -15,7 +14,7 @@ interface PlayWhenVisibleState {
   animation: string;
 }
 
-/** A wrapper that keeps its illustration's animation waiting until the wrapper scrolls into view, then plays it once for good. */
+/** A wrapper that keeps the movements of its parts waiting until it scrolls into view, then plays them once for good. */
 export default class PlayWhenVisible extends Component<
   PlayWhenVisibleProps,
   PlayWhenVisibleState
@@ -81,7 +80,7 @@ export default class PlayWhenVisible extends Component<
     this.observer = null;
   }
 
-  /** Render the wrapper with its animation state around the illustration. */
+  /** Render the wrapper with its animation state around the content. */
   render() {
     return (
       <div

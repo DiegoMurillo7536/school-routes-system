@@ -112,6 +112,7 @@ class ExpectedCompanyList {
   static readonly USE = "Usar esta empresa";
   static readonly CONFIRMATION =
     '"Rutas del Valle" es la empresa seleccionada para la demo.';
+  static readonly NOTHING_CHOSEN_ERROR = "Elige una empresa de la lista";
 }
 
 /** The companies the server already has, newest first as it sends them, and what the card of each one must show. */
@@ -479,6 +480,18 @@ class CompanySwitch {
   }
 }
 
+/** Reads what a screen reader adds to the name of an element. */
+class AccessibleDescription {
+  /** Return the text of the elements that aria-describedby names, or "" if there are none. */
+  static of(element: HTMLElement) {
+    return (element.getAttribute("aria-describedby") ?? "")
+      .split(/\s+/)
+      .map((id) => document.getElementById(id)?.textContent ?? "")
+      .join(" ")
+      .trim();
+  }
+}
+
 /** Reads the list of existing companies and chooses one of them. */
 class CompanyList {
   /** Return, for each radio of the list in page order, whether it is checked and which details of the registered companies its own label shows, whatever else the label says; or null if the page has no fieldset with the list's name. */
@@ -539,6 +552,21 @@ class CompanyList {
     );
   }
 
+  /** Return the text that describes the whole list to a screen reader, or "" if nothing describes it. */
+  static description() {
+    return AccessibleDescription.of(
+      screen.getByRole("group", { name: ExpectedCompanyList.NAME }),
+    );
+  }
+
+  /** Return the details of the company whose radio has the keyboard focus, or null if no radio has it. */
+  static focusedDetails() {
+    const focused = screen
+      .queryAllByRole<HTMLInputElement>("radio")
+      .find((radio) => radio === document.activeElement);
+    return focused ? CompanyList.detailsIn(focused) : null;
+  }
+
   /** Return the details of any registered company that the label of the radio shows. */
   private static detailsIn(radio: HTMLInputElement) {
     const text = [...(radio.labels ?? [])]
@@ -582,18 +610,9 @@ class CompanyForm {
       labels.map((label) => {
         const field = screen.getByLabelText(label);
         const isInvalid = field.getAttribute("aria-invalid") === "true";
-        return [label, isInvalid ? CompanyForm.descriptionOf(field) : null];
+        return [label, isInvalid ? AccessibleDescription.of(field) : null];
       }),
     );
-  }
-
-  /** Return the text of the elements that aria-describedby names, or "" if there are none. */
-  private static descriptionOf(field: HTMLElement) {
-    return (field.getAttribute("aria-describedby") ?? "")
-      .split(/\s+/)
-      .map((id) => document.getElementById(id)?.textContent ?? "")
-      .join(" ")
-      .trim();
   }
 
   /** Return which of those labels names the field with the keyboard focus, or null if none does. */
@@ -1071,5 +1090,58 @@ describe("#31 S4 Use the chosen company", () => {
     expect(await ServerFake.receivedRequests()).toEqual([
       expect.objectContaining({ method: "GET", path: "/api/companies" }),
     ]);
+  });
+});
+
+describe("#31 S5 Ask for a choice before continuing", () => {
+  it("#31 S5 asks for a company when the visitor confirms after switching tasks cleared their choice, moves the focus to the first one, selects none, and removes the error once they choose", async () => {
+    // Arrange
+    const chosenName = "Rutas del Valle";
+    const [firstDetails] = RegisteredCompanies.DETAILS;
+    ServerFake.answer(200, RegisteredCompanies.ANSWER);
+    OpenPage.openDemoInSpanish();
+    CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
+    await CompanyList.showsEveryCardUnchecked();
+    CompanyList.choose(chosenName);
+    CompanySwitch.press(ExpectedCompanySwitch.REGISTER);
+    CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
+    await CompanyList.showsEveryCardUnchecked();
+    expect(
+      PreviewBus.textsPaintedFor(ExpectedDemoPage.DEFAULT_COMPANY_NAME),
+    ).toEqual([ExpectedDemoPage.DEFAULT_COMPANY_NAME]);
+
+    // Act
+    CompanyList.confirm();
+
+    // Assert
+    await Eventually.passes(() =>
+      expect(CompanyList.description(), "the error of the company list").toBe(
+        ExpectedCompanyList.NOTHING_CHOSEN_ERROR,
+      ),
+    );
+    await Eventually.passes(() =>
+      expect(CompanyList.focusedDetails(), "the focused company").toEqual(
+        firstDetails,
+      ),
+    );
+    expect(OpenPage.statusText() ?? "").toBe("");
+    expect(CompanySwitch.options()).toEqual(
+      ExpectedCompanySwitch.CHOOSE_PRESSED,
+    );
+    expect(CompanyList.cards()).toEqual(RegisteredCompanies.UNCHECKED_CARDS);
+
+    // Act
+    CompanyList.choose(chosenName);
+
+    // Assert
+    await Eventually.passes(() =>
+      expect(
+        screen.queryByText(ExpectedCompanyList.NOTHING_CHOSEN_ERROR),
+      ).toBeNull(),
+    );
+    expect(CompanyList.description()).toBe("");
+    expect(CompanyList.cards()).toEqual(
+      RegisteredCompanies.cardsWithOnlyChosen(chosenName),
+    );
   });
 });

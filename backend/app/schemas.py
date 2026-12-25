@@ -52,3 +52,17 @@ class CompanyDetailsResponse(BaseModel):
     created_at: datetime
     # The request logger hides this key, because it holds personal data.
     administrator: AdministratorResponse
+
+
+class SchoolRequest(BaseModel):
+    """The school to save, with the ids of its companies."""
+
+    name: RequiredText
+    company_ids: list[int]
+
+
+class SchoolResponse(BaseModel):
+    """The saved school."""
+
+    id: int
+    name: str

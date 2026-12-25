@@ -3,10 +3,16 @@ from collections.abc import Callable
 
 from fastapi import FastAPI, HTTPException, Response, status
 
-from app.constants import CompanyConstants
+from app.constants import CompanyConstants, SchoolConstants
 from app.exceptions import CompanyNameTakenError, DatabaseUnavailableError
 from app.request_logging import RequestLoggingMiddleware
-from app.schemas import CompanyDetailsResponse, CompanyRequest, CompanyResponse
+from app.schemas import (
+    CompanyDetailsResponse,
+    CompanyRequest,
+    CompanyResponse,
+    SchoolRequest,
+    SchoolResponse,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -19,11 +25,13 @@ class SchoolRouteApi:
         database_check: Callable[[], bool],
         company_registration: Callable[[CompanyRequest], CompanyResponse] | None = None,
         newest_companies: Callable[[], list[CompanyDetailsResponse]] | None = None,
+        school_creation: Callable[[SchoolRequest], SchoolResponse] | None = None,
     ) -> None:
-        """Keep the health probe and, if given, the company operations."""
+        """Keep the health probe and, if given, the company and school operations."""
         self.database_check = database_check
         self.company_registration = company_registration
         self.newest_companies = newest_companies
+        self.school_creation = school_creation
 
     def build(self) -> FastAPI:
         """Build the FastAPI app with a route for each collaborator it was given."""
@@ -36,6 +44,10 @@ class SchoolRouteApi:
             )(self.register_company)
         if self.newest_companies is not None:
             app.get(CompanyConstants.COMPANIES_PATH)(self.list_companies)
+        if self.school_creation is not None:
+            app.post(SchoolConstants.SCHOOLS_PATH, status_code=status.HTTP_201_CREATED)(
+                self.create_school
+            )
         return app
 
     def health(self, response: Response) -> dict[str, str]:
@@ -68,6 +80,10 @@ class SchoolRouteApi:
             ) from error
         except DatabaseUnavailableError as error:
             raise self.unavailable("Could not register a company") from error
+
+    def create_school(self, school: SchoolRequest) -> SchoolResponse:
+        """Return the saved school."""
+        return self.school_creation(school)
 
     @staticmethod
     def unavailable(failure: str) -> HTTPException:

@@ -25,6 +25,15 @@ class CompanyConstants:
     DATABASE_UNAVAILABLE_MESSAGE = "The service is unavailable. Try again later."
 
 
+class SchoolConstants:
+    """Fixed settings for schools and their companies."""
+
+    SCHOOLS_PATH = "/api/schools"
+    NAME_MAX_LENGTH = 100
+    UNIQUE_NAME_INDEX = "uq_schools_lower_name"
+    UNIQUE_COMPANY_CONSTRAINT = "uq_school_company_school_id_company_id"
+
+
 class RequestLoggingConstants:
     """Fixed settings for logging every request and its response."""
 

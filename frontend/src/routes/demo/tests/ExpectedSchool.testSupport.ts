@@ -18,7 +18,7 @@ export class ExpectedSchoolPage {
   };
 }
 
-/** The school the visitor creates with 2 of the newest companies: the request it must become, the server's answers, the one it gives if the name is taken and another name to try then. */
+/** The school the visitor creates with 2 of the newest companies: the request it must become, the server's answers, the one it gives if the name is taken, another name to try then and the one it gives while it cannot save schools. */
 export class ColegioMarAzul {
   static readonly NAME = "Colegio Mar Azul";
   static readonly OTHER_NAME = "Colegio Mar Verde";
@@ -40,25 +40,30 @@ export class ColegioMarAzul {
     status: 409,
     body: { detail: "A school with this name is already registered." },
   };
+  static readonly UNAVAILABLE = { status: 503, body: {} };
 }
 
-/** The buttons that create the school, the errors when no company is marked and when the name is taken, and the page once it is created in each language, written out independently of the production constants. */
+/** The buttons that create the school, the errors when no company is marked, when the name is taken and when the school could not be saved, and the page once it is created in each language, written out independently of the production constants. */
 export class ExpectedSchoolCreation {
   static readonly SPANISH = {
     nameField: ExpectedSchoolPage.SPANISH.nameField,
     next: "Continuar",
+    back: "Atrás",
     save: "Guardar colegio",
     noCompanyError: "Marca o registra al menos una empresa.",
     nameTakenError: "Ya existe un colegio con este nombre",
+    savingError: "No pudimos guardar el colegio. Inténtalo de nuevo.",
     confirmation:
       '"Colegio Mar Azul" fue creado y es el colegio seleccionado para la demo.',
   };
   static readonly ENGLISH = {
     nameField: ExpectedSchoolPage.ENGLISH.nameField,
     next: "Continue",
+    back: "Back",
     save: "Save school",
     noCompanyError: "Mark or register at least one company.",
     nameTakenError: "A school with this name already exists",
+    savingError: "We couldn't save the school. Please try again.",
     confirmation:
       '"Colegio Mar Azul" was created and is the school selected for the demo.',
   };
@@ -135,7 +140,7 @@ export class ExpectedCompanyAddition {
   static readonly CANCEL = "Cancelar";
   static readonly BUTTONS_WHILE_CLOSED = [
     ExpectedCompanyAddition.OPEN,
-    "Atrás",
+    ExpectedSchoolCreation.SPANISH.back,
     ExpectedSchoolCreation.SPANISH.save,
   ].sort();
   static readonly BUTTONS_WHILE_OPEN = [

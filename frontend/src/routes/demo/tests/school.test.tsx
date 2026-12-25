@@ -169,6 +169,14 @@ class SchoolPage {
     };
   }
 
+  /** Return the text of every alert the visitor can reach that says something, in page order. */
+  static alertTexts() {
+    return screen
+      .queryAllByRole("alert")
+      .map((alert) => alert.textContent)
+      .filter((text) => text !== "");
+  }
+
   /** Return every request that asked the server to save something. */
   static async savingRequests() {
     const requests = await ServerFake.receivedRequests();
@@ -418,4 +426,62 @@ describe("#52 S7.2 Reject a repeated school name on the page", () => {
       );
     },
   );
+});
+
+describe("#52 S8.2 Keep the data when the school cannot be saved", () => {
+  it.each(ExpectedSchoolCreation.LANGUAGE_ROWS)(
+    "#52 S8.2 asks in $name to try again, keeps the marked companies and the name, and creates the school once the server works",
+    async ({ language, expected }) => {
+      // Arrange
+      const { nameField, next, back, save, savingError } = expected;
+      ServerFake.answerEach({
+        ...ColegioMarAzul.ANSWERS,
+        "POST /api/schools": ColegioMarAzul.UNAVAILABLE,
+      });
+      await SchoolPage.openCompaniesStep(language, expected);
+      ColegioMarAzul.COMPANIES.forEach(SchoolPage.mark);
+
+      // Act
+      SchoolPage.press(save);
+      await SchoolPage.settle();
+
+      // Assert
+      expect(SchoolPage.alertTexts()).toEqual([savingError]);
+      expect(await SchoolPage.checklist()).toEqual(
+        ExpectedCompanyAddition.cardsWithMarked(ColegioMarAzul.COMPANIES),
+      );
+
+      // Act
+      SchoolPage.press(back);
+
+      // Assert
+      expect(SchoolPage.valueOf(nameField)).toBe(ColegioMarAzul.NAME);
+
+      // Act
+      ServerFake.answerEach(ColegioMarAzul.ANSWERS);
+      SchoolPage.press(next);
+      SchoolPage.press(save);
+      const confirmation = await SchoolPage.confirmation(save);
+
+      // Assert
+      expect(confirmation.text).toBe(expected.confirmation);
+      expect(SchoolPage.alertTexts()).toEqual([]);
+    },
+  );
+
+  it('#52 S8.2 sends only one request when the visitor presses "Guardar colegio" twice before the server answers', async () => {
+    // Arrange
+    const { save } = ExpectedSchoolCreation.SPANISH;
+    ServerFake.answerEach(ColegioMarAzul.ANSWERS);
+    await SchoolPage.openCompaniesStep();
+    ColegioMarAzul.COMPANIES.forEach(SchoolPage.mark);
+
+    // Act
+    SchoolPage.press(save);
+    SchoolPage.press(save);
+    await SchoolPage.settle();
+
+    // Assert
+    expect(await SchoolPage.savingRequests()).toEqual([ColegioMarAzul.REQUEST]);
+  });
 });

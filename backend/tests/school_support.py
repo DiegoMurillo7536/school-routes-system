@@ -32,6 +32,18 @@ class SchoolSupport:
                 [registered, SchoolConstants.UNKNOWN_COMPANY_ID], id="unknown-company"
             ),
             pytest.param([registered, registered], id="repeated-company"),
+            pytest.param(
+                [registered, SchoolConstants.TOO_BIG_COMPANY_ID], id="too-big-company"
+            ),
+        ]
+
+    @staticmethod
+    def invalid_names() -> list[Any]:
+        """Return a test case for each name a school must reject."""
+        return [
+            pytest.param("", id="empty"),
+            pytest.param(SchoolConstants.OUTER_SPACES, id="only-spaces"),
+            pytest.param("x" * (SchoolConstants.NAME_LIMIT + 1), id="too-long"),
         ]
 
     @staticmethod

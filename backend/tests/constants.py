@@ -139,6 +139,11 @@ class SchoolConstants:
     # The first company registered in an empty database, and one never registered.
     REGISTERED_COMPANY_ID = 1
     UNKNOWN_COMPANY_ID = 999
+    # One more than the largest id that a BIGINT column can hold.
+    TOO_BIG_COMPANY_ID = 2**63
+    # The most characters the name of a school accepts.
+    NAME_LIMIT = 100
+    OUTER_SPACES = "   "
     # In lower case. Any of them in an answer would reveal the database.
     DATABASE_DETAILS = (
         "psycopg",

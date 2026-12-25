@@ -12,7 +12,7 @@ export default class AttendanceExportBand extends LocalizedComponent {
           <h3 className="text-[22px] font-semibold">
             {this.copy.attendanceExportTitle}
           </h3>
-          <p className="mt-1.5 text-base leading-[1.55] text-indigo-200">
+          <p className="mt-1.5 text-base leading-[1.55] text-brand-100">
             {this.copy.attendanceExportText}
           </p>
         </div>

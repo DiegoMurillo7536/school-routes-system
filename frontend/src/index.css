@@ -16,13 +16,6 @@
   --color-brand-700: #312cd5;
   --color-brand-950: #18174f;
 
-  /* Old brand shades that the approved palette does not have. */
-  --color-persian-blue-200: #c3d2ff;
-  --color-persian-blue-400: #788bff;
-  --color-persian-blue-500: #5863fc;
-  --color-persian-blue-800: #2927ac;
-  --color-persian-blue-900: #282987;
-
   /* School bus yellow of the demo link, used as bg-accent. */
   --color-accent: #f5b700;
   --color-accent-hover: #fcd34d;
@@ -41,11 +34,9 @@
   --color-sea-ink: #1f4e6e;
   --color-sea-deep: #0c3d5e;
   --color-map-route: #b42318;
-  --color-treasure: #15803d;
 
-  /* Warm tones of the assistant section, used as bg-cream, text-clay, etc. */
+  /* Warm tones of the assistant section, used as bg-cream, etc. */
   --color-cream: #fff8ec;
-  --color-clay: #b45309;
   --color-sand-edge: #e0c99a;
 
   /* Meadow of the contact section, used as bg-meadow. */

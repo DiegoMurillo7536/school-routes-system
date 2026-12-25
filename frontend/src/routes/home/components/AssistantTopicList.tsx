@@ -44,7 +44,7 @@ class AttendanceIcon extends Component {
   /** Render the outline and the check mark. */
   render() {
     return (
-      <TopicIcon colorClasses="bg-green-100 text-treasure">
+      <TopicIcon colorClasses="bg-success-soft text-success">
         <path d="M4 16 Q4 4 16 4 Q28 4 28 16 Q28 28 16 28 Q4 28 4 16Z" stroke="currentColor" strokeWidth="2.4" />
         <path d="M10 16 l4 4 l8 -9" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
       </TopicIcon>
@@ -57,7 +57,7 @@ class PersonInChargeIcon extends Component {
   /** Render the head, the shoulders and the badge. */
   render() {
     return (
-      <TopicIcon colorClasses="bg-amber-100 text-clay">
+      <TopicIcon colorClasses="bg-warning-soft text-warning">
         <circle cx="16" cy="10" r="6" stroke="currentColor" strokeWidth="2.4" />
         <path d="M5 28 Q5 18 16 18 Q27 18 27 28" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
         <rect x="13" y="21" width="6" height="5" rx="1" fill="currentColor" />
@@ -83,7 +83,7 @@ export default class AssistantTopicList extends LocalizedComponent {
       <div>
         <p
           id={AssistantTopicList.LABEL_ID}
-          className="mb-4 text-[13px] font-semibold tracking-[0.08em] text-clay uppercase"
+          className="mb-4 text-[13px] font-semibold tracking-[0.08em] text-warning uppercase"
         >
           {this.copy.assistantTopicsLabel}
         </p>
@@ -104,7 +104,7 @@ export default class AssistantTopicList extends LocalizedComponent {
                   <h3 className="text-[19px] leading-tight font-semibold text-brand-950">
                     {topic.name}
                   </h3>
-                  <p className="mt-2.5 w-fit rounded-2xl rounded-bl-sm bg-brand-50 px-3.5 py-2.5 text-[15px] leading-[1.45] text-persian-blue-900">
+                  <p className="mt-2.5 w-fit rounded-2xl rounded-bl-sm bg-brand-50 px-3.5 py-2.5 text-[15px] leading-[1.45] text-brand-950">
                     {topic.question}
                   </p>
                 </div>

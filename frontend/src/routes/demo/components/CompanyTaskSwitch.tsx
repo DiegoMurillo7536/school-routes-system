@@ -26,7 +26,7 @@ export default class CompanyTaskSwitch extends LocalizedComponent<CompanyTaskSwi
             type="button"
             aria-pressed={task === current}
             onClick={() => onTaskChange(task)}
-            className="min-h-11.5 cursor-pointer rounded-[11px] px-3 font-display text-[15px] font-semibold text-brand-950 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-persian-blue-400 aria-pressed:bg-brand-600 aria-pressed:text-white"
+            className="min-h-11.5 cursor-pointer rounded-[11px] px-3 font-display text-[15px] font-semibold text-brand-950 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-600 aria-pressed:bg-brand-600 aria-pressed:text-white"
           >
             {demoTasks[task]}
           </button>

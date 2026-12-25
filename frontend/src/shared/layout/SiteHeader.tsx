@@ -25,7 +25,7 @@ export default class SiteHeader extends LocalizedComponent {
           </Link>
           <Link
             to={PagePaths.DEMO}
-            className="-my-1 ml-auto flex min-h-11 items-center rounded-xl bg-accent px-3 font-display text-sm font-semibold whitespace-nowrap text-brand-950 hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-5"
+            className="-my-1 ml-auto flex min-h-11 items-center rounded-xl bg-accent px-3 font-display text-sm font-semibold whitespace-nowrap text-brand-950 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-5"
           >
             {this.copy.demoLink}
           </Link>

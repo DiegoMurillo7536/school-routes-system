@@ -33,7 +33,7 @@ export class CompanyTaskOptions {
 export class PrimaryLook {
   /** The shape, colors, text and focus outline. Each component adds its own size. */
   static readonly CLASSES =
-    "rounded-[14px] bg-brand-600 px-6 font-display text-[17px] font-semibold text-white hover:bg-brand-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-persian-blue-400";
+    "rounded-[14px] bg-brand-600 px-6 font-display text-[17px] font-semibold text-white hover:bg-brand-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-600";
 }
 
 /** The frame of the company bus illustration. */

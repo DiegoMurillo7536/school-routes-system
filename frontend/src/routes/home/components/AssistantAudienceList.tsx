@@ -126,7 +126,7 @@ export default class AssistantAudienceList extends LocalizedComponent {
                   <h4 className="text-[17px] leading-tight font-semibold text-brand-950">
                     {person.name}
                   </h4>
-                  <p className="mt-1 text-[15px] leading-[1.45] text-stone-600">
+                  <p className="mt-1 text-[15px] leading-[1.45] text-slate-600">
                     {person.scope}
                   </p>
                 </div>

@@ -102,6 +102,8 @@ export interface PageCopy {
   crossroadsSigns: Readonly<Record<SimulationRole, string>>;
   /** The choice below that drawing for each role. */
   simulationChoices: Readonly<Record<SimulationRole, SimulationChoiceCopy>>;
+  /** What the school's choice says while its simulation is not ready. */
+  schoolSimulationComingSoon: string;
   /** The title of the route company page. */
   demoHeading: string;
   demoNotice: string;
@@ -283,6 +285,7 @@ export class Translations {
           text: "Registro mi empresa o uso una que ya existe.",
         },
       },
+      schoolSimulationComingSoon: "Próximamente",
       demoHeading: "Selecciona o registra tu empresa de rutas ficticia",
       demoNotice:
         "Es una prueba: usa datos inventados, porque otros visitantes podrán verlos.",
@@ -460,6 +463,7 @@ export class Translations {
           text: "I register my company or use one that already exists.",
         },
       },
+      schoolSimulationComingSoon: "Coming soon",
       demoHeading: "Choose or register your fake route company",
       demoNotice:
         "This is a demo: use made-up data, because other visitors will be able to see it.",

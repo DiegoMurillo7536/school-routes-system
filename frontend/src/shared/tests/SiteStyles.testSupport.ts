@@ -20,9 +20,13 @@ export class SourceFile {
     this.text = text.replace(SourceFile.COMMENT, "");
   }
 
-  /** Return what the first group of the pattern captures, each time it matches. */
-  matches(pattern: RegExp): string[] {
-    return [...this.text.matchAll(pattern)].map(([, captured]) => captured);
+  /** Return "file: value" once for each value that the first group of a pattern captures and the standard does not allow. */
+  strays(uses: RegExp[], isAllowed: (value: string) => boolean): string[] {
+    const values = uses
+      .flatMap((use) => [...this.text.matchAll(use)])
+      .map(([, value]) => value)
+      .filter((value) => !isAllowed(value));
+    return [...new Set(values)].map((value) => `${this.path}: ${value}`);
   }
 }
 
@@ -67,9 +71,9 @@ export class ColorStandard {
   ];
   /** Matches the Tailwind colors that the standard allows. */
   private static readonly BUILT_IN = /^(slate-\d+|white)$/;
-  /** Matches what the utilities below take besides a color: a size, a side with or without its width, an alignment or an offset. */
+  /** Matches what the utilities below take besides a color: a size, a side with or without its width, an alignment, a wrapping or an offset. */
   private static readonly NOT_A_COLOR =
-    /^(xs|sm|base|lg|xl|[trblxy](-\d*)?|left|center|right|balance|none|offset-\d+)$/;
+    /^(xs|sm|base|lg|xl|[trblxy](-\d*)?|left|center|right|wrap|nowrap|balance|pretty|none|offset-\d+)$/;
 
   /** The ways to use a color. Each pattern captures the color. */
   private static readonly USES = [
@@ -84,17 +88,15 @@ export class ColorStandard {
   /** Return "file: color" once for each color of the files that is neither built in nor a token of the site. */
   static straysIn(files: SourceFile[]): string[] {
     const tokens = DesignTokens.all();
-    const strays = files.flatMap((file) =>
-      ColorStandard.USES.flatMap((use) => file.matches(use))
-        .filter(
-          (name) =>
-            !ColorStandard.NOT_A_COLOR.test(name) &&
-            !ColorStandard.BUILT_IN.test(name) &&
-            !tokens.has(`${ColorStandard.TOKEN_PREFIX}${name}`),
-        )
-        .map((color) => `${file.path}: ${color}`),
+    return files.flatMap((file) =>
+      file.strays(
+        ColorStandard.USES,
+        (name) =>
+          ColorStandard.NOT_A_COLOR.test(name) ||
+          ColorStandard.BUILT_IN.test(name) ||
+          tokens.has(`${ColorStandard.TOKEN_PREFIX}${name}`),
+      ),
     );
-    return [...new Set(strays)];
   }
 
   /** Return the color tokens of the site that the standard does not have. */
@@ -121,12 +123,10 @@ export class TextSizeStandard {
 
   /** Return "file: size" once for each size of the files that is not in the standard. */
   static straysIn(files: SourceFile[]): string[] {
-    const strays = files.flatMap((file) =>
-      file
-        .matches(TextSizeStandard.USE)
-        .filter((size) => !TextSizeStandard.ALLOWED.test(size))
-        .map((size) => `${file.path}: ${size}`),
+    return files.flatMap((file) =>
+      file.strays([TextSizeStandard.USE], (size) =>
+        TextSizeStandard.ALLOWED.test(size),
+      ),
     );
-    return [...new Set(strays)];
   }
 }

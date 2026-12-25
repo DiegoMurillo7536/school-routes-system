@@ -16,7 +16,7 @@ export class PagePaths {
   static readonly ANY_OTHER = "*";
 }
 
-/** What the visitor can do on the demo page to select a company: register a new one or choose an existing one. */
+/** What the visitor can do on the route company page to select a company: register a new one or choose an existing one. */
 export type CompanyTask = "register" | "choose";
 
 /** The languages the page is available in, as the codes used in the page's lang attribute. */

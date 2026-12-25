@@ -486,7 +486,7 @@ class ExpectedBusPages {
     sign: "ESCOLAR",
   };
   static readonly DEMO = {
-    path: "/demo",
+    path: "/demo/company",
     drawing: 'Bus escolar con el nombre "Rutas del Valle" pintado',
     sign: "Rutas del Valle",
   };

@@ -6,7 +6,7 @@ export class ApiPaths {
   static readonly COMPANIES = "/api/companies";
 }
 
-/** The HTTP status codes of the server's answers that the demo page tells apart. */
+/** The HTTP status codes of the server's answers that the demo tells apart. */
 export class HttpStatus {
   static readonly OK = 200;
   static readonly CREATED = 201;
@@ -23,7 +23,7 @@ export class CompanyFieldLimits {
   } as const;
 }
 
-/** The tasks offered on the demo page and the one it starts with. */
+/** The tasks offered on the route company page and the one it starts with. */
 export class CompanyTaskOptions {
   static readonly DEFAULT: CompanyTask = "register";
   static readonly IN_ORDER: readonly CompanyTask[] = ["register", "choose"];

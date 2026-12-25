@@ -87,9 +87,9 @@ export interface PageCopy {
   demoLink: string;
   demoHeading: string;
   demoNotice: string;
-  /** The accessible name of the switch between the tasks of the demo page. */
+  /** The accessible name of the switch between the tasks of the route company page. */
   demoTaskSwitchName: string;
-  /** The button of each task of the demo page. */
+  /** The button of each task of the route company page. */
   demoTasks: Readonly<Record<CompanyTask, string>>;
   demoFields: Readonly<
     Record<

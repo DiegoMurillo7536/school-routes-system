@@ -23,10 +23,8 @@ export class PaintedName {
         (ems, character) => ems + PaintedName.characterEms(character),
         0,
       );
-    return Math.min(
-      this.sign.MAX_FONT_SIZE,
-      Math.floor(this.sign.TEXT_WIDTH / widthInEms),
-    );
+    const room = this.sign.WIDTH - 2 * PaintedNameRules.SIGN_PADDING;
+    return Math.min(this.sign.MAX_FONT_SIZE, Math.floor(room / widthInEms));
   }
 
   /** Return the name as it is if it fits in the most characters painted, or else its start followed by an ellipsis. */

@@ -1,10 +1,10 @@
 import SimulationDrawing from "@/routes/demo/components/SimulationDrawing";
 import { CompanyBusSign } from "@/routes/demo/constants";
+import { PaintedName } from "@/routes/demo/utils/PaintedName";
 import Bus from "@/shared/drawings/Bus";
 import Cloud from "@/shared/drawings/Cloud";
 import { DrawingPalette as Palette } from "@/shared/drawings/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
-import { PaintedName } from "@/routes/demo/utils/PaintedName";
 
 /** What the bus needs: the company name to paint on its side. */
 interface CompanyBusIllustrationProps {
@@ -13,11 +13,10 @@ interface CompanyBusIllustrationProps {
 
 /** Drawing of a school bus on the road with the company name, shortened if it is long, on the white sign on its side. */
 export default class CompanyBusIllustration extends LocalizedComponent<CompanyBusIllustrationProps> {
-  /** Render the sky, the sun, a cloud and the hills. */
+  /** Render the sun, a cloud and the hills. */
   private renderLandscape() {
     return (
       <>
-        <rect width="560" height="520" fill={Palette.PALE_SKY_BLUE} />
         <circle cx="462" cy="82" r="38" fill={Palette.SUN_YELLOW} />
         <Cloud x={120} y={76} />
         <path d="M0 262 Q140 196 290 250 T560 220 V400 H0Z" fill={Palette.FAR_HILL} />

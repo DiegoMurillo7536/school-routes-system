@@ -60,6 +60,7 @@ class DrawingTexts {
       path: "/demo/company",
       heading: "Selecciona o registra tu empresa de rutas ficticia",
     },
+    { path: "/demo/school", heading: "Arma tu colegio ficticio" },
   ];
 
   /** Return the first name of the display font in index.css, read from disk because Vitest empties every CSS module. Tests run from the frontend folder. */

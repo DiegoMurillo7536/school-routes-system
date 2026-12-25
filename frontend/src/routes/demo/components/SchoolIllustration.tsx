@@ -15,11 +15,10 @@ interface SchoolIllustrationProps {
 
 /** Drawing of a school with its name, shortened if it is long, on its sign, and a row with a bus for each of its companies on the road in front of it. */
 export default class SchoolIllustration extends LocalizedComponent<SchoolIllustrationProps> {
-  /** Render the sky, the sun, a cloud and the hills. */
+  /** Render the sun, a cloud and the hills. */
   private renderLandscape() {
     return (
       <>
-        <rect width="560" height="520" fill={Palette.PALE_SKY_BLUE} />
         <circle cx="462" cy="72" r="34" fill={Palette.SUN_YELLOW} />
         <Cloud x={104} y={70} />
         <path d="M0 262 Q140 190 291 250 T560 224 V378 H0Z" fill={Palette.FAR_HILL} />
@@ -31,14 +30,11 @@ export default class SchoolIllustration extends LocalizedComponent<SchoolIllustr
   /** Render the buses in a centered row, smaller when there are too many to fit at their largest size. */
   private renderBuses() {
     const count = Math.min(this.props.companyCount, SchoolBusRow.MAX_BUSES);
-    const busWidth = Math.min(
-      SchoolBusRow.MAX_BUS_WIDTH,
-      (SchoolBusRow.MAX_WIDTH - (count - 1) * SchoolBusRow.GAP) / count,
-    );
-    const step = busWidth + SchoolBusRow.GAP;
+    const step = Math.min(SchoolBusRow.MAX_STEP, SchoolBusRow.WIDTH / count);
     const firstX = SchoolBusRow.CENTER_X - ((count - 1) * step) / 2;
+    const scale = (step - SchoolBusRow.GAP) / SchoolBusRow.FULL_BUS_WIDTH;
     return Array.from({ length: count }, (_, index) => (
-      <Bus key={index} x={firstX + index * step} y={SchoolBusRow.GROUND_Y} scale={busWidth / SchoolBusRow.FULL_BUS_WIDTH} sign={this.copy.busSign} signFontSize={40} />
+      <Bus key={index} x={firstX + index * step} y={SchoolBusRow.GROUND_Y} scale={scale} sign={this.copy.busSign} signFontSize={40} />
     ));
   }
 

@@ -64,43 +64,39 @@ export class SchoolBusRow {
   static readonly CENTER_X = 280;
   /** The ground under the buses. */
   static readonly GROUND_Y = 489;
-  /** The most room the whole row takes. */
-  static readonly MAX_WIDTH = 526;
+  /** The room shared by the buses, each with its gap. */
+  static readonly WIDTH = 531;
+  /** The most a bus takes with its gap, so that 1 or 2 are as big as 3. */
+  static readonly MAX_STEP = 173;
   /** The room left free between two buses. */
   static readonly GAP = 5;
-  /** The most room a bus takes, so that 1 or 2 are as big as 3. */
-  static readonly MAX_BUS_WIDTH = 168;
   /** The room a bus takes at scale 1. */
   static readonly FULL_BUS_WIDTH = 504;
 }
 
 /** The measures of a sign that has a name painted on it, in the units of its piece. */
 export interface NameSign {
-  /** The room for the name: the sign less its padding. */
-  readonly TEXT_WIDTH: number;
+  readonly WIDTH: number;
+  /** The font size of a name short enough to fit at it. */
   readonly MAX_FONT_SIZE: number;
 }
 
-/** The measures that keep the company name inside the sign on the bus, in the units of the bus. */
+/** The sign on the bus, for the name of the company, in the units of the bus. */
 export class CompanyBusSign {
-  /** The room left free on each side of the name. */
-  static readonly PADDING = 16;
-  /** The room for the name: the sign less its padding. */
-  static readonly TEXT_WIDTH = BusSign.WIDTH - 2 * CompanyBusSign.PADDING;
+  static readonly WIDTH = BusSign.WIDTH;
   static readonly MAX_FONT_SIZE = 34;
 }
 
-/** The measures that keep the name of the school inside its sign, in the units of the school. */
+/** The sign on the school, for its name, in the units of the school. */
 export class SchoolNameSign {
-  /** The room left free on each side of the name. */
-  static readonly PADDING = 16;
-  /** The room for the name: the sign less its padding. */
-  static readonly TEXT_WIDTH = SchoolSign.WIDTH - 2 * SchoolNameSign.PADDING;
+  static readonly WIDTH = SchoolSign.WIDTH;
   static readonly MAX_FONT_SIZE = 36;
 }
 
-/** The rules that shorten a painted name and estimate its width. */
+/** The rules that shorten a painted name, estimate its width and keep it inside its sign. */
 export class PaintedNameRules {
+  /** The room left free on each side of the name, in the units of the piece with the sign. */
+  static readonly SIGN_PADDING = 16;
   /** The most characters of a name that are painted, counting the ellipsis that ends a shortened one. */
   static readonly MAX_CHARACTERS = 24;
   static readonly ELLIPSIS = "…";

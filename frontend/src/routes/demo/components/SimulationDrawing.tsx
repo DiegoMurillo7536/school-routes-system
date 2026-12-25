@@ -2,14 +2,14 @@ import { Component, type ReactNode } from "react";
 import { SimulationScene } from "@/routes/demo/constants";
 import { DrawingPalette as Palette } from "@/shared/drawings/constants";
 
-/** What the drawing needs: its accessible name, the landscape behind the road and what is in front of it. */
+/** What the drawing needs: its accessible name, the landscape between the sky and the road, and what is in front of the road. */
 interface SimulationDrawingProps {
   name: string;
   landscape: ReactNode;
   children: ReactNode;
 }
 
-/** The drawing beside a simulation: a rounded frame of 560 by 520 with a road at the bottom. */
+/** The drawing beside a simulation: a rounded frame of 560 by 520 with the sky behind and a road at the bottom. */
 export default class SimulationDrawing extends Component<SimulationDrawingProps> {
   /** Render the road with its curb and lane marking. */
   private renderRoad() {
@@ -33,6 +33,7 @@ export default class SimulationDrawing extends Component<SimulationDrawingProps>
           </clipPath>
         </defs>
         <g clipPath={`url(#${SimulationScene.CLIP_ID})`}>
+          <rect width="560" height="520" fill={Palette.PALE_SKY_BLUE} />
           {landscape}
           {this.renderRoad()}
           {children}

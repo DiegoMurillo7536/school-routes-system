@@ -2,6 +2,7 @@ import { createRef, type RefObject, type SubmitEvent } from "react";
 import CompanyChecklist from "@/routes/demo/components/CompanyChecklist";
 import DemoTextField from "@/routes/demo/components/DemoTextField";
 import PrimaryButton from "@/routes/demo/components/PrimaryButton";
+import SchoolIllustration from "@/routes/demo/components/SchoolIllustration";
 import SchoolSteps from "@/routes/demo/components/SchoolSteps";
 import SecondaryButton from "@/routes/demo/components/SecondaryButton";
 import SelectionConfirmation from "@/routes/demo/components/SelectionConfirmation";
@@ -22,7 +23,7 @@ interface SchoolSimulationState {
   createdSchool?: CreatedSchool;
 }
 
-/** The simulation of a school: the page of a simulation with the steps to create a fake school, first its name and then the companies that work with it, replaced by a confirmation once it is created. */
+/** The simulation of a school: the page of a simulation with the steps to create a fake school, first its name and then the companies that work with it, replaced by a confirmation once it is created, beside a drawing of the school with a bus for each marked company. */
 export default class SchoolSimulation extends LocalizedComponent<
   object,
   SchoolSimulationState
@@ -85,7 +86,7 @@ export default class SchoolSimulation extends LocalizedComponent<
 
   /** Render the page of the simulation with the steps or with the confirmation, which hides the notice. The step the visitor is not on is only hidden, so that it keeps what they entered. */
   render() {
-    const { step, markedCompanyIds, createdSchool } = this.state;
+    const { step, schoolName, markedCompanyIds, createdSchool } = this.state;
     const {
       schoolHeading,
       schoolNameField,
@@ -98,6 +99,12 @@ export default class SchoolSimulation extends LocalizedComponent<
       <SimulationPage
         heading={schoolHeading}
         noticeHidden={createdSchool !== undefined}
+        drawing={
+          <SchoolIllustration
+            schoolName={createdSchool?.name ?? schoolName}
+            companyCount={markedCompanyIds.length}
+          />
+        }
       >
         {createdSchool ? (
           <SelectionConfirmation

@@ -175,6 +175,8 @@ export interface PageCopy {
   defaultCompanyName: string;
   /** Return the accessible name of the bus that has that company name painted on it. */
   companyBusName: (companyName: string) => string;
+  /** Return the accessible name of the drawing of the school that has that name on its sign. */
+  schoolIllustrationName: (schoolName: string) => string;
   footerNote: string;
 }
 
@@ -373,6 +375,9 @@ export class Translations {
       /** Name the bus in Spanish. */
       companyBusName: (companyName) =>
         `Bus escolar con el nombre "${companyName}" pintado`,
+      /** Name the drawing of the school in Spanish. */
+      schoolIllustrationName: (schoolName) =>
+        `Colegio con el nombre "${schoolName}" en su letrero`,
       footerNote: `${ProductName.FULL} · Transporte escolar organizado`,
     },
     en: {
@@ -564,6 +569,9 @@ export class Translations {
       /** Name the bus in English. */
       companyBusName: (companyName) =>
         `School bus with the name "${companyName}" painted on it`,
+      /** Name the drawing of the school in English. */
+      schoolIllustrationName: (schoolName) =>
+        `School with the name "${schoolName}" on its sign`,
       footerNote: `${ProductName.FULL} · Organized school transport`,
     },
   };

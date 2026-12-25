@@ -1,5 +1,5 @@
 import { type CompanyTask, type SchoolStep } from "@/shared/constants";
-import { BusSign } from "@/shared/drawings/constants";
+import { BusSign, SchoolSign } from "@/shared/drawings/constants";
 
 /** The paths of the server's API. */
 export class ApiPaths {
@@ -50,10 +50,35 @@ export class PrimaryLook {
     "rounded-control bg-brand-600 px-6 font-display text-lg font-semibold text-white hover:bg-brand-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-600";
 }
 
-/** The frame of the company bus illustration. */
-export class CompanyBusScene {
-  /** The id of the clip path that rounds the drawing's corners, which no other element of the page may use. */
-  static readonly CLIP_ID = "company-bus-scene-clip";
+/** The frame of the drawing beside a simulation. */
+export class SimulationScene {
+  /** The id of the clip path that rounds the drawing's corners, which no other element may use. A page has only one of these drawings. */
+  static readonly CLIP_ID = "simulation-scene-clip";
+}
+
+/** The row of buses in front of the school, in the units of its drawing. */
+export class SchoolBusRow {
+  /** The most buses drawn, however many companies are marked. */
+  static readonly MAX_BUSES = 5;
+  /** The middle of the row, which is the middle of the drawing. */
+  static readonly CENTER_X = 280;
+  /** The ground under the buses. */
+  static readonly GROUND_Y = 489;
+  /** The most room the whole row takes. */
+  static readonly MAX_WIDTH = 526;
+  /** The room left free between two buses. */
+  static readonly GAP = 5;
+  /** The most room a bus takes, so that 1 or 2 are as big as 3. */
+  static readonly MAX_BUS_WIDTH = 168;
+  /** The room a bus takes at scale 1. */
+  static readonly FULL_BUS_WIDTH = 504;
+}
+
+/** The measures of a sign that has a name painted on it, in the units of its piece. */
+export interface NameSign {
+  /** The room for the name: the sign less its padding. */
+  readonly TEXT_WIDTH: number;
+  readonly MAX_FONT_SIZE: number;
 }
 
 /** The measures that keep the company name inside the sign on the bus, in the units of the bus. */
@@ -63,6 +88,19 @@ export class CompanyBusSign {
   /** The room for the name: the sign less its padding. */
   static readonly TEXT_WIDTH = BusSign.WIDTH - 2 * CompanyBusSign.PADDING;
   static readonly MAX_FONT_SIZE = 34;
+}
+
+/** The measures that keep the name of the school inside its sign, in the units of the school. */
+export class SchoolNameSign {
+  /** The room left free on each side of the name. */
+  static readonly PADDING = 16;
+  /** The room for the name: the sign less its padding. */
+  static readonly TEXT_WIDTH = SchoolSign.WIDTH - 2 * SchoolNameSign.PADDING;
+  static readonly MAX_FONT_SIZE = 36;
+}
+
+/** The rules that shorten a painted name and estimate its width. */
+export class PaintedNameRules {
   /** The most characters of a name that are painted, counting the ellipsis that ends a shortened one. */
   static readonly MAX_CHARACTERS = 24;
   static readonly ELLIPSIS = "…";

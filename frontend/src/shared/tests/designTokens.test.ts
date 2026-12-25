@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   ApprovedPalette,
+  Contrast,
   DesignTokens,
+  TextPairs,
 } from "@/shared/tests/DesignTokens.testSupport";
 import {
   ColorStandard,
@@ -189,5 +191,32 @@ describe("#50 S4 Reject a corner outside the standard", () => {
 
     // Assert
     expect(strays).toEqual([]);
+  });
+});
+
+describe("#50 S5 Read every text easily", () => {
+  it.each(TextPairs.ROWS)(
+    "#50 S5 reads $text on $background easily",
+    ({ text, background }) => {
+      // Act
+      const contrast = Contrast.between(
+        TextPairs.valueOf(text),
+        TextPairs.valueOf(background),
+      );
+
+      // Assert
+      expect(
+        contrast,
+        `${text} on ${background} has a contrast of ${contrast.toFixed(2)}`,
+      ).toBeGreaterThanOrEqual(Contrast.MINIMUM);
+    },
+  );
+
+  it("#50 S5 measures the known contrast of black on white", () => {
+    // Act
+    const contrast = Contrast.between("#000000", "#ffffff");
+
+    // Assert
+    expect(contrast).toBeCloseTo(21);
   });
 });

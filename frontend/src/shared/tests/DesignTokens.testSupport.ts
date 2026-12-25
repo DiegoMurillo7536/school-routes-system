@@ -43,3 +43,83 @@ export class ApprovedPalette {
     { name: "Warning", token: "--color-warning", value: "#92400E" },
   ];
 }
+
+/** Measures how well a text reads on its background, as WCAG defines it. */
+export class Contrast {
+  /** The least that WCAG AA accepts for a text of any size. */
+  static readonly MINIMUM = 4.5;
+
+  /** Return the contrast between two colors written as "#rrggbb", from 1 to 21. */
+  static between(color: string, other: string): number {
+    const [darker, lighter] = [color, other]
+      .map(Contrast.luminance)
+      .sort((a, b) => a - b);
+    return (lighter + 0.05) / (darker + 0.05);
+  }
+
+  /** Return the relative luminance of a color, from 0 for black to 1 for white. */
+  private static luminance(color: string): number {
+    const [red, green, blue] = [1, 3, 5]
+      .map((start) => parseInt(color.slice(start, start + 2), 16) / 255)
+      .map((channel) =>
+        channel <= 0.04045
+          ? channel / 12.92
+          : ((channel + 0.055) / 1.055) ** 2.4,
+      );
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  }
+}
+
+/** The texts of the site and the backgrounds they are on. None of them is translucent. */
+export class TextPairs {
+  /** The colors that come from Tailwind. It defines the slate shades in oklch; these are the same colors in hex. */
+  private static readonly TAILWIND: Record<string, string> = {
+    white: "#ffffff",
+    "slate-50": "#f8fafc",
+    "slate-100": "#f1f5f9",
+    "slate-500": "#62748e",
+    "slate-600": "#45556c",
+    "slate-700": "#314158",
+    "slate-800": "#1d293d",
+  };
+
+  /** The text colors that the site uses on each background, with those of hovers and placeholders. */
+  private static readonly TEXTS_BY_BACKGROUND = {
+    white: [
+      "brand-950",
+      "brand-700",
+      "brand-600",
+      "slate-800",
+      "slate-700",
+      "slate-600",
+      "slate-500",
+      "error",
+      "success",
+    ],
+    "slate-50": ["slate-500"],
+    "slate-100": ["slate-700"],
+    "brand-950": ["white", "brand-100", "brand-300"],
+    "brand-700": ["white"],
+    "brand-600": ["white"],
+    "brand-100": ["brand-950"],
+    "brand-50": ["brand-950", "slate-700", "slate-600"],
+    accent: ["brand-950"],
+    "accent-hover": ["brand-950"],
+    "error-soft": ["error"],
+    "success-soft": ["success"],
+    "warning-soft": ["warning"],
+    sea: ["sea-deep", "sea-ink"],
+    cream: ["brand-950", "slate-700", "slate-600", "warning"],
+    meadow: ["brand-950", "slate-700"],
+  };
+
+  /** One row for each text and background pair. */
+  static readonly ROWS = Object.entries(TextPairs.TEXTS_BY_BACKGROUND).flatMap(
+    ([background, texts]) => texts.map((text) => ({ text, background })),
+  );
+
+  /** Return the value of a color by its name, such as "brand-600" or "slate-500". */
+  static valueOf(name: string): string {
+    return DesignTokens.all().get(`--color-${name}`) ?? TextPairs.TAILWIND[name];
+  }
+}

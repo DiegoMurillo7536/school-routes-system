@@ -4,6 +4,7 @@ import App from "@/App";
 import {
   ColegioMarAzul,
   ExpectedSchoolCreation,
+  ExpectedSchoolDrawing,
   ExpectedSchoolPage,
 } from "@/routes/demo/tests/ExpectedSchool.testSupport";
 import { ExpectedChoicePage } from "@/routes/demo/tests/ExpectedSimulation.testSupport";
@@ -25,6 +26,11 @@ class SchoolPage {
     fireEvent.click(
       within(screen.getByRole("main")).getByRole("link", { name }),
     );
+    await SchoolPage.settle();
+  }
+
+  /** Let the page change or the loading in progress finish. */
+  static async settle() {
     await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
   }
 
@@ -56,7 +62,7 @@ class SchoolPage {
     return checkboxes.map((checkbox) => checkbox.labels?.[0]?.textContent);
   }
 
-  /** Mark the company with that name in the checklist. */
+  /** Mark the company with that name in the checklist, or unmark it if it was marked. */
   static mark(companyName: string) {
     fireEvent.click(
       screen.getByRole("checkbox", {
@@ -75,6 +81,19 @@ class SchoolPage {
         ...screen.queryAllByRole("checkbox"),
         ...screen.queryAllByRole("button", { name: saveButton }),
       ].length,
+    };
+  }
+
+  /** Return the names of the drawings in the main part and the words painted on them in alphabetical order. */
+  static drawing() {
+    const main = screen.getByRole("main");
+    return {
+      drawings: within(main)
+        .queryAllByRole("img")
+        .map((image) => image.getAttribute("aria-label")),
+      signs: [...main.querySelectorAll("svg text")]
+        .map((text) => text.textContent)
+        .sort(),
     };
   }
 
@@ -153,6 +172,43 @@ describe("#52 S2.2 Create a school with its companies on the page", () => {
         text: expected.confirmation,
         formParts: 0,
       });
+    },
+  );
+});
+
+describe("#52 S3 See the school in the drawing", () => {
+  it('#52 S3 shows "Tu colegio" and no buses while the school has no name and no companies', async () => {
+    // Arrange
+    ServerFake.answerEach(ColegioMarAzul.ANSWERS);
+
+    // Act
+    SchoolPage.openAt(ExpectedSchoolPage.PATH, "es");
+    await SchoolPage.settle();
+
+    // Assert
+    expect(SchoolPage.drawing()).toEqual(
+      ExpectedSchoolDrawing.of(ExpectedSchoolDrawing.DEFAULT_NAME, 0),
+    );
+  });
+
+  it.each(ExpectedSchoolDrawing.MARKING_ROWS)(
+    "#52 S3 shows the name of the school and $buses buses when the visitor $situation",
+    async ({ pressed, buses }) => {
+      // Arrange
+      const { nameField, next } = ExpectedSchoolCreation.SPANISH;
+      ServerFake.answerEach(ColegioMarAzul.ANSWERS);
+      SchoolPage.openAt(ExpectedSchoolPage.PATH, "es");
+      SchoolPage.typeName(nameField, ColegioMarAzul.NAME);
+      SchoolPage.press(next);
+      await SchoolPage.checklistLabels();
+
+      // Act
+      pressed.forEach(SchoolPage.mark);
+
+      // Assert
+      expect(SchoolPage.drawing()).toEqual(
+        ExpectedSchoolDrawing.of(ColegioMarAzul.NAME, buses),
+      );
     },
   );
 });

@@ -52,3 +52,33 @@ export class ExpectedSchoolCreation {
       '"Colegio Mar Azul" was created and is the school selected for the demo.',
   };
 }
+
+/** What the drawing beside the steps must show in Spanish, written out independently of the production constants. */
+export class ExpectedSchoolDrawing {
+  static readonly DEFAULT_NAME = "Tu colegio";
+  static readonly MARKING_ROWS = [
+    {
+      situation: "unmarks the only company marked",
+      pressed: ["Rutas del Valle", "Rutas del Valle"],
+      buses: 0,
+    },
+    {
+      situation: "marks 3 companies",
+      pressed: ["Buses El Roble", "Rutas del Valle", "El Buen Camino"],
+      buses: 3,
+    },
+    {
+      situation: "marks the 5 companies",
+      pressed: RegisteredCompanies.ANSWER.map(({ name }) => name),
+      buses: 5,
+    },
+  ];
+
+  /** Return the only drawing expected, announced with that school name, and the words painted on it: the name on the school and the sign of each bus. */
+  static of(schoolName: string, buses: number) {
+    return {
+      drawings: [`Colegio con el nombre "${schoolName}" en su letrero`],
+      signs: [schoolName, ...Array<string>(buses).fill("ESCOLAR")],
+    };
+  }
+}

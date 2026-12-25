@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import App from "@/App";
+import { AccessibleDescription } from "@/routes/demo/tests/AccessibleDescription.testSupport";
 import { RutaFeliz } from "@/routes/demo/tests/CompanyRegistrations.testSupport";
 import {
   ColegioMarAzul,
@@ -52,10 +53,12 @@ class SchoolPage {
     });
   }
 
-  /** Open the simulation in Spanish, name the school and wait for the checklist of the second step. */
-  static async openCompaniesStep() {
-    const { nameField, next } = ExpectedSchoolCreation.SPANISH;
-    SchoolPage.openAt(ExpectedSchoolPage.PATH, "es");
+  /** Open the simulation, name the school and wait for the checklist of the second step. The page reads as in Spanish unless another language and its texts are given. */
+  static async openCompaniesStep(
+    language = "es",
+    { nameField, next } = ExpectedSchoolCreation.SPANISH,
+  ) {
+    SchoolPage.openAt(ExpectedSchoolPage.PATH, language);
     SchoolPage.type(nameField, ColegioMarAzul.NAME);
     SchoolPage.press(next);
     await SchoolPage.checklist();
@@ -82,6 +85,21 @@ class SchoolPage {
       label: checkbox.labels?.[0]?.textContent,
       marked: checkbox.checked,
     }));
+  }
+
+  /** Return the text that describes the whole checklist to a screen reader, or "" if nothing describes it. */
+  static checklistDescription() {
+    return AccessibleDescription.of(
+      within(screen.getByRole("main")).getByRole("group"),
+    );
+  }
+
+  /** Return the label of the checkbox that has the keyboard focus, or undefined if none has it. */
+  static focusedCompany() {
+    return screen
+      .queryAllByRole<HTMLInputElement>("checkbox")
+      .find((checkbox) => checkbox === document.activeElement)?.labels?.[0]
+      ?.textContent;
   }
 
   /** Fill in the company form with the data of "Ruta Feliz", send it and wait until the form closes. */
@@ -292,4 +310,53 @@ describe("#52 S4 Register a company that is not in the list", () => {
       ExpectedCompanyAddition.cardsWithMarked(ColegioMarAzul.COMPANIES),
     );
   });
+});
+
+describe("#52 S5.2 Reject a school without companies on the page", () => {
+  it.each([
+    {
+      name: "Spanish",
+      language: "es",
+      expected: ExpectedSchoolCreation.SPANISH,
+    },
+    {
+      name: "English",
+      language: "en",
+      expected: ExpectedSchoolCreation.ENGLISH,
+    },
+  ])(
+    "#52 S5.2 asks in $name for at least one company, moves the focus to the first one and sends nothing, and removes the error once one is marked",
+    async ({ language, expected }) => {
+      // Arrange
+      const [firstCard] = ExpectedCompanyAddition.cardsWithMarked([]);
+      const [companyName] = ColegioMarAzul.COMPANIES;
+      ServerFake.answerEach({
+        ...ColegioMarAzul.ANSWERS,
+        "POST /api/schools": { status: 422, body: {} },
+      });
+      await SchoolPage.openCompaniesStep(language, expected);
+
+      // Act
+      SchoolPage.press(expected.save);
+      await SchoolPage.settle();
+
+      // Assert
+      expect({
+        error: SchoolPage.checklistDescription(),
+        focusedCompany: SchoolPage.focusedCompany(),
+        savingRequests: await SchoolPage.savingRequests(),
+      }).toEqual({
+        error: expected.noCompanyError,
+        focusedCompany: firstCard.label,
+        savingRequests: [],
+      });
+
+      // Act
+      SchoolPage.mark(companyName);
+
+      // Assert
+      expect(SchoolPage.checklistDescription()).toBe("");
+      expect(screen.queryByText(expected.noCompanyError)).toBeNull();
+    },
+  );
 });

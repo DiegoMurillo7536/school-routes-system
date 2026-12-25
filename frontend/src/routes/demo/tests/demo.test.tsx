@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import App from "@/App";
+import { AccessibleDescription } from "@/routes/demo/tests/AccessibleDescription.testSupport";
 import { BrowserFake } from "@/shared/tests/BrowserFake.testSupport";
 import { RutasDelValle } from "@/routes/demo/tests/CompanyRegistrations.testSupport";
 import { RegisteredCompanies } from "@/routes/demo/tests/RegisteredCompanies.testSupport";
@@ -482,18 +483,6 @@ class CompanySwitch {
       name: ExpectedCompanySwitch.NAME,
     });
     fireEvent.click(within(group).getByRole("button", { name }));
-  }
-}
-
-/** Reads what a screen reader adds to the name of an element. */
-class AccessibleDescription {
-  /** Return the text of the elements that aria-describedby names, or "" if there are none. */
-  static of(element: HTMLElement) {
-    return (element.getAttribute("aria-describedby") ?? "")
-      .split(/\s+/)
-      .map((id) => document.getElementById(id)?.textContent ?? "")
-      .join(" ")
-      .trim();
   }
 }
 

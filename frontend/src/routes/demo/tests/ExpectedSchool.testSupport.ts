@@ -36,12 +36,13 @@ export class ColegioMarAzul {
   };
 }
 
-/** The buttons that create the school and the page once it is created in each language, written out independently of the production constants. */
+/** The buttons that create the school, the error when no company is marked and the page once it is created in each language, written out independently of the production constants. */
 export class ExpectedSchoolCreation {
   static readonly SPANISH = {
     nameField: ExpectedSchoolPage.SPANISH.nameField,
     next: "Continuar",
     save: "Guardar colegio",
+    noCompanyError: "Marca o registra al menos una empresa.",
     confirmation:
       '"Colegio Mar Azul" fue creado y es el colegio seleccionado para la demo.',
   };
@@ -49,6 +50,7 @@ export class ExpectedSchoolCreation {
     nameField: ExpectedSchoolPage.ENGLISH.nameField,
     next: "Continue",
     save: "Save school",
+    noCompanyError: "Mark or register at least one company.",
     confirmation:
       '"Colegio Mar Azul" was created and is the school selected for the demo.',
   };

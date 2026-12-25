@@ -32,10 +32,11 @@ class ExpectedSchoolAnnouncement {
   static readonly SHOWN = { inChoice: 1, inPage: 1, links: 0, buttons: 0 };
 }
 
-/** What identifies the route company page in Spanish, and the choice and the link that lead to it, written out independently of the production constants. */
+/** What identifies the route company page in Spanish, the choice and the link that lead to it, and the link to change the simulation, written out independently of the production constants. */
 class ExpectedCompanyPage {
   static readonly CHOICE = "Soy una empresa de rutas";
   static readonly LINK = "Ir a la empresa";
+  static readonly CHANGE_LINK = "Cambiar de simulación";
   static readonly PATH = "/demo/company";
   static readonly SWITCH_NAME = "Qué quieres hacer";
   static readonly SHOWN = {
@@ -63,20 +64,33 @@ class SimulationPage {
 
   /** Click the demo link in the site header and let the page change finish. */
   static async followDemoLink() {
-    fireEvent.click(
-      within(screen.getByRole("banner")).getByRole("link", {
-        name: ExpectedChoicePage.LINK,
-      }),
+    await SimulationPage.followLink(
+      screen.getByRole("banner"),
+      ExpectedChoicePage.LINK,
     );
-    await SimulationPage.settle();
   }
 
-  /** Click the link in the route company's choice, let the page change finish and say whether the site left the click to the browser, which then loads the address. */
-  static async followCompanyLink() {
-    const link = within(
+  /** Click the link in the route company's choice and say whether the site left the click to the browser. */
+  static followCompanyLink() {
+    return SimulationPage.followLink(
       SimulationPage.choice(ExpectedCompanyPage.CHOICE),
-    ).getByRole("link", { name: ExpectedCompanyPage.LINK });
-    const isLeftToBrowser = fireEvent.click(link);
+      ExpectedCompanyPage.LINK,
+    );
+  }
+
+  /** Click the link to change the simulation in the main part and say whether the site left the click to the browser. */
+  static followChangeLink() {
+    return SimulationPage.followLink(
+      screen.getByRole("main"),
+      ExpectedCompanyPage.CHANGE_LINK,
+    );
+  }
+
+  /** Click the link with that name inside that part of the page, let the page change finish and say whether the site left the click to the browser, which then loads the address. */
+  private static async followLink(part: HTMLElement, name: string) {
+    const isLeftToBrowser = fireEvent.click(
+      within(part).getByRole("link", { name }),
+    );
     await SimulationPage.settle();
     return isLeftToBrowser;
   }
@@ -219,6 +233,22 @@ describe("#48 S3 Open the route company page from its address", () => {
     const shown = SimulationPage.companyPage();
 
     expect(shown).toEqual(ExpectedCompanyPage.SHOWN);
+  });
+});
+
+describe("#48 S4 Change the simulation", () => {
+  it('#48 S4 goes back to choose between a school and a route company from "Cambiar de simulación", without loading the site again', async () => {
+    // Arrange
+    SimulationPage.openAt(ExpectedCompanyPage.PATH);
+    const header = screen.getByRole("banner");
+
+    // Act
+    const isLoadedAgain = await SimulationPage.followChangeLink();
+
+    // Assert
+    expect(isLoadedAgain, "the browser loads the choice page").toBe(false);
+    expect(SimulationPage.choicePage()).toEqual(ExpectedChoicePage.SHOWN);
+    expect(screen.getByRole("banner")).toBe(header);
   });
 });
 

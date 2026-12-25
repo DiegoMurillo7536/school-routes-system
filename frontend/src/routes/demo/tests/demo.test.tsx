@@ -64,6 +64,7 @@ class ExpectedEnglishCompanyPage {
       "Try demo",
       "ES",
       "EN",
+      "Change simulation",
       "Choose or register your fake route company",
       "This is a demo: use made-up data, because other visitors will be able to see it.",
       "Register a new one",
@@ -237,6 +238,7 @@ class ExpectedEnglishChoosing {
     '"Buses El Roble" is the company selected for the demo.';
   static readonly DEFAULT_COMPANY_NAME = "Your company";
   static readonly TEXTS_ABOVE = [
+    "Change simulation",
     "Choose or register your fake route company",
     "This is a demo: use made-up data, because other visitors will be able to see it.",
     "Register a new one",

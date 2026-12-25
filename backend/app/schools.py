@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.constants import SchoolConstants
 from app.database import Database
-from app.exceptions import UnknownCompanyError
+from app.exceptions import SchoolNameTakenError, UnknownCompanyError
 from app.models import School, SchoolCompany
 from app.schemas import SchoolRequest, SchoolResponse
 
@@ -18,7 +18,8 @@ class SchoolRepository:
     def create(self, request: SchoolRequest) -> SchoolResponse:
         """Save the school and its links to its companies in one transaction.
 
-        Raises UnknownCompanyError if one of the companies is not registered.
+        Raises SchoolNameTakenError if another school has the same name, and
+        UnknownCompanyError if one of the companies is not registered.
         """
         school = School(name=request.name)
         try:
@@ -32,6 +33,8 @@ class SchoolRepository:
                 )
                 return SchoolResponse(id=school.id, name=school.name)
         except IntegrityError as error:
+            if self.database.is_rule_broken(error, SchoolConstants.UNIQUE_NAME_INDEX):
+                raise SchoolNameTakenError from error
             if self.database.is_rule_broken(error, SchoolConstants.COMPANY_FOREIGN_KEY):
                 raise UnknownCompanyError from error
             raise

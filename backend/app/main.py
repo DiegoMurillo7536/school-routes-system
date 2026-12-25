@@ -7,6 +7,7 @@ from app.constants import CompanyConstants, SchoolConstants
 from app.exceptions import (
     CompanyNameTakenError,
     DatabaseUnavailableError,
+    SchoolNameTakenError,
     UnknownCompanyError,
 )
 from app.request_logging import RequestLoggingMiddleware
@@ -88,10 +89,15 @@ class SchoolRouteApi:
     def create_school(self, school: SchoolRequest) -> SchoolResponse:
         """Return the saved school.
 
-        Answers 422 when one of its companies is not registered.
+        Answers 409 when its name is taken and 422 when one of its companies is not
+        registered.
         """
         try:
             return self.school_creation(school)
+        except SchoolNameTakenError as error:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT, SchoolConstants.NAME_TAKEN_MESSAGE
+            ) from error
         except UnknownCompanyError as error:
             raise HTTPException(
                 status.HTTP_422_UNPROCESSABLE_CONTENT,

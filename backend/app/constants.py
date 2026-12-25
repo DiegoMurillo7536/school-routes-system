@@ -39,6 +39,7 @@ class SchoolConstants:
     # The largest id that a BIGINT column can hold.
     COMPANY_ID_MAX = 2**63 - 1
     REPEATED_COMPANY_MESSAGE = "A company can only be once in a school."
+    NAME_TAKEN_MESSAGE = "A school with this name is already registered."
     UNKNOWN_COMPANY_MESSAGE = "One of the companies is not registered."
 
 

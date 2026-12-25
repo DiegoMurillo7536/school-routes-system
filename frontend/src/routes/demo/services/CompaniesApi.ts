@@ -13,9 +13,13 @@ export interface RegisteredCompany {
   name: string;
 }
 
-/** A registered company with the details that tell it apart in the list of companies. */
-export interface ListedCompany extends RegisteredCompany {
+/** A registered company with its address. */
+export interface LocatedCompany extends RegisteredCompany {
   address: string;
+}
+
+/** A registered company with the details that tell it apart in the list of companies. */
+export interface ListedCompany extends LocatedCompany {
   /** When the company was registered, in ISO 8601 with its time zone. */
   created_at: string;
   administrator: { name: string; role: string };

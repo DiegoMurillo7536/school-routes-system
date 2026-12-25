@@ -131,15 +131,16 @@ export default class SchoolSimulation extends LocalizedComponent<
               <CompanyChecklist
                 markedIds={markedCompanyIds}
                 onToggle={this.toggleCompany}
-              />
-              <div className="mt-4.5 flex gap-3">
-                <SecondaryButton type="button" onClick={this.openSchool}>
-                  {schoolBack}
-                </SecondaryButton>
-                <PrimaryButton type="button" onClick={this.saveSchool}>
-                  {schoolSave}
-                </PrimaryButton>
-              </div>
+              >
+                <div className="mt-4.5 flex gap-3">
+                  <SecondaryButton type="button" onClick={this.openSchool}>
+                    {schoolBack}
+                  </SecondaryButton>
+                  <PrimaryButton type="button" onClick={this.saveSchool}>
+                    {schoolSave}
+                  </PrimaryButton>
+                </div>
+              </CompanyChecklist>
             </div>
           </>
         )}

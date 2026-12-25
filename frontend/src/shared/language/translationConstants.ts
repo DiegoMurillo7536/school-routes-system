@@ -119,6 +119,10 @@ export interface PageCopy {
   schoolContinue: string;
   /** The question that the checklist of companies answers. */
   schoolCompaniesQuestion: string;
+  /** What the checklist says while no company is registered. */
+  schoolNoCompanies: string;
+  /** The button below the checklist that opens the form to register a company. */
+  schoolRegisterCompany: string;
   /** The button that goes back to the first step. */
   schoolBack: string;
   /** The button that creates the school. */
@@ -143,6 +147,8 @@ export interface PageCopy {
   /** What a field of the demo form says when its value has more characters than it accepts. */
   demoFieldTooLong: (maxCharacters: number) => string;
   demoSubmit: string;
+  /** The button that closes the demo form without registering the company, where the form can be closed. */
+  demoCancel: string;
   /** What the demo form says when the company could not be saved and no field is to blame. */
   demoSavingFailed: string;
   /** What the confirmation says after the quoted name of a company just created. */
@@ -320,6 +326,8 @@ export class Translations {
       schoolContinue: "Continuar",
       schoolCompaniesQuestion:
         "¿Qué empresas de rutas trabajan con el colegio?",
+      schoolNoCompanies: "Todavía no hay empresas. Registra la primera.",
+      schoolRegisterCompany: "+ Registrar otra empresa",
       schoolBack: "Atrás",
       schoolSave: "Guardar colegio",
       schoolCreated: "fue creado y es el colegio seleccionado para la demo.",
@@ -356,6 +364,7 @@ export class Translations {
       /** Tell the most characters a field accepts in Spanish. */
       demoFieldTooLong: (maxCharacters) => `Máximo ${maxCharacters} caracteres`,
       demoSubmit: "Registrar empresa",
+      demoCancel: "Cancelar",
       demoSavingFailed: "No pudimos guardar la empresa. Inténtalo de nuevo.",
       demoCompanyCreated:
         "fue creada y es la empresa seleccionada para la demo.",
@@ -514,6 +523,8 @@ export class Translations {
       schoolSteps: { school: "School", companies: "Companies" },
       schoolContinue: "Continue",
       schoolCompaniesQuestion: "Which route companies work with the school?",
+      schoolNoCompanies: "There are no companies yet. Register the first one.",
+      schoolRegisterCompany: "+ Register another company",
       schoolBack: "Back",
       schoolSave: "Save school",
       schoolCreated: "was created and is the school selected for the demo.",
@@ -550,6 +561,7 @@ export class Translations {
       /** Tell the most characters a field accepts in English. */
       demoFieldTooLong: (maxCharacters) => `Maximum ${maxCharacters} characters`,
       demoSubmit: "Register company",
+      demoCancel: "Cancel",
       demoSavingFailed: "We couldn't save the company. Please try again.",
       demoCompanyCreated:
         "was created and is the company selected for the demo.",

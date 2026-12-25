@@ -1,10 +1,10 @@
 import { Component } from "react";
 import { CompanyCardLook } from "@/routes/demo/constants";
-import { type ListedCompany } from "@/routes/demo/services/CompaniesApi";
+import { type LocatedCompany } from "@/routes/demo/services/CompaniesApi";
 
 /** What the card needs: the company it shows, whether it is marked and whom to tell when the visitor marks or unmarks it. */
 interface CompanyCheckCardProps {
-  company: ListedCompany;
+  company: LocatedCompany;
   marked: boolean;
   onToggle: (companyId: number) => void;
 }

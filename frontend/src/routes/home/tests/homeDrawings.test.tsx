@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import App from "@/App";
+import { PersonMocks } from "@/routes/home/tests/PersonMocks.testSupport";
 import Island from "@/shared/drawings/Island";
 import Person from "@/shared/drawings/Person";
 import SpeechBubble from "@/shared/drawings/SpeechBubble";
@@ -31,24 +32,10 @@ interface SceneExample {
 
 /** The rows of the S4 examples table, with today's names and colors written out independently of the production constants. */
 class SceneExamples {
-  private static readonly PLACE = { x: 0, y: 0 };
-  private static readonly ADULT = { ...SceneExamples.PLACE, trousersColor: "#18174F" };
-  static readonly CHILD = {
-    ...SceneExamples.PLACE,
-    figure: "child",
-    trousersColor: "#1E3A8A",
-  } as const;
-  static readonly LIGHT_BROWN = { skinColor: "#F1C27D", hairColor: "#7C4A1E" };
-  static readonly DEEP_BLACK = { skinColor: "#8D5524", hairColor: "#111827" };
-  static readonly MONITOR = {
-    ...SceneExamples.ADULT,
-    skinColor: "#E0AC69",
-    hairColor: "#5B3A1A",
-  };
   private static readonly ISLAND: CastMember = {
     name: "island",
     piece: (
-      <Island {...SceneExamples.PLACE} sandColor="#F6D58E" grassColor="#6CBF73" tuftColor="#4CAF5E" />
+      <Island {...PersonMocks.PLACE} sandColor="#F6D58E" grassColor="#6CBF73" tuftColor="#4CAF5E" />
     ),
   };
 
@@ -63,12 +50,12 @@ class SceneExamples {
             {
               name: "child with a blue backpack",
               piece: (
-                <Person {...SceneExamples.CHILD} skinColor="#F1C27D" hairColor="#111827" shirtColor="#F5B700" backpack={{ color: "#3C3AF1", side: "left" }} />
+                <Person {...PersonMocks.CHILD} skinColor="#F1C27D" hairColor="#111827" shirtColor="#F5B700" backpack={{ color: "#3C3AF1", side: "left" }} />
               ),
             },
             {
               name: "monitor with a bun who waves with only one arm",
-              piece: <Person {...SceneExamples.MONITOR} shirtColor="#7C3AED" hairStyle="bun" />,
+              piece: <Person {...PersonMocks.MONITOR} shirtColor="#7C3AED" hairStyle="bun" />,
               // The sleeve and the hand are the first and the last shapes that move.
               keeps: `[${AnimationContract.MOVEMENT_ATTRIBUTE}="wave"] > path:first-child[stroke="#7C3AED"] + circle:last-child[fill="#E0AC69"]`,
             },
@@ -85,15 +72,15 @@ class SceneExamples {
             SceneExamples.ISLAND,
             {
               name: "tutor in purple with long hair",
-              piece: <Person {...SceneExamples.ADULT} {...SceneExamples.DEEP_BLACK} shirtColor="#7C3AED" hairStyle="long" />,
+              piece: <Person {...PersonMocks.ADULT} {...PersonMocks.DEEP_BLACK} shirtColor="#7C3AED" hairStyle="long" />,
             },
             {
               name: "tutor in sky blue with a bun",
-              piece: <Person {...SceneExamples.ADULT} {...SceneExamples.LIGHT_BROWN} shirtColor="#0EA5E9" hairStyle="bun" />,
+              piece: <Person {...PersonMocks.ADULT} {...PersonMocks.LIGHT_BROWN} shirtColor="#0EA5E9" hairStyle="bun" />,
             },
             {
               name: "monitor in blue",
-              piece: <Person {...SceneExamples.MONITOR} shirtColor="#3C3AF1" />,
+              piece: <Person {...PersonMocks.MONITOR} shirtColor="#3C3AF1" />,
             },
           ],
         },
@@ -104,18 +91,18 @@ class SceneExamples {
             {
               name: "child with a red backpack",
               piece: (
-                <Person {...SceneExamples.CHILD} {...SceneExamples.DEEP_BLACK} shirtColor="#F5B700" backpack={{ color: "#EF4444", side: "left" }} />
+                <Person {...PersonMocks.CHILD} {...PersonMocks.DEEP_BLACK} shirtColor="#F5B700" backpack={{ color: "#EF4444", side: "left" }} />
               ),
             },
             {
               name: "child with a blue backpack",
               piece: (
-                <Person {...SceneExamples.CHILD} {...SceneExamples.LIGHT_BROWN} shirtColor="#10B981" backpack={{ color: "#3C3AF1", side: "right" }} />
+                <Person {...PersonMocks.CHILD} {...PersonMocks.LIGHT_BROWN} shirtColor="#10B981" backpack={{ color: "#3C3AF1", side: "right" }} />
               ),
             },
             {
               name: "monitor in purple with long hair",
-              piece: <Person {...SceneExamples.MONITOR} shirtColor="#7C3AED" hairStyle="long" />,
+              piece: <Person {...PersonMocks.MONITOR} shirtColor="#7C3AED" hairStyle="long" />,
             },
           ],
         },
@@ -125,7 +112,7 @@ class SceneExamples {
             SceneExamples.ISLAND,
             {
               name: "tutor in sky blue",
-              piece: <Person {...SceneExamples.ADULT} skinColor="#C68642" hairColor="#111827" shirtColor="#0EA5E9" />,
+              piece: <Person {...PersonMocks.ADULT} skinColor="#C68642" hairColor="#111827" shirtColor="#0EA5E9" />,
             },
           ],
         },
@@ -135,7 +122,7 @@ class SceneExamples {
             SceneExamples.ISLAND,
             {
               name: "father in green",
-              piece: <Person {...SceneExamples.ADULT} {...SceneExamples.LIGHT_BROWN} shirtColor="#10B981" />,
+              piece: <Person {...PersonMocks.ADULT} {...PersonMocks.LIGHT_BROWN} shirtColor="#10B981" />,
             },
           ],
         },
@@ -146,17 +133,17 @@ class SceneExamples {
             {
               name: "child with a blue backpack",
               piece: (
-                <Person {...SceneExamples.CHILD} {...SceneExamples.DEEP_BLACK} shirtColor="#F5B700" backpack={{ color: "#3C3AF1", side: "left" }} />
+                <Person {...PersonMocks.CHILD} {...PersonMocks.DEEP_BLACK} shirtColor="#F5B700" backpack={{ color: "#3C3AF1", side: "left" }} />
               ),
             },
             {
               name: "mother in pink with long hair",
-              piece: <Person {...SceneExamples.ADULT} {...SceneExamples.DEEP_BLACK} shirtColor="#EC4899" hairStyle="long" />,
+              piece: <Person {...PersonMocks.ADULT} {...PersonMocks.DEEP_BLACK} shirtColor="#EC4899" hairStyle="long" />,
             },
             {
               name: "arrival notification with a thinner border and smaller corners",
               piece: (
-                <SpeechBubble {...SceneExamples.PLACE} width={64} height={30} color="#16A34A" outlined cornerRadius={12} borderWidth={2} />
+                <SpeechBubble {...PersonMocks.PLACE} width={64} height={30} color="#16A34A" outlined cornerRadius={12} borderWidth={2} />
               ),
               keeps: 'rect[rx="12"][stroke-width="2"]',
             },
@@ -173,27 +160,27 @@ class SceneExamples {
           cast: [
             {
               name: "father in green",
-              piece: <Person {...SceneExamples.ADULT} {...SceneExamples.LIGHT_BROWN} shirtColor="#10B981" />,
+              piece: <Person {...PersonMocks.ADULT} {...PersonMocks.LIGHT_BROWN} shirtColor="#10B981" />,
             },
             {
               name: "monitor with a bun",
-              piece: <Person {...SceneExamples.MONITOR} shirtColor="#7C3AED" hairStyle="bun" />,
+              piece: <Person {...PersonMocks.MONITOR} shirtColor="#7C3AED" hairStyle="bun" />,
             },
             {
               name: "administrator in sky blue",
-              piece: <Person {...SceneExamples.ADULT} {...SceneExamples.DEEP_BLACK} shirtColor="#0EA5E9" />,
+              piece: <Person {...PersonMocks.ADULT} {...PersonMocks.DEEP_BLACK} shirtColor="#0EA5E9" />,
             },
             {
               name: "question bubble",
-              piece: <SpeechBubble {...SceneExamples.PLACE} width={76} height={46} color="#3C3AF1" outlined />,
+              piece: <SpeechBubble {...PersonMocks.PLACE} width={76} height={46} color="#3C3AF1" outlined />,
             },
             {
               name: "typing bubble",
-              piece: <SpeechBubble {...SceneExamples.PLACE} width={78} height={42} color="#3C3AF1" />,
+              piece: <SpeechBubble {...PersonMocks.PLACE} width={78} height={42} color="#3C3AF1" />,
             },
             {
               name: "answered bubble",
-              piece: <SpeechBubble {...SceneExamples.PLACE} width={58} height={42} color="#15803D" outlined />,
+              piece: <SpeechBubble {...PersonMocks.PLACE} width={58} height={42} color="#15803D" outlined />,
             },
           ],
         },

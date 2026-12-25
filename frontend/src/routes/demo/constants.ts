@@ -24,6 +24,11 @@ export class CompanyFieldLimits {
   } as const;
 }
 
+/** The most characters the name of a school accepts, which is the server's own limit. */
+export class SchoolNameLimit {
+  static readonly MAX_CHARACTERS = 100;
+}
+
 /** The tasks offered on the route company page and the one it starts with. */
 export class CompanyTaskOptions {
   static readonly DEFAULT: CompanyTask = "register";

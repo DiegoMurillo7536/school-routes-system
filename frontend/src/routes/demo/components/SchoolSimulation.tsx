@@ -7,18 +7,23 @@ import SchoolSteps from "@/routes/demo/components/SchoolSteps";
 import SecondaryButton from "@/routes/demo/components/SecondaryButton";
 import SelectionConfirmation from "@/routes/demo/components/SelectionConfirmation";
 import SimulationPage from "@/routes/demo/components/SimulationPage";
-import { SchoolStepOptions } from "@/routes/demo/constants";
+import { SchoolNameLimit, SchoolStepOptions } from "@/routes/demo/constants";
 import {
   type CreatedSchool,
   SchoolsApi,
 } from "@/routes/demo/services/SchoolsApi";
+import {
+  CompanyFieldRules,
+  type TextErrorReason,
+} from "@/routes/demo/utils/CompanyFieldRules";
 import { type SchoolStep } from "@/shared/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
-/** The state of SchoolSimulation: the step the visitor is on, the name in its field, the ids of the marked companies in the order they were marked, whether they tried to save the school with none marked, and the school as the server saved it, or undefined until it is created. */
+/** The state of SchoolSimulation: the step the visitor is on, the name in its field, why that name was rejected, or undefined if it was not, the ids of the marked companies in the order they were marked, whether they tried to save the school with none marked, and the school as the server saved it, or undefined until it is created. */
 interface SchoolSimulationState {
   step: SchoolStep;
   schoolName: string;
+  schoolNameError?: TextErrorReason;
   markedCompanyIds: number[];
   companyMissing: boolean;
   createdSchool?: CreatedSchool;
@@ -45,13 +50,22 @@ export default class SchoolSimulation extends LocalizedComponent<
   /** The checklist of the companies, to move the focus to its first card. */
   private readonly companyChecklist = createRef<CompanyChecklist>();
 
-  /** Open the step to mark the companies without reloading the page. */
+  /** Open the step to mark the companies without reloading the page. If the name breaks the rules, the visitor stays in the first step instead, with the error in the field, which gets the focus. */
   private readonly openCompanies = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const schoolNameError = CompanyFieldRules.reasonForText(
+      this.state.schoolName.trim(),
+      SchoolNameLimit.MAX_CHARACTERS,
+    );
+    if (schoolNameError) {
+      this.setState({ schoolNameError });
+      this.openSchool();
+      return;
+    }
     this.openStep("companies", this.companiesStep);
   };
 
-  /** Go back to the step to name the school. */
+  /** Show the step to name the school, with the focus on its field. */
   private readonly openSchool = () => {
     this.openStep("school", this.schoolStep);
   };
@@ -63,9 +77,9 @@ export default class SchoolSimulation extends LocalizedComponent<
     );
   }
 
-  /** Keep the name of the school as the visitor writes it. */
+  /** Keep the name of the school as the visitor writes it and remove its error, which was about the previous name. */
   private readonly followSchoolName = (schoolName: string) => {
-    this.setState({ schoolName });
+    this.setState({ schoolName, schoolNameError: undefined });
   };
 
   /** Mark the company with that id, or unmark it if it was marked, and remove the error of a missing company. */
@@ -101,6 +115,7 @@ export default class SchoolSimulation extends LocalizedComponent<
     const {
       step,
       schoolName,
+      schoolNameError,
       markedCompanyIds,
       companyMissing,
       createdSchool,
@@ -141,6 +156,14 @@ export default class SchoolSimulation extends LocalizedComponent<
               <DemoTextField
                 name="schoolName"
                 copy={schoolNameField}
+                error={
+                  schoolNameError &&
+                  CompanyFieldRules.errorText(
+                    schoolNameError,
+                    SchoolNameLimit.MAX_CHARACTERS,
+                    this.copy,
+                  )
+                }
                 onValueChange={this.followSchoolName}
               />
               <PrimaryButton type="submit">{schoolContinue}</PrimaryButton>

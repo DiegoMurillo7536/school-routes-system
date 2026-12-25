@@ -125,12 +125,17 @@ export default class CompanyForm extends LocalizedComponent<
   /** Return the text of a field's error in the language of the page, or undefined if the field has none. */
   private errorText(name: FieldName) {
     const reason = this.state.fieldErrors[name];
-    if (reason === "tooLong") {
-      return this.copy.demoFieldTooLong(
-        CompanyFieldLimits.MAX_CHARACTERS[name],
-      );
+    if (reason === "nameTaken") {
+      return this.copy.demoFieldErrors.nameTaken;
     }
-    return reason && this.copy.demoFieldErrors[reason];
+    return (
+      reason &&
+      CompanyFieldRules.errorText(
+        reason,
+        CompanyFieldLimits.MAX_CHARACTERS[name],
+        this.copy,
+      )
+    );
   }
 
   /** Return what every field needs: its name, its copy, the text of its error, if it was rejected, and what to do when it changes. */

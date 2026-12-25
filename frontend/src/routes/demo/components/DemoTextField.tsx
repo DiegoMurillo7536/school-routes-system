@@ -2,19 +2,19 @@ import { type ChangeEvent, Component } from "react";
 import ErrorText from "@/routes/demo/components/ErrorText";
 import { type DemoFieldCopy } from "@/shared/language/translationConstants";
 
-/** What a demo form field needs: the name that identifies it in the form, its copy, whom to tell on every change and, optionally, the error to show. */
+/** What a demo form field needs: the name that identifies it in the form, its copy, and, optionally, the error to show and whom to tell on every change. */
 interface DemoTextFieldProps {
   name: string;
   copy: DemoFieldCopy;
   error?: string;
-  onValueChange: (value: string) => void;
+  onValueChange?: (value: string) => void;
 }
 
 /** One required text input of the demo form, with its label above it, an example as its placeholder and, if its value was rejected, the error below it. */
 export default class DemoTextField extends Component<DemoTextFieldProps> {
-  /** Pass on what the field holds after each change. */
+  /** Pass on what the field holds after each change, if there is someone to tell. */
   private readonly reportValue = (event: ChangeEvent<HTMLInputElement>) => {
-    this.props.onValueChange(event.target.value);
+    this.props.onValueChange?.(event.target.value);
   };
 
   /** Render the label, the input it names and the error that describes the input, if there is one. */

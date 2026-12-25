@@ -12,7 +12,7 @@ export default class DemoPage extends LocalizedComponent {
       simulationHeading,
       simulationIntro,
       simulationChoices,
-      schoolSimulationComingSoon,
+      schoolSimulationLink,
       companySimulationLink,
     } = this.copy;
     return (
@@ -28,9 +28,9 @@ export default class DemoPage extends LocalizedComponent {
             <CrossroadsIllustration />
             <div className="grid grid-cols-1 divide-y-[1.5px] divide-slate-300 md:grid-cols-2 md:divide-x-[1.5px] md:divide-y-0">
               <SimulationChoice {...simulationChoices.school}>
-                <p className="flex min-h-12 items-center rounded-full bg-slate-100 px-5 font-semibold text-slate-700">
-                  {schoolSimulationComingSoon}
-                </p>
+                <PrimaryLink to={PagePaths.DEMO_SCHOOL}>
+                  {schoolSimulationLink}
+                </PrimaryLink>
               </SimulationChoice>
               <SimulationChoice {...simulationChoices.company}>
                 <PrimaryLink to={PagePaths.DEMO_COMPANY}>

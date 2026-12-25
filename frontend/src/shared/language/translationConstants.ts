@@ -102,12 +102,16 @@ export interface PageCopy {
   crossroadsSigns: Readonly<Record<SimulationRole, string>>;
   /** The choice below that drawing for each role. */
   simulationChoices: Readonly<Record<SimulationRole, SimulationChoiceCopy>>;
-  /** What the school's choice says while its simulation is not ready. */
-  schoolSimulationComingSoon: string;
+  /** The link in the school's choice that opens its simulation. */
+  schoolSimulationLink: string;
   /** The link in the route company's choice that opens its simulation. */
   companySimulationLink: string;
   /** The link of a simulation that goes back to choose what to simulate. */
   changeSimulationLink: string;
+  /** The title of the school page. */
+  schoolHeading: string;
+  /** The field for the name of the school. */
+  schoolNameField: DemoFieldCopy;
   /** The title of the route company page. */
   demoHeading: string;
   demoNotice: string;
@@ -289,9 +293,14 @@ export class Translations {
           text: "Registro mi empresa o uso una que ya existe.",
         },
       },
-      schoolSimulationComingSoon: "Próximamente",
+      schoolSimulationLink: "Ir al colegio",
       companySimulationLink: "Ir a la empresa",
       changeSimulationLink: "Cambiar de simulación",
+      schoolHeading: "Arma tu colegio ficticio",
+      schoolNameField: {
+        label: "Nombre del colegio",
+        placeholder: "Ej.: Colegio Mar Azul",
+      },
       demoHeading: "Selecciona o registra tu empresa de rutas ficticia",
       demoNotice:
         "Es una prueba: usa datos inventados, porque otros visitantes podrán verlos.",
@@ -469,9 +478,14 @@ export class Translations {
           text: "I register my company or use one that already exists.",
         },
       },
-      schoolSimulationComingSoon: "Coming soon",
+      schoolSimulationLink: "Go to the school",
       companySimulationLink: "Go to the company",
       changeSimulationLink: "Change simulation",
+      schoolHeading: "Build your fake school",
+      schoolNameField: {
+        label: "School name",
+        placeholder: "E.g. Blue Sea School",
+      },
       demoHeading: "Choose or register your fake route company",
       demoNotice:
         "This is a demo: use made-up data, because other visitors will be able to see it.",

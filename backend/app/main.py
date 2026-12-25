@@ -4,7 +4,11 @@ from collections.abc import Callable
 from fastapi import FastAPI, HTTPException, Response, status
 
 from app.constants import CompanyConstants, SchoolConstants
-from app.exceptions import CompanyNameTakenError, DatabaseUnavailableError
+from app.exceptions import (
+    CompanyNameTakenError,
+    DatabaseUnavailableError,
+    UnknownCompanyError,
+)
 from app.request_logging import RequestLoggingMiddleware
 from app.schemas import (
     CompanyDetailsResponse,
@@ -82,8 +86,17 @@ class SchoolRouteApi:
             raise self.unavailable("Could not register a company") from error
 
     def create_school(self, school: SchoolRequest) -> SchoolResponse:
-        """Return the saved school."""
-        return self.school_creation(school)
+        """Return the saved school.
+
+        Answers 422 when one of its companies is not registered.
+        """
+        try:
+            return self.school_creation(school)
+        except UnknownCompanyError as error:
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_CONTENT,
+                SchoolConstants.UNKNOWN_COMPANY_MESSAGE,
+            ) from error
 
     @staticmethod
     def unavailable(failure: str) -> HTTPException:

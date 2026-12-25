@@ -1,9 +1,9 @@
 from datetime import datetime
 from typing import Annotated
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, field_validator
 
-from app.constants import CompanyConstants
+from app.constants import CompanyConstants, SchoolConstants
 
 # A text that must have something left once its outer spaces are removed.
 RequiredText = Annotated[
@@ -58,7 +58,15 @@ class SchoolRequest(BaseModel):
     """The school to save, with the ids of its companies."""
 
     name: RequiredText
-    company_ids: list[int]
+    company_ids: list[int] = Field(min_length=SchoolConstants.MIN_COMPANIES)
+
+    @field_validator("company_ids")
+    @classmethod
+    def reject_repeated_companies(cls, company_ids: list[int]) -> list[int]:
+        """Return company_ids, raising ValueError if one is repeated."""
+        if len(set(company_ids)) < len(company_ids):
+            raise ValueError(SchoolConstants.REPEATED_COMPANY_MESSAGE)
+        return company_ids
 
 
 class SchoolResponse(BaseModel):

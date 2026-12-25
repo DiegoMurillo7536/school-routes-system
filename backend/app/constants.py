@@ -32,6 +32,11 @@ class SchoolConstants:
     NAME_MAX_LENGTH = 100
     UNIQUE_NAME_INDEX = "uq_schools_lower_name"
     UNIQUE_COMPANY_CONSTRAINT = "uq_school_company_school_id_company_id"
+    # The name PostgreSQL gave to the foreign key, as the migration sets none.
+    COMPANY_FOREIGN_KEY = "school_company_company_id_fkey"
+    MIN_COMPANIES = 1
+    REPEATED_COMPANY_MESSAGE = "A company can only be once in a school."
+    UNKNOWN_COMPANY_MESSAGE = "One of the companies is not registered."
 
 
 class RequestLoggingConstants:

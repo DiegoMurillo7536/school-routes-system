@@ -14,7 +14,7 @@ export default class SimulationChoice extends Component<SimulationChoiceProps> {
     const { title, text, children } = this.props;
     return (
       <div className="flex flex-col gap-2 px-5 pt-6 pb-7 sm:px-7.5 sm:pt-6.5 sm:pb-7.5">
-        <h2 className="text-[25px] leading-tight font-bold text-persian-blue-950">
+        <h2 className="text-2xl leading-tight font-bold text-brand-950">
           {title}
         </h2>
         <p className="leading-normal text-balance text-slate-700">{text}</p>

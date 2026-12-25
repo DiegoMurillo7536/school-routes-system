@@ -107,7 +107,7 @@ export default class CompanyList extends LocalizedComponent<
           aria-describedby={choiceMissing ? errorId : undefined}
           className="flex min-w-0 flex-col gap-2.5"
         >
-          <legend className="mb-3 font-display text-[17px] font-semibold text-persian-blue-950">
+          <legend className="mb-3 font-display text-lg font-semibold text-brand-950">
             {this.copy.demoCompanyListName}
           </legend>
           {companies.map((company) => (

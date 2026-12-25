@@ -20,7 +20,7 @@ export default class LanguageSwitcher extends LocalizedComponent {
             aria-label={name}
             aria-pressed={language === current}
             onClick={() => chooseLanguage(language)}
-            className="relative flex size-11 cursor-pointer items-center justify-center rounded-md text-sm font-semibold text-persian-blue-300 decoration-2 underline-offset-[6px] not-first:before:absolute not-first:before:left-0 not-first:before:h-4 not-first:before:w-px not-first:before:bg-persian-blue-400 hover:text-white focus-visible:outline-2 focus-visible:outline-white aria-pressed:text-white aria-pressed:underline"
+            className="relative flex size-11 cursor-pointer items-center justify-center rounded-small text-sm font-semibold text-brand-300 decoration-2 underline-offset-[6px] not-first:before:absolute not-first:before:left-0 not-first:before:h-4 not-first:before:w-px not-first:before:bg-brand-300 hover:text-white focus-visible:outline-2 focus-visible:outline-white aria-pressed:text-white aria-pressed:underline"
           >
             {label}
           </button>

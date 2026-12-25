@@ -5,15 +5,15 @@ export class AssistantIllustrationSymbols {
 
 /** Tailwind classes that set a process step card and its label apart, depending on whether the step is the destination. */
 export class ProcessStepHighlightClasses {
-  static readonly DESTINATION_CARD = "shadow-[0_0_0_2px_var(--color-treasure)]";
+  static readonly DESTINATION_CARD = "shadow-[inset_0_0_0_2px_var(--color-success)]";
   static readonly REGULAR_CARD = "shadow-[0_1px_0_var(--color-sea-foam)]";
-  static readonly DESTINATION_LABEL = "text-treasure";
-  static readonly REGULAR_LABEL = "text-blue-700";
+  static readonly DESTINATION_LABEL = "text-success";
+  static readonly REGULAR_LABEL = "text-brand-700";
 }
 
 /** Tailwind classes that give each attendance way card its background, in the same order as the ways in the page copy. */
 export class AttendanceWayCardClasses {
-  static readonly IN_ORDER = ["bg-indigo-50", "bg-cream"] as const;
+  static readonly IN_ORDER = ["bg-brand-50", "bg-cream"] as const;
 }
 
 /** Where each way to make contact goes, in the same order as the ways in the page copy. These addresses are the same in every language. */

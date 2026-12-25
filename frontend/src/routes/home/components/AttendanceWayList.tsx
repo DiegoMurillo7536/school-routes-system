@@ -22,11 +22,11 @@ export default class AttendanceWayList extends LocalizedComponent {
           return (
             <li
               key={index}
-              className={`flex flex-col gap-5 rounded-[28px] p-7 ${AttendanceWayCardClasses.IN_ORDER[index]}`}
+              className={`flex flex-col gap-5 rounded-panel p-7 ${AttendanceWayCardClasses.IN_ORDER[index]}`}
             >
               <Illustration name={way.illustration} />
               <div>
-                <h3 className="text-[22px] font-semibold text-persian-blue-950">
+                <h3 className="text-2xl font-semibold text-brand-950">
                   {way.title}
                 </h3>
                 <p className="mt-2 text-base leading-[1.55] text-slate-700">

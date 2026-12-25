@@ -13,8 +13,8 @@ export default class NoCompanies extends LocalizedComponent<NoCompaniesProps> {
     const { demoNoCompaniesHeading, demoNoCompaniesText, demoRegisterFirst } =
       this.copy;
     return (
-      <div className="mt-6 rounded-[18px] bg-persian-blue-50 p-7">
-        <h2 className="text-xl font-semibold text-persian-blue-950">
+      <div className="mt-6 rounded-card bg-brand-50 p-7">
+        <h2 className="text-xl font-semibold text-brand-950">
           {demoNoCompaniesHeading}
         </h2>
         <p className="mt-2 text-base text-slate-700">{demoNoCompaniesText}</p>

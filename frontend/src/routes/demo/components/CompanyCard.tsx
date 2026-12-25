@@ -16,17 +16,17 @@ export default class CompanyCard extends LocalizedComponent<CompanyCardProps> {
     const { company, chosen, onChoose } = this.props;
     const { id, name, address, created_at, administrator } = company;
     return (
-      <label className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1 rounded-[14px] border-[1.5px] border-slate-300 bg-white p-4 text-sm wrap-anywhere text-slate-600 has-checked:border-persian-blue-600 has-checked:bg-persian-blue-50 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-persian-blue-400">
+      <label className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1 rounded-control border-[1.5px] border-slate-300 bg-white p-4 text-sm wrap-anywhere text-slate-600 has-checked:border-brand-600 has-checked:bg-brand-50 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-600">
         <input
           type="radio"
           name="company"
           value={id}
           checked={chosen}
           onChange={() => onChoose(company)}
-          className="mt-0.5 size-5 cursor-pointer accent-persian-blue-600 outline-none"
+          className="mt-0.5 size-5 cursor-pointer accent-brand-600 outline-none"
         />
         <span className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <span className="font-display text-[17px] leading-snug font-semibold text-persian-blue-950">
+          <span className="font-display text-lg leading-snug font-semibold text-brand-950">
             {name}
           </span>
           <time dateTime={created_at} className="whitespace-nowrap">

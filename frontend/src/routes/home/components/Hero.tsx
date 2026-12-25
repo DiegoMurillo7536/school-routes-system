@@ -11,14 +11,14 @@ export default class Hero extends LocalizedComponent {
       <section className="bg-white">
         <div className="mx-auto max-w-6xl px-6 pt-12 pb-18">
           <div className="mx-auto max-w-3xl text-center">
-            <h1 className="text-4xl leading-tight font-bold tracking-tight text-balance text-persian-blue-950 sm:text-5xl md:text-6xl">
+            <h1 className="text-4xl leading-tight font-bold tracking-tight text-balance text-brand-950 sm:text-5xl md:text-6xl">
               {ProductName.FULL}
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-lg text-slate-600 sm:text-xl">
               {this.copy.description}
             </p>
           </div>
-          <PlayOnOpen className="mt-12 overflow-hidden rounded-[28px] bg-sky-100">
+          <PlayOnOpen className="mt-12 overflow-hidden rounded-panel bg-sea">
             <HeroIllustration />
           </PlayOnOpen>
         </div>

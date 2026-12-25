@@ -18,13 +18,13 @@ export default class DemoPage extends LocalizedComponent {
     return (
       <main className="flex-1 bg-white">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-          <h1 className="text-3xl leading-tight font-bold text-balance text-persian-blue-950 sm:text-4xl">
+          <h1 className="text-3xl leading-tight font-bold text-balance text-brand-950 sm:text-4xl">
             {simulationHeading}
           </h1>
-          <p className="mt-3 text-[17px] leading-normal text-slate-700">
+          <p className="mt-3 text-lg leading-normal text-slate-700">
             {simulationIntro}
           </p>
-          <div className="mt-7.5 overflow-hidden rounded-[28px] border-[1.5px] border-slate-300">
+          <div className="mt-7.5 overflow-hidden rounded-panel border-[1.5px] border-slate-300">
             <CrossroadsIllustration />
             <div className="grid grid-cols-1 divide-y-[1.5px] divide-slate-300 md:grid-cols-2 md:divide-x-[1.5px] md:divide-y-0">
               <SimulationChoice {...simulationChoices.school}>

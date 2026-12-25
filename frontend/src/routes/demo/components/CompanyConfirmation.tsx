@@ -16,14 +16,14 @@ export default class CompanyConfirmation extends LocalizedComponent<CompanyConfi
     return (
       <div
         role="status"
-        className="mt-6 flex items-start gap-4 rounded-[18px] bg-persian-blue-50 p-7"
+        className="mt-6 flex items-start gap-4 rounded-card bg-brand-50 p-7"
       >
         <svg
           viewBox="0 0 32 32"
           width="32"
           height="32"
           aria-hidden="true"
-          className="shrink-0 text-persian-blue-600"
+          className="shrink-0 text-brand-600"
         >
           <circle cx="16" cy="16" r="16" fill="currentColor" />
           <path
@@ -35,7 +35,7 @@ export default class CompanyConfirmation extends LocalizedComponent<CompanyConfi
             strokeLinejoin="round"
           />
         </svg>
-        <p className="min-w-0 self-center text-lg leading-normal font-medium wrap-anywhere text-persian-blue-950">
+        <p className="min-w-0 self-center text-lg leading-normal font-medium wrap-anywhere text-brand-950">
           {`"${companyName}" ${created ? demoCompanyCreated : demoCompanySelected}`}
         </p>
       </div>

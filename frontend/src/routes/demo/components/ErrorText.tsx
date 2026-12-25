@@ -12,7 +12,7 @@ export default class ErrorText extends Component<ErrorTextProps> {
   render() {
     const { id, children } = this.props;
     return (
-      <p id={id} className="text-[15px] font-medium text-red-700">
+      <p id={id} className="text-base font-medium text-error">
         {children}
       </p>
     );

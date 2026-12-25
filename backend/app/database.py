@@ -3,7 +3,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 
 from sqlalchemy import Engine, create_engine, make_url
-from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import NullPool
 
@@ -46,3 +46,10 @@ class Database:
                 return True
         except OperationalError:
             return False
+
+    @staticmethod
+    def is_rule_broken(error: IntegrityError, rule: str) -> bool:
+        """Tell whether error comes from the index or constraint named rule."""
+        # PostgreSQL names the broken rule in the first line of the message. The
+        # later lines are skipped because they repeat values sent by the user.
+        return rule in str(error.orig).split("\n")[0]

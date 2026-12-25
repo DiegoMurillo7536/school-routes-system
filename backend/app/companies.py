@@ -40,7 +40,7 @@ class CompanyRepository:
                 session.flush()
                 return CompanyResponse(id=company.id, name=company.name)
         except IntegrityError as error:
-            if self.is_name_taken(error):
+            if self.database.is_rule_broken(error, CompanyConstants.UNIQUE_NAME_INDEX):
                 raise CompanyNameTakenError from error
             raise
 
@@ -70,10 +70,3 @@ class CompanyRepository:
                 )
                 for administrator in session.scalars(query)
             ]
-
-    @staticmethod
-    def is_name_taken(error: IntegrityError) -> bool:
-        """Tell whether error comes from the rule that keeps names unique."""
-        # PostgreSQL names the broken index in the first line of the message. The
-        # later lines are skipped because they repeat values sent by the user.
-        return CompanyConstants.UNIQUE_NAME_INDEX in str(error.orig).split("\n")[0]

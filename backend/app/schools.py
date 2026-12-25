@@ -32,12 +32,6 @@ class SchoolRepository:
                 )
                 return SchoolResponse(id=school.id, name=school.name)
         except IntegrityError as error:
-            if self.is_company_unknown(error):
+            if self.database.is_rule_broken(error, SchoolConstants.COMPANY_FOREIGN_KEY):
                 raise UnknownCompanyError from error
             raise
-
-    @staticmethod
-    def is_company_unknown(error: IntegrityError) -> bool:
-        """Tell whether error comes from a link to a company that does not exist."""
-        # PostgreSQL names the broken foreign key in the first line of the message.
-        return SchoolConstants.COMPANY_FOREIGN_KEY in str(error.orig).split("\n")[0]

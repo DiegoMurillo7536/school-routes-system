@@ -5,6 +5,7 @@ import {
 } from "@/shared/tests/DesignTokens.testSupport";
 import {
   ColorStandard,
+  CornerStandard,
   SiteSource,
   SourceFile,
   TextSizeStandard,
@@ -126,6 +127,65 @@ describe("#50 S3 Reject a text size outside the standard", () => {
 
     // Act
     const strays = TextSizeStandard.straysIn([page]);
+
+    // Assert
+    expect(strays).toEqual([]);
+  });
+});
+
+describe("#50 S4 Reject a corner outside the standard", () => {
+  it("#50 S4 defines only the corner tokens of the standard", () => {
+    // Act
+    const tokens = CornerStandard.siteTokens();
+
+    // Assert
+    expect(tokens, `corner tokens in @theme of ${DesignTokens.FILE}`).toEqual(
+      CornerStandard.TOKENS,
+    );
+  });
+
+  it("#50 S4 uses only corners of the standard on the site", () => {
+    // Arrange
+    const files = SiteSource.files();
+
+    // Act
+    const strays = CornerStandard.straysIn(files);
+
+    // Assert
+    expect(files).not.toEqual([]);
+    expect(
+      strays,
+      `corners outside the standard:\n${strays.join("\n")}`,
+    ).toEqual([]);
+  });
+
+  it.each([
+    { source: '"p-4 rounded-[18px]"', corner: "18px" },
+    { source: '"sm:rounded-bl-xl"', corner: "xl" },
+    { source: '"p-4 rounded"', corner: "rounded" },
+  ])(
+    "#50 S4 names the file and the corner of $source",
+    ({ source, corner }) => {
+      // Arrange
+      const page = new SourceFile("src/Page.tsx", source);
+
+      // Act
+      const strays = CornerStandard.straysIn([page]);
+
+      // Assert
+      expect(strays).toEqual([`src/Page.tsx: ${corner}`]);
+    },
+  );
+
+  it("#50 S4 accepts a page that follows the standard", () => {
+    // Arrange
+    const page = new SourceFile(
+      "src/Page.tsx",
+      '"rounded-card rounded-bl-small sm:rounded-full rounded-t-none"',
+    );
+
+    // Act
+    const strays = CornerStandard.straysIn([page]);
 
     // Assert
     expect(strays).toEqual([]);

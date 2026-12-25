@@ -130,3 +130,43 @@ export class TextSizeStandard {
     );
   }
 }
+
+/** Finds the corners that are not in the standard. */
+export class CornerStandard {
+  private static readonly TOKEN_PREFIX = "--radius-";
+  /** The corner tokens of the standard, written out independently of the production styles. */
+  static readonly TOKENS = {
+    "--radius-small": "10px",
+    "--radius-control": "14px",
+    "--radius-card": "20px",
+    "--radius-panel": "28px",
+  };
+  /** Matches the names that the standard allows: its tokens, a full circle and no corner. */
+  private static readonly ALLOWED = /^(small|control|card|panel|full|none)$/;
+
+  /** The ways to use a corner. Each pattern captures the corner. */
+  private static readonly USES = [
+    // By name or by hand, on every side or on some: "rounded-xl", "sm:rounded-bl-small" or "rounded-[18px]".
+    /(?<=[\s"'`:!])rounded-(?:(?:[trblse]|[tb][lr]|[se][se])-)?\[?([^\s"'`\]!]+)/g,
+    // Without a size: "rounded".
+    /(?<=[\s"'`:!])(rounded)(?![\w:-])/g,
+  ];
+
+  /** Return "file: corner" once for each corner of the files that is not in the standard. */
+  static straysIn(files: SourceFile[]): string[] {
+    return files.flatMap((file) =>
+      file.strays(CornerStandard.USES, (corner) =>
+        CornerStandard.ALLOWED.test(corner),
+      ),
+    );
+  }
+
+  /** Return the value of every corner token of the site by its name. */
+  static siteTokens(): Record<string, string> {
+    return Object.fromEntries(
+      [...DesignTokens.all()].filter(([token]) =>
+        token.startsWith(CornerStandard.TOKEN_PREFIX),
+      ),
+    );
+  }
+}

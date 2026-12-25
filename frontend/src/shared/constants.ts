@@ -6,10 +6,12 @@ export class ProductName {
   static readonly WORDMARK_ACCENT = ProductName.FULL.slice(-1);
 }
 
-/** The paths of the site's pages. Every path other than the demo's shows the home page. */
+/** The paths of the site's pages. Every path without its own page shows the home page. */
 export class PagePaths {
   static readonly HOME = "/";
   static readonly DEMO = "/demo";
+  /** The simulation of a route company. */
+  static readonly DEMO_COMPANY = "/demo/company";
   /** The router's pattern for every path without its own page. */
   static readonly ANY_OTHER = "*";
 }

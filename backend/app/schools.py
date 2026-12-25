@@ -1,5 +1,4 @@
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
 
 from app.constants import SchoolConstants
 from app.database import Database
@@ -18,12 +17,13 @@ class SchoolRepository:
     def create(self, request: SchoolRequest) -> SchoolResponse:
         """Save the school and its links to its companies in one transaction.
 
-        Raises SchoolNameTakenError if another school has the same name, and
-        UnknownCompanyError if one of the companies is not registered.
+        Raises SchoolNameTakenError if another school has the same name,
+        UnknownCompanyError if one of the companies is not registered, and
+        DatabaseUnavailableError if the database cannot be used.
         """
         school = School(name=request.name)
         try:
-            with Session(self.database.engine()) as session, session.begin():
+            with self.database.session() as session, session.begin():
                 session.add(school)
                 # Fills in the id of the school, which its links need.
                 session.flush()

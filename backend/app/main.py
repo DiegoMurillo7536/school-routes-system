@@ -89,8 +89,8 @@ class SchoolRouteApi:
     def create_school(self, school: SchoolRequest) -> SchoolResponse:
         """Return the saved school.
 
-        Answers 409 when its name is taken and 422 when one of its companies is not
-        registered.
+        Answers 409 when its name is taken, 422 when one of its companies is not
+        registered and 503 when the database is unavailable.
         """
         try:
             return self.school_creation(school)
@@ -103,6 +103,8 @@ class SchoolRouteApi:
                 status.HTTP_422_UNPROCESSABLE_CONTENT,
                 SchoolConstants.UNKNOWN_COMPANY_MESSAGE,
             ) from error
+        except DatabaseUnavailableError as error:
+            raise self.unavailable("Could not create a school") from error
 
     @staticmethod
     def unavailable(failure: str) -> HTTPException:

@@ -133,6 +133,8 @@ export interface PageCopy {
   schoolBack: string;
   /** The button that creates the school. */
   schoolSave: string;
+  /** What the school page says when the school could not be saved and its name is not to blame. */
+  schoolSavingFailed: string;
   /** What the confirmation says after the quoted name of a school just created. */
   schoolCreated: string;
   /** The title of the route company page. */
@@ -339,6 +341,7 @@ export class Translations {
       schoolRegisterFirstCompany: "+ Registrar una empresa",
       schoolBack: "Atrás",
       schoolSave: "Guardar colegio",
+      schoolSavingFailed: "No pudimos guardar el colegio. Inténtalo de nuevo.",
       schoolCreated: "fue creado y es el colegio seleccionado para la demo.",
       demoHeading: "Selecciona o registra tu empresa de rutas ficticia",
       demoNotice:
@@ -539,6 +542,7 @@ export class Translations {
       schoolRegisterFirstCompany: "+ Register a company",
       schoolBack: "Back",
       schoolSave: "Save school",
+      schoolSavingFailed: "We couldn't save the school. Please try again.",
       schoolCreated: "was created and is the school selected for the demo.",
       demoHeading: "Choose or register your fake route company",
       demoNotice:

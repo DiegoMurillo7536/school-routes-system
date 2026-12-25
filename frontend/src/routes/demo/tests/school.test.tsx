@@ -205,18 +205,7 @@ describe("#52 S1 Open the school simulation", () => {
 });
 
 describe("#52 S2.2 Create a school with its companies on the page", () => {
-  it.each([
-    {
-      name: "Spanish",
-      language: "es",
-      expected: ExpectedSchoolCreation.SPANISH,
-    },
-    {
-      name: "English",
-      language: "en",
-      expected: ExpectedSchoolCreation.ENGLISH,
-    },
-  ])(
+  it.each(ExpectedSchoolCreation.LANGUAGE_ROWS)(
     "#52 S2.2 saves the school with the 2 companies marked among the newest 5 and says in $name that it was created",
     async ({ language, expected }) => {
       // Arrange
@@ -335,18 +324,7 @@ describe("#52 S4 Register a company that is not in the list", () => {
 });
 
 describe("#52 S5.2 Reject a school without companies on the page", () => {
-  it.each([
-    {
-      name: "Spanish",
-      language: "es",
-      expected: ExpectedSchoolCreation.SPANISH,
-    },
-    {
-      name: "English",
-      language: "en",
-      expected: ExpectedSchoolCreation.ENGLISH,
-    },
-  ])(
+  it.each(ExpectedSchoolCreation.LANGUAGE_ROWS)(
     "#52 S5.2 asks in $name for at least one company, moves the focus to the first one and sends nothing, and removes the error once one is marked",
     async ({ language, expected }) => {
       // Arrange
@@ -407,18 +385,7 @@ describe("#52 S6.2 Reject a school without a name on the page", () => {
 });
 
 describe("#52 S7.2 Reject a repeated school name on the page", () => {
-  it.each([
-    {
-      name: "Spanish",
-      language: "es",
-      expected: ExpectedSchoolCreation.SPANISH,
-    },
-    {
-      name: "English",
-      language: "en",
-      expected: ExpectedSchoolCreation.ENGLISH,
-    },
-  ])(
+  it.each(ExpectedSchoolCreation.LANGUAGE_ROWS)(
     "#52 S7.2 goes back to the first step with the error in $name on the repeated name, which gets the focus, and keeps the marked companies",
     async ({ language, expected }) => {
       // Arrange

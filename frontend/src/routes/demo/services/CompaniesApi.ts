@@ -1,4 +1,8 @@
 import { ApiPaths, HttpStatus } from "@/routes/demo/constants";
+import {
+  type CreationFailure,
+  CreationRequest,
+} from "@/routes/demo/services/CreationRequest";
 
 /** What the visitor enters to register a company, in the shape the server expects. */
 export interface CompanyRegistration {
@@ -33,8 +37,7 @@ export type CompanyListResult =
 /** How a registration ended: the company was created, its name belongs to another company, or it failed for any other reason. */
 export type RegistrationResult =
   | { status: "created"; company: RegisteredCompany }
-  | { status: "nameTaken" }
-  | { status: "failed" };
+  | CreationFailure;
 
 /** Sends the requests about companies to the server. */
 export class CompaniesApi {
@@ -57,23 +60,12 @@ export class CompaniesApi {
   static async register(
     registration: CompanyRegistration,
   ): Promise<RegistrationResult> {
-    try {
-      const response = await window.fetch(ApiPaths.COMPANIES, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(registration),
-      });
-      if (response.status === HttpStatus.CONFLICT) {
-        return { status: "nameTaken" };
-      }
-      if (response.status !== HttpStatus.CREATED) {
-        return { status: "failed" };
-      }
-      const company = (await response.json()) as RegisteredCompany;
-      return { status: "created", company };
-    } catch {
-      // The network failed or the answer was not JSON, so there is no company to show.
-      return { status: "failed" };
-    }
+    const result = await CreationRequest.send<RegisteredCompany>(
+      ApiPaths.COMPANIES,
+      registration,
+    );
+    return result.status === "created"
+      ? { status: "created", company: result.created }
+      : result;
   }
 }

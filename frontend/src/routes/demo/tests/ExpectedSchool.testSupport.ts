@@ -62,6 +62,19 @@ export class ExpectedSchoolCreation {
     confirmation:
       '"Colegio Mar Azul" was created and is the school selected for the demo.',
   };
+  /** One row for each language, for the tests that check the page in both. */
+  static readonly LANGUAGE_ROWS = [
+    {
+      name: "Spanish",
+      language: "es",
+      expected: ExpectedSchoolCreation.SPANISH,
+    },
+    {
+      name: "English",
+      language: "en",
+      expected: ExpectedSchoolCreation.ENGLISH,
+    },
+  ];
 }
 
 /** The school names that the first step rejects, with the error each one gets in Spanish. */

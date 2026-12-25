@@ -1,5 +1,6 @@
 import { CompanyFieldLimits } from "@/routes/demo/constants";
 import {
+  type FieldErrorReason,
   RequiredTextRules,
   type TextErrorReason,
 } from "@/routes/demo/utils/RequiredTextRules";
@@ -7,9 +8,6 @@ import { type PageCopy } from "@/shared/language/translationConstants";
 
 /** The name that identifies each field of the company form, in the form and in the page copy. */
 export type FieldName = keyof PageCopy["demoFields"];
-
-/** Why the value of a field was rejected, by the rules or by the server. */
-export type FieldErrorReason = TextErrorReason | "nameTaken";
 
 /** Why each rejected field was rejected, by field name. A field without an error is missing or undefined. */
 export type FieldErrors = Partial<Record<FieldName, FieldErrorReason>>;

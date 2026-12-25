@@ -13,8 +13,8 @@ import {
   SchoolsApi,
 } from "@/routes/demo/services/SchoolsApi";
 import {
+  type FieldErrorReason,
   RequiredTextRules,
-  type TextErrorReason,
 } from "@/routes/demo/utils/RequiredTextRules";
 import { type SchoolStep } from "@/shared/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
@@ -23,7 +23,7 @@ import LocalizedComponent from "@/shared/language/LocalizedComponent";
 interface SchoolSimulationState {
   step: SchoolStep;
   schoolName: string;
-  schoolNameError?: TextErrorReason | "nameTaken";
+  schoolNameError?: FieldErrorReason;
   markedCompanyIds: number[];
   companyMissing: boolean;
   createdSchool?: CreatedSchool;

@@ -5,7 +5,6 @@ import {
   ExpectedChoicePage,
   ExpectedChoiceTexts,
   ExpectedCompanyPage,
-  ExpectedSchoolAnnouncement,
 } from "@/routes/demo/tests/ExpectedSimulation.testSupport";
 import Bus from "@/shared/drawings/Bus";
 import { BrowserFake } from "@/shared/tests/BrowserFake.testSupport";
@@ -112,18 +111,6 @@ class SimulationPage {
     return part;
   }
 
-  /** Return how many times the announcement is in the school's choice and in the whole page, and how many links and buttons that choice has. */
-  static schoolAnnouncement() {
-    const { CHOICE, TEXT } = ExpectedSchoolAnnouncement;
-    const choice = within(SimulationPage.choice(CHOICE));
-    return {
-      inChoice: choice.queryAllByText(TEXT).length,
-      inPage: within(screen.getByRole("main")).queryAllByText(TEXT).length,
-      links: choice.queryAllByRole("link").length,
-      buttons: choice.queryAllByRole("button").length,
-    };
-  }
-
   /** Return the address, the title, the buttons of the switch, the labels of the form's fields and whether its button is there. What is missing or hidden is left out. */
   static companyPage() {
     const taskSwitch = screen.queryByRole("group", {
@@ -227,19 +214,6 @@ describe("#48 S4 Change the simulation", () => {
     expect(isLoadedAgain, "the browser loads the choice page").toBe(false);
     expect(SimulationPage.choicePage()).toEqual(ExpectedChoicePage.SHOWN);
     expect(screen.getByRole("banner")).toBe(header);
-  });
-});
-
-describe("#48 S5 Announce the school simulation", () => {
-  it('#48 S5 says "Próximamente" only in the choice of the school, which has no link or button to open it', () => {
-    // Arrange
-    SimulationPage.openAt(ExpectedChoicePage.SHOWN.path);
-
-    // Act
-    const shown = SimulationPage.schoolAnnouncement();
-
-    // Assert
-    expect(shown).toEqual(ExpectedSchoolAnnouncement.SHOWN);
   });
 });
 

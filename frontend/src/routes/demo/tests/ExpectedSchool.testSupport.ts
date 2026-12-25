@@ -18,9 +18,10 @@ export class ExpectedSchoolPage {
   };
 }
 
-/** The school the visitor creates with 2 of the newest companies: the request it must become and the server's answers. */
+/** The school the visitor creates with 2 of the newest companies: the request it must become, the server's answers, the one it gives if the name is taken and another name to try then. */
 export class ColegioMarAzul {
   static readonly NAME = "Colegio Mar Azul";
+  static readonly OTHER_NAME = "Colegio Mar Verde";
   static readonly COMPANIES = ["Rutas del Valle", "El Buen Camino"];
   static readonly REQUEST = {
     method: "POST",
@@ -35,15 +36,20 @@ export class ColegioMarAzul {
       body: { id: 1, name: ColegioMarAzul.NAME },
     },
   };
+  static readonly ALREADY_REGISTERED = {
+    status: 409,
+    body: { detail: "A school with this name is already registered." },
+  };
 }
 
-/** The buttons that create the school, the error when no company is marked and the page once it is created in each language, written out independently of the production constants. */
+/** The buttons that create the school, the errors when no company is marked and when the name is taken, and the page once it is created in each language, written out independently of the production constants. */
 export class ExpectedSchoolCreation {
   static readonly SPANISH = {
     nameField: ExpectedSchoolPage.SPANISH.nameField,
     next: "Continuar",
     save: "Guardar colegio",
     noCompanyError: "Marca o registra al menos una empresa.",
+    nameTakenError: "Ya existe un colegio con este nombre",
     confirmation:
       '"Colegio Mar Azul" fue creado y es el colegio seleccionado para la demo.',
   };
@@ -52,6 +58,7 @@ export class ExpectedSchoolCreation {
     next: "Continue",
     save: "Save school",
     noCompanyError: "Mark or register at least one company.",
+    nameTakenError: "A school with this name already exists",
     confirmation:
       '"Colegio Mar Azul" was created and is the school selected for the demo.',
   };

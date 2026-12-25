@@ -111,6 +111,11 @@ class SchoolPage {
     };
   }
 
+  /** Return the text written in the field with that label. */
+  static valueOf(label: string) {
+    return screen.getByRole<HTMLInputElement>("textbox", { name: label }).value;
+  }
+
   /** Return the label of the checkbox that has the keyboard focus, or undefined if none has it. */
   static focusedCompany() {
     return screen
@@ -397,6 +402,53 @@ describe("#52 S6.2 Reject a school without a name on the page", () => {
         nameFields: [{ error, focused: true }],
         companies: 0,
       });
+    },
+  );
+});
+
+describe("#52 S7.2 Reject a repeated school name on the page", () => {
+  it.each([
+    {
+      name: "Spanish",
+      language: "es",
+      expected: ExpectedSchoolCreation.SPANISH,
+    },
+    {
+      name: "English",
+      language: "en",
+      expected: ExpectedSchoolCreation.ENGLISH,
+    },
+  ])(
+    "#52 S7.2 goes back to the first step with the error in $name on the repeated name, which gets the focus, and keeps the marked companies",
+    async ({ language, expected }) => {
+      // Arrange
+      const { nameField, next, save, nameTakenError } = expected;
+      ServerFake.answerEach({
+        ...ColegioMarAzul.ANSWERS,
+        "POST /api/schools": ColegioMarAzul.ALREADY_REGISTERED,
+      });
+      await SchoolPage.openCompaniesStep(language, expected);
+      ColegioMarAzul.COMPANIES.forEach(SchoolPage.mark);
+
+      // Act
+      SchoolPage.press(save);
+      await SchoolPage.settle();
+
+      // Assert
+      expect(SchoolPage.currentStep(nameField)).toEqual({
+        nameFields: [{ error: nameTakenError, focused: true }],
+        companies: 0,
+      });
+      expect(SchoolPage.valueOf(nameField)).toBe(ColegioMarAzul.NAME);
+
+      // Act
+      SchoolPage.type(nameField, ColegioMarAzul.OTHER_NAME);
+      SchoolPage.press(next);
+
+      // Assert
+      expect(await SchoolPage.checklist()).toEqual(
+        ExpectedCompanyAddition.cardsWithMarked(ColegioMarAzul.COMPANIES),
+      );
     },
   );
 });

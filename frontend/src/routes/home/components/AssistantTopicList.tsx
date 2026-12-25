@@ -15,7 +15,7 @@ class TopicIcon extends Component<TopicIconProps> {
     return (
       <span
         aria-hidden="true"
-        className={`flex size-12 shrink-0 items-center justify-center rounded-card ${colorClasses}`}
+        className={`flex size-12 shrink-0 items-center justify-center rounded-control ${colorClasses}`}
       >
         <svg viewBox="0 0 32 32" className="size-7" fill="none">
           {children}

@@ -13,7 +13,7 @@ export default class SiteHeader extends LocalizedComponent {
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-4 sm:px-6">
           <Link
             to={PagePaths.HOME}
-            className="-my-1 flex min-h-11 shrink-0 items-center gap-3 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="-my-1 flex min-h-11 shrink-0 items-center gap-3 rounded-small focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             <TrayoLogo className="size-9 shrink-0" />
             <span className="font-display text-lg font-semibold tracking-tight">

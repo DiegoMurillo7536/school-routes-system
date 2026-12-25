@@ -33,14 +33,14 @@ interface SceneExample {
 class SceneExamples {
   private static readonly PLACE = { x: 0, y: 0 };
   private static readonly ADULT = { ...SceneExamples.PLACE, trousersColor: "#18174F" };
-  private static readonly CHILD = {
+  static readonly CHILD = {
     ...SceneExamples.PLACE,
     figure: "child",
     trousersColor: "#1E3A8A",
   } as const;
-  private static readonly LIGHT_BROWN = { skinColor: "#F1C27D", hairColor: "#7C4A1E" };
-  private static readonly DEEP_BLACK = { skinColor: "#8D5524", hairColor: "#111827" };
-  private static readonly MONITOR = {
+  static readonly LIGHT_BROWN = { skinColor: "#F1C27D", hairColor: "#7C4A1E" };
+  static readonly DEEP_BLACK = { skinColor: "#8D5524", hairColor: "#111827" };
+  static readonly MONITOR = {
     ...SceneExamples.ADULT,
     skinColor: "#E0AC69",
     hairColor: "#5B3A1A",

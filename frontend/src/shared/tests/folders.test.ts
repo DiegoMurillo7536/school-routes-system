@@ -118,9 +118,9 @@ interface SourceImport {
 /** Reads the imports written in the source text of every TypeScript and CSS file of the src folder. */
 class SourceImports {
   private static readonly SOURCE_NAME = /\.(tsx?|css)$/;
-  /** Matches the path after "from" (imports and re-exports, on one or several lines), "import" (side effects and CSS) or "import(", with any comments between them. */
+  /** Matches the path after "from" (imports and re-exports, on one or several lines), "import" (side effects and CSS) or "import(", with any comments between them. A comment ends at its first end mark, so that a text with many comments is not slow to read. */
   private static readonly QUOTED_PATH =
-    /\b(?:from|import)(?:\s|\/\*[\s\S]*?\*\/|\/\/.*\n)*(?:\((?:\s|\/\*[\s\S]*?\*\/|\/\/.*\n)*|url\(\s*)?(["'`])([^"'`\n]+)\1/g;
+    /\b(?:from|import)(?:\s|\/\*(?:[^*]|\*(?!\/))*\*\/|\/\/.*\n)*(?:\((?:\s|\/\*(?:[^*]|\*(?!\/))*\*\/|\/\/.*\n)*|url\(\s*)?(["'`])([^"'`\n]+)\1/g;
   /** Matches the path of a CSS import that has url() without quotes. */
   private static readonly UNQUOTED_CSS_PATH =
     /@import\s+url\(\s*([^"'\s)]+)\s*\)/g;

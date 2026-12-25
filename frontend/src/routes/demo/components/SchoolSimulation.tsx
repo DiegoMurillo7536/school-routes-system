@@ -1,9 +1,9 @@
 import { createRef, type RefObject, type SubmitEvent } from "react";
 import CompanyChecklist from "@/routes/demo/components/CompanyChecklist";
-import DemoTextField from "@/routes/demo/components/DemoTextField";
 import FailureAlert from "@/routes/demo/components/FailureAlert";
 import PrimaryButton from "@/routes/demo/components/PrimaryButton";
 import SchoolIllustration from "@/routes/demo/components/SchoolIllustration";
+import SchoolNameForm from "@/routes/demo/components/SchoolNameForm";
 import SchoolSteps from "@/routes/demo/components/SchoolSteps";
 import SecondaryButton from "@/routes/demo/components/SecondaryButton";
 import SelectionConfirmation from "@/routes/demo/components/SelectionConfirmation";
@@ -20,14 +20,21 @@ import {
 import { type SchoolStep } from "@/shared/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
-/** The state of SchoolSimulation: the step the visitor is on, the name in its field, why that name was rejected, by the rules or by the server, or undefined if it was not, the ids of the marked companies in the order they were marked, whether they tried to save the school with none marked, whether the last save failed for a reason that is not about the name, and the school as the server saved it, or undefined until it is created. */
+/** The state of SchoolSimulation. */
 interface SchoolSimulationState {
+  /** The step the visitor is on. */
   step: SchoolStep;
+  /** The name in its field, as the visitor wrote it. */
   schoolName: string;
+  /** Why that name was rejected, by the rules or by the server, or undefined if it was not. */
   schoolNameError?: FieldErrorReason;
+  /** The ids of the marked companies, in the order they were marked. */
   markedCompanyIds: number[];
+  /** Whether the visitor tried to save the school with no company marked. */
   companyMissing: boolean;
+  /** Whether the last save failed for a reason that is not about the name. */
   savingFailed: boolean;
+  /** The school as the server saved it, or undefined until it is created. */
   createdSchool?: CreatedSchool;
 }
 
@@ -45,7 +52,7 @@ export default class SchoolSimulation extends LocalizedComponent<
   };
 
   /** The step to name the school, to move the focus to it. */
-  private readonly schoolStep = createRef<HTMLFormElement>();
+  private readonly schoolStep = createRef<HTMLDivElement>();
 
   /** The step to mark the companies, to move the focus to it. */
   private readonly companiesStep = createRef<HTMLDivElement>();
@@ -134,27 +141,12 @@ export default class SchoolSimulation extends LocalizedComponent<
     }
   };
 
-  /** Return the text of the error of the name in the language of the page, or undefined if it has none. */
-  private schoolNameErrorText() {
-    const { schoolNameError } = this.state;
-    if (schoolNameError === "nameTaken") {
-      return this.copy.schoolNameTaken;
-    }
-    return (
-      schoolNameError &&
-      RequiredTextRules.errorText(
-        schoolNameError,
-        SchoolNameLimit.MAX_CHARACTERS,
-        this.copy,
-      )
-    );
-  }
-
   /** Render the page of the simulation with the steps or with the confirmation, which hides the notice. The step the visitor is not on is only hidden, so that it keeps what they entered. The alert that saving failed shares a box with the buttons so that it takes no space while it is empty. */
   render() {
     const {
       step,
       schoolName,
+      schoolNameError,
       markedCompanyIds,
       companyMissing,
       savingFailed,
@@ -162,8 +154,6 @@ export default class SchoolSimulation extends LocalizedComponent<
     } = this.state;
     const {
       schoolHeading,
-      schoolNameField,
-      schoolContinue,
       schoolBack,
       schoolSave,
       schoolSavingFailed,
@@ -188,20 +178,13 @@ export default class SchoolSimulation extends LocalizedComponent<
         ) : (
           <>
             <SchoolSteps currentStep={step} />
-            <form
-              ref={this.schoolStep}
-              hidden={step !== "school"}
-              onSubmit={this.openCompanies}
-              className="mt-6 flex flex-col gap-4.5"
-            >
-              <DemoTextField
-                name="schoolName"
-                copy={schoolNameField}
-                error={this.schoolNameErrorText()}
-                onValueChange={this.followSchoolName}
+            <div ref={this.schoolStep} hidden={step !== "school"}>
+              <SchoolNameForm
+                error={schoolNameError}
+                onNameChange={this.followSchoolName}
+                onSubmit={this.openCompanies}
               />
-              <PrimaryButton type="submit">{schoolContinue}</PrimaryButton>
-            </form>
+            </div>
             <div ref={this.companiesStep} hidden={step !== "companies"}>
               <CompanyChecklist
                 ref={this.companyChecklist}

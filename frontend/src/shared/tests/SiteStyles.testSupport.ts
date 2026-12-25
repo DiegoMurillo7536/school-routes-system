@@ -110,3 +110,23 @@ export class ColorStandard {
     );
   }
 }
+
+/** Finds the text sizes that are not in the standard: xs, sm, base, lg, xl and 2xl to 6xl. */
+export class TextSizeStandard {
+  /** Captures a size that starts with a number, by name or by hand: "text-7xl", "sm:text-[17px]" or "text-[length:17px]". The names without a number, xs to xl, are all in the standard. */
+  private static readonly USE =
+    /(?<=[\s"'`:!])text-(?:\[(?:length:)?)?([\d.][^\s"'`\]/]*)/g;
+  /** Matches the sizes with a number that the standard allows. */
+  private static readonly ALLOWED = /^[2-6]xl$/;
+
+  /** Return "file: size" once for each size of the files that is not in the standard. */
+  static straysIn(files: SourceFile[]): string[] {
+    const strays = files.flatMap((file) =>
+      file
+        .matches(TextSizeStandard.USE)
+        .filter((size) => !TextSizeStandard.ALLOWED.test(size))
+        .map((size) => `${file.path}: ${size}`),
+    );
+    return [...new Set(strays)];
+  }
+}

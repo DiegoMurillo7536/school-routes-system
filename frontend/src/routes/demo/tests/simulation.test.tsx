@@ -32,8 +32,10 @@ class ExpectedSchoolAnnouncement {
   static readonly SHOWN = { inChoice: 1, inPage: 1, links: 0, buttons: 0 };
 }
 
-/** What identifies the route company page in Spanish, written out independently of the production constants. */
+/** What identifies the route company page in Spanish, and the choice and the link that lead to it, written out independently of the production constants. */
 class ExpectedCompanyPage {
+  static readonly CHOICE = "Soy una empresa de rutas";
+  static readonly LINK = "Ir a la empresa";
   static readonly PATH = "/demo/company";
   static readonly SWITCH_NAME = "Qué quieres hacer";
   static readonly SHOWN = {
@@ -66,6 +68,21 @@ class SimulationPage {
         name: ExpectedChoicePage.LINK,
       }),
     );
+    await SimulationPage.settle();
+  }
+
+  /** Click the link in the route company's choice, let the page change finish and say whether the site left the click to the browser, which then loads the address. */
+  static async followCompanyLink() {
+    const link = within(
+      SimulationPage.choice(ExpectedCompanyPage.CHOICE),
+    ).getByRole("link", { name: ExpectedCompanyPage.LINK });
+    const isLeftToBrowser = fireEvent.click(link);
+    await SimulationPage.settle();
+    return isLeftToBrowser;
+  }
+
+  /** Let any page change that is still pending finish. */
+  private static async settle() {
     await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
   }
 
@@ -176,6 +193,22 @@ describe("#48 S1 Choose what to simulate", () => {
       BusShapes.in(screen.getByRole("main"), ExpectedChoicePage.BUS_SIGN),
       "the shapes of the bus, against those of the shared one",
     ).toEqual(BusShapes.ofSharedBus(ExpectedChoicePage.BUS_SIGN));
+  });
+});
+
+describe("#48 S2 Try the demo as a route company", () => {
+  it('#48 S2 opens the route company page from "Ir a la empresa" in its choice, without loading the site again', async () => {
+    // Arrange
+    SimulationPage.openAt(ExpectedChoicePage.SHOWN.path);
+    const header = screen.getByRole("banner");
+
+    // Act
+    const isLoadedAgain = await SimulationPage.followCompanyLink();
+
+    // Assert
+    expect(isLoadedAgain, "the browser loads the company page").toBe(false);
+    expect(SimulationPage.companyPage()).toEqual(ExpectedCompanyPage.SHOWN);
+    expect(screen.getByRole("banner")).toBe(header);
   });
 });
 

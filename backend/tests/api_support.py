@@ -5,7 +5,7 @@ import httpx
 from fastapi import FastAPI
 
 from app.asgi import app
-from tests.constants import CompanyConstants
+from tests.constants import CompanyConstants, SchoolConstants
 
 
 class ApiSupport:
@@ -57,4 +57,17 @@ class ApiSupport:
             "GET",
             CompanyConstants.COMPANIES_PATH,
             raise_app_exceptions=raise_app_exceptions,
+        )
+
+    @staticmethod
+    def create_school(
+        school: Any, *, raise_app_exceptions: bool = True
+    ) -> httpx.Response:
+        """Send school to the endpoint of the real app that saves schools."""
+        return ApiSupport.send(
+            app,
+            "POST",
+            SchoolConstants.SCHOOLS_PATH,
+            raise_app_exceptions=raise_app_exceptions,
+            json=school,
         )

@@ -128,6 +128,16 @@ class CompanyConstants:
     )
 
 
+class SchoolConstants:
+    """Fixed settings for testing the schools API."""
+
+    SCHOOLS_PATH = "/api/schools"
+    SCHOOLS_TABLE = "schools"
+    SCHOOL_COMPANY_TABLE = "school_company"
+    NAME = "Colegio Mar Azul"
+    COMPANY_NAMES = ("Rutas del Valle", "Buses La Colina", "El Buen Camino")
+
+
 class ComposeDatabaseConstants:
     """Fixed settings for reading PostgreSQL inside the db container."""
 

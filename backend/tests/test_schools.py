@@ -1,0 +1,30 @@
+from tests.api_support import ApiSupport
+from tests.company_support import CompanySupport
+from tests.constants import SchoolConstants
+from tests.school_support import SchoolSupport
+
+
+class TestSchools:
+    """Scenarios for saving schools through the real API and database."""
+
+    def test_52_s2_1_saving_a_school_saves_it_with_its_chosen_companies(self, database):
+        """Issue 52 S2.1: a school is saved with only the companies chosen for it."""
+        # Arrange
+        first, _, third = SchoolSupport.register_companies()
+
+        # Act
+        response = ApiSupport.create_school(
+            {"name": SchoolConstants.NAME, "company_ids": [first, third]}
+        )
+
+        # Assert
+        assert response.status_code == 201, response.text
+        schools = database.rows(SchoolConstants.SCHOOLS_TABLE)
+        assert len(schools) == 1, schools
+        CompanySupport.assert_saved(schools[0], {"name": SchoolConstants.NAME})
+        school_id = schools[0]["id"]
+        assert response.json() == {"id": school_id, "name": SchoolConstants.NAME}
+        assert SchoolSupport.saved_links(database) == [
+            (school_id, first),
+            (school_id, third),
+        ]

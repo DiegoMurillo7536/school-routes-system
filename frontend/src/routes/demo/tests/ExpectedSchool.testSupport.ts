@@ -1,5 +1,6 @@
 import { expect } from "vitest";
 import { RutaFeliz } from "@/routes/demo/tests/CompanyRegistrations.testSupport";
+import { ExpectedFieldErrors } from "@/routes/demo/tests/ExpectedFieldErrors.testSupport";
 import { RegisteredCompanies } from "@/routes/demo/tests/RegisteredCompanies.testSupport";
 
 /** The link that opens the school simulation and what its page first shows in each language, written out independently of the production constants. */
@@ -54,6 +55,27 @@ export class ExpectedSchoolCreation {
     confirmation:
       '"Colegio Mar Azul" was created and is the school selected for the demo.',
   };
+}
+
+/** The school names that the first step rejects, with the error each one gets in Spanish. */
+export class InvalidSchoolName {
+  static readonly ROWS = [
+    {
+      situation: "left empty",
+      value: "",
+      error: ExpectedFieldErrors.REQUIRED,
+    },
+    {
+      situation: "with only spaces",
+      value: "   ",
+      error: ExpectedFieldErrors.REQUIRED,
+    },
+    {
+      situation: "of 101 characters",
+      value: "a".repeat(101),
+      error: ExpectedFieldErrors.OVER_100_CHARACTERS,
+    },
+  ];
 }
 
 /** What the drawing beside the steps must show in Spanish, written out independently of the production constants. */

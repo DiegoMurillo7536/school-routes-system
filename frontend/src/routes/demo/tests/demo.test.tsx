@@ -11,6 +11,7 @@ import App from "@/App";
 import { AccessibleDescription } from "@/routes/demo/tests/AccessibleDescription.testSupport";
 import { BrowserFake } from "@/shared/tests/BrowserFake.testSupport";
 import { RutasDelValle } from "@/routes/demo/tests/CompanyRegistrations.testSupport";
+import { ExpectedFieldErrors } from "@/routes/demo/tests/ExpectedFieldErrors.testSupport";
 import { RegisteredCompanies } from "@/routes/demo/tests/RegisteredCompanies.testSupport";
 import { ServerFake } from "@/routes/demo/tests/ServerFake.testSupport";
 
@@ -31,7 +32,7 @@ class ExpectedCompanyPage {
   static readonly CONFIRMATION =
     '"Rutas del Valle" fue creada y es la empresa seleccionada para la demo.';
   static readonly REPEATED_NAME_ERROR = "Ya existe una empresa con este nombre";
-  static readonly REQUIRED_ERROR = "Este campo es obligatorio";
+  static readonly REQUIRED_ERROR = ExpectedFieldErrors.REQUIRED;
   static readonly SAVING_ERROR =
     "No pudimos guardar la empresa. Inténtalo de nuevo.";
 
@@ -291,7 +292,7 @@ class InvalidValueExample {
       field: "Nombre de la empresa",
       situation: "of 101 characters",
       value: "a".repeat(101),
-      error: "Máximo 100 caracteres",
+      error: ExpectedFieldErrors.OVER_100_CHARACTERS,
     },
     {
       field: "Dirección",
@@ -315,7 +316,7 @@ class InvalidValueExample {
       field: "Nombre del administrador",
       situation: "of 101 characters",
       value: "a".repeat(101),
-      error: "Máximo 100 caracteres",
+      error: ExpectedFieldErrors.OVER_100_CHARACTERS,
     },
     {
       field: "Cargo",
@@ -327,7 +328,7 @@ class InvalidValueExample {
       field: "Cargo",
       situation: "of 101 characters",
       value: "a".repeat(101),
-      error: "Máximo 100 caracteres",
+      error: ExpectedFieldErrors.OVER_100_CHARACTERS,
     },
   ];
 }

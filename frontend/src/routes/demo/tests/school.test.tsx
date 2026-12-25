@@ -9,6 +9,7 @@ import {
   ExpectedSchoolCreation,
   ExpectedSchoolDrawing,
   ExpectedSchoolPage,
+  InvalidSchoolName,
 } from "@/routes/demo/tests/ExpectedSchool.testSupport";
 import { ExpectedChoicePage } from "@/routes/demo/tests/ExpectedSimulation.testSupport";
 import { RegisteredCompanies } from "@/routes/demo/tests/RegisteredCompanies.testSupport";
@@ -92,6 +93,22 @@ class SchoolPage {
     return AccessibleDescription.of(
       within(screen.getByRole("main")).getByRole("group"),
     );
+  }
+
+  /** Return what the visitor finds in the step they are on: each text field they can reach with that label, with the text that describes it to a screen reader if it is marked as invalid (or null if it is not) and whether it has the keyboard focus, and how many companies they can mark. */
+  static currentStep(nameField: string) {
+    return {
+      nameFields: screen
+        .queryAllByRole("textbox", { name: nameField })
+        .map((field) => ({
+          error:
+            field.getAttribute("aria-invalid") === "true"
+              ? AccessibleDescription.of(field)
+              : null,
+          focused: field === document.activeElement,
+        })),
+      companies: screen.queryAllByRole("checkbox").length,
+    };
   }
 
   /** Return the label of the checkbox that has the keyboard focus, or undefined if none has it. */
@@ -357,6 +374,29 @@ describe("#52 S5.2 Reject a school without companies on the page", () => {
       // Assert
       expect(SchoolPage.checklistDescription()).toBe("");
       expect(screen.queryByText(expected.noCompanyError)).toBeNull();
+    },
+  );
+});
+
+describe("#52 S6.2 Reject a school without a name on the page", () => {
+  it.each(InvalidSchoolName.ROWS)(
+    '#52 S6.2 stays in the first step, shows "$error" on a name $situation and moves the focus there',
+    async ({ value, error }) => {
+      // Arrange
+      const { nameField, next } = ExpectedSchoolCreation.SPANISH;
+      ServerFake.answerEach(ColegioMarAzul.ANSWERS);
+      SchoolPage.openAt(ExpectedSchoolPage.PATH, "es");
+      SchoolPage.type(nameField, value);
+
+      // Act
+      SchoolPage.press(next);
+      await SchoolPage.settle();
+
+      // Assert
+      expect(SchoolPage.currentStep(nameField)).toEqual({
+        nameFields: [{ error, focused: true }],
+        companies: 0,
+      });
     },
   );
 });

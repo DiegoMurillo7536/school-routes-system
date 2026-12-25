@@ -29,6 +29,13 @@ export class CompanyTaskOptions {
   static readonly IN_ORDER: readonly CompanyTask[] = ["register", "choose"];
 }
 
+/** The look shared by the primary button and the primary link. */
+export class PrimaryLook {
+  /** The shape, colors, text and focus outline. Each component adds its own size. */
+  static readonly CLASSES =
+    "rounded-[14px] bg-persian-blue-600 px-6 font-display text-[17px] font-semibold text-white hover:bg-persian-blue-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-persian-blue-400";
+}
+
 /** The frame of the company bus illustration. */
 export class CompanyBusScene {
   /** The id of the clip path that rounds the drawing's corners, which no other element of the page may use. */

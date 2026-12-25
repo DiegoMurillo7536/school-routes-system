@@ -1,5 +1,5 @@
-import { Link } from "react-router";
 import CrossroadsIllustration from "@/routes/demo/components/CrossroadsIllustration";
+import PrimaryLink from "@/routes/demo/components/PrimaryLink";
 import SimulationChoice from "@/routes/demo/components/SimulationChoice";
 import { PagePaths } from "@/shared/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
@@ -33,12 +33,9 @@ export default class DemoPage extends LocalizedComponent {
                 </p>
               </SimulationChoice>
               <SimulationChoice {...simulationChoices.company}>
-                <Link
-                  to={PagePaths.DEMO_COMPANY}
-                  className="flex min-h-12 items-center rounded-[14px] bg-persian-blue-600 px-6 font-display text-[17px] font-semibold text-white hover:bg-persian-blue-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-persian-blue-400"
-                >
+                <PrimaryLink to={PagePaths.DEMO_COMPANY}>
                   {companySimulationLink}
-                </Link>
+                </PrimaryLink>
               </SimulationChoice>
             </div>
           </div>

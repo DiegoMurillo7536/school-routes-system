@@ -71,9 +71,9 @@ export class ColorStandard {
   ];
   /** Matches the Tailwind colors that the standard allows. */
   private static readonly BUILT_IN = /^(slate-\d+|white)$/;
-  /** Matches what the utilities below take besides a color: a size, a side with or without its width, an alignment, a wrapping or an offset. */
+  /** Matches what the utilities below take besides a color: a size, a side with or without its width, an alignment, a wrapping, a border style or an offset. */
   private static readonly NOT_A_COLOR =
-    /^(xs|sm|base|lg|xl|[trblxy](-\d*)?|left|center|right|wrap|nowrap|balance|pretty|none|offset-\d+)$/;
+    /^(xs|sm|base|lg|xl|[trblxy](-\d*)?|left|center|right|wrap|nowrap|balance|pretty|solid|dashed|dotted|none|offset-\d+)$/;
 
   /** The ways to use a color. Each pattern captures the color. */
   private static readonly USES = [

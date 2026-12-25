@@ -3,6 +3,7 @@ import CompanyChecklist from "@/routes/demo/components/CompanyChecklist";
 import DemoTextField from "@/routes/demo/components/DemoTextField";
 import PrimaryButton from "@/routes/demo/components/PrimaryButton";
 import SchoolSteps from "@/routes/demo/components/SchoolSteps";
+import SecondaryButton from "@/routes/demo/components/SecondaryButton";
 import SelectionConfirmation from "@/routes/demo/components/SelectionConfirmation";
 import SimulationPage from "@/routes/demo/components/SimulationPage";
 import { SchoolStepOptions } from "@/routes/demo/constants";
@@ -125,13 +126,9 @@ export default class SchoolSimulation extends LocalizedComponent<
                 onToggle={this.toggleCompany}
               />
               <div className="mt-4.5 flex gap-3">
-                <button
-                  type="button"
-                  onClick={this.openSchool}
-                  className="min-h-13 shrink-0 cursor-pointer rounded-control border-[1.5px] border-brand-600 bg-white px-5.5 font-display text-base font-semibold text-brand-700 hover:bg-brand-50 hover:text-brand-950 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                >
+                <SecondaryButton type="button" onClick={this.openSchool}>
                   {schoolBack}
-                </button>
+                </SecondaryButton>
                 <PrimaryButton type="button" onClick={this.saveSchool}>
                   {schoolSave}
                 </PrimaryButton>

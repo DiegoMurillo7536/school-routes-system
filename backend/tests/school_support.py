@@ -5,7 +5,7 @@ import pytest
 
 from tests.api_support import ApiSupport
 from tests.company_support import CompanySupport
-from tests.constants import SchoolConstants
+from tests.constants import ApiConstants, SchoolConstants
 from tests.database_support import PostgresDatabase
 
 
@@ -42,7 +42,7 @@ class SchoolSupport:
         """Return a test case for each name a school must reject."""
         return [
             pytest.param("", id="empty"),
-            pytest.param(SchoolConstants.OUTER_SPACES, id="only-spaces"),
+            pytest.param(ApiConstants.OUTER_SPACES, id="only-spaces"),
             pytest.param("x" * (SchoolConstants.NAME_LIMIT + 1), id="too-long"),
         ]
 

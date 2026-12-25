@@ -3,7 +3,7 @@ from typing import Any
 
 import pytest
 
-from tests.constants import CompanyConstants
+from tests.constants import ApiConstants, CompanyConstants
 from tests.database_support import PostgresDatabase
 
 
@@ -47,7 +47,7 @@ class CompanySupport:
             for field, limit in CompanyConstants.FIELD_LIMITS.items()
             for reason, value in (
                 ("empty", ""),
-                ("only-spaces", CompanyConstants.OUTER_SPACES),
+                ("only-spaces", ApiConstants.OUTER_SPACES),
                 ("too-long", "x" * (limit + 1)),
             )
         ]

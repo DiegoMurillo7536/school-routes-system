@@ -3,7 +3,7 @@ from collections.abc import Callable
 
 from fastapi import FastAPI, HTTPException, Response, status
 
-from app.constants import CompanyConstants, SchoolConstants
+from app.constants import ApiConstants, CompanyConstants, SchoolConstants
 from app.exceptions import (
     CompanyNameTakenError,
     DatabaseUnavailableError,
@@ -113,5 +113,5 @@ class SchoolRouteApi:
         logger.exception(failure)
         return HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE,
-            CompanyConstants.DATABASE_UNAVAILABLE_MESSAGE,
+            ApiConstants.DATABASE_UNAVAILABLE_MESSAGE,
         )

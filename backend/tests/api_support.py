@@ -5,7 +5,7 @@ import httpx
 from fastapi import FastAPI
 
 from app.asgi import app
-from tests.constants import CompanyConstants, SchoolConstants
+from tests.constants import ApiConstants, CompanyConstants, SchoolConstants
 
 
 class ApiSupport:
@@ -32,7 +32,7 @@ class ApiSupport:
                 transport=httpx.ASGITransport(
                     app=api, raise_app_exceptions=raise_app_exceptions
                 ),
-                base_url=CompanyConstants.BASE_URL,
+                base_url=ApiConstants.BASE_URL,
             ) as client:
                 return await client.request(method, path, **content)
 

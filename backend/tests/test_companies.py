@@ -2,7 +2,7 @@ import pytest
 
 from tests.api_support import ApiSupport
 from tests.company_support import CompanySupport
-from tests.constants import CompanyConstants
+from tests.constants import ApiConstants, CompanyConstants
 
 
 class TestCompanies:
@@ -70,10 +70,8 @@ class TestCompanies:
         longest = {
             field: "x" * limit for field, limit in CompanyConstants.FIELD_LIMITS.items()
         }
-        spaces = CompanyConstants.OUTER_SPACES
-        padded = {
-            field: f"{spaces}{value}{spaces}" for field, value in longest.items()
-        }
+        spaces = ApiConstants.OUTER_SPACES
+        padded = {field: f"{spaces}{value}{spaces}" for field, value in longest.items()}
 
         # Act
         response = ApiSupport.register(CompanySupport.registration_with(padded))
@@ -135,4 +133,4 @@ class TestCompanies:
 
         # Assert
         assert response.status_code == 503, response.text
-        assert response.json() == CompanyConstants.UNAVAILABLE_ANSWER
+        assert response.json() == ApiConstants.UNAVAILABLE_ANSWER

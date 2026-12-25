@@ -3,14 +3,12 @@ from typing import Annotated
 
 from pydantic import BaseModel, Field, StringConstraints, field_validator
 
-from app.constants import CompanyConstants, SchoolConstants
+from app.constants import ApiConstants, CompanyConstants, SchoolConstants
 
 # A text that must have something left once its outer spaces are removed.
 RequiredText = Annotated[
     str,
-    StringConstraints(
-        strip_whitespace=True, min_length=CompanyConstants.TEXT_MIN_LENGTH
-    ),
+    StringConstraints(strip_whitespace=True, min_length=ApiConstants.TEXT_MIN_LENGTH),
 ]
 
 # An id that a company can have, so the database can always look it up.

@@ -11,18 +11,23 @@ class DatabaseConstants:
     }
 
 
+class ApiConstants:
+    """Fixed settings shared by the companies and the schools."""
+
+    TEXT_MIN_LENGTH = 1
+    DATABASE_UNAVAILABLE_MESSAGE = "The service is unavailable. Try again later."
+
+
 class CompanyConstants:
     """Fixed settings for companies and their administrators."""
 
     COMPANIES_PATH = "/api/companies"
     NEWEST_COMPANIES_LIMIT = 5
-    TEXT_MIN_LENGTH = 1
     NAME_MAX_LENGTH = 100
     ADDRESS_MAX_LENGTH = 200
     ROLE_MAX_LENGTH = 100
     UNIQUE_NAME_INDEX = "uq_companies_lower_name"
     NAME_TAKEN_MESSAGE = "A company with this name is already registered."
-    DATABASE_UNAVAILABLE_MESSAGE = "The service is unavailable. Try again later."
 
 
 class SchoolConstants:

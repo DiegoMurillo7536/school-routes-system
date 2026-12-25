@@ -47,6 +47,14 @@ class SchoolSupport:
         ]
 
     @staticmethod
+    def assert_rejected(response: httpx.Response, database: PostgresDatabase) -> None:
+        """Assert that response is an explained 422 and that nothing was saved."""
+        assert response.status_code == 422, response.text
+        SchoolSupport.assert_explained(response)
+        assert database.rows(SchoolConstants.SCHOOLS_TABLE) == []
+        assert SchoolSupport.saved_links(database) == []
+
+    @staticmethod
     def assert_explained(response: httpx.Response) -> None:
         """Assert that response has a detail, without any database details."""
         assert response.json().get("detail"), response.text

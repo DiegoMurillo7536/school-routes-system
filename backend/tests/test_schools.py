@@ -48,10 +48,7 @@ class TestSchools:
         )
 
         # Assert
-        assert response.status_code == 422, response.text
-        SchoolSupport.assert_explained(response)
-        assert database.rows(SchoolConstants.SCHOOLS_TABLE) == []
-        assert SchoolSupport.saved_links(database) == []
+        SchoolSupport.assert_rejected(response, database)
 
     @pytest.mark.parametrize("name", SchoolSupport.invalid_names())
     def test_52_s6_1_a_school_with_an_invalid_name_is_not_saved(self, database, name):
@@ -65,10 +62,7 @@ class TestSchools:
         )
 
         # Assert
-        assert response.status_code == 422, response.text
-        SchoolSupport.assert_explained(response)
-        assert database.rows(SchoolConstants.SCHOOLS_TABLE) == []
-        assert SchoolSupport.saved_links(database) == []
+        SchoolSupport.assert_rejected(response, database)
 
     def test_52_s6_1_the_longest_name_is_saved_without_its_outer_spaces(self, database):
         """Issue 52 S6.1: outer spaces are removed and do not count for the limit."""

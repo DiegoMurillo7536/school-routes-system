@@ -1,4 +1,5 @@
 import Bus from "@/shared/drawings/Bus";
+import Cloud from "@/shared/drawings/Cloud";
 import School from "@/shared/drawings/School";
 import Signpost from "@/shared/drawings/Signpost";
 import { DrawingPalette as Palette } from "@/shared/drawings/constants";
@@ -12,11 +13,7 @@ export default class CrossroadsIllustration extends LocalizedComponent {
       <>
         <rect width="1104" height="440" fill={Palette.PALE_SKY_BLUE} />
         <circle cx="560" cy="72" r="34" fill={Palette.SUN_YELLOW} />
-        <g fill={Palette.WHITE}>
-          <ellipse cx="104" cy="70" rx="52" ry="17" />
-          <circle cx="88" cy="56" r="21" />
-          <circle cx="120" cy="52" r="26" />
-        </g>
+        <Cloud x={104} y={70} />
         <path d="M0 262 Q276 190 574 250 T1104 224 V360 H0Z" fill={Palette.FAR_HILL} />
         <path d="M0 310 Q309 270 629 304 T1104 286 V360 H0Z" fill={Palette.NEAR_HILL} />
       </>

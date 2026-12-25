@@ -9,7 +9,7 @@ import LanguageProvider from "@/shared/language/LanguageProvider";
 import SiteLayout from "@/shared/layout/SiteLayout";
 import { HistoryEntryKey } from "@/shared/navigation/HistoryEntryKey";
 
-/** The site in the visitor's language. The demo path shows the demo page, the route company path shows its simulation, and every other path shows the home page. */
+/** The site in the visitor's language. The demo path shows the page to choose what to simulate, the route company path shows the simulation of a route company, and every other path shows the home page. */
 export default class App extends Component {
   /** Shows the page for the current path and changes it without loading the site again. It belongs to this App because it reads the path when it is created and listens to the browser until it is disposed. */
   private readonly router: ReturnType<typeof createBrowserRouter>;

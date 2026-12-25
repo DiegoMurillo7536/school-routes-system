@@ -2,6 +2,7 @@ import {
   ProductName,
   type CompanyTask,
   type Language,
+  type SimulationRole,
 } from "@/shared/constants";
 
 /** User-visible copy of one process step: its label, its sentence and the accessible name of its illustration. */
@@ -98,10 +99,10 @@ export interface PageCopy {
   /** The accessible name of the drawing of that page. */
   crossroadsIllustrationName: string;
   /** The word on each board of the signpost of that drawing. */
-  crossroadsSigns: Readonly<Record<"school" | "company", string>>;
-  simulationChoices: Readonly<
-    Record<"school" | "company", SimulationChoiceCopy>
-  >;
+  crossroadsSigns: Readonly<Record<SimulationRole, string>>;
+  /** The choice below that drawing for each role. */
+  simulationChoices: Readonly<Record<SimulationRole, SimulationChoiceCopy>>;
+  /** The title of the route company page. */
   demoHeading: string;
   demoNotice: string;
   /** The accessible name of the switch between the tasks of the route company page. */

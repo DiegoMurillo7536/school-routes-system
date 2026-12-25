@@ -9,12 +9,16 @@ export class ProductName {
 /** The paths of the site's pages. Every path without its own page shows the home page. */
 export class PagePaths {
   static readonly HOME = "/";
+  /** The page to choose what to simulate. */
   static readonly DEMO = "/demo";
   /** The simulation of a route company. */
   static readonly DEMO_COMPANY = "/demo/company";
   /** The router's pattern for every path without its own page. */
   static readonly ANY_OTHER = "*";
 }
+
+/** Who the visitor can be in the demo: a school or a route company. */
+export type SimulationRole = "school" | "company";
 
 /** What the visitor can do on the route company page to select a company: register a new one or choose an existing one. */
 export type CompanyTask = "register" | "choose";

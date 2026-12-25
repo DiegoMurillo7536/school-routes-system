@@ -25,6 +25,13 @@ class ExpectedChoicePage {
   };
 }
 
+/** How the school's choice says in Spanish that its simulation is not ready, written out independently of the production constants. */
+class ExpectedSchoolAnnouncement {
+  static readonly CHOICE = "Soy un colegio";
+  static readonly TEXT = "Próximamente";
+  static readonly SHOWN = { inChoice: 1, inPage: 1, links: 0, buttons: 0 };
+}
+
 /** What identifies the route company page in Spanish, written out independently of the production constants. */
 class ExpectedCompanyPage {
   static readonly PATH = "/demo/company";
@@ -81,6 +88,30 @@ class SimulationPage {
         .map((text) => text.textContent)
         .sort(),
       formFields: within(main).queryAllByRole("textbox").length,
+    };
+  }
+
+  /** Return the part of the page that belongs to the choice with that title: the largest one around its heading without the heading of another choice. */
+  static choice(title: string) {
+    let part = screen.getByRole("heading", { level: 2, name: title });
+    while (
+      part.parentElement &&
+      within(part.parentElement).getAllByRole("heading").length === 1
+    ) {
+      part = part.parentElement;
+    }
+    return part;
+  }
+
+  /** Return how many times the announcement is in the school's choice and in the whole page, and how many links and buttons that choice has. */
+  static schoolAnnouncement() {
+    const { CHOICE, TEXT } = ExpectedSchoolAnnouncement;
+    const choice = within(SimulationPage.choice(CHOICE));
+    return {
+      inChoice: choice.queryAllByText(TEXT).length,
+      inPage: within(screen.getByRole("main")).queryAllByText(TEXT).length,
+      links: choice.queryAllByRole("link").length,
+      buttons: choice.queryAllByRole("button").length,
     };
   }
 
@@ -155,5 +186,18 @@ describe("#48 S3 Open the route company page from its address", () => {
     const shown = SimulationPage.companyPage();
 
     expect(shown).toEqual(ExpectedCompanyPage.SHOWN);
+  });
+});
+
+describe("#48 S5 Announce the school simulation", () => {
+  it('#48 S5 says "Próximamente" only in the choice of the school, which has no link or button to open it', () => {
+    // Arrange
+    SimulationPage.openAt(ExpectedChoicePage.SHOWN.path);
+
+    // Act
+    const shown = SimulationPage.schoolAnnouncement();
+
+    // Assert
+    expect(shown).toEqual(ExpectedSchoolAnnouncement.SHOWN);
   });
 });

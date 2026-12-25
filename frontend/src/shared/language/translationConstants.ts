@@ -462,7 +462,7 @@ export class Translations {
       simulationChoices: {
         school: {
           title: "I'm a school",
-          text: "I create my school and mark the route companies that work with it.",
+          text: "I create my school and select the route companies that work with it.",
         },
         company: {
           title: "I'm a route company",

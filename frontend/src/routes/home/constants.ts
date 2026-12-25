@@ -5,7 +5,7 @@ export class AssistantIllustrationSymbols {
 
 /** Tailwind classes that set a process step card and its label apart, depending on whether the step is the destination. */
 export class ProcessStepHighlightClasses {
-  static readonly DESTINATION_CARD = "shadow-[0_0_0_2px_var(--color-success)]";
+  static readonly DESTINATION_CARD = "shadow-[inset_0_0_0_2px_var(--color-success)]";
   static readonly REGULAR_CARD = "shadow-[0_1px_0_var(--color-sea-foam)]";
   static readonly DESTINATION_LABEL = "text-success";
   static readonly REGULAR_LABEL = "text-brand-700";

@@ -23,14 +23,14 @@ export default class ProcessStepList extends LocalizedComponent {
     );
   }
 
-  /** Render the route and one list item per step: its island, then its card; the last step is highlighted as the destination. */
+  /** Render the route and one list item per step: its island, then its card; every card has the same height, and the last step is highlighted as the destination. */
   render() {
     return (
       <PlayWhenVisible className="relative mt-12">
         <ProcessRoute className="absolute top-0 left-0 hidden h-[150px] w-full min-[1001px]:block" />
         <ol
           role="list"
-          className="relative grid grid-cols-1 gap-5 min-[761px]:grid-cols-3 min-[1001px]:grid-cols-5"
+          className="relative grid auto-rows-fr grid-cols-1 gap-5 min-[761px]:grid-cols-3 min-[1001px]:grid-cols-5"
         >
           {this.copy.processSteps.map((step, index) => {
             const Illustration = ProcessIslands.IN_ORDER[index];
@@ -45,7 +45,7 @@ export default class ProcessStepList extends LocalizedComponent {
                 <Illustration label={step.illustration} number={index + 1} delay={delay} />
                 <div
                   {...Animation.rise({ delay })}
-                  className={`mt-3 w-full rounded-card bg-white p-[18px] ${isDestination ? ProcessStepHighlightClasses.DESTINATION_CARD : ProcessStepHighlightClasses.REGULAR_CARD}`}
+                  className={`mt-3 w-full grow rounded-card bg-white p-[18px] ${isDestination ? ProcessStepHighlightClasses.DESTINATION_CARD : ProcessStepHighlightClasses.REGULAR_CARD}`}
                 >
                   <p
                     className={`mb-1.5 text-xs font-semibold tracking-[0.08em] uppercase ${isDestination ? ProcessStepHighlightClasses.DESTINATION_LABEL : ProcessStepHighlightClasses.REGULAR_LABEL}`}

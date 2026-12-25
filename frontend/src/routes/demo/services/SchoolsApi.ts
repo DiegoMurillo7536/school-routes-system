@@ -12,9 +12,10 @@ export interface CreatedSchool {
   name: string;
 }
 
-/** How creating a school ended: the school was created, or it failed for any reason. */
+/** How creating a school ended: the school was created, its name belongs to another school, or it failed for any other reason. */
 export type SchoolCreationResult =
   | { status: "created"; school: CreatedSchool }
+  | { status: "nameTaken" }
   | { status: "failed" };
 
 /** Sends the requests about schools to the server. */
@@ -27,6 +28,9 @@ export class SchoolsApi {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(creation),
       });
+      if (response.status === HttpStatus.CONFLICT) {
+        return { status: "nameTaken" };
+      }
       if (response.status !== HttpStatus.CREATED) {
         return { status: "failed" };
       }

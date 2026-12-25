@@ -19,11 +19,11 @@ import {
 import { type SchoolStep } from "@/shared/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
-/** The state of SchoolSimulation: the step the visitor is on, the name in its field, why that name was rejected, or undefined if it was not, the ids of the marked companies in the order they were marked, whether they tried to save the school with none marked, and the school as the server saved it, or undefined until it is created. */
+/** The state of SchoolSimulation: the step the visitor is on, the name in its field, why that name was rejected, by the rules or by the server, or undefined if it was not, the ids of the marked companies in the order they were marked, whether they tried to save the school with none marked, and the school as the server saved it, or undefined until it is created. */
 interface SchoolSimulationState {
   step: SchoolStep;
   schoolName: string;
-  schoolNameError?: TextErrorReason;
+  schoolNameError?: TextErrorReason | "nameTaken";
   markedCompanyIds: number[];
   companyMissing: boolean;
   createdSchool?: CreatedSchool;
@@ -92,7 +92,7 @@ export default class SchoolSimulation extends LocalizedComponent<
     }));
   };
 
-  /** Create the school with the marked companies, which replaces the steps with the confirmation. If it is not created, the page stays as the visitor left it. With no company marked, nothing is sent: the checklist asks for one and gets the focus. */
+  /** Create the school with the marked companies, which replaces the steps with the confirmation. If the name belongs to another school, the visitor goes back to the first step, with the error in the field, which gets the focus. If it is not created for any other reason, the page stays as the visitor left it. With no company marked, nothing is sent: the checklist asks for one and gets the focus. */
   private readonly saveSchool = async () => {
     const { schoolName, markedCompanyIds } = this.state;
     if (markedCompanyIds.length === 0) {
@@ -107,15 +107,33 @@ export default class SchoolSimulation extends LocalizedComponent<
     });
     if (result.status === "created") {
       this.setState({ createdSchool: result.school });
+    } else if (result.status === "nameTaken") {
+      this.setState({ schoolNameError: "nameTaken" });
+      this.openSchool();
     }
   };
+
+  /** Return the text of the error of the name in the language of the page, or undefined if it has none. */
+  private schoolNameErrorText() {
+    const { schoolNameError } = this.state;
+    if (schoolNameError === "nameTaken") {
+      return this.copy.schoolNameTaken;
+    }
+    return (
+      schoolNameError &&
+      RequiredTextRules.errorText(
+        schoolNameError,
+        SchoolNameLimit.MAX_CHARACTERS,
+        this.copy,
+      )
+    );
+  }
 
   /** Render the page of the simulation with the steps or with the confirmation, which hides the notice. The step the visitor is not on is only hidden, so that it keeps what they entered. */
   render() {
     const {
       step,
       schoolName,
-      schoolNameError,
       markedCompanyIds,
       companyMissing,
       createdSchool,
@@ -156,14 +174,7 @@ export default class SchoolSimulation extends LocalizedComponent<
               <DemoTextField
                 name="schoolName"
                 copy={schoolNameField}
-                error={
-                  schoolNameError &&
-                  RequiredTextRules.errorText(
-                    schoolNameError,
-                    SchoolNameLimit.MAX_CHARACTERS,
-                    this.copy,
-                  )
-                }
+                error={this.schoolNameErrorText()}
                 onValueChange={this.followSchoolName}
               />
               <PrimaryButton type="submit">{schoolContinue}</PrimaryButton>

@@ -113,6 +113,8 @@ export interface PageCopy {
   schoolHeading: string;
   /** The field for the name of the school. */
   schoolNameField: DemoFieldCopy;
+  /** The error when the name of the school belongs to another one. */
+  schoolNameTaken: string;
   /** The name of each step to create a school. */
   schoolSteps: Readonly<Record<SchoolStep, string>>;
   /** The button that goes to the second step. */
@@ -326,6 +328,7 @@ export class Translations {
         label: "Nombre del colegio",
         placeholder: "Ej.: Colegio Mar Azul",
       },
+      schoolNameTaken: "Ya existe un colegio con este nombre",
       schoolSteps: { school: "Colegio", companies: "Empresas" },
       schoolContinue: "Continuar",
       schoolCompaniesQuestion:
@@ -526,6 +529,7 @@ export class Translations {
         label: "School name",
         placeholder: "E.g. Blue Sea School",
       },
+      schoolNameTaken: "A school with this name already exists",
       schoolSteps: { school: "School", companies: "Companies" },
       schoolContinue: "Continue",
       schoolCompaniesQuestion: "Which route companies work with the school?",

@@ -135,6 +135,8 @@ class SchoolConstants:
     SCHOOLS_TABLE = "schools"
     SCHOOL_COMPANY_TABLE = "school_company"
     NAME = "Colegio Mar Azul"
+    # The same name as NAME once capitals and outer spaces are ignored.
+    REPEATED_NAME = "  colegio mar azul  "
     COMPANY_NAMES = ("Rutas del Valle", "Buses La Colina", "El Buen Camino")
     # The first company registered in an empty database, and one never registered.
     REGISTERED_COMPANY_ID = 1

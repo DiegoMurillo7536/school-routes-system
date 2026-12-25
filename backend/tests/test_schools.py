@@ -80,3 +80,27 @@ class TestSchools:
         assert response.status_code == 201, response.text
         saved = [row["name"] for row in database.rows(SchoolConstants.SCHOOLS_TABLE)]
         assert saved == [longest]
+
+    def test_52_s7_1_a_school_with_a_saved_name_is_not_saved(self, database):
+        """Issue 52 S7.1: repeating a saved name answers 409 and saves nothing new."""
+        # Arrange
+        first, second, _ = SchoolSupport.register_companies()
+        saved = ApiSupport.create_school(
+            {"name": SchoolConstants.NAME, "company_ids": [first]}
+        )
+        assert saved.status_code == 201, saved.text
+        schools = database.rows(SchoolConstants.SCHOOLS_TABLE)
+        links = database.rows(SchoolConstants.SCHOOL_COMPANY_TABLE)
+        assert (len(schools), len(links)) == (1, 1)
+
+        # Act
+        response = ApiSupport.create_school(
+            {"name": SchoolConstants.REPEATED_NAME, "company_ids": [second]},
+            raise_app_exceptions=False,
+        )
+
+        # Assert
+        assert response.status_code == 409, response.text
+        SchoolSupport.assert_explained(response)
+        assert database.rows(SchoolConstants.SCHOOLS_TABLE) == schools
+        assert database.rows(SchoolConstants.SCHOOL_COMPANY_TABLE) == links

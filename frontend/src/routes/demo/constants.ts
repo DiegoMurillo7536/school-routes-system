@@ -6,7 +6,7 @@ export class ApiPaths {
   static readonly COMPANIES = "/api/companies";
 }
 
-/** The HTTP status codes of the server's answers that the demo page tells apart. */
+/** The HTTP status codes of the server's answers that the demo tells apart. */
 export class HttpStatus {
   static readonly OK = 200;
   static readonly CREATED = 201;
@@ -23,10 +23,17 @@ export class CompanyFieldLimits {
   } as const;
 }
 
-/** The tasks offered on the demo page and the one it starts with. */
+/** The tasks offered on the route company page and the one it starts with. */
 export class CompanyTaskOptions {
   static readonly DEFAULT: CompanyTask = "register";
   static readonly IN_ORDER: readonly CompanyTask[] = ["register", "choose"];
+}
+
+/** The look shared by the primary button and the primary link. */
+export class PrimaryLook {
+  /** The shape, colors, text and focus outline. Each component adds its own size. */
+  static readonly CLASSES =
+    "rounded-[14px] bg-persian-blue-600 px-6 font-display text-[17px] font-semibold text-white hover:bg-persian-blue-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-persian-blue-400";
 }
 
 /** The frame of the company bus illustration. */

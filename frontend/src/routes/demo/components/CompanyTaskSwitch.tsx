@@ -8,7 +8,7 @@ interface CompanyTaskSwitchProps {
   onTaskChange: (task: CompanyTask) => void;
 }
 
-/** A named group with one button per task of the demo page, registering a company or choosing an existing one, with the current one pressed. */
+/** A named group with one button per task of the route company page, registering a company or choosing an existing one, with the current one pressed. */
 export default class CompanyTaskSwitch extends LocalizedComponent<CompanyTaskSwitchProps> {
   /** Render the buttons in order, with the same width, on a pale track. */
   render() {

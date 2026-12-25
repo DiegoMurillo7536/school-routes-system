@@ -6,15 +6,21 @@ export class ProductName {
   static readonly WORDMARK_ACCENT = ProductName.FULL.slice(-1);
 }
 
-/** The paths of the site's pages. Every path other than the demo's shows the home page. */
+/** The paths of the site's pages. Every path without its own page shows the home page. */
 export class PagePaths {
   static readonly HOME = "/";
+  /** The page to choose what to simulate. */
   static readonly DEMO = "/demo";
+  /** The simulation of a route company. */
+  static readonly DEMO_COMPANY = "/demo/company";
   /** The router's pattern for every path without its own page. */
   static readonly ANY_OTHER = "*";
 }
 
-/** What the visitor can do on the demo page to select a company: register a new one or choose an existing one. */
+/** Who the visitor can be in the demo: a school or a route company. */
+export type SimulationRole = "school" | "company";
+
+/** What the visitor can do on the route company page to select a company: register a new one or choose an existing one. */
 export type CompanyTask = "register" | "choose";
 
 /** The languages the page is available in, as the codes used in the page's lang attribute. */

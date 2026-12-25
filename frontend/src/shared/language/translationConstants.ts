@@ -2,6 +2,7 @@ import {
   ProductName,
   type CompanyTask,
   type Language,
+  type SimulationRole,
 } from "@/shared/constants";
 
 /** User-visible copy of one process step: its label, its sentence and the accessible name of its illustration. */
@@ -35,6 +36,12 @@ interface AttendanceWayCopy {
 interface ContactWayCopy {
   name: string;
   line: string;
+}
+
+/** User-visible copy of one choice of what to simulate: its title and what the visitor does as that. */
+interface SimulationChoiceCopy {
+  title: string;
+  text: string;
 }
 
 /** User-visible copy of one field of the demo form: its label and the example shown while it is empty. */
@@ -85,11 +92,28 @@ export interface PageCopy {
   contactIllustrationName: string;
   contactWays: readonly [ContactWayCopy, ContactWayCopy, ContactWayCopy];
   demoLink: string;
+  /** The title of the page to choose what to simulate. */
+  simulationHeading: string;
+  /** The text below that title. */
+  simulationIntro: string;
+  /** The accessible name of the drawing of that page. */
+  crossroadsIllustrationName: string;
+  /** The word on each board of the signpost of that drawing. */
+  crossroadsSigns: Readonly<Record<SimulationRole, string>>;
+  /** The choice below that drawing for each role. */
+  simulationChoices: Readonly<Record<SimulationRole, SimulationChoiceCopy>>;
+  /** What the school's choice says while its simulation is not ready. */
+  schoolSimulationComingSoon: string;
+  /** The link in the route company's choice that opens its simulation. */
+  companySimulationLink: string;
+  /** The link of a simulation that goes back to choose what to simulate. */
+  changeSimulationLink: string;
+  /** The title of the route company page. */
   demoHeading: string;
   demoNotice: string;
-  /** The accessible name of the switch between the tasks of the demo page. */
+  /** The accessible name of the switch between the tasks of the route company page. */
   demoTaskSwitchName: string;
-  /** The button of each task of the demo page. */
+  /** The button of each task of the route company page. */
   demoTasks: Readonly<Record<CompanyTask, string>>;
   demoFields: Readonly<
     Record<
@@ -128,6 +152,8 @@ export interface PageCopy {
   demoNoCompaniesText: string;
   /** The button that leads from there to the form. */
   demoRegisterFirst: string;
+  /** What the sign of the school shows while the school has no name. */
+  defaultSchoolName: string;
   /** What the bus shows while the company has no name. */
   defaultCompanyName: string;
   /** Return the accessible name of the bus that has that company name painted on it. */
@@ -248,6 +274,24 @@ export class Translations {
         { name: "Portafolio", line: "Otros proyectos que he hecho" },
       ],
       demoLink: "Probar demo",
+      simulationHeading: "¿Hacia dónde va tu ruta?",
+      simulationIntro: `Prueba ${ProductName.FULL} como un colegio o como una empresa de rutas.`,
+      crossroadsIllustrationName:
+        "Una calle con un colegio a la izquierda, un bus escolar a la derecha y un letrero en medio que señala a los dos",
+      crossroadsSigns: { school: "Colegio", company: "Empresa" },
+      simulationChoices: {
+        school: {
+          title: "Soy un colegio",
+          text: "Creo mi colegio y marco las empresas de rutas que trabajan con él.",
+        },
+        company: {
+          title: "Soy una empresa de rutas",
+          text: "Registro mi empresa o uso una que ya existe.",
+        },
+      },
+      schoolSimulationComingSoon: "Próximamente",
+      companySimulationLink: "Ir a la empresa",
+      changeSimulationLink: "Cambiar de simulación",
       demoHeading: "Selecciona o registra tu empresa de rutas ficticia",
       demoNotice:
         "Es una prueba: usa datos inventados, porque otros visitantes podrán verlos.",
@@ -295,6 +339,7 @@ export class Translations {
       demoNoCompaniesHeading: "Todavía no hay empresas",
       demoNoCompaniesText: "Registra la primera y aparecerá aquí.",
       demoRegisterFirst: "Registrar una empresa",
+      defaultSchoolName: "Tu colegio",
       defaultCompanyName: "Tu empresa",
       /** Name the bus in Spanish. */
       companyBusName: (companyName) =>
@@ -409,6 +454,24 @@ export class Translations {
         { name: "Portfolio", line: "Other projects I've built" },
       ],
       demoLink: "Try demo",
+      simulationHeading: "Where is your route headed?",
+      simulationIntro: `Try ${ProductName.FULL} as a school or as a route company.`,
+      crossroadsIllustrationName:
+        "A street with a school on the left, a school bus on the right and a signpost between them that points to both",
+      crossroadsSigns: { school: "School", company: "Company" },
+      simulationChoices: {
+        school: {
+          title: "I'm a school",
+          text: "I create my school and select the route companies that work with it.",
+        },
+        company: {
+          title: "I'm a route company",
+          text: "I register my company or use one that already exists.",
+        },
+      },
+      schoolSimulationComingSoon: "Coming soon",
+      companySimulationLink: "Go to the company",
+      changeSimulationLink: "Change simulation",
       demoHeading: "Choose or register your fake route company",
       demoNotice:
         "This is a demo: use made-up data, because other visitors will be able to see it.",
@@ -456,6 +519,7 @@ export class Translations {
       demoNoCompaniesHeading: "There are no companies yet",
       demoNoCompaniesText: "Register the first one and it will appear here.",
       demoRegisterFirst: "Register a company",
+      defaultSchoolName: "Your school",
       defaultCompanyName: "Your company",
       /** Name the bus in English. */
       companyBusName: (companyName) =>

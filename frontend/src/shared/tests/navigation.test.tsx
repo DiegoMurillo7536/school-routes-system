@@ -8,7 +8,7 @@ class ExpectedPages {
   static readonly HOME = { path: "/", heading: "Trayo" };
   static readonly DEMO = {
     path: "/demo",
-    heading: "Selecciona o registra tu empresa de rutas ficticia",
+    heading: "¿Hacia dónde va tu ruta?",
   };
   static readonly HOME_LINK = /^Logotipo de Trayo/;
   static readonly DEMO_LINK = "Probar demo";
@@ -18,7 +18,7 @@ class ExpectedPages {
 class ExpectedEnglish {
   static readonly LANGUAGE_BUTTON = "English";
   static readonly DEMO_LINK = "Try demo";
-  static readonly DEMO_HEADING = "Choose or register your fake route company";
+  static readonly DEMO_HEADING = "Where is your route headed?";
   /** The text under the title of the home page, since that title is the same in both languages. */
   static readonly HOME_DESCRIPTION =
     "A system to organize school routes and keep families informed.";
@@ -26,6 +26,9 @@ class ExpectedEnglish {
 
 /** Opens the site and reads the page that is open. */
 class OpenPage {
+  /** How long to wait for a page, in milliseconds. On a busy computer a page change can take almost the default second, so the limit is longer, but below the 5 seconds that Vitest gives a whole test. A page that arrives sooner ends the wait at once. */
+  private static readonly WAIT_LIMIT_MS = 3000;
+
   /** Open the site at the home page, in a browser that prefers Spanish. */
   static startAtHome() {
     BrowserFake.prefer("es");
@@ -43,7 +46,11 @@ class OpenPage {
 
   /** Wait until the page with that title is shown. */
   static async waitFor(heading: string) {
-    await screen.findByRole("heading", { level: 1, name: heading });
+    await screen.findByRole(
+      "heading",
+      { level: 1, name: heading },
+      { timeout: OpenPage.WAIT_LIMIT_MS },
+    );
   }
 
   /** Let any page change that is still pending finish. */

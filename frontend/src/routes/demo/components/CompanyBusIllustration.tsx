@@ -1,5 +1,6 @@
 import { CompanyBusScene } from "@/routes/demo/constants";
 import Bus from "@/shared/drawings/Bus";
+import Cloud from "@/shared/drawings/Cloud";
 import { DrawingPalette as Palette } from "@/shared/drawings/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 import { PaintedCompanyName } from "@/routes/demo/utils/PaintedCompanyName";
@@ -17,11 +18,7 @@ export default class CompanyBusIllustration extends LocalizedComponent<CompanyBu
       <>
         <rect width="560" height="520" fill={Palette.PALE_SKY_BLUE} />
         <circle cx="462" cy="82" r="38" fill={Palette.SUN_YELLOW} />
-        <g fill={Palette.WHITE}>
-          <ellipse cx="120" cy="76" rx="52" ry="17" />
-          <circle cx="104" cy="62" r="21" />
-          <circle cx="136" cy="58" r="26" />
-        </g>
+        <Cloud x={120} y={76} />
         <path d="M0 262 Q140 196 290 250 T560 220 V400 H0Z" fill={Palette.FAR_HILL} />
         <path d="M0 310 Q160 270 320 304 T560 286 V400 H0Z" fill={Palette.NEAR_HILL} />
       </>

@@ -11,10 +11,9 @@ import App from "@/App";
 import { BrowserFake } from "@/shared/tests/BrowserFake.testSupport";
 import { ServerFake } from "@/routes/demo/tests/ServerFake.testSupport";
 
-/** What the demo page shows in Spanish, written out independently of the production constants. */
-class ExpectedDemoPage {
-  static readonly LINK = "Probar demo";
-  static readonly PATH = "/demo";
+/** The address of the route company page and what it shows in Spanish, written out independently of the production constants. */
+class ExpectedCompanyPage {
+  static readonly PATH = "/demo/company";
   static readonly HEADING = "Selecciona o registra tu empresa de rutas ficticia";
   static readonly DEFAULT_COMPANY_NAME = "Tu empresa";
   static readonly NOTICE =
@@ -38,7 +37,7 @@ class ExpectedDemoPage {
     error: string | null,
   ): Record<string, string | null> {
     return Object.fromEntries(
-      ExpectedDemoPage.FIELDS.map((label) => [label, error]),
+      ExpectedCompanyPage.FIELDS.map((label) => [label, error]),
     );
   }
 
@@ -56,8 +55,8 @@ class ExpectedHomePage {
   static readonly WORDMARK = "Trayo";
 }
 
-/** What the whole demo page shows in English with no company name typed, in page order: the approved copy, written out independently of the production constants. */
-class ExpectedEnglishDemoPage {
+/** What the whole route company page shows in English with no company name typed, in page order: the approved copy, written out independently of the production constants. */
+class ExpectedEnglishCompanyPage {
   static readonly COPY = {
     texts: [
       "Tray",
@@ -65,6 +64,7 @@ class ExpectedEnglishDemoPage {
       "Try demo",
       "ES",
       "EN",
+      "Change simulation",
       "Choose or register your fake route company",
       "This is a demo: use made-up data, because other visitors will be able to see it.",
       "Register a new one",
@@ -238,6 +238,7 @@ class ExpectedEnglishChoosing {
     '"Buses El Roble" is the company selected for the demo.';
   static readonly DEFAULT_COMPANY_NAME = "Your company";
   static readonly TEXTS_ABOVE = [
+    "Change simulation",
     "Choose or register your fake route company",
     "This is a demo: use made-up data, because other visitors will be able to see it.",
     "Register a new one",
@@ -324,12 +325,12 @@ class PaintedNameExample {
     {
       situation: "nothing is typed yet",
       typed: {},
-      painted: ExpectedDemoPage.DEFAULT_COMPANY_NAME,
+      painted: ExpectedCompanyPage.DEFAULT_COMPANY_NAME,
     },
     {
       situation: "only spaces are typed",
       typed: { "Nombre de la empresa": "   " },
-      painted: ExpectedDemoPage.DEFAULT_COMPANY_NAME,
+      painted: ExpectedCompanyPage.DEFAULT_COMPANY_NAME,
     },
     {
       situation: "the name has exactly 24 characters",
@@ -364,7 +365,7 @@ class InvalidValueExample {
       field: "Nombre de la empresa",
       situation: "left empty",
       value: "",
-      error: ExpectedDemoPage.REQUIRED_ERROR,
+      error: ExpectedCompanyPage.REQUIRED_ERROR,
     },
     {
       field: "Nombre de la empresa",
@@ -376,7 +377,7 @@ class InvalidValueExample {
       field: "Dirección",
       situation: "with only spaces",
       value: "   ",
-      error: ExpectedDemoPage.REQUIRED_ERROR,
+      error: ExpectedCompanyPage.REQUIRED_ERROR,
     },
     {
       field: "Dirección",
@@ -388,7 +389,7 @@ class InvalidValueExample {
       field: "Nombre del administrador",
       situation: "left empty",
       value: "",
-      error: ExpectedDemoPage.REQUIRED_ERROR,
+      error: ExpectedCompanyPage.REQUIRED_ERROR,
     },
     {
       field: "Nombre del administrador",
@@ -400,7 +401,7 @@ class InvalidValueExample {
       field: "Cargo",
       situation: "left empty",
       value: "",
-      error: ExpectedDemoPage.REQUIRED_ERROR,
+      error: ExpectedCompanyPage.REQUIRED_ERROR,
     },
     {
       field: "Cargo",
@@ -433,29 +434,8 @@ class RequestFailureExample {
   ];
 }
 
-/** Follows the links of the site header. */
-class HeaderLink {
-  /** Open the given destination as a browser does after a click on a plain link, which jsdom does not do: leave the current page and start the app at the new path. */
-  static follow(destination: string) {
-    cleanup();
-    BrowserFake.openPath(destination);
-    render(<App />);
-  }
-}
-
-/** Finds the link to the demo in the site header and follows it. */
-class HeaderDemoLink extends HeaderLink {
-  /** Return where the header's demo link leads, or null if the header has no such link. */
-  static destination() {
-    const link = within(screen.getByRole("banner")).queryByRole("link", {
-      name: ExpectedDemoPage.LINK,
-    });
-    return link?.getAttribute("href") ?? null;
-  }
-}
-
 /** Finds the link in the site header that holds both the logo and the product name, and follows it. */
-class HeaderLogoLink extends HeaderLink {
+class HeaderLogoLink {
   /** Return where the header's logo link leads, or null if no single link holds the logo image and the name. */
   static destination() {
     const link = within(screen.getByRole("banner"))
@@ -469,6 +449,13 @@ class HeaderLogoLink extends HeaderLink {
       );
     return link?.getAttribute("href") ?? null;
   }
+
+  /** Open the given destination as a browser does after a click on a plain link, which jsdom does not do: leave the current page and start the app at the new path. */
+  static follow(destination: string) {
+    cleanup();
+    BrowserFake.openPath(destination);
+    render(<App />);
+  }
 }
 
 /** Uses the language buttons in the site header. */
@@ -481,12 +468,12 @@ class HeaderLanguage {
   }
 }
 
-/** Opens the demo page and reads what the open page shows to the visitor. */
+/** Opens the route company page and reads what the open page shows to the visitor. */
 class OpenPage {
-  /** Start the app at the demo page in a browser that prefers Spanish. */
-  static openDemoInSpanish() {
+  /** Start the app at the route company page in a browser that prefers Spanish. */
+  static openCompanyPageInSpanish() {
     BrowserFake.prefer("es-CO");
-    BrowserFake.openPath(ExpectedDemoPage.PATH);
+    BrowserFake.openPath(ExpectedCompanyPage.PATH);
     render(<App />);
   }
 
@@ -732,7 +719,7 @@ class LoadingFailure {
 class CompanyForm {
   /** Return the labels of the company fields that the visitor can reach now, in page order. */
   static shownFields() {
-    return ExpectedDemoPage.FIELDS.filter(
+    return ExpectedCompanyPage.FIELDS.filter(
       (name) => screen.queryByRole("textbox", { name }) !== null,
     );
   }
@@ -777,7 +764,7 @@ class CompanyForm {
   /** Press the button that registers the company. */
   static submit() {
     fireEvent.click(
-      screen.getByRole("button", { name: ExpectedDemoPage.SUBMIT }),
+      screen.getByRole("button", { name: ExpectedCompanyPage.SUBMIT }),
     );
   }
 }
@@ -786,7 +773,7 @@ class CompanyForm {
 class PreviewBus {
   /** Check that the page has a bus announced with that company name, and return every text drawn inside it. */
   static textsPaintedFor(companyName: string) {
-    const name = ExpectedDemoPage.busName(companyName);
+    const name = ExpectedCompanyPage.busName(companyName);
     const bus = screen.queryByRole("img", { name });
     expect(bus, `the image named '${name}'`).not.toBeNull();
     return Array.from(
@@ -809,25 +796,13 @@ afterEach(() => {
   BrowserFake.reset();
 });
 
-describe("#27 S1 Open the demo page from the header", () => {
-  it('#27 S1 opens the company form with the made-up data notice at "/demo" from the "Probar demo" link in the header', () => {
-    // Arrange
-    BrowserFake.prefer("es-CO");
-    render(<App />);
-    expect(HeaderDemoLink.destination()).toBe(ExpectedDemoPage.PATH);
-
+describe("#27 S1 Warn that the demo needs made-up data", () => {
+  it('#27 S1 shows the made-up data notice on the route company page at "/demo/company"', () => {
     // Act
-    HeaderDemoLink.follow(ExpectedDemoPage.PATH);
+    OpenPage.openCompanyPageInSpanish();
 
     // Assert
-    expect(OpenPage.mainHeadings()).toEqual([ExpectedDemoPage.HEADING]);
-    expect(screen.getByText(ExpectedDemoPage.NOTICE)).toBeTruthy();
-    ExpectedDemoPage.FIELDS.forEach((name) =>
-      expect(screen.getByRole("textbox", { name })).toBeTruthy(),
-    );
-    expect(
-      screen.getByRole("button", { name: ExpectedDemoPage.SUBMIT }),
-    ).toBeTruthy();
+    expect(screen.getByText(ExpectedCompanyPage.NOTICE)).toBeTruthy();
   });
 });
 
@@ -835,7 +810,7 @@ describe("#27 S2 Register a company with its administrator", () => {
   it("#27 S2.2 sends the company to the server and replaces the form with the confirmation that it was created and selected", async () => {
     // Arrange
     ServerFake.answer(201, RutasDelValle.CREATED);
-    OpenPage.openDemoInSpanish();
+    OpenPage.openCompanyPageInSpanish();
     CompanyForm.fillIn(RutasDelValle.TYPED);
 
     // Act
@@ -848,11 +823,11 @@ describe("#27 S2 Register a company with its administrator", () => {
       ]),
     );
     await Eventually.passes(() =>
-      expect(OpenPage.statusText()).toBe(ExpectedDemoPage.CONFIRMATION),
+      expect(OpenPage.statusText()).toBe(ExpectedCompanyPage.CONFIRMATION),
     );
     expect(screen.queryAllByRole("textbox")).toEqual([]);
     expect(
-      screen.queryByRole("button", { name: ExpectedDemoPage.SUBMIT }),
+      screen.queryByRole("button", { name: ExpectedCompanyPage.SUBMIT }),
     ).toBeNull();
   });
 });
@@ -860,11 +835,11 @@ describe("#27 S2 Register a company with its administrator", () => {
 describe("#27 S3 Preview the company name on the bus", () => {
   it("#27 S3.1 paints the company name on the bus as the visitor writes it, before anything is sent", async () => {
     // Arrange
-    const [nameField] = ExpectedDemoPage.FIELDS;
+    const [nameField] = ExpectedCompanyPage.FIELDS;
     const firstName = "Rutas del Valle";
     const secondName = "Trans Andes";
     ServerFake.answer(201, RutasDelValle.CREATED);
-    OpenPage.openDemoInSpanish();
+    OpenPage.openCompanyPageInSpanish();
 
     // Act
     CompanyForm.fillIn({ [nameField]: firstName });
@@ -883,7 +858,7 @@ describe("#27 S3 Preview the company name on the bus", () => {
     '#27 S3.2 paints "$painted" on the bus when $situation, and leaves the field as typed',
     ({ typed, painted }) => {
       // Arrange
-      OpenPage.openDemoInSpanish();
+      OpenPage.openCompanyPageInSpanish();
 
       // Act
       CompanyForm.fillIn(typed);
@@ -895,19 +870,19 @@ describe("#27 S3 Preview the company name on the bus", () => {
   );
 });
 
-describe("#27 S4 Show the demo page in English", () => {
+describe("#27 S4 Show the route company page in English", () => {
   it("#27 S4 changes every text, placeholder and image description from Spanish to English, and keeps what the visitor typed", () => {
     // Arrange
     const typedAddress = "Calle 45 # 12-30";
-    OpenPage.openDemoInSpanish();
-    expect(OpenPage.mainHeadings()).toEqual([ExpectedDemoPage.HEADING]);
+    OpenPage.openCompanyPageInSpanish();
+    expect(OpenPage.mainHeadings()).toEqual([ExpectedCompanyPage.HEADING]);
     CompanyForm.fillIn({ Dirección: typedAddress });
 
     // Act
     HeaderLanguage.choose("English");
 
     // Assert
-    expect(OpenPage.copy()).toEqual(ExpectedEnglishDemoPage.COPY);
+    expect(OpenPage.copy()).toEqual(ExpectedEnglishCompanyPage.COPY);
     expect(CompanyForm.valuesOf(["Address"])).toEqual({
       Address: typedAddress,
     });
@@ -917,9 +892,9 @@ describe("#27 S4 Show the demo page in English", () => {
 describe("#27 S5 Reject a company name that is already registered", () => {
   it("#27 S5.2 shows the repeated name error on the company name, moves the focus there and keeps everything the visitor typed", async () => {
     // Arrange
-    const [nameField] = ExpectedDemoPage.FIELDS;
+    const [nameField] = ExpectedCompanyPage.FIELDS;
     ServerFake.answer(409, RutasDelValle.ALREADY_REGISTERED);
-    OpenPage.openDemoInSpanish();
+    OpenPage.openCompanyPageInSpanish();
     CompanyForm.fillIn(RutasDelValle.TYPED);
 
     // Act
@@ -927,16 +902,16 @@ describe("#27 S5 Reject a company name that is already registered", () => {
 
     // Assert
     await Eventually.passes(() =>
-      expect(CompanyForm.errorsOf(ExpectedDemoPage.FIELDS)).toEqual({
-        ...ExpectedDemoPage.sameErrorOnEveryField(null),
-        [nameField]: ExpectedDemoPage.REPEATED_NAME_ERROR,
+      expect(CompanyForm.errorsOf(ExpectedCompanyPage.FIELDS)).toEqual({
+        ...ExpectedCompanyPage.sameErrorOnEveryField(null),
+        [nameField]: ExpectedCompanyPage.REPEATED_NAME_ERROR,
       }),
     );
     await Eventually.passes(() =>
-      expect(CompanyForm.focusedLabel(ExpectedDemoPage.FIELDS)).toBe(nameField),
+      expect(CompanyForm.focusedLabel(ExpectedCompanyPage.FIELDS)).toBe(nameField),
     );
     expect(OpenPage.statusText() ?? "").toBe("");
-    expect(CompanyForm.valuesOf(ExpectedDemoPage.FIELDS)).toEqual(
+    expect(CompanyForm.valuesOf(ExpectedCompanyPage.FIELDS)).toEqual(
       RutasDelValle.TYPED,
     );
   });
@@ -949,7 +924,7 @@ describe("#27 S6 Reject invalid company data", () => {
       // Arrange
       const typed = { ...RutasDelValle.TYPED, [field]: value };
       ServerFake.answer(422, {});
-      OpenPage.openDemoInSpanish();
+      OpenPage.openCompanyPageInSpanish();
       CompanyForm.fillIn(typed);
 
       // Act
@@ -957,39 +932,39 @@ describe("#27 S6 Reject invalid company data", () => {
 
       // Assert
       await Eventually.passes(() =>
-        expect(CompanyForm.errorsOf(ExpectedDemoPage.FIELDS)).toEqual({
-          ...ExpectedDemoPage.sameErrorOnEveryField(null),
+        expect(CompanyForm.errorsOf(ExpectedCompanyPage.FIELDS)).toEqual({
+          ...ExpectedCompanyPage.sameErrorOnEveryField(null),
           [field]: error,
         }),
       );
       await Eventually.passes(() =>
-        expect(CompanyForm.focusedLabel(ExpectedDemoPage.FIELDS)).toBe(field),
+        expect(CompanyForm.focusedLabel(ExpectedCompanyPage.FIELDS)).toBe(field),
       );
       expect(await ServerFake.receivedRequests()).toEqual([]);
-      expect(CompanyForm.valuesOf(ExpectedDemoPage.FIELDS)).toEqual(typed);
+      expect(CompanyForm.valuesOf(ExpectedCompanyPage.FIELDS)).toEqual(typed);
     },
   );
 
   it("#27 S6.2 shows the required error on every field of an empty form, moves the focus to the first one, and removes only the error of the field that is filled in", async () => {
     // Arrange
-    const [firstField] = ExpectedDemoPage.FIELDS;
-    const everyFieldRequired = ExpectedDemoPage.sameErrorOnEveryField(
-      ExpectedDemoPage.REQUIRED_ERROR,
+    const [firstField] = ExpectedCompanyPage.FIELDS;
+    const everyFieldRequired = ExpectedCompanyPage.sameErrorOnEveryField(
+      ExpectedCompanyPage.REQUIRED_ERROR,
     );
     ServerFake.answer(422, {});
-    OpenPage.openDemoInSpanish();
+    OpenPage.openCompanyPageInSpanish();
 
     // Act
     CompanyForm.submit();
 
     // Assert
     await Eventually.passes(() =>
-      expect(CompanyForm.errorsOf(ExpectedDemoPage.FIELDS)).toEqual(
+      expect(CompanyForm.errorsOf(ExpectedCompanyPage.FIELDS)).toEqual(
         everyFieldRequired,
       ),
     );
     await Eventually.passes(() =>
-      expect(CompanyForm.focusedLabel(ExpectedDemoPage.FIELDS)).toBe(
+      expect(CompanyForm.focusedLabel(ExpectedCompanyPage.FIELDS)).toBe(
         firstField,
       ),
     );
@@ -999,7 +974,7 @@ describe("#27 S6 Reject invalid company data", () => {
 
     // Assert
     await Eventually.passes(() =>
-      expect(CompanyForm.errorsOf(ExpectedDemoPage.FIELDS)).toEqual({
+      expect(CompanyForm.errorsOf(ExpectedCompanyPage.FIELDS)).toEqual({
         ...everyFieldRequired,
         Dirección: null,
       }),
@@ -1013,7 +988,7 @@ describe("#27 S7 Keep the visitor's data when saving fails", () => {
     async ({ arrangeFailure }) => {
       // Arrange
       arrangeFailure();
-      OpenPage.openDemoInSpanish();
+      OpenPage.openCompanyPageInSpanish();
       CompanyForm.fillIn(RutasDelValle.TYPED);
 
       // Act
@@ -1021,13 +996,13 @@ describe("#27 S7 Keep the visitor's data when saving fails", () => {
 
       // Assert
       await Eventually.passes(() =>
-        expect(OpenPage.alertTexts()).toEqual([ExpectedDemoPage.SAVING_ERROR]),
+        expect(OpenPage.alertTexts()).toEqual([ExpectedCompanyPage.SAVING_ERROR]),
       );
       expect(OpenPage.statusText() ?? "").toBe("");
-      expect(CompanyForm.errorsOf(ExpectedDemoPage.FIELDS)).toEqual(
-        ExpectedDemoPage.sameErrorOnEveryField(null),
+      expect(CompanyForm.errorsOf(ExpectedCompanyPage.FIELDS)).toEqual(
+        ExpectedCompanyPage.sameErrorOnEveryField(null),
       );
-      expect(CompanyForm.valuesOf(ExpectedDemoPage.FIELDS)).toEqual(
+      expect(CompanyForm.valuesOf(ExpectedCompanyPage.FIELDS)).toEqual(
         RutasDelValle.TYPED,
       );
     },
@@ -1036,11 +1011,11 @@ describe("#27 S7 Keep the visitor's data when saving fails", () => {
   it("#27 S7.2 sends the same data when the visitor tries again without retyping, and replaces the alert with the confirmation", async () => {
     // Arrange
     ServerFake.answer(503, {});
-    OpenPage.openDemoInSpanish();
+    OpenPage.openCompanyPageInSpanish();
     CompanyForm.fillIn(RutasDelValle.TYPED);
     CompanyForm.submit();
     await Eventually.passes(() =>
-      expect(OpenPage.alertTexts()).toEqual([ExpectedDemoPage.SAVING_ERROR]),
+      expect(OpenPage.alertTexts()).toEqual([ExpectedCompanyPage.SAVING_ERROR]),
     );
     ServerFake.answer(201, RutasDelValle.CREATED);
 
@@ -1049,7 +1024,7 @@ describe("#27 S7 Keep the visitor's data when saving fails", () => {
 
     // Assert
     await Eventually.passes(() =>
-      expect(OpenPage.statusText()).toBe(ExpectedDemoPage.CONFIRMATION),
+      expect(OpenPage.statusText()).toBe(ExpectedCompanyPage.CONFIRMATION),
     );
     expect(OpenPage.alertTexts()).toEqual([]);
     expect(await ServerFake.receivedRequests()).toEqual([
@@ -1062,8 +1037,8 @@ describe("#27 S7 Keep the visitor's data when saving fails", () => {
 describe("#29 S1 Go back to the home page from the demo", () => {
   it('#29 S1 opens the home page at "/" from the link in the header that holds the Trayo logo and name', () => {
     // Arrange
-    OpenPage.openDemoInSpanish();
-    expect(OpenPage.mainHeadings()).toEqual([ExpectedDemoPage.HEADING]);
+    OpenPage.openCompanyPageInSpanish();
+    expect(OpenPage.mainHeadings()).toEqual([ExpectedCompanyPage.HEADING]);
     expect(
       HeaderLogoLink.destination(),
       "where the header link with the logo and the name leads",
@@ -1084,7 +1059,7 @@ describe("#31 S1 Start with registering a company", () => {
     ServerFake.answer(200, []);
 
     // Act
-    OpenPage.openDemoInSpanish();
+    OpenPage.openCompanyPageInSpanish();
 
     // Assert
     expect({
@@ -1092,9 +1067,9 @@ describe("#31 S1 Start with registering a company", () => {
       options: CompanySwitch.options(),
       fields: CompanyForm.shownFields(),
     }).toEqual({
-      headings: [ExpectedDemoPage.HEADING],
+      headings: [ExpectedCompanyPage.HEADING],
       options: ExpectedCompanySwitch.REGISTER_PRESSED,
-      fields: ExpectedDemoPage.FIELDS,
+      fields: ExpectedCompanyPage.FIELDS,
     });
 
     // Act
@@ -1107,7 +1082,7 @@ describe("#31 S1 Start with registering a company", () => {
     );
     expect(CompanyForm.shownFields()).toEqual([]);
     expect(
-      screen.queryByRole("button", { name: ExpectedDemoPage.SUBMIT }),
+      screen.queryByRole("button", { name: ExpectedCompanyPage.SUBMIT }),
     ).toBeNull();
 
     // Act
@@ -1117,8 +1092,8 @@ describe("#31 S1 Start with registering a company", () => {
     expect(CompanySwitch.options()).toEqual(
       ExpectedCompanySwitch.REGISTER_PRESSED,
     );
-    expect(CompanyForm.shownFields()).toEqual(ExpectedDemoPage.FIELDS);
-    expect(CompanyForm.valuesOf(ExpectedDemoPage.FIELDS)).toEqual(
+    expect(CompanyForm.shownFields()).toEqual(ExpectedCompanyPage.FIELDS);
+    expect(CompanyForm.valuesOf(ExpectedCompanyPage.FIELDS)).toEqual(
       RutasDelValle.TYPED,
     );
   });
@@ -1128,7 +1103,7 @@ describe("#31 S2 List the newest companies", () => {
   it('#31 S2.2 asks the server for the companies once "Elegir una existente" is pressed, and lists them in its order with their details and none chosen', async () => {
     // Arrange
     ServerFake.answer(200, RegisteredCompanies.ANSWER);
-    OpenPage.openDemoInSpanish();
+    OpenPage.openCompanyPageInSpanish();
     expect(await ServerFake.receivedRequests()).toEqual([]);
 
     // Act
@@ -1152,7 +1127,7 @@ describe("#31 S2 List the newest companies", () => {
       CompaniesSeenFromBogota.TIME_ZONE,
     );
     ServerFake.answer(200, CompaniesSeenFromBogota.ANSWER);
-    OpenPage.openDemoInSpanish();
+    OpenPage.openCompanyPageInSpanish();
 
     // Act
     CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
@@ -1169,12 +1144,12 @@ describe("#31 S2 List the newest companies", () => {
 describe("#31 S3 Show the chosen company on the bus", () => {
   it('#31 S3 paints "Tu empresa" on the bus until the visitor chooses a company, then the chosen one, and the typed name again on "Registrar una nueva"', async () => {
     // Arrange
-    const [nameField] = ExpectedDemoPage.FIELDS;
+    const [nameField] = ExpectedCompanyPage.FIELDS;
     const typedName = "Trans Andes";
     const firstChoice = "Rutas del Valle";
     const secondChoice = "Buses El Roble";
     ServerFake.answer(200, RegisteredCompanies.ANSWER);
-    OpenPage.openDemoInSpanish();
+    OpenPage.openCompanyPageInSpanish();
     CompanyForm.fillIn({ [nameField]: typedName });
 
     // Act
@@ -1183,8 +1158,8 @@ describe("#31 S3 Show the chosen company on the bus", () => {
     // Assert
     await CompanyList.showsEveryCardUnchecked();
     expect(
-      PreviewBus.textsPaintedFor(ExpectedDemoPage.DEFAULT_COMPANY_NAME),
-    ).toEqual([ExpectedDemoPage.DEFAULT_COMPANY_NAME]);
+      PreviewBus.textsPaintedFor(ExpectedCompanyPage.DEFAULT_COMPANY_NAME),
+    ).toEqual([ExpectedCompanyPage.DEFAULT_COMPANY_NAME]);
 
     // Act
     CompanyList.choose(firstChoice);
@@ -1217,7 +1192,7 @@ describe("#31 S4 Use the chosen company", () => {
     // Arrange
     const chosenName = "Rutas del Valle";
     ServerFake.answer(200, RegisteredCompanies.ANSWER);
-    OpenPage.openDemoInSpanish();
+    OpenPage.openCompanyPageInSpanish();
     CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
     await CompanyList.showsEveryCardUnchecked();
     CompanyList.choose(chosenName);
@@ -1249,7 +1224,7 @@ describe("#31 S5 Ask for a choice before continuing", () => {
     const chosenName = "Rutas del Valle";
     const [firstDetails] = RegisteredCompanies.DETAILS;
     ServerFake.answer(200, RegisteredCompanies.ANSWER);
-    OpenPage.openDemoInSpanish();
+    OpenPage.openCompanyPageInSpanish();
     CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
     await CompanyList.showsEveryCardUnchecked();
     CompanyList.choose(chosenName);
@@ -1257,8 +1232,8 @@ describe("#31 S5 Ask for a choice before continuing", () => {
     CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
     await CompanyList.showsEveryCardUnchecked();
     expect(
-      PreviewBus.textsPaintedFor(ExpectedDemoPage.DEFAULT_COMPANY_NAME),
-    ).toEqual([ExpectedDemoPage.DEFAULT_COMPANY_NAME]);
+      PreviewBus.textsPaintedFor(ExpectedCompanyPage.DEFAULT_COMPANY_NAME),
+    ).toEqual([ExpectedCompanyPage.DEFAULT_COMPANY_NAME]);
 
     // Act
     CompanyList.confirm();
@@ -1299,9 +1274,9 @@ describe("#31 S5 Ask for a choice before continuing", () => {
 describe("#31 S6 Offer to register the first company", () => {
   it('#31 S6 says that there are no companies instead of showing a list, and "Registrar una empresa" opens the form with the focus on its first field', async () => {
     // Arrange
-    const [firstField] = ExpectedDemoPage.FIELDS;
+    const [firstField] = ExpectedCompanyPage.FIELDS;
     ServerFake.answer(200, []);
-    OpenPage.openDemoInSpanish();
+    OpenPage.openCompanyPageInSpanish();
 
     // Act
     CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
@@ -1324,11 +1299,11 @@ describe("#31 S6 Offer to register the first company", () => {
     expect(CompanySwitch.options()).toEqual(
       ExpectedCompanySwitch.REGISTER_PRESSED,
     );
-    expect(CompanyForm.shownFields()).toEqual(ExpectedDemoPage.FIELDS);
+    expect(CompanyForm.shownFields()).toEqual(ExpectedCompanyPage.FIELDS);
     expect(EmptyState.parts()).toEqual(ExpectedEmptyState.HIDDEN);
     await Eventually.passes(() =>
       expect(
-        CompanyForm.focusedLabel(ExpectedDemoPage.FIELDS),
+        CompanyForm.focusedLabel(ExpectedCompanyPage.FIELDS),
         "the focused field",
       ).toBe(firstField),
     );
@@ -1346,7 +1321,7 @@ describe("#31 S7 Try again when the companies cannot be loaded", () => {
         path: "/api/companies",
       });
       arrangeFailure();
-      OpenPage.openDemoInSpanish();
+      OpenPage.openCompanyPageInSpanish();
 
       // Act
       CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
@@ -1397,7 +1372,7 @@ describe("#31 S8 Choose a company in English", () => {
       CompaniesSeenFromBogota.TIME_ZONE,
     );
     ServerFake.answer(200, CompaniesSeenFromBogota.ANSWER);
-    OpenPage.openDemoInSpanish();
+    OpenPage.openCompanyPageInSpanish();
     CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
     await CompanyList.showsEveryCardUnchecked();
     CompanyList.choose(chosenName);
@@ -1431,7 +1406,7 @@ describe("#31 S8 Choose a company in English", () => {
   it("#31 S8 asks in English for a company when the visitor confirms with none chosen, with the default name in English on the bus", async () => {
     // Arrange
     ServerFake.answer(200, RegisteredCompanies.ANSWER);
-    OpenPage.openDemoInSpanish();
+    OpenPage.openCompanyPageInSpanish();
     CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
     await CompanyList.showsEveryCardUnchecked();
     HeaderLanguage.choose("English");
@@ -1461,7 +1436,7 @@ describe("#31 S8 Choose a company in English", () => {
     async ({ arrangeServer, texts }) => {
       // Arrange
       arrangeServer();
-      OpenPage.openDemoInSpanish();
+      OpenPage.openCompanyPageInSpanish();
       CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
 
       // Act

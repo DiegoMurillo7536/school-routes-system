@@ -57,7 +57,7 @@ class DrawingTexts {
   static readonly PAGES = [
     { path: "/", heading: "Trayo" },
     {
-      path: "/demo",
+      path: "/demo/company",
       heading: "Selecciona o registra tu empresa de rutas ficticia",
     },
   ];

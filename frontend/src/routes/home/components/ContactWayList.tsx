@@ -19,7 +19,7 @@ export default class ContactWayList extends LocalizedComponent {
           <li key={index}>
             <a
               href={ContactWayLinks.IN_ORDER[index]}
-              className="grid min-h-16 grid-cols-[auto_1fr_auto] items-center gap-x-4 rounded-[18px] bg-white px-5 py-3 text-brand-950 no-underline hover:text-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+              className="grid min-h-16 grid-cols-[auto_1fr_auto] items-center gap-x-4 rounded-card bg-white px-5 py-3 text-brand-950 no-underline hover:text-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
             >
               <span
                 aria-hidden="true"

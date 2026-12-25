@@ -9,7 +9,7 @@ export default class ChangeSimulationLink extends LocalizedComponent {
     return (
       <Link
         to={PagePaths.DEMO}
-        className="mb-1.5 inline-flex min-h-11 items-center gap-2 rounded-md text-base font-semibold text-brand-700 decoration-2 underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+        className="mb-1.5 inline-flex min-h-11 items-center gap-2 rounded-small text-base font-semibold text-brand-700 decoration-2 underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
       >
         <svg
           viewBox="0 0 20 20"

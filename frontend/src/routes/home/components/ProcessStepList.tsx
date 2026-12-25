@@ -45,7 +45,7 @@ export default class ProcessStepList extends LocalizedComponent {
                 <Illustration label={step.illustration} number={index + 1} delay={delay} />
                 <div
                   {...Animation.rise({ delay })}
-                  className={`mt-3 w-full rounded-2xl bg-white p-[18px] ${isDestination ? ProcessStepHighlightClasses.DESTINATION_CARD : ProcessStepHighlightClasses.REGULAR_CARD}`}
+                  className={`mt-3 w-full rounded-card bg-white p-[18px] ${isDestination ? ProcessStepHighlightClasses.DESTINATION_CARD : ProcessStepHighlightClasses.REGULAR_CARD}`}
                 >
                   <p
                     className={`mb-1.5 text-xs font-semibold tracking-[0.08em] uppercase ${isDestination ? ProcessStepHighlightClasses.DESTINATION_LABEL : ProcessStepHighlightClasses.REGULAR_LABEL}`}

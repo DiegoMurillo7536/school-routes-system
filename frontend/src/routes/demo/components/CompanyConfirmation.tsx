@@ -16,7 +16,7 @@ export default class CompanyConfirmation extends LocalizedComponent<CompanyConfi
     return (
       <div
         role="status"
-        className="mt-6 flex items-start gap-4 rounded-[18px] bg-brand-50 p-7"
+        className="mt-6 flex items-start gap-4 rounded-card bg-brand-50 p-7"
       >
         <svg
           viewBox="0 0 32 32"

@@ -22,7 +22,7 @@ export default class AttendanceWayList extends LocalizedComponent {
           return (
             <li
               key={index}
-              className={`flex flex-col gap-5 rounded-[28px] p-7 ${AttendanceWayCardClasses.IN_ORDER[index]}`}
+              className={`flex flex-col gap-5 rounded-panel p-7 ${AttendanceWayCardClasses.IN_ORDER[index]}`}
             >
               <Illustration name={way.illustration} />
               <div>

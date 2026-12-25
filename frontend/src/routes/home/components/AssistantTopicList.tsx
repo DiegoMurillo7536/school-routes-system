@@ -15,7 +15,7 @@ class TopicIcon extends Component<TopicIconProps> {
     return (
       <span
         aria-hidden="true"
-        className={`flex size-12 shrink-0 items-center justify-center rounded-2xl ${colorClasses}`}
+        className={`flex size-12 shrink-0 items-center justify-center rounded-card ${colorClasses}`}
       >
         <svg viewBox="0 0 32 32" className="size-7" fill="none">
           {children}
@@ -97,14 +97,14 @@ export default class AssistantTopicList extends LocalizedComponent {
             return (
               <li
                 key={index}
-                className="flex items-start gap-4 rounded-[20px] bg-white p-5 shadow-[0_1px_0_var(--color-sand-edge)]"
+                className="flex items-start gap-4 rounded-card bg-white p-5 shadow-[0_1px_0_var(--color-sand-edge)]"
               >
                 <Icon />
                 <div className="min-w-0">
                   <h3 className="text-lg leading-tight font-semibold text-brand-950">
                     {topic.name}
                   </h3>
-                  <p className="mt-2.5 w-fit rounded-2xl rounded-bl-sm bg-brand-50 px-3.5 py-2.5 text-base leading-[1.45] text-brand-950">
+                  <p className="mt-2.5 w-fit rounded-card rounded-bl-none bg-brand-50 px-3.5 py-2.5 text-base leading-[1.45] text-brand-950">
                     {topic.question}
                   </p>
                 </div>

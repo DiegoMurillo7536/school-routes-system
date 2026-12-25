@@ -18,7 +18,7 @@ export default class Hero extends LocalizedComponent {
               {this.copy.description}
             </p>
           </div>
-          <PlayOnOpen className="mt-12 overflow-hidden rounded-[28px] bg-sea">
+          <PlayOnOpen className="mt-12 overflow-hidden rounded-panel bg-sea">
             <HeroIllustration />
           </PlayOnOpen>
         </div>

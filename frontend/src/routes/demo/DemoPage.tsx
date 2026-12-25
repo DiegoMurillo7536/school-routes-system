@@ -24,7 +24,7 @@ export default class DemoPage extends LocalizedComponent {
           <p className="mt-3 text-lg leading-normal text-slate-700">
             {simulationIntro}
           </p>
-          <div className="mt-7.5 overflow-hidden rounded-[28px] border-[1.5px] border-slate-300">
+          <div className="mt-7.5 overflow-hidden rounded-panel border-[1.5px] border-slate-300">
             <CrossroadsIllustration />
             <div className="grid grid-cols-1 divide-y-[1.5px] divide-slate-300 md:grid-cols-2 md:divide-x-[1.5px] md:divide-y-0">
               <SimulationChoice {...simulationChoices.school}>

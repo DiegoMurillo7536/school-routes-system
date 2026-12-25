@@ -35,7 +35,7 @@ export default class DemoTextField extends Component<DemoTextFieldProps> {
           aria-required
           aria-invalid={error !== undefined}
           aria-describedby={error === undefined ? undefined : errorId}
-          className="h-12 w-full rounded-xl border-[1.5px] border-slate-500 bg-white px-3.5 text-base font-medium placeholder:text-slate-500 aria-invalid:border-error focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+          className="h-12 w-full rounded-control border-[1.5px] border-slate-500 bg-white px-3.5 text-base font-medium placeholder:text-slate-500 aria-invalid:border-error focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
         />
         {error !== undefined && <ErrorText id={errorId}>{error}</ErrorText>}
       </div>

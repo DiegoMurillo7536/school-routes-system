@@ -119,7 +119,7 @@ export default class AssistantAudienceList extends LocalizedComponent {
             return (
               <li
                 key={index}
-                className="flex items-center gap-4 rounded-[20px] bg-white px-5 py-[18px] shadow-[0_1px_0_var(--color-sand-edge)]"
+                className="flex items-center gap-4 rounded-card bg-white px-5 py-[18px] shadow-[0_1px_0_var(--color-sand-edge)]"
               >
                 <PersonAvatar accessibleName={person.avatarName} />
                 <div className="min-w-0">

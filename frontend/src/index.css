@@ -41,6 +41,13 @@
 
   /* Meadow of the contact section, used as bg-meadow. */
   --color-meadow: #e7f3dd;
+
+  /* Corners, used as rounded-card, etc.: small for the inner parts of a control
+     and focus outlines, control for buttons and fields, panel for big blocks. */
+  --radius-small: 10px;
+  --radius-control: 14px;
+  --radius-card: 20px;
+  --radius-panel: 28px;
 }
 
 /* Page-wide defaults, so the page never falls back to browser styles.

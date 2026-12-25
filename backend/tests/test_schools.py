@@ -1,3 +1,5 @@
+import pytest
+
 from tests.api_support import ApiSupport
 from tests.company_support import CompanySupport
 from tests.constants import SchoolConstants
@@ -28,3 +30,25 @@ class TestSchools:
             (school_id, first),
             (school_id, third),
         ]
+
+    @pytest.mark.parametrize("company_ids", SchoolSupport.invalid_company_ids())
+    def test_52_s5_1_a_school_with_invalid_companies_is_not_saved(
+        self, database, company_ids
+    ):
+        """Issue 52 S5.1: no, unknown or repeated companies answer 422, saving nothing."""
+        # Arrange
+        registered = SchoolSupport.register_companies()
+        assert SchoolConstants.REGISTERED_COMPANY_ID in registered
+        assert SchoolConstants.UNKNOWN_COMPANY_ID not in registered
+
+        # Act
+        response = ApiSupport.create_school(
+            {"name": SchoolConstants.NAME, "company_ids": company_ids},
+            raise_app_exceptions=False,
+        )
+
+        # Assert
+        assert response.status_code == 422, response.text
+        SchoolSupport.assert_explained(response)
+        assert database.rows(SchoolConstants.SCHOOLS_TABLE) == []
+        assert SchoolSupport.saved_links(database) == []

@@ -1,3 +1,8 @@
+from typing import Any
+
+import httpx
+import pytest
+
 from tests.api_support import ApiSupport
 from tests.company_support import CompanySupport
 from tests.constants import SchoolConstants
@@ -16,6 +21,26 @@ class SchoolSupport:
             assert response.status_code == 201, response.text
             ids.append(response.json()["id"])
         return ids
+
+    @staticmethod
+    def invalid_company_ids() -> list[Any]:
+        """Return a test case for each choice of companies a school must reject."""
+        registered = SchoolConstants.REGISTERED_COMPANY_ID
+        return [
+            pytest.param([], id="no-companies"),
+            pytest.param(
+                [registered, SchoolConstants.UNKNOWN_COMPANY_ID], id="unknown-company"
+            ),
+            pytest.param([registered, registered], id="repeated-company"),
+        ]
+
+    @staticmethod
+    def assert_explained(response: httpx.Response) -> None:
+        """Assert that response has a detail, without any database details."""
+        assert response.json().get("detail"), response.text
+        answer = response.text.lower()
+        revealed = [text for text in SchoolConstants.DATABASE_DETAILS if text in answer]
+        assert revealed == [], response.text
 
     @staticmethod
     def saved_links(database: PostgresDatabase) -> list[tuple[int, int]]:

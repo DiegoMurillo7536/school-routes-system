@@ -136,6 +136,19 @@ class SchoolConstants:
     SCHOOL_COMPANY_TABLE = "school_company"
     NAME = "Colegio Mar Azul"
     COMPANY_NAMES = ("Rutas del Valle", "Buses La Colina", "El Buen Camino")
+    # The first company registered in an empty database, and one never registered.
+    REGISTERED_COMPANY_ID = 1
+    UNKNOWN_COMPANY_ID = 999
+    # In lower case. Any of them in an answer would reveal the database.
+    DATABASE_DETAILS = (
+        "psycopg",
+        "sqlalchemy",
+        "insert into",
+        "violates",
+        "foreign key",
+        "constraint",
+        "school_company",
+    )
 
 
 class ComposeDatabaseConstants:

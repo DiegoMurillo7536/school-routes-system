@@ -26,7 +26,7 @@ export default class CompanyCard extends LocalizedComponent<CompanyCardProps> {
           className="mt-0.5 size-5 cursor-pointer accent-brand-600 outline-none"
         />
         <span className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <span className="font-display text-[17px] leading-snug font-semibold text-brand-950">
+          <span className="font-display text-lg leading-snug font-semibold text-brand-950">
             {name}
           </span>
           <time dateTime={created_at} className="whitespace-nowrap">

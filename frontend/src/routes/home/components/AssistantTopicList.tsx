@@ -83,7 +83,7 @@ export default class AssistantTopicList extends LocalizedComponent {
       <div>
         <p
           id={AssistantTopicList.LABEL_ID}
-          className="mb-4 text-[13px] font-semibold tracking-[0.08em] text-warning uppercase"
+          className="mb-4 text-sm font-semibold tracking-[0.08em] text-warning uppercase"
         >
           {this.copy.assistantTopicsLabel}
         </p>
@@ -101,10 +101,10 @@ export default class AssistantTopicList extends LocalizedComponent {
               >
                 <Icon />
                 <div className="min-w-0">
-                  <h3 className="text-[19px] leading-tight font-semibold text-brand-950">
+                  <h3 className="text-lg leading-tight font-semibold text-brand-950">
                     {topic.name}
                   </h3>
-                  <p className="mt-2.5 w-fit rounded-2xl rounded-bl-sm bg-brand-50 px-3.5 py-2.5 text-[15px] leading-[1.45] text-brand-950">
+                  <p className="mt-2.5 w-fit rounded-2xl rounded-bl-sm bg-brand-50 px-3.5 py-2.5 text-base leading-[1.45] text-brand-950">
                     {topic.question}
                   </p>
                 </div>

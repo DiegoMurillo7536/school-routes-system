@@ -123,10 +123,10 @@ export default class AssistantAudienceList extends LocalizedComponent {
               >
                 <PersonAvatar accessibleName={person.avatarName} />
                 <div className="min-w-0">
-                  <h4 className="text-[17px] leading-tight font-semibold text-brand-950">
+                  <h4 className="text-base leading-tight font-semibold text-brand-950 sm:text-lg">
                     {person.name}
                   </h4>
-                  <p className="mt-1 text-[15px] leading-[1.45] text-slate-600">
+                  <p className="mt-1 text-sm leading-[1.45] text-slate-600 sm:text-base">
                     {person.scope}
                   </p>
                 </div>

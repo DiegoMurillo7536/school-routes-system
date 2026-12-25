@@ -13,7 +13,7 @@ export default class FailureAlert extends Component<FailureAlertProps> {
     return (
       <div role="alert">
         {message && (
-          <p className="mb-4 rounded-xl bg-error-soft px-3.5 py-3 text-[15px] font-medium text-error">
+          <p className="mb-4 rounded-xl bg-error-soft px-3.5 py-3 text-base font-medium text-error">
             {message}
           </p>
         )}

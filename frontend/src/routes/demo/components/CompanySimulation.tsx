@@ -102,7 +102,7 @@ export default class CompanySimulation extends LocalizedComponent<
               />
             ) : (
               <>
-                <p className="mt-3 text-[17px] leading-normal text-slate-700">
+                <p className="mt-3 text-lg leading-normal text-slate-700">
                   {demoNotice}
                 </p>
                 <CompanyTaskSwitch

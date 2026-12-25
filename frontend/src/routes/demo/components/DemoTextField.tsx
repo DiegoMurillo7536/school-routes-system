@@ -23,7 +23,7 @@ export default class DemoTextField extends Component<DemoTextFieldProps> {
     const errorId = `${name}-error`;
     return (
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={name} className="text-[15px] font-semibold">
+        <label htmlFor={name} className="text-base font-semibold">
           {copy.label}
         </label>
         <input

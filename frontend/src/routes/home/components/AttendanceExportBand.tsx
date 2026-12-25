@@ -9,7 +9,7 @@ export default class AttendanceExportBand extends LocalizedComponent {
       <div className="mt-6 flex flex-col items-start gap-6 rounded-[28px] bg-brand-950 px-7 py-6 text-white md:flex-row md:items-center">
         <SpreadsheetIcon />
         <div className="flex-1">
-          <h3 className="text-[22px] font-semibold">
+          <h3 className="text-2xl font-semibold">
             {this.copy.attendanceExportTitle}
           </h3>
           <p className="mt-1.5 text-base leading-[1.55] text-brand-100">

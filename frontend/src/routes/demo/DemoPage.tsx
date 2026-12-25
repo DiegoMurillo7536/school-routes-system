@@ -21,7 +21,7 @@ export default class DemoPage extends LocalizedComponent {
           <h1 className="text-3xl leading-tight font-bold text-balance text-brand-950 sm:text-4xl">
             {simulationHeading}
           </h1>
-          <p className="mt-3 text-[17px] leading-normal text-slate-700">
+          <p className="mt-3 text-lg leading-normal text-slate-700">
             {simulationIntro}
           </p>
           <div className="mt-7.5 overflow-hidden rounded-[28px] border-[1.5px] border-slate-300">

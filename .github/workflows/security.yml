@@ -1,0 +1,123 @@
+name: Security
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    # Every Monday at 6:17 in Colombia (UTC-5). GitHub is busier at round hours.
+    - cron: "17 11 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # The run ID is unique, so runs on main never cancel or replace each other.
+  group: security-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+# Keep these the same as in the Dockerfiles.
+env:
+  PYTHON_VERSION: "3.14.11"
+  UV_VERSION: "0.13.4"
+  NODE_VERSION: "24.24.0"
+
+# .github/rulesets/main.json requires these checks by job name, so change both together.
+# It also blocks a pull request with serious CodeQL alerts, because "Code security"
+# passes even when it finds them.
+jobs:
+  package-security:
+    name: Package security
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      # npm audit only reads package-lock.json, so the frontend is not installed.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install the backend
+        working-directory: backend
+        run: |
+          pip install "uv==$UV_VERSION"
+          uv sync --locked --python "$PYTHON_VERSION"
+      - name: Audit every package
+        run: make audit
+
+  code-security:
+    name: Code security
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # CodeQL does not build these languages, and only accepts build-mode with one.
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: actions, javascript-typescript, python
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+
+  # It reports the alerts of main, even when somebody starts it from another branch.
+  report-problems:
+    name: Report security problems
+    needs: [package-security, code-security]
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      security-events: read
+    steps:
+      - name: Open an issue or comment on the open one
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          PACKAGE_SECURITY_RESULT: ${{ needs.package-security.result }}
+          CODE_SECURITY_RESULT: ${{ needs.code-security.result }}
+        run: |
+          set -euo pipefail
+          # The next weeks look for the open issue by this title.
+          title="The weekly security check found problems"
+          problems=""
+          if [ "$PACKAGE_SECURITY_RESULT" != success ]; then
+            problems+="- **Package security** did not pass. Its result was \`$PACKAGE_SECURITY_RESULT\`."$'\n'
+          fi
+          if [ "$CODE_SECURITY_RESULT" != success ]; then
+            problems+="- **Code security** did not pass. Its result was \`$CODE_SECURITY_RESULT\`."$'\n'
+          fi
+
+          # gh prints one list per page, so jq reads them all together.
+          alerts=$(gh api --paginate "repos/$GH_REPO/code-scanning/alerts?ref=refs/heads/main&state=open&tool_name=CodeQL&per_page=100" \
+            | jq -s '[.[][] | select(.rule.security_severity_level | IN("high", "critical"))] | length')
+          # The repository is public, so anybody can read the issue. Never add a rule,
+          # description, file, line or link of an alert: it would show how to attack.
+          if [ "$alerts" -gt 0 ]; then
+            problems+="- Open high or critical CodeQL alerts in main: $alerts. Only people who can write to the repository can see them in [code scanning](https://github.com/$GH_REPO/security/code-scanning)."$'\n'
+          fi
+
+          if [ -z "$problems" ]; then
+            echo "There are no security problems to report."
+            exit 0
+          fi
+
+          body="The weekly security check found something to review."$'\n\n'"$problems"$'\n'"[See the full run]($RUN_URL)"
+          # The search also finds longer titles.
+          issue=$(gh issue list --state open --limit 100 --search "\"$title\" in:title" --json number,title \
+            | jq -r --arg title "$title" 'map(select(.title == $title))[0].number // empty')
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi

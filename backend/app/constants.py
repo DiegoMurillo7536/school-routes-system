@@ -35,6 +35,8 @@ class SchoolConstants:
     # The name PostgreSQL gave to the foreign key, as the migration sets none.
     COMPANY_FOREIGN_KEY = "school_company_company_id_fkey"
     MIN_COMPANIES = 1
+    # The largest id that a BIGINT column can hold.
+    COMPANY_ID_MAX = 2**63 - 1
     REPEATED_COMPANY_MESSAGE = "A company can only be once in a school."
     UNKNOWN_COMPANY_MESSAGE = "One of the companies is not registered."
 

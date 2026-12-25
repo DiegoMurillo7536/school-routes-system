@@ -57,8 +57,10 @@ class CompanyDetailsResponse(BaseModel):
 class SchoolRequest(BaseModel):
     """The school to save, with the ids of its companies."""
 
-    name: RequiredText
-    company_ids: list[int] = Field(min_length=SchoolConstants.MIN_COMPANIES)
+    name: RequiredText = Field(max_length=SchoolConstants.NAME_MAX_LENGTH)
+    company_ids: list[Annotated[int, Field(le=SchoolConstants.COMPANY_ID_MAX)]] = Field(
+        min_length=SchoolConstants.MIN_COMPANIES
+    )
 
     @field_validator("company_ids")
     @classmethod

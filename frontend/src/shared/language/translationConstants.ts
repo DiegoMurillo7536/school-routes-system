@@ -1,6 +1,7 @@
 import {
   ProductName,
   type CompanyTask,
+  type SchoolStep,
   type Language,
   type SimulationRole,
 } from "@/shared/constants";
@@ -112,6 +113,18 @@ export interface PageCopy {
   schoolHeading: string;
   /** The field for the name of the school. */
   schoolNameField: DemoFieldCopy;
+  /** The name of each step to create a school. */
+  schoolSteps: Readonly<Record<SchoolStep, string>>;
+  /** The button that goes to the second step. */
+  schoolContinue: string;
+  /** The question that the checklist of companies answers. */
+  schoolCompaniesQuestion: string;
+  /** The button that goes back to the first step. */
+  schoolBack: string;
+  /** The button that creates the school. */
+  schoolSave: string;
+  /** What the confirmation says after the quoted name of a school just created. */
+  schoolCreated: string;
   /** The title of the route company page. */
   demoHeading: string;
   demoNotice: string;
@@ -301,6 +314,13 @@ export class Translations {
         label: "Nombre del colegio",
         placeholder: "Ej.: Colegio Mar Azul",
       },
+      schoolSteps: { school: "Colegio", companies: "Empresas" },
+      schoolContinue: "Continuar",
+      schoolCompaniesQuestion:
+        "¿Qué empresas de rutas trabajan con el colegio?",
+      schoolBack: "Atrás",
+      schoolSave: "Guardar colegio",
+      schoolCreated: "fue creado y es el colegio seleccionado para la demo.",
       demoHeading: "Selecciona o registra tu empresa de rutas ficticia",
       demoNotice:
         "Es una prueba: usa datos inventados, porque otros visitantes podrán verlos.",
@@ -486,6 +506,12 @@ export class Translations {
         label: "School name",
         placeholder: "E.g. Blue Sea School",
       },
+      schoolSteps: { school: "School", companies: "Companies" },
+      schoolContinue: "Continue",
+      schoolCompaniesQuestion: "Which route companies work with the school?",
+      schoolBack: "Back",
+      schoolSave: "Save school",
+      schoolCreated: "was created and is the school selected for the demo.",
       demoHeading: "Choose or register your fake route company",
       demoNotice:
         "This is a demo: use made-up data, because other visitors will be able to see it.",

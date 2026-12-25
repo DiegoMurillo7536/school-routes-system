@@ -1,17 +1,144 @@
+import { createRef, type RefObject, type SubmitEvent } from "react";
+import CompanyChecklist from "@/routes/demo/components/CompanyChecklist";
 import DemoTextField from "@/routes/demo/components/DemoTextField";
+import PrimaryButton from "@/routes/demo/components/PrimaryButton";
+import SchoolSteps from "@/routes/demo/components/SchoolSteps";
+import SelectionConfirmation from "@/routes/demo/components/SelectionConfirmation";
 import SimulationPage from "@/routes/demo/components/SimulationPage";
+import { SchoolStepOptions } from "@/routes/demo/constants";
+import {
+  type CreatedSchool,
+  SchoolsApi,
+} from "@/routes/demo/services/SchoolsApi";
+import { type SchoolStep } from "@/shared/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
-/** The simulation of a school: the page of a simulation with the field for the name of the fake school. */
-export default class SchoolSimulation extends LocalizedComponent {
-  /** Render the name field in the page of the simulation. */
+/** The state of SchoolSimulation: the step the visitor is on, the name in its field, the ids of the marked companies in the order they were marked, and the school as the server saved it, or undefined until it is created. */
+interface SchoolSimulationState {
+  step: SchoolStep;
+  schoolName: string;
+  markedCompanyIds: number[];
+  createdSchool?: CreatedSchool;
+}
+
+/** The simulation of a school: the page of a simulation with the steps to create a fake school, first its name and then the companies that work with it, replaced by a confirmation once it is created. */
+export default class SchoolSimulation extends LocalizedComponent<
+  object,
+  SchoolSimulationState
+> {
+  state: SchoolSimulationState = {
+    step: SchoolStepOptions.DEFAULT,
+    schoolName: "",
+    markedCompanyIds: [],
+  };
+
+  /** The step to name the school, to move the focus to it. */
+  private readonly schoolStep = createRef<HTMLFormElement>();
+
+  /** The step to mark the companies, to move the focus to it. */
+  private readonly companiesStep = createRef<HTMLDivElement>();
+
+  /** Open the step to mark the companies without reloading the page. */
+  private readonly openCompanies = (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    this.openStep("companies", this.companiesStep);
+  };
+
+  /** Go back to the step to name the school. */
+  private readonly openSchool = () => {
+    this.openStep("school", this.schoolStep);
+  };
+
+  /** Show that step and, once it is no longer hidden, move the keyboard focus to its first field or, if it has none, its first button. */
+  private openStep(step: SchoolStep, element: RefObject<HTMLElement | null>) {
+    this.setState({ step }, () =>
+      element.current?.querySelector<HTMLElement>("input, button")?.focus(),
+    );
+  }
+
+  /** Keep the name of the school as the visitor writes it. */
+  private readonly followSchoolName = (schoolName: string) => {
+    this.setState({ schoolName });
+  };
+
+  /** Mark the company with that id, or unmark it if it was marked. */
+  private readonly toggleCompany = (companyId: number) => {
+    this.setState(({ markedCompanyIds }) => ({
+      markedCompanyIds: markedCompanyIds.includes(companyId)
+        ? markedCompanyIds.filter((id) => id !== companyId)
+        : [...markedCompanyIds, companyId],
+    }));
+  };
+
+  /** Create the school with the marked companies, which replaces the steps with the confirmation. If it is not created, the page stays as the visitor left it. */
+  private readonly saveSchool = async () => {
+    const { schoolName, markedCompanyIds } = this.state;
+    const result = await SchoolsApi.create({
+      name: schoolName.trim(),
+      company_ids: markedCompanyIds,
+    });
+    if (result.status === "created") {
+      this.setState({ createdSchool: result.school });
+    }
+  };
+
+  /** Render the page of the simulation with the steps or with the confirmation, which hides the notice. The step the visitor is not on is only hidden, so that it keeps what they entered. */
   render() {
-    const { schoolHeading, schoolNameField } = this.copy;
+    const { step, markedCompanyIds, createdSchool } = this.state;
+    const {
+      schoolHeading,
+      schoolNameField,
+      schoolContinue,
+      schoolBack,
+      schoolSave,
+      schoolCreated,
+    } = this.copy;
     return (
-      <SimulationPage heading={schoolHeading}>
-        <div className="mt-6">
-          <DemoTextField name="schoolName" copy={schoolNameField} />
-        </div>
+      <SimulationPage
+        heading={schoolHeading}
+        noticeHidden={createdSchool !== undefined}
+      >
+        {createdSchool ? (
+          <SelectionConfirmation
+            name={createdSchool.name}
+            outcome={schoolCreated}
+          />
+        ) : (
+          <>
+            <SchoolSteps currentStep={step} />
+            <form
+              ref={this.schoolStep}
+              hidden={step !== "school"}
+              onSubmit={this.openCompanies}
+              className="mt-6 flex flex-col gap-4.5"
+            >
+              <DemoTextField
+                name="schoolName"
+                copy={schoolNameField}
+                onValueChange={this.followSchoolName}
+              />
+              <PrimaryButton type="submit">{schoolContinue}</PrimaryButton>
+            </form>
+            <div ref={this.companiesStep} hidden={step !== "companies"}>
+              <CompanyChecklist
+                markedIds={markedCompanyIds}
+                onToggle={this.toggleCompany}
+              />
+              <div className="mt-4.5 flex gap-3">
+                <button
+                  type="button"
+                  onClick={this.openSchool}
+                  className="min-h-13 shrink-0 cursor-pointer rounded-control border-[1.5px] border-brand-600 bg-white px-5.5 font-display text-base font-semibold text-brand-700 hover:bg-brand-50 hover:text-brand-950 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                >
+                  {schoolBack}
+                </button>
+                <PrimaryButton type="button" onClick={this.saveSchool}>
+                  {schoolSave}
+                </PrimaryButton>
+              </div>
+            </div>
+          </>
+        )}
       </SimulationPage>
     );
   }

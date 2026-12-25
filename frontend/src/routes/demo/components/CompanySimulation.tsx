@@ -4,10 +4,10 @@ import {
   type RegisteredCompany,
 } from "@/routes/demo/services/CompaniesApi";
 import CompanyBusIllustration from "@/routes/demo/components/CompanyBusIllustration";
-import CompanyConfirmation from "@/routes/demo/components/CompanyConfirmation";
 import CompanyForm from "@/routes/demo/components/CompanyForm";
 import CompanyList from "@/routes/demo/components/CompanyList";
 import CompanyTaskSwitch from "@/routes/demo/components/CompanyTaskSwitch";
+import SelectionConfirmation from "@/routes/demo/components/SelectionConfirmation";
 import SimulationPage from "@/routes/demo/components/SimulationPage";
 import { CompanyTaskOptions } from "@/routes/demo/constants";
 import { type CompanyTask } from "@/shared/constants";
@@ -93,9 +93,13 @@ export default class CompanySimulation extends LocalizedComponent<
         drawing={<CompanyBusIllustration companyName={this.busCompanyName} />}
       >
         {selectedCompany ? (
-          <CompanyConfirmation
-            companyName={selectedCompany.name}
-            created={selectedCompany.created}
+          <SelectionConfirmation
+            name={selectedCompany.name}
+            outcome={
+              selectedCompany.created
+                ? this.copy.demoCompanyCreated
+                : this.copy.demoCompanySelected
+            }
           />
         ) : (
           <>

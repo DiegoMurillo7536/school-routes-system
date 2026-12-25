@@ -1,9 +1,10 @@
-import { type CompanyTask } from "@/shared/constants";
+import { type CompanyTask, type SchoolStep } from "@/shared/constants";
 import { BusSign } from "@/shared/drawings/constants";
 
 /** The paths of the server's API. */
 export class ApiPaths {
   static readonly COMPANIES = "/api/companies";
+  static readonly SCHOOLS = "/api/schools";
 }
 
 /** The HTTP status codes of the server's answers that the demo tells apart. */
@@ -27,6 +28,19 @@ export class CompanyFieldLimits {
 export class CompanyTaskOptions {
   static readonly DEFAULT: CompanyTask = "register";
   static readonly IN_ORDER: readonly CompanyTask[] = ["register", "choose"];
+}
+
+/** The steps to create a school and the one it starts with. */
+export class SchoolStepOptions {
+  static readonly DEFAULT: SchoolStep = "school";
+  static readonly IN_ORDER: readonly SchoolStep[] = ["school", "companies"];
+}
+
+/** The look shared by the cards that offer a company. */
+export class CompanyCardLook {
+  /** The shape, colors, text and focus outline, also while the card is checked. Each component adds its own layout. */
+  static readonly CLASSES =
+    "rounded-control border-[1.5px] border-slate-300 bg-white text-sm wrap-anywhere text-slate-600 has-checked:border-brand-600 has-checked:bg-brand-50 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-600";
 }
 
 /** The look shared by the primary button and the primary link. */

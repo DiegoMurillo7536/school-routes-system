@@ -1,3 +1,4 @@
+import { CompanyCardLook } from "@/routes/demo/constants";
 import { type ListedCompany } from "@/routes/demo/services/CompaniesApi";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 import { RegistrationDate } from "@/routes/demo/utils/RegistrationDate";
@@ -16,7 +17,7 @@ export default class CompanyCard extends LocalizedComponent<CompanyCardProps> {
     const { company, chosen, onChoose } = this.props;
     const { id, name, address, created_at, administrator } = company;
     return (
-      <label className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1 rounded-control border-[1.5px] border-slate-300 bg-white p-4 text-sm wrap-anywhere text-slate-600 has-checked:border-brand-600 has-checked:bg-brand-50 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-600">
+      <label className={`grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1 p-4 ${CompanyCardLook.CLASSES}`}>
         <input
           type="radio"
           name="company"

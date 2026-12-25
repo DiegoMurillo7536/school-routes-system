@@ -8,6 +8,7 @@ import {
   type FieldErrors,
   type FieldName,
 } from "@/routes/demo/utils/CompanyFieldRules";
+import { RequiredTextRules } from "@/routes/demo/utils/RequiredTextRules";
 import { CompanyFieldLimits } from "@/routes/demo/constants";
 import DemoTextField from "@/routes/demo/components/DemoTextField";
 import FailureAlert from "@/routes/demo/components/FailureAlert";
@@ -130,7 +131,7 @@ export default class CompanyForm extends LocalizedComponent<
     }
     return (
       reason &&
-      CompanyFieldRules.errorText(
+      RequiredTextRules.errorText(
         reason,
         CompanyFieldLimits.MAX_CHARACTERS[name],
         this.copy,

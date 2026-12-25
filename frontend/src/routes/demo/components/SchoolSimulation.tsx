@@ -13,9 +13,9 @@ import {
   SchoolsApi,
 } from "@/routes/demo/services/SchoolsApi";
 import {
-  CompanyFieldRules,
+  RequiredTextRules,
   type TextErrorReason,
-} from "@/routes/demo/utils/CompanyFieldRules";
+} from "@/routes/demo/utils/RequiredTextRules";
 import { type SchoolStep } from "@/shared/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
@@ -53,7 +53,7 @@ export default class SchoolSimulation extends LocalizedComponent<
   /** Open the step to mark the companies without reloading the page. If the name breaks the rules, the visitor stays in the first step instead, with the error in the field, which gets the focus. */
   private readonly openCompanies = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const schoolNameError = CompanyFieldRules.reasonForText(
+    const schoolNameError = RequiredTextRules.check(
       this.state.schoolName.trim(),
       SchoolNameLimit.MAX_CHARACTERS,
     );
@@ -158,7 +158,7 @@ export default class SchoolSimulation extends LocalizedComponent<
                 copy={schoolNameField}
                 error={
                   schoolNameError &&
-                  CompanyFieldRules.errorText(
+                  RequiredTextRules.errorText(
                     schoolNameError,
                     SchoolNameLimit.MAX_CHARACTERS,
                     this.copy,

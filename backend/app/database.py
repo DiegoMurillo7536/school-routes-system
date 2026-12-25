@@ -1,10 +1,14 @@
 import os
+from collections.abc import Iterator
+from contextlib import contextmanager
 
 from sqlalchemy import Engine, create_engine, make_url
 from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import Session
 from sqlalchemy.pool import NullPool
 
 from app.constants import DatabaseConstants
+from app.exceptions import DatabaseUnavailableError
 
 
 class Database:
@@ -22,6 +26,18 @@ class Database:
             # Error messages reach the log, and the values can be personal data.
             hide_parameters=True,
         )
+
+    @contextmanager
+    def session(self) -> Iterator[Session]:
+        """Open a session for one operation and close it afterwards.
+
+        Raises DatabaseUnavailableError if the database cannot be used.
+        """
+        try:
+            with Session(self.engine()) as session:
+                yield session
+        except OperationalError as error:
+            raise DatabaseUnavailableError from error
 
     def is_reachable(self) -> bool:
         """Try one connection to DATABASE_URL and report whether it opened."""

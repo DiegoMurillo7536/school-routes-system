@@ -1,13 +1,10 @@
-from collections.abc import Iterator
-from contextlib import contextmanager
-
 from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError, OperationalError
-from sqlalchemy.orm import Session, contains_eager
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import contains_eager
 
 from app.constants import CompanyConstants
 from app.database import Database
-from app.exceptions import CompanyNameTakenError, DatabaseUnavailableError
+from app.exceptions import CompanyNameTakenError
 from app.models import Administrator, Company
 from app.schemas import (
     AdministratorResponse,
@@ -37,7 +34,7 @@ class CompanyRepository:
             role=request.administrator.role,
         )
         try:
-            with self.session() as session, session.begin():
+            with self.database.session() as session, session.begin():
                 # Adding the administrator also adds its company.
                 session.add(administrator)
                 session.flush()
@@ -60,7 +57,7 @@ class CompanyRepository:
             .order_by(Company.created_at.desc())
             .limit(CompanyConstants.NEWEST_COMPANIES_LIMIT)
         )
-        with self.session() as session:
+        with self.database.session() as session:
             return [
                 CompanyDetailsResponse(
                     id=administrator.company.id,
@@ -73,18 +70,6 @@ class CompanyRepository:
                 )
                 for administrator in session.scalars(query)
             ]
-
-    @contextmanager
-    def session(self) -> Iterator[Session]:
-        """Open a session for one operation and close it afterwards.
-
-        Raises DatabaseUnavailableError if the database cannot be used.
-        """
-        try:
-            with Session(self.database.engine()) as session:
-                yield session
-        except OperationalError as error:
-            raise DatabaseUnavailableError from error
 
     @staticmethod
     def is_name_taken(error: IntegrityError) -> bool:

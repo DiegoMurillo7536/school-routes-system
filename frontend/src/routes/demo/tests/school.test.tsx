@@ -1,8 +1,10 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import App from "@/App";
+import { RutaFeliz } from "@/routes/demo/tests/CompanyRegistrations.testSupport";
 import {
   ColegioMarAzul,
+  ExpectedCompanyAddition,
   ExpectedSchoolCreation,
   ExpectedSchoolDrawing,
   ExpectedSchoolPage,
@@ -43,11 +45,20 @@ class SchoolPage {
     };
   }
 
-  /** Type the name of the school in the field with that label. */
-  static typeName(nameField: string, name: string) {
-    fireEvent.change(screen.getByRole("textbox", { name: nameField }), {
-      target: { value: name },
+  /** Type that text in the field with that label. */
+  static type(label: string, text: string) {
+    fireEvent.change(screen.getByRole("textbox", { name: label }), {
+      target: { value: text },
     });
+  }
+
+  /** Open the simulation in Spanish, name the school and wait for the checklist of the second step. */
+  static async openCompaniesStep() {
+    const { nameField, next } = ExpectedSchoolCreation.SPANISH;
+    SchoolPage.openAt(ExpectedSchoolPage.PATH, "es");
+    SchoolPage.type(nameField, ColegioMarAzul.NAME);
+    SchoolPage.press(next);
+    await SchoolPage.checklist();
   }
 
   /** Press the button with that name. */
@@ -55,11 +66,32 @@ class SchoolPage {
     fireEvent.click(screen.getByRole("button", { name }));
   }
 
-  /** Wait for the checklist and return the label of each of its checkboxes, in page order. */
-  static async checklistLabels() {
+  /** Return the names of the buttons of the main part that the visitor can use now, in alphabetical order. */
+  static buttons() {
+    return within(screen.getByRole("main"))
+      .queryAllByRole("button")
+      .map((button) => button.textContent)
+      .sort();
+  }
+
+  /** Wait for the checklist and return the label of each of its checkboxes and whether it is marked, in page order. */
+  static async checklist() {
     const checkboxes =
       await screen.findAllByRole<HTMLInputElement>("checkbox");
-    return checkboxes.map((checkbox) => checkbox.labels?.[0]?.textContent);
+    return checkboxes.map((checkbox) => ({
+      label: checkbox.labels?.[0]?.textContent,
+      marked: checkbox.checked,
+    }));
+  }
+
+  /** Fill in the company form with the data of "Ruta Feliz", send it and wait until the form closes. */
+  static async registerRutaFeliz() {
+    const { OPEN, SUBMIT } = ExpectedCompanyAddition;
+    Object.entries(RutaFeliz.TYPED).forEach(([label, text]) =>
+      SchoolPage.type(label, text),
+    );
+    SchoolPage.press(SUBMIT);
+    await screen.findByRole("button", { name: OPEN });
   }
 
   /** Mark the company with that name in the checklist, or unmark it if it was marked. */
@@ -152,9 +184,9 @@ describe("#52 S2.2 Create a school with its companies on the page", () => {
       SchoolPage.openAt(ExpectedSchoolPage.PATH, language);
 
       // Act
-      SchoolPage.typeName(expected.nameField, ColegioMarAzul.NAME);
+      SchoolPage.type(expected.nameField, ColegioMarAzul.NAME);
       SchoolPage.press(expected.next);
-      const offered = await SchoolPage.checklistLabels();
+      const offered = await SchoolPage.checklist();
       ColegioMarAzul.COMPANIES.forEach(SchoolPage.mark);
       SchoolPage.press(expected.save);
       const confirmation = await SchoolPage.confirmation(expected.save);
@@ -162,7 +194,7 @@ describe("#52 S2.2 Create a school with its companies on the page", () => {
       // Assert
       expect(offered, "the companies of the checklist").toEqual(
         RegisteredCompanies.ANSWER.map(({ name }) =>
-          expect.stringContaining(name),
+          expect.objectContaining({ label: expect.stringContaining(name) }),
         ),
       );
       expect(await SchoolPage.savingRequests()).toEqual([
@@ -195,12 +227,8 @@ describe("#52 S3 See the school in the drawing", () => {
     "#52 S3 shows the name of the school and $buses buses when the visitor $situation",
     async ({ pressed, buses }) => {
       // Arrange
-      const { nameField, next } = ExpectedSchoolCreation.SPANISH;
       ServerFake.answerEach(ColegioMarAzul.ANSWERS);
-      SchoolPage.openAt(ExpectedSchoolPage.PATH, "es");
-      SchoolPage.typeName(nameField, ColegioMarAzul.NAME);
-      SchoolPage.press(next);
-      await SchoolPage.checklistLabels();
+      await SchoolPage.openCompaniesStep();
 
       // Act
       pressed.forEach(SchoolPage.mark);
@@ -211,4 +239,57 @@ describe("#52 S3 See the school in the drawing", () => {
       );
     },
   );
+});
+
+describe("#52 S4 Register a company that is not in the list", () => {
+  it('#52 S4 adds "Ruta Feliz" first in the checklist and marked, keeps the 5 companies marked before and saves the school with the 6', async () => {
+    // Arrange
+    const newestNames = RegisteredCompanies.ANSWER.map(({ name }) => name);
+    const { save } = ExpectedSchoolCreation.SPANISH;
+    ServerFake.answerEach(ExpectedCompanyAddition.ANSWERS);
+    await SchoolPage.openCompaniesStep();
+    newestNames.forEach(SchoolPage.mark);
+
+    // Act
+    SchoolPage.press(ExpectedCompanyAddition.OPEN);
+    await SchoolPage.registerRutaFeliz();
+    const checklist = await SchoolPage.checklist();
+    const drawing = SchoolPage.drawing();
+    SchoolPage.press(save);
+    await SchoolPage.confirmation(save);
+
+    // Assert
+    expect(checklist, "the checklist").toEqual([
+      RutaFeliz.MARKED_CARD,
+      ...ExpectedCompanyAddition.cardsWithMarked(newestNames),
+    ]);
+    expect(drawing).toEqual(ExpectedSchoolDrawing.of(ColegioMarAzul.NAME, 5));
+    expect(await SchoolPage.savingRequests()).toEqual([
+      RutaFeliz.REQUEST,
+      ExpectedCompanyAddition.SCHOOL_REQUEST,
+    ]);
+  });
+
+  it('#52 S4 shows only the buttons of the company form while it is open and leaves the checklist as it was after "Cancelar"', async () => {
+    // Arrange
+    ServerFake.answerEach(ExpectedCompanyAddition.ANSWERS);
+    await SchoolPage.openCompaniesStep();
+    ColegioMarAzul.COMPANIES.forEach(SchoolPage.mark);
+
+    // Act
+    SchoolPage.press(ExpectedCompanyAddition.OPEN);
+    const buttonsWhileOpen = SchoolPage.buttons();
+    SchoolPage.press(ExpectedCompanyAddition.CANCEL);
+
+    // Assert
+    expect(buttonsWhileOpen).toEqual(
+      ExpectedCompanyAddition.BUTTONS_WHILE_OPEN,
+    );
+    expect(SchoolPage.buttons()).toEqual(
+      ExpectedCompanyAddition.BUTTONS_WHILE_CLOSED,
+    );
+    expect(await SchoolPage.checklist()).toEqual(
+      ExpectedCompanyAddition.cardsWithMarked(ColegioMarAzul.COMPANIES),
+    );
+  });
 });

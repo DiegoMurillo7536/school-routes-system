@@ -1,4 +1,5 @@
 import { expect } from "vitest";
+import { RutaFeliz } from "@/routes/demo/tests/CompanyRegistrations.testSupport";
 import { RegisteredCompanies } from "@/routes/demo/tests/RegisteredCompanies.testSupport";
 
 /** The link that opens the school simulation and what its page first shows in each language, written out independently of the production constants. */
@@ -80,5 +81,40 @@ export class ExpectedSchoolDrawing {
       drawings: [`Colegio con el nombre "${schoolName}" en su letrero`],
       signs: [schoolName, ...Array<string>(buses).fill("ESCOLAR")],
     };
+  }
+}
+
+/** Registering a company while marking those of the school: the buttons in Spanish, written out independently of the production constants, the server's answers and the request that then saves the school with the newest 5 companies and the new one. */
+export class ExpectedCompanyAddition {
+  static readonly OPEN = "+ Registrar otra empresa";
+  static readonly SUBMIT = "Registrar empresa";
+  static readonly CANCEL = "Cancelar";
+  static readonly BUTTONS_WHILE_CLOSED = [
+    ExpectedCompanyAddition.OPEN,
+    "Atrás",
+    ExpectedSchoolCreation.SPANISH.save,
+  ].sort();
+  static readonly BUTTONS_WHILE_OPEN = [
+    ExpectedCompanyAddition.CANCEL,
+    ExpectedCompanyAddition.SUBMIT,
+  ].sort();
+  static readonly ANSWERS = {
+    ...ColegioMarAzul.ANSWERS,
+    "POST /api/companies": { status: 201, body: RutaFeliz.CREATED },
+  };
+  static readonly SCHOOL_REQUEST = {
+    ...ColegioMarAzul.REQUEST,
+    body: {
+      name: ColegioMarAzul.NAME,
+      company_ids: [12, 11, 9, 8, 5, RutaFeliz.CREATED.id],
+    },
+  };
+
+  /** Return the cards of the newest 5 companies in the checklist, with only the companies with those names marked. */
+  static cardsWithMarked(companyNames: string[]) {
+    return RegisteredCompanies.ANSWER.map(({ name, address }) => ({
+      label: `${name} ${address}`,
+      marked: companyNames.includes(name),
+    }));
   }
 }

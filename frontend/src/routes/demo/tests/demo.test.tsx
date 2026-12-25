@@ -9,6 +9,7 @@ import {
 import { afterEach, describe, expect, it } from "vitest";
 import App from "@/App";
 import { BrowserFake } from "@/shared/tests/BrowserFake.testSupport";
+import { RutasDelValle } from "@/routes/demo/tests/CompanyRegistrations.testSupport";
 import { RegisteredCompanies } from "@/routes/demo/tests/RegisteredCompanies.testSupport";
 import { ServerFake } from "@/routes/demo/tests/ServerFake.testSupport";
 
@@ -228,30 +229,6 @@ class ExpectedEnglishChoosing {
       ],
     };
   }
-}
-
-/** The company the visitor registers: what they type under each label, the request it must become and the server's answer. */
-class RutasDelValle {
-  static readonly TYPED = {
-    "Nombre de la empresa": "Rutas del Valle",
-    Dirección: "Calle 45 # 12-30",
-    "Nombre del administrador": "Laura Gómez",
-    Cargo: "Coordinadora",
-  };
-  static readonly REQUEST = {
-    method: "POST",
-    path: "/api/companies",
-    contentType: expect.stringMatching(/^application\/json\b/),
-    body: {
-      name: "Rutas del Valle",
-      address: "Calle 45 # 12-30",
-      administrator: { name: "Laura Gómez", role: "Coordinadora" },
-    },
-  };
-  static readonly CREATED = { id: 1, name: "Rutas del Valle" };
-  static readonly ALREADY_REGISTERED = {
-    detail: "A company with this name is already registered.",
-  };
 }
 
 /** One case of the name on the bus: what the visitor types under each label, if anything, and the text painted. */

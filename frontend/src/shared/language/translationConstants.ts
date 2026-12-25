@@ -104,6 +104,8 @@ export interface PageCopy {
   simulationChoices: Readonly<Record<SimulationRole, SimulationChoiceCopy>>;
   /** What the school's choice says while its simulation is not ready. */
   schoolSimulationComingSoon: string;
+  /** The link in the route company's choice that opens its simulation. */
+  companySimulationLink: string;
   /** The title of the route company page. */
   demoHeading: string;
   demoNotice: string;
@@ -286,6 +288,7 @@ export class Translations {
         },
       },
       schoolSimulationComingSoon: "Próximamente",
+      companySimulationLink: "Ir a la empresa",
       demoHeading: "Selecciona o registra tu empresa de rutas ficticia",
       demoNotice:
         "Es una prueba: usa datos inventados, porque otros visitantes podrán verlos.",
@@ -464,6 +467,7 @@ export class Translations {
         },
       },
       schoolSimulationComingSoon: "Coming soon",
+      companySimulationLink: "Go to the company",
       demoHeading: "Choose or register your fake route company",
       demoNotice:
         "This is a demo: use made-up data, because other visitors will be able to see it.",

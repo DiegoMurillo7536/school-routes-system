@@ -1,5 +1,7 @@
+import { Link } from "react-router";
 import CrossroadsIllustration from "@/routes/demo/components/CrossroadsIllustration";
 import SimulationChoice from "@/routes/demo/components/SimulationChoice";
+import { PagePaths } from "@/shared/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
 /** The demo page, where the visitor chooses whether to try the demo as a school or as a route company. */
@@ -11,6 +13,7 @@ export default class DemoPage extends LocalizedComponent {
       simulationIntro,
       simulationChoices,
       schoolSimulationComingSoon,
+      companySimulationLink,
     } = this.copy;
     return (
       <main className="flex-1 bg-white">
@@ -29,7 +32,14 @@ export default class DemoPage extends LocalizedComponent {
                   {schoolSimulationComingSoon}
                 </p>
               </SimulationChoice>
-              <SimulationChoice {...simulationChoices.company} />
+              <SimulationChoice {...simulationChoices.company}>
+                <Link
+                  to={PagePaths.DEMO_COMPANY}
+                  className="flex min-h-12 items-center rounded-[14px] bg-persian-blue-600 px-6 font-display text-[17px] font-semibold text-white hover:bg-persian-blue-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-persian-blue-400"
+                >
+                  {companySimulationLink}
+                </Link>
+              </SimulationChoice>
             </div>
           </div>
         </div>

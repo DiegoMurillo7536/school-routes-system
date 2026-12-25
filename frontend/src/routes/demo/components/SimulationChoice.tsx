@@ -4,7 +4,7 @@ import { Component, type ReactNode } from "react";
 interface SimulationChoiceProps {
   title: string;
   text: string;
-  children?: ReactNode;
+  children: ReactNode;
 }
 
 /** One of the choices below the drawing: who the visitor can be in the demo and what they do as that. */

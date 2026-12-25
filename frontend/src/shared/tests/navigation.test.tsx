@@ -8,7 +8,7 @@ class ExpectedPages {
   static readonly HOME = { path: "/", heading: "Trayo" };
   static readonly DEMO = {
     path: "/demo",
-    heading: "Selecciona o registra tu empresa de rutas ficticia",
+    heading: "¿Hacia dónde va tu ruta?",
   };
   static readonly HOME_LINK = /^Logotipo de Trayo/;
   static readonly DEMO_LINK = "Probar demo";
@@ -18,7 +18,7 @@ class ExpectedPages {
 class ExpectedEnglish {
   static readonly LANGUAGE_BUTTON = "English";
   static readonly DEMO_LINK = "Try demo";
-  static readonly DEMO_HEADING = "Choose or register your fake route company";
+  static readonly DEMO_HEADING = "Where is your route headed?";
   /** The text under the title of the home page, since that title is the same in both languages. */
   static readonly HOME_DESCRIPTION =
     "A system to organize school routes and keep families informed.";

@@ -1,7 +1,29 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import App from "@/App";
+import Bus from "@/shared/drawings/Bus";
 import { BrowserFake } from "@/shared/tests/BrowserFake.testSupport";
+
+/** What the page to choose what to simulate shows in Spanish, written out independently of the production constants. */
+class ExpectedChoicePage {
+  static readonly LINK = "Probar demo";
+  static readonly BUS_SIGN = "Tu empresa";
+  static readonly SHOWN = {
+    path: "/demo",
+    title: "¿Hacia dónde va tu ruta?",
+    choices: ["Soy un colegio", "Soy una empresa de rutas"],
+    texts: [
+      "Prueba Trayo como un colegio o como una empresa de rutas.",
+      "Creo mi colegio y marco las empresas de rutas que trabajan con él.",
+      "Registro mi empresa o uso una que ya existe.",
+    ],
+    drawings: [
+      "Una calle con un colegio a la izquierda, un bus escolar a la derecha y un letrero en medio que señala a los dos",
+    ],
+    signs: ["Colegio", "Empresa", "Tu colegio", ExpectedChoicePage.BUS_SIGN],
+    formFields: 0,
+  };
+}
 
 /** What identifies the route company page in Spanish, written out independently of the production constants. */
 class ExpectedCompanyPage {
@@ -30,6 +52,38 @@ class SimulationPage {
     render(<App />);
   }
 
+  /** Click the demo link in the site header and let the page change finish. */
+  static async followDemoLink() {
+    fireEvent.click(
+      within(screen.getByRole("banner")).getByRole("link", {
+        name: ExpectedChoicePage.LINK,
+      }),
+    );
+    await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+  }
+
+  /** Return the address, the title, the choices, the expected texts that are there, the names of the drawings, the words painted on them in alphabetical order and how many form fields there are. */
+  static choicePage() {
+    const main = screen.getByRole("main");
+    return {
+      path: window.location.pathname,
+      title: screen.getByRole("heading", { level: 1 }).textContent,
+      choices: within(main)
+        .queryAllByRole("heading", { level: 2 })
+        .map((heading) => heading.textContent),
+      texts: ExpectedChoicePage.SHOWN.texts.filter((text) =>
+        within(main).queryByText(text),
+      ),
+      drawings: within(main)
+        .queryAllByRole("img")
+        .map((image) => image.getAttribute("aria-label")),
+      signs: [...main.querySelectorAll("svg text")]
+        .map((text) => text.textContent)
+        .sort(),
+      formFields: within(main).queryAllByRole("textbox").length,
+    };
+  }
+
   /** Return the address, the title, the buttons of the switch, the labels of the form's fields and whether its button is there. What is missing or hidden is left out. */
   static companyPage() {
     const taskSwitch = screen.queryByRole("group", {
@@ -52,8 +106,46 @@ class SimulationPage {
   }
 }
 
+/** Reads the shapes of a bus, to tell whether it is the one that the whole site shares. */
+class BusShapes {
+  /** Return every shape of the bus with that sign inside the element, as it is written. */
+  static in(container: HTMLElement, sign: string) {
+    const bus = within(container).getByText(sign).closest("g");
+    return [
+      ...(bus?.querySelectorAll("path, rect, circle, ellipse") ?? []),
+    ].map((shape) => shape.outerHTML);
+  }
+
+  /** Draw the shared bus on its own with that sign and return its shapes. */
+  static ofSharedBus(sign: string) {
+    const { container } = render(
+      <svg>
+        <Bus x={0} y={0} scale={1} sign={sign} signFontSize={40} />
+      </svg>,
+    );
+    return BusShapes.in(container, sign);
+  }
+}
+
 afterEach(() => {
   BrowserFake.reset();
+});
+
+describe("#48 S1 Choose what to simulate", () => {
+  it('#48 S1 opens "/demo" from the home page, with the school and the route company to choose and one drawing of both with a signpost', async () => {
+    // Arrange
+    SimulationPage.openAt("/");
+
+    // Act
+    await SimulationPage.followDemoLink();
+
+    // Assert
+    expect(SimulationPage.choicePage()).toEqual(ExpectedChoicePage.SHOWN);
+    expect(
+      BusShapes.in(screen.getByRole("main"), ExpectedChoicePage.BUS_SIGN),
+      "the shapes of the bus, against those of the shared one",
+    ).toEqual(BusShapes.ofSharedBus(ExpectedChoicePage.BUS_SIGN));
+  });
 });
 
 describe("#48 S3 Open the route company page from its address", () => {

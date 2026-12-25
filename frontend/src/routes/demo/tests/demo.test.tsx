@@ -11,10 +11,8 @@ import App from "@/App";
 import { BrowserFake } from "@/shared/tests/BrowserFake.testSupport";
 import { ServerFake } from "@/routes/demo/tests/ServerFake.testSupport";
 
-/** The link and the address of the demo, and what the route company page shows in Spanish, written out independently of the production constants. */
+/** The address of the route company page and what it shows in Spanish, written out independently of the production constants. */
 class ExpectedDemoPage {
-  static readonly LINK = "Probar demo";
-  static readonly PATH = "/demo";
   static readonly COMPANY_PATH = "/demo/company";
   static readonly HEADING = "Selecciona o registra tu empresa de rutas ficticia";
   static readonly DEFAULT_COMPANY_NAME = "Tu empresa";
@@ -444,17 +442,6 @@ class HeaderLink {
   }
 }
 
-/** Finds the link to the demo in the site header and follows it. */
-class HeaderDemoLink extends HeaderLink {
-  /** Return where the header's demo link leads, or null if the header has no such link. */
-  static destination() {
-    const link = within(screen.getByRole("banner")).queryByRole("link", {
-      name: ExpectedDemoPage.LINK,
-    });
-    return link?.getAttribute("href") ?? null;
-  }
-}
-
 /** Finds the link in the site header that holds both the logo and the product name, and follows it. */
 class HeaderLogoLink extends HeaderLink {
   /** Return where the header's logo link leads, or null if no single link holds the logo image and the name. */
@@ -810,25 +797,13 @@ afterEach(() => {
   BrowserFake.reset();
 });
 
-describe("#27 S1 Open the demo page from the header", () => {
-  it('#27 S1 opens the company form with the made-up data notice at "/demo" from the "Probar demo" link in the header', () => {
-    // Arrange
-    BrowserFake.prefer("es-CO");
-    render(<App />);
-    expect(HeaderDemoLink.destination()).toBe(ExpectedDemoPage.PATH);
-
+describe("#27 S1 Warn that the demo needs made-up data", () => {
+  it('#27 S1 shows the made-up data notice on the route company page at "/demo/company"', () => {
     // Act
-    HeaderDemoLink.follow(ExpectedDemoPage.PATH);
+    OpenPage.openCompanyPageInSpanish();
 
     // Assert
-    expect(OpenPage.mainHeadings()).toEqual([ExpectedDemoPage.HEADING]);
     expect(screen.getByText(ExpectedDemoPage.NOTICE)).toBeTruthy();
-    ExpectedDemoPage.FIELDS.forEach((name) =>
-      expect(screen.getByRole("textbox", { name })).toBeTruthy(),
-    );
-    expect(
-      screen.getByRole("button", { name: ExpectedDemoPage.SUBMIT }),
-    ).toBeTruthy();
   });
 });
 

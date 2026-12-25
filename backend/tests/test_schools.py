@@ -2,7 +2,7 @@ import pytest
 
 from tests.api_support import ApiSupport
 from tests.company_support import CompanySupport
-from tests.constants import SchoolConstants
+from tests.constants import CompanyConstants, SchoolConstants
 from tests.school_support import SchoolSupport
 
 
@@ -104,3 +104,22 @@ class TestSchools:
         SchoolSupport.assert_explained(response)
         assert database.rows(SchoolConstants.SCHOOLS_TABLE) == schools
         assert database.rows(SchoolConstants.SCHOOL_COMPANY_TABLE) == links
+
+    def test_52_s8_1_saving_answers_503_when_the_database_is_unavailable(
+        self, database
+    ):
+        """Issue 52 S8.1: saving answers 503 without any database details."""
+        # Arrange
+        company_id, *_ = SchoolSupport.register_companies()
+
+        # Act
+        with database.unavailable():
+            response = ApiSupport.create_school(
+                {"name": SchoolConstants.NAME, "company_ids": [company_id]},
+                raise_app_exceptions=False,
+            )
+
+        # Assert
+        assert response.status_code == 503, response.text
+        assert response.json() == CompanyConstants.UNAVAILABLE_ANSWER
+        assert database.rows(SchoolConstants.SCHOOLS_TABLE) == []

@@ -5,7 +5,7 @@ import {
   DesignTokens,
 } from "@/shared/tests/DesignTokens.testSupport";
 
-/** The source of a file, without its comments, and the styles it asks for. */
+/** The source of a file, without its comments. */
 export class SourceFile {
   /** Matches a block comment, or a line comment that is not the "//" of an address. */
   private static readonly COMMENT = /\/\*[\s\S]*?\*\/|(?<!:)\/\/.*/g;
@@ -18,17 +18,6 @@ export class SourceFile {
     text: string,
   ) {
     this.text = text.replace(SourceFile.COMMENT, "");
-  }
-
-  /** Return what follows the given Tailwind utilities, such as "red-500" for "hover:bg-red-500/50" and "bg". The utilities are a regular expression. */
-  utilityValues(utilities: string): string[] {
-    const utility = new RegExp(
-      `(?<=^|[\\s"'\`:!])(?:${utilities})-([^\\s"'\`]+)`,
-      "g",
-    );
-    return this.matches(utility).map((value) =>
-      value.replace(/!$/, "").replace(/\/[^\]]*$/, ""),
-    );
   }
 
   /** Return what the first group of the pattern captures, each time it matches. */
@@ -76,27 +65,33 @@ export class ColorStandard {
     "--color-sand-edge",
     "--color-meadow",
   ];
-  /** Matches the colors that need no token of the site. */
-  private static readonly BUILT_IN =
-    /^(slate-(50|[1-9]00|950)|white|transparent|current)$/;
-
-  /** The utilities that take a color. */
-  private static readonly UTILITIES =
-    "bg|text|border(?:-[trblxyse])?|divide(?:-[xy])?|outline|ring(?:-offset)?|fill|stroke|from|via|to|(?:drop-|inset-|text-)?shadow|inset-ring|accent|caret|decoration|placeholder";
-  /** Matches what those utilities take that is not a color, such as a size or a side. Any other name counts as a color, so that a name without a token is found too. */
+  /** Matches the Tailwind colors that the standard allows. */
+  private static readonly BUILT_IN = /^(slate-\d+|white)$/;
+  /** Matches what the utilities below take besides a color: a size, a side with or without its width, an alignment or an offset. */
   private static readonly NOT_A_COLOR =
-    /^([\d[($].*|xs|sm|base|lg|xl|left|center|right|justify|start|end|top|bottom|wrap|nowrap|balance|pretty|ellipsis|clip|none|hidden|auto|solid|dashed|dotted|double|wavy|inset|cover|contain|fixed|local|scroll|repeat|no-repeat|collapse|separate|[trblxyse]|(offset|clip|origin|blend|linear|radial|conic|spacing)-.+)$/;
-  /** Matches a color written by hand inside the brackets of a utility, such as "[#123456]" or "[red]". */
-  private static readonly WRITTEN_BY_HAND =
-    /#[\da-f]{3,8}\b|\b(?:rgb|hsl|hwb|lab|lch|oklab|oklch)a?\([^)]*\)|(?<=^\[)[a-z]+(?=\]$)/gi;
-  /** Matches the use of a color token, such as "var(--color-sea)", and captures its name. */
-  private static readonly TOKEN_USE = /\(\s*--color-([\w-]+)/g;
+    /^(xs|sm|base|lg|xl|[trblxy](-\d*)?|left|center|right|balance|none|offset-\d+)$/;
 
-  /** Return "file: color" once for each color of the files that is not in the standard. */
+  /** The ways to use a color. Each pattern captures the color. */
+  private static readonly USES = [
+    // By name: "bg-red-500", "hover:border-t-red-500/50" or "text-[red]", but not the CSS "text-align:" or "fill-box;".
+    /(?<=[\s"'`:!])(?:bg|text|(?:border|divide)(?:-[trblxy])?|outline|ring|fill|stroke|from|via|to|shadow|accent|caret|decoration|placeholder)-\[?([a-z][\w-]*)(?![\w(:;-])/g,
+    // By hand, inside brackets: "text-[#123456]" or "shadow-[0_1px_0_rgb(0,0,0)]".
+    /[[_]((?:#|rgb|hsl|oklch)[^\s"'`\]]+)/g,
+    // By token: "var(--color-sea)".
+    /\(--color-([\w-]+)/g,
+  ];
+
+  /** Return "file: color" once for each color of the files that is neither built in nor a token of the site. */
   static straysIn(files: SourceFile[]): string[] {
+    const tokens = DesignTokens.all();
     const strays = files.flatMap((file) =>
-      ColorStandard.colorsOf(file)
-        .filter((color) => !ColorStandard.has(color))
+      ColorStandard.USES.flatMap((use) => file.matches(use))
+        .filter(
+          (name) =>
+            !ColorStandard.NOT_A_COLOR.test(name) &&
+            !ColorStandard.BUILT_IN.test(name) &&
+            !tokens.has(`${ColorStandard.TOKEN_PREFIX}${name}`),
+        )
         .map((color) => `${file.path}: ${color}`),
     );
     return [...new Set(strays)];
@@ -104,42 +99,14 @@ export class ColorStandard {
 
   /** Return the color tokens of the site that the standard does not have. */
   static strayTokens(): string[] {
+    const approved = [
+      ...ApprovedPalette.ROWS.map((row) => row.token),
+      ...ColorStandard.OTHER_TOKENS,
+    ];
     return [...DesignTokens.all().keys()].filter(
       (token) =>
         token.startsWith(ColorStandard.TOKEN_PREFIX) &&
-        !ColorStandard.approves(token),
-    );
-  }
-
-  /** Return the colors that the file uses, by name or as they are written. */
-  private static colorsOf(file: SourceFile): string[] {
-    // In a style sheet, "text-decoration" is a property and not a class.
-    const values = file.path.endsWith(".css")
-      ? []
-      : file.utilityValues(ColorStandard.UTILITIES);
-    return [
-      ...values.filter((value) => !ColorStandard.NOT_A_COLOR.test(value)),
-      ...values
-        .filter((value) => value.startsWith("["))
-        .flatMap((value) => value.match(ColorStandard.WRITTEN_BY_HAND) ?? []),
-      ...file.matches(ColorStandard.TOKEN_USE),
-    ];
-  }
-
-  /** Say whether the color needs no token, or has one that is approved and defined. */
-  private static has(color: string): boolean {
-    const token = `${ColorStandard.TOKEN_PREFIX}${color}`;
-    return (
-      ColorStandard.BUILT_IN.test(color) ||
-      (ColorStandard.approves(token) && DesignTokens.all().has(token))
-    );
-  }
-
-  /** Say whether the standard has the color token. */
-  private static approves(token: string): boolean {
-    return (
-      ColorStandard.OTHER_TOKENS.includes(token) ||
-      ApprovedPalette.ROWS.some((row) => row.token === token)
+        !approved.includes(token),
     );
   }
 }

@@ -3,6 +3,7 @@ import {
   type ListedCompany,
   type RegisteredCompany,
 } from "@/routes/demo/services/CompaniesApi";
+import ChangeSimulationLink from "@/routes/demo/components/ChangeSimulationLink";
 import CompanyBusIllustration from "@/routes/demo/components/CompanyBusIllustration";
 import CompanyConfirmation from "@/routes/demo/components/CompanyConfirmation";
 import CompanyForm from "@/routes/demo/components/CompanyForm";
@@ -25,7 +26,7 @@ interface CompanySimulationState {
   selectedCompany?: SelectedCompany;
 }
 
-/** The simulation of a route company: the notice to use made-up data, the switch between registering a fake route company and choosing an existing one, and the form or the list for it, replaced by a confirmation once a company is selected, beside a bus with the company name painted on it. */
+/** The simulation of a route company: the link to change the simulation, the notice to use made-up data, the switch between registering a fake route company and choosing an existing one, and the form or the list for it, replaced by a confirmation once a company is selected, beside a bus with the company name painted on it. */
 export default class CompanySimulation extends LocalizedComponent<
   object,
   CompanySimulationState
@@ -82,7 +83,7 @@ export default class CompanySimulation extends LocalizedComponent<
     return task === "register" ? typedCompanyName : (chosenCompany?.name ?? "");
   }
 
-  /** Render the heading, the notice with the switch and the form or the list of companies, or the confirmation, and the bus, inside the main landmark: in two columns on wide screens, with the bus on the right, aligned to the top so that it stays in place when the left column changes height, and in one column with the bus last on the others. The form is only hidden while the visitor is on the other task, so that it keeps what they typed. The list is only on the page while its task is open, so that it loads again each time. */
+  /** Render the link to change the simulation, the heading, the notice with the switch and the form or the list of companies, or the confirmation, and the bus, inside the main landmark: in two columns on wide screens, with the bus on the right, aligned to the top so that it stays in place when the left column changes height, and in one column with the bus last on the others. The form is only hidden while the visitor is on the other task, so that it keeps what they typed. The list is only on the page while its task is open, so that it loads again each time. */
   render() {
     const { demoHeading, demoNotice } = this.copy;
     const { chosenCompany, selectedCompany, task } = this.state;
@@ -90,6 +91,7 @@ export default class CompanySimulation extends LocalizedComponent<
       <main className="flex-1 bg-white">
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-12 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-2">
           <div>
+            <ChangeSimulationLink />
             <h1 className="text-3xl leading-tight font-bold text-balance text-persian-blue-950 sm:text-4xl">
               {demoHeading}
             </h1>

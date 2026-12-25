@@ -106,6 +106,8 @@ export interface PageCopy {
   schoolSimulationComingSoon: string;
   /** The link in the route company's choice that opens its simulation. */
   companySimulationLink: string;
+  /** The link of a simulation that goes back to choose what to simulate. */
+  changeSimulationLink: string;
   /** The title of the route company page. */
   demoHeading: string;
   demoNotice: string;
@@ -289,6 +291,7 @@ export class Translations {
       },
       schoolSimulationComingSoon: "Próximamente",
       companySimulationLink: "Ir a la empresa",
+      changeSimulationLink: "Cambiar de simulación",
       demoHeading: "Selecciona o registra tu empresa de rutas ficticia",
       demoNotice:
         "Es una prueba: usa datos inventados, porque otros visitantes podrán verlos.",
@@ -468,6 +471,7 @@ export class Translations {
       },
       schoolSimulationComingSoon: "Coming soon",
       companySimulationLink: "Go to the company",
+      changeSimulationLink: "Change simulation",
       demoHeading: "Choose or register your fake route company",
       demoNotice:
         "This is a demo: use made-up data, because other visitors will be able to see it.",

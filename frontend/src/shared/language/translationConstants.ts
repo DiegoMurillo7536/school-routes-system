@@ -121,6 +121,8 @@ export interface PageCopy {
   schoolCompaniesQuestion: string;
   /** What the checklist says while no company is registered. */
   schoolNoCompanies: string;
+  /** The error when the visitor saves the school with no company marked. */
+  schoolNoCompanyMarked: string;
   /** The button below the checklist that opens the form to register a company. */
   schoolRegisterCompany: string;
   /** The same button while no company is registered. */
@@ -329,6 +331,7 @@ export class Translations {
       schoolCompaniesQuestion:
         "¿Qué empresas de rutas trabajan con el colegio?",
       schoolNoCompanies: "Todavía no hay empresas.",
+      schoolNoCompanyMarked: "Marca o registra al menos una empresa.",
       schoolRegisterCompany: "+ Registrar otra empresa",
       schoolRegisterFirstCompany: "+ Registrar una empresa",
       schoolBack: "Atrás",
@@ -527,6 +530,7 @@ export class Translations {
       schoolContinue: "Continue",
       schoolCompaniesQuestion: "Which route companies work with the school?",
       schoolNoCompanies: "There are no companies yet.",
+      schoolNoCompanyMarked: "Mark or register at least one company.",
       schoolRegisterCompany: "+ Register another company",
       schoolRegisterFirstCompany: "+ Register a company",
       schoolBack: "Back",

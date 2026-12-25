@@ -15,11 +15,12 @@ import {
 import { type SchoolStep } from "@/shared/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
-/** The state of SchoolSimulation: the step the visitor is on, the name in its field, the ids of the marked companies in the order they were marked, and the school as the server saved it, or undefined until it is created. */
+/** The state of SchoolSimulation: the step the visitor is on, the name in its field, the ids of the marked companies in the order they were marked, whether they tried to save the school with none marked, and the school as the server saved it, or undefined until it is created. */
 interface SchoolSimulationState {
   step: SchoolStep;
   schoolName: string;
   markedCompanyIds: number[];
+  companyMissing: boolean;
   createdSchool?: CreatedSchool;
 }
 
@@ -32,6 +33,7 @@ export default class SchoolSimulation extends LocalizedComponent<
     step: SchoolStepOptions.DEFAULT,
     schoolName: "",
     markedCompanyIds: [],
+    companyMissing: false,
   };
 
   /** The step to name the school, to move the focus to it. */
@@ -39,6 +41,9 @@ export default class SchoolSimulation extends LocalizedComponent<
 
   /** The step to mark the companies, to move the focus to it. */
   private readonly companiesStep = createRef<HTMLDivElement>();
+
+  /** The checklist of the companies, to move the focus to its first card. */
+  private readonly companyChecklist = createRef<CompanyChecklist>();
 
   /** Open the step to mark the companies without reloading the page. */
   private readonly openCompanies = (event: SubmitEvent<HTMLFormElement>) => {
@@ -51,9 +56,9 @@ export default class SchoolSimulation extends LocalizedComponent<
     this.openStep("school", this.schoolStep);
   };
 
-  /** Show that step and, once it is no longer hidden, move the keyboard focus to its first field or, if it has none, its first button. */
+  /** Show that step without the error of a missing company and, once it is no longer hidden, move the keyboard focus to its first field or, if it has none, its first button. */
   private openStep(step: SchoolStep, element: RefObject<HTMLElement | null>) {
-    this.setState({ step }, () =>
+    this.setState({ step, companyMissing: false }, () =>
       element.current?.querySelector<HTMLElement>("input, button")?.focus(),
     );
   }
@@ -63,18 +68,25 @@ export default class SchoolSimulation extends LocalizedComponent<
     this.setState({ schoolName });
   };
 
-  /** Mark the company with that id, or unmark it if it was marked. */
+  /** Mark the company with that id, or unmark it if it was marked, and remove the error of a missing company. */
   private readonly toggleCompany = (companyId: number) => {
     this.setState(({ markedCompanyIds }) => ({
       markedCompanyIds: markedCompanyIds.includes(companyId)
         ? markedCompanyIds.filter((id) => id !== companyId)
         : [...markedCompanyIds, companyId],
+      companyMissing: false,
     }));
   };
 
-  /** Create the school with the marked companies, which replaces the steps with the confirmation. If it is not created, the page stays as the visitor left it. */
+  /** Create the school with the marked companies, which replaces the steps with the confirmation. If it is not created, the page stays as the visitor left it. With no company marked, nothing is sent: the checklist asks for one and gets the focus. */
   private readonly saveSchool = async () => {
     const { schoolName, markedCompanyIds } = this.state;
+    if (markedCompanyIds.length === 0) {
+      this.setState({ companyMissing: true }, () =>
+        this.companyChecklist.current?.focusFirstCard(),
+      );
+      return;
+    }
     const result = await SchoolsApi.create({
       name: schoolName.trim(),
       company_ids: markedCompanyIds,
@@ -86,7 +98,13 @@ export default class SchoolSimulation extends LocalizedComponent<
 
   /** Render the page of the simulation with the steps or with the confirmation, which hides the notice. The step the visitor is not on is only hidden, so that it keeps what they entered. */
   render() {
-    const { step, schoolName, markedCompanyIds, createdSchool } = this.state;
+    const {
+      step,
+      schoolName,
+      markedCompanyIds,
+      companyMissing,
+      createdSchool,
+    } = this.state;
     const {
       schoolHeading,
       schoolNameField,
@@ -129,7 +147,9 @@ export default class SchoolSimulation extends LocalizedComponent<
             </form>
             <div ref={this.companiesStep} hidden={step !== "companies"}>
               <CompanyChecklist
+                ref={this.companyChecklist}
                 markedIds={markedCompanyIds}
+                companyMissing={companyMissing}
                 onToggle={this.toggleCompany}
               >
                 <div className="mt-4.5 flex gap-3">

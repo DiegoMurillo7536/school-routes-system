@@ -1,13 +1,15 @@
 import { createRef, type ReactNode } from "react";
 import CompanyAdder from "@/routes/demo/components/CompanyAdder";
 import CompanyCheckCard from "@/routes/demo/components/CompanyCheckCard";
+import ErrorText from "@/routes/demo/components/ErrorText";
 import NewestCompanies from "@/routes/demo/components/NewestCompanies";
 import { type LocatedCompany } from "@/routes/demo/services/CompaniesApi";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
-/** What the checklist needs: the ids of the marked companies, whom to tell when the visitor marks or unmarks one, and the buttons to show below it, except while the form to register a company is open. */
+/** What the checklist needs: the ids of the marked companies, whether to show the error that asks for one, whom to tell when the visitor marks or unmarks one, and the buttons to show below it, except while the form to register a company is open. */
 interface CompanyChecklistProps {
   markedIds: readonly number[];
+  companyMissing: boolean;
   onToggle: (companyId: number) => void;
   children: ReactNode;
 }
@@ -25,14 +27,14 @@ export default class CompanyChecklist extends LocalizedComponent<
 > {
   state: CompanyChecklistState = { addedCompanies: [], serverHasNone: false };
 
-  /** The group of cards, to find the checkbox that gets the focus after a retry or a registration. */
+  /** The group of cards, to find the checkbox that gets the focus after a retry or a registration, or when a company is missing. */
   private readonly cardsElement = createRef<HTMLFieldSetElement>();
 
   /** The way to register a company, to move the focus to its button. */
   private readonly companyAdder = createRef<CompanyAdder>();
 
   /** Move the keyboard focus to the checkbox of the first card or, if there are no cards, to the button to register a company. */
-  private readonly focusFirstCard = () => {
+  readonly focusFirstCard = () => {
     const firstCheckbox = this.cardsElement.current?.querySelector("input");
     if (firstCheckbox) {
       firstCheckbox.focus();
@@ -57,14 +59,17 @@ export default class CompanyChecklist extends LocalizedComponent<
     );
   };
 
-  /** Render the question with the cards, or with the news that there are no companies at all, and below them the way to register one. The companies registered here do not wait for the server's list, so they are shown even if it cannot be loaded. */
+  /** Render the question with the cards, or with the news that there are no companies at all, the error that asks for a company, if one is missing, and below them the way to register one. The companies registered here do not wait for the server's list, so they are shown even if it cannot be loaded. */
   render() {
+    const { companyMissing, children } = this.props;
     const { addedCompanies, serverHasNone } = this.state;
+    const errorId = "school-companies-error";
     const noCompanies = serverHasNone && addedCompanies.length === 0;
     return (
       <>
         <fieldset
           ref={this.cardsElement}
+          aria-describedby={companyMissing ? errorId : undefined}
           className="mt-6 flex min-w-0 flex-col gap-2"
         >
           <legend className="mb-2 text-base font-semibold">
@@ -82,13 +87,18 @@ export default class CompanyChecklist extends LocalizedComponent<
               {this.copy.schoolNoCompanies}
             </p>
           )}
+          {companyMissing && (
+            <ErrorText id={errorId}>
+              {this.copy.schoolNoCompanyMarked}
+            </ErrorText>
+          )}
         </fieldset>
         <CompanyAdder
           ref={this.companyAdder}
           isFirst={noCompanies}
           onAdded={this.addCompany}
         >
-          {this.props.children}
+          {children}
         </CompanyAdder>
       </>
     );

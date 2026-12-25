@@ -30,7 +30,7 @@ class RouteIcon extends Component {
   /** Render the route, its starting point and the pin. */
   render() {
     return (
-      <TopicIcon colorClasses="bg-persian-blue-100 text-persian-blue-600">
+      <TopicIcon colorClasses="bg-brand-100 text-brand-600">
         <path d="M6 18 Q12 6 16 14 T26 8" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeDasharray="3 3" />
         <circle cx="6" cy="18" r="3" fill="currentColor" />
         <path d="M26 2 a5 5 0 0 1 5 5 c0 4 -5 9 -5 9 s-5 -5 -5 -9 a5 5 0 0 1 5 -5z" fill="currentColor" />
@@ -101,10 +101,10 @@ export default class AssistantTopicList extends LocalizedComponent {
               >
                 <Icon />
                 <div className="min-w-0">
-                  <h3 className="text-[19px] leading-tight font-semibold text-persian-blue-950">
+                  <h3 className="text-[19px] leading-tight font-semibold text-brand-950">
                     {topic.name}
                   </h3>
-                  <p className="mt-2.5 w-fit rounded-2xl rounded-bl-sm bg-persian-blue-50 px-3.5 py-2.5 text-[15px] leading-[1.45] text-persian-blue-900">
+                  <p className="mt-2.5 w-fit rounded-2xl rounded-bl-sm bg-brand-50 px-3.5 py-2.5 text-[15px] leading-[1.45] text-persian-blue-900">
                     {topic.question}
                   </p>
                 </div>

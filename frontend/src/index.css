@@ -8,21 +8,32 @@
   --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Lexend Variable", ui-sans-serif, system-ui, sans-serif;
 
-  /* Brand palette, used as bg-persian-blue-600, text-persian-blue-950, etc. */
-  --color-persian-blue-50: #edf2ff;
-  --color-persian-blue-100: #dee7ff;
+  /* Brand palette, used as bg-brand-600, text-brand-950, etc. */
+  --color-brand-50: #edf2ff;
+  --color-brand-100: #dee7ff;
+  --color-brand-300: #9eb3ff;
+  --color-brand-600: #3c3af1;
+  --color-brand-700: #312cd5;
+  --color-brand-950: #18174f;
+
+  /* Old brand shades that the approved palette does not have. */
   --color-persian-blue-200: #c3d2ff;
-  --color-persian-blue-300: #9eb3ff;
   --color-persian-blue-400: #788bff;
   --color-persian-blue-500: #5863fc;
-  --color-persian-blue-600: #3c3af1;
-  --color-persian-blue-700: #312cd5;
   --color-persian-blue-800: #2927ac;
   --color-persian-blue-900: #282987;
-  --color-persian-blue-950: #18174f;
 
-  /* School bus yellow of the demo link, used as bg-school-yellow. */
-  --color-school-yellow: #f5b700;
+  /* School bus yellow of the demo link, used as bg-accent. */
+  --color-accent: #f5b700;
+  --color-accent-hover: #fcd34d;
+
+  /* Status colors, each with its soft background, used as bg-error-soft, text-error, etc. */
+  --color-error: #b42318;
+  --color-error-soft: #fef2f2;
+  --color-success: #166534;
+  --color-success-soft: #dcfce7;
+  --color-warning: #92400e;
+  --color-warning-soft: #fef3c7;
 
   /* Treasure-map sea of the process section, used as bg-sea, text-sea-deep, etc. */
   --color-sea: #cfe8f7;

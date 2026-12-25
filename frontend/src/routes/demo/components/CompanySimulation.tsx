@@ -92,7 +92,7 @@ export default class CompanySimulation extends LocalizedComponent<
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-12 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-2">
           <div>
             <ChangeSimulationLink />
-            <h1 className="text-3xl leading-tight font-bold text-balance text-persian-blue-950 sm:text-4xl">
+            <h1 className="text-3xl leading-tight font-bold text-balance text-brand-950 sm:text-4xl">
               {demoHeading}
             </h1>
             {selectedCompany ? (

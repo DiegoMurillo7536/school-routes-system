@@ -26,7 +26,7 @@ export default class AttendanceWayList extends LocalizedComponent {
             >
               <Illustration name={way.illustration} />
               <div>
-                <h3 className="text-[22px] font-semibold text-persian-blue-950">
+                <h3 className="text-[22px] font-semibold text-brand-950">
                   {way.title}
                 </h3>
                 <p className="mt-2 text-base leading-[1.55] text-slate-700">

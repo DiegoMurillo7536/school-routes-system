@@ -52,7 +52,7 @@ export default class ProcessStepList extends LocalizedComponent {
                   >
                     {step.label}
                   </p>
-                  <h3 className="text-base leading-[1.45] font-semibold text-persian-blue-950">
+                  <h3 className="text-base leading-[1.45] font-semibold text-brand-950">
                     {step.text}
                   </h3>
                 </div>

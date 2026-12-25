@@ -105,7 +105,7 @@ export default class AssistantAudienceList extends LocalizedComponent {
       <div className="mt-16">
         <h3
           id={AssistantAudienceList.HEADING_ID}
-          className="text-center text-2xl font-semibold text-persian-blue-950"
+          className="text-center text-2xl font-semibold text-brand-950"
         >
           {this.copy.assistantAudienceHeading}
         </h3>
@@ -123,7 +123,7 @@ export default class AssistantAudienceList extends LocalizedComponent {
               >
                 <PersonAvatar accessibleName={person.avatarName} />
                 <div className="min-w-0">
-                  <h4 className="text-[17px] leading-tight font-semibold text-persian-blue-950">
+                  <h4 className="text-[17px] leading-tight font-semibold text-brand-950">
                     {person.name}
                   </h4>
                   <p className="mt-1 text-[15px] leading-[1.45] text-stone-600">

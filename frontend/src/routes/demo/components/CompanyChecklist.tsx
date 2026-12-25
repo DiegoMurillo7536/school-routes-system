@@ -1,6 +1,6 @@
 import { createRef, type ReactNode } from "react";
+import CompanyAdder from "@/routes/demo/components/CompanyAdder";
 import CompanyCheckCard from "@/routes/demo/components/CompanyCheckCard";
-import CompanyForm from "@/routes/demo/components/CompanyForm";
 import NewestCompanies from "@/routes/demo/components/NewestCompanies";
 import { type LocatedCompany } from "@/routes/demo/services/CompaniesApi";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
@@ -12,61 +12,55 @@ interface CompanyChecklistProps {
   children: ReactNode;
 }
 
-/** The state of CompanyChecklist: the companies the visitor registered here, newest first, and whether the form to register one is open. */
+/** The state of CompanyChecklist: the companies the visitor registered here, newest first, and whether the server answered that it has none. */
 interface CompanyChecklistState {
   addedCompanies: LocatedCompany[];
-  formOpen: boolean;
+  serverHasNone: boolean;
 }
 
-/** The companies registered here and the newest ones on the server, to mark those that work with the school, and a form to register one that is missing. */
+/** The companies registered here and the newest ones on the server, to mark those that work with the school, and a way to register one that is missing. */
 export default class CompanyChecklist extends LocalizedComponent<
   CompanyChecklistProps,
   CompanyChecklistState
 > {
-  state: CompanyChecklistState = { addedCompanies: [], formOpen: false };
+  state: CompanyChecklistState = { addedCompanies: [], serverHasNone: false };
 
   /** The group of cards, to find the checkbox that gets the focus after a retry or a registration. */
   private readonly cardsElement = createRef<HTMLFieldSetElement>();
 
-  /** The button that opens the form, to give it the focus back. */
-  private readonly openButton = createRef<HTMLButtonElement>();
+  /** The way to register a company, to move the focus to its button. */
+  private readonly companyAdder = createRef<CompanyAdder>();
 
-  /** The form, to move the focus to it. */
-  private readonly companyForm = createRef<CompanyForm>();
-
-  /** Move the keyboard focus to the checkbox of the first card or, if there are no cards, to the button that opens the form. */
+  /** Move the keyboard focus to the checkbox of the first card or, if there are no cards, to the button to register a company. */
   private readonly focusFirstCard = () => {
     const firstCheckbox = this.cardsElement.current?.querySelector("input");
-    (firstCheckbox ?? this.openButton.current)?.focus();
+    if (firstCheckbox) {
+      firstCheckbox.focus();
+    } else {
+      this.companyAdder.current?.focusButton();
+    }
   };
 
-  /** Open the form with the focus on its first field. */
-  private readonly openForm = () => {
-    this.setState({ formOpen: true }, () =>
-      this.companyForm.current?.focusFirstField(),
-    );
+  /** Keep whether the server has no companies, once it answers. */
+  private readonly followNewest = (companies: LocatedCompany[]) => {
+    this.setState({ serverHasNone: companies.length === 0 });
   };
 
-  /** Close the form without registering a company and give the focus back to the button that opened it. */
-  private readonly cancelForm = () => {
-    this.setState({ formOpen: false }, () => this.openButton.current?.focus());
-  };
-
-  /** Close the form and add the company just registered as the first card, marked and with the focus. */
+  /** Add the company just registered as the first card, marked and with the focus. */
   private readonly addCompany = (company: LocatedCompany) => {
     this.props.onToggle(company.id);
     this.setState(
       ({ addedCompanies }) => ({
         addedCompanies: [company, ...addedCompanies],
-        formOpen: false,
       }),
       this.focusFirstCard,
     );
   };
 
-  /** Render the question with the cards, and below them the form or the button that opens it with the other buttons. The companies registered here do not wait for the server's list, so they are shown even if it cannot be loaded. */
+  /** Render the question with the cards, or with the news that there are no companies at all, and below them the way to register one. The companies registered here do not wait for the server's list, so they are shown even if it cannot be loaded. */
   render() {
-    const { addedCompanies, formOpen } = this.state;
+    const { addedCompanies, serverHasNone } = this.state;
+    const noCompanies = serverHasNone && addedCompanies.length === 0;
     return (
       <>
         <fieldset
@@ -77,44 +71,32 @@ export default class CompanyChecklist extends LocalizedComponent<
             {this.copy.schoolCompaniesQuestion}
           </legend>
           {addedCompanies.map(this.renderCard)}
-          <NewestCompanies onReloaded={this.focusFirstCard}>
+          <NewestCompanies
+            onLoaded={this.followNewest}
+            onReloaded={this.focusFirstCard}
+          >
             {(companies) => this.renderNewest(companies)}
           </NewestCompanies>
+          {noCompanies && (
+            <p className="text-base text-slate-700">
+              {this.copy.schoolNoCompanies}
+            </p>
+          )}
         </fieldset>
-        {formOpen ? (
-          <CompanyForm
-            ref={this.companyForm}
-            onRegistered={this.addCompany}
-            onCancel={this.cancelForm}
-          />
-        ) : (
-          <>
-            <button
-              ref={this.openButton}
-              type="button"
-              onClick={this.openForm}
-              className="mt-4.5 min-h-12 w-full cursor-pointer rounded-control border-[1.5px] border-dashed border-brand-600 bg-white px-5.5 font-display text-base font-semibold text-brand-700 hover:bg-brand-50 hover:text-brand-950 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-            >
-              {this.copy.schoolRegisterCompany}
-            </button>
-            {this.props.children}
-          </>
-        )}
+        <CompanyAdder
+          ref={this.companyAdder}
+          isFirst={noCompanies}
+          onAdded={this.addCompany}
+        >
+          {this.props.children}
+        </CompanyAdder>
       </>
     );
   }
 
-  /** Render the server's companies in its order, without those registered here, which already have a card, or say that there are no companies at all. */
+  /** Render the server's companies in its order, without those registered here, which already have a card. */
   private renderNewest(companies: LocatedCompany[]) {
-    const { addedCompanies } = this.state;
-    if (companies.length === 0 && addedCompanies.length === 0) {
-      return (
-        <p className="text-base text-slate-700">
-          {this.copy.schoolNoCompanies}
-        </p>
-      );
-    }
-    const addedIds = addedCompanies.map(({ id }) => id);
+    const addedIds = this.state.addedCompanies.map(({ id }) => id);
     return companies
       .filter(({ id }) => !addedIds.includes(id))
       .map(this.renderCard);

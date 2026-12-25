@@ -5,9 +5,10 @@ import {
   type ListedCompany,
 } from "@/routes/demo/services/CompaniesApi";
 
-/** What the loader needs: how to render the companies once they arrive, and what to do when a retry has put them on the page, which is to move the keyboard focus from the retry button, by then gone. */
+/** What the loader needs: how to render the companies once they arrive, optionally whom to tell about them at that moment, and what to do when a retry has put them on the page, which is to move the keyboard focus from the retry button, by then gone. */
 interface NewestCompaniesProps {
   children: (companies: ListedCompany[]) => ReactNode;
+  onLoaded?: (companies: ListedCompany[]) => void;
   onReloaded: () => void;
 }
 
@@ -32,11 +33,12 @@ export default class NewestCompanies extends Component<
     await this.loadCompanies();
   }
 
-  /** Ask the server for the companies and keep them, or the fact that they could not be loaded. Once the page shows the companies, call back. */
+  /** Ask the server for the companies and keep them and pass them on, or keep the fact that they could not be loaded. Once the page shows the companies, call back. */
   private async loadCompanies(onShown?: () => void) {
     const result = await CompaniesApi.listNewest();
     if (result.status === "loaded") {
       this.setState({ companies: result.companies }, onShown);
+      this.props.onLoaded?.(result.companies);
     } else {
       this.setState({ loadingFailure: "failed" });
     }

@@ -1,4 +1,5 @@
 import { Component, type ComponentPropsWithoutRef } from "react";
+import { SecondaryLook } from "@/routes/demo/constants";
 
 /** What the button takes: everything a native button does, except its look. */
 type SecondaryButtonProps = Omit<
@@ -13,7 +14,7 @@ export default class SecondaryButton extends Component<SecondaryButtonProps> {
     return (
       <button
         {...this.props}
-        className="min-h-13 shrink-0 cursor-pointer rounded-control border-[1.5px] border-brand-600 bg-white px-5.5 font-display text-base font-semibold text-brand-700 hover:bg-brand-50 hover:text-brand-950 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+        className={`min-h-13 shrink-0 cursor-pointer ${SecondaryLook.CLASSES}`}
       />
     );
   }

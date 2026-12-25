@@ -123,6 +123,8 @@ export interface PageCopy {
   schoolNoCompanies: string;
   /** The button below the checklist that opens the form to register a company. */
   schoolRegisterCompany: string;
+  /** The same button while no company is registered. */
+  schoolRegisterFirstCompany: string;
   /** The button that goes back to the first step. */
   schoolBack: string;
   /** The button that creates the school. */
@@ -326,8 +328,9 @@ export class Translations {
       schoolContinue: "Continuar",
       schoolCompaniesQuestion:
         "¿Qué empresas de rutas trabajan con el colegio?",
-      schoolNoCompanies: "Todavía no hay empresas. Registra la primera.",
+      schoolNoCompanies: "Todavía no hay empresas.",
       schoolRegisterCompany: "+ Registrar otra empresa",
+      schoolRegisterFirstCompany: "+ Registrar una empresa",
       schoolBack: "Atrás",
       schoolSave: "Guardar colegio",
       schoolCreated: "fue creado y es el colegio seleccionado para la demo.",
@@ -523,8 +526,9 @@ export class Translations {
       schoolSteps: { school: "School", companies: "Companies" },
       schoolContinue: "Continue",
       schoolCompaniesQuestion: "Which route companies work with the school?",
-      schoolNoCompanies: "There are no companies yet. Register the first one.",
+      schoolNoCompanies: "There are no companies yet.",
       schoolRegisterCompany: "+ Register another company",
+      schoolRegisterFirstCompany: "+ Register a company",
       schoolBack: "Back",
       schoolSave: "Save school",
       schoolCreated: "was created and is the school selected for the demo.",

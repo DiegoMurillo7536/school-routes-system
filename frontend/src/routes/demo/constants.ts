@@ -50,6 +50,13 @@ export class PrimaryLook {
     "rounded-control bg-brand-600 px-6 font-display text-lg font-semibold text-white hover:bg-brand-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-600";
 }
 
+/** The look shared by the outlined buttons for the actions that are not the main one. */
+export class SecondaryLook {
+  /** The shape, colors, text and focus outline. Each component adds its own size. */
+  static readonly CLASSES =
+    "rounded-control border-[1.5px] border-brand-600 bg-white px-5.5 font-display text-base font-semibold text-brand-700 hover:bg-brand-50 hover:text-brand-950 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-600";
+}
+
 /** The frame of the drawing beside a simulation. */
 export class SimulationScene {
   /** The id of the clip path that rounds the drawing's corners, which no other element may use. A page has only one of these drawings. */

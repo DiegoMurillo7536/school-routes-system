@@ -53,11 +53,47 @@ class ExpectedCompanyPage {
   };
 }
 
+/** Every text of the page to choose what to simulate in each language, in reading order and with the signs in alphabetical order, written out independently of the production constants. */
+class ExpectedChoiceTexts {
+  static readonly SPANISH = {
+    title: ExpectedChoicePage.SHOWN.title,
+    texts: [
+      ExpectedChoicePage.SHOWN.title,
+      ExpectedChoicePage.SHOWN.texts[0],
+      ExpectedSchoolAnnouncement.CHOICE,
+      ExpectedChoicePage.SHOWN.texts[1],
+      ExpectedSchoolAnnouncement.TEXT,
+      ExpectedCompanyPage.CHOICE,
+      ExpectedChoicePage.SHOWN.texts[2],
+      ExpectedCompanyPage.LINK,
+    ],
+    drawings: ExpectedChoicePage.SHOWN.drawings,
+    signs: ExpectedChoicePage.SHOWN.signs,
+  };
+  static readonly ENGLISH = {
+    title: "Where is your route headed?",
+    texts: [
+      "Where is your route headed?",
+      "Try Trayo as a school or as a route company.",
+      "I'm a school",
+      "I create my school and mark the route companies that work with it.",
+      "Coming soon",
+      "I'm a route company",
+      "I register my company or use one that already exists.",
+      "Go to the company",
+    ],
+    drawings: [
+      "A street with a school on the left, a school bus on the right and a signpost between them that points to both",
+    ],
+    signs: ["Company", "School", "Your company", "Your school"],
+  };
+}
+
 /** Opens the pages of the simulation and reads what they show. */
 class SimulationPage {
-  /** Open the site at that address, as a visitor who types it does, in a browser that prefers Spanish. */
-  static openAt(path: string) {
-    BrowserFake.prefer("es");
+  /** Open the site at that address, as a visitor who types it does, in a browser that prefers that language, or Spanish when none is given. */
+  static openAt(path: string, language = "es") {
+    BrowserFake.prefer(language);
     BrowserFake.openPath(path);
     render(<App />);
   }
@@ -112,13 +148,34 @@ class SimulationPage {
       texts: ExpectedChoicePage.SHOWN.texts.filter((text) =>
         within(main).queryByText(text),
       ),
-      drawings: within(main)
+      ...SimulationPage.drawingTexts(main),
+      formFields: within(main).queryAllByRole("textbox").length,
+    };
+  }
+
+  /** Return the title, every text outside the drawings in reading order, the names of the drawings and the words painted on them in alphabetical order. */
+  static choiceTexts() {
+    const main = screen.getByRole("main");
+    return {
+      title: screen.getByRole("heading", { level: 1 }).textContent,
+      texts: [...main.querySelectorAll("*")]
+        .filter((element) => !element.closest("svg"))
+        .flatMap((element) => [...element.childNodes])
+        .filter((node) => node.nodeType === Node.TEXT_NODE)
+        .map((node) => node.textContent),
+      ...SimulationPage.drawingTexts(main),
+    };
+  }
+
+  /** Return the names of the drawings in that part of the page and the words painted on them in alphabetical order. */
+  private static drawingTexts(part: HTMLElement) {
+    return {
+      drawings: within(part)
         .queryAllByRole("img")
         .map((image) => image.getAttribute("aria-label")),
-      signs: [...main.querySelectorAll("svg text")]
+      signs: [...part.querySelectorAll("svg text")]
         .map((text) => text.textContent)
         .sort(),
-      formFields: within(main).queryAllByRole("textbox").length,
     };
   }
 
@@ -263,4 +320,23 @@ describe("#48 S5 Announce the school simulation", () => {
     // Assert
     expect(shown).toEqual(ExpectedSchoolAnnouncement.SHOWN);
   });
+});
+
+describe("#48 S6 Read the choice in each language", () => {
+  it.each([
+    { name: "Spanish", language: "es", expected: ExpectedChoiceTexts.SPANISH },
+    { name: "English", language: "en", expected: ExpectedChoiceTexts.ENGLISH },
+  ])(
+    '#48 S6 shows the title "$expected.title" and every other text in $name to a visitor whose browser prefers it',
+    ({ language, expected }) => {
+      // Arrange
+      SimulationPage.openAt(ExpectedChoicePage.SHOWN.path, language);
+
+      // Act
+      const shown = SimulationPage.choiceTexts();
+
+      // Assert
+      expect(shown).toEqual(expected);
+    },
+  );
 });

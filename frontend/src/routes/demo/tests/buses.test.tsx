@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import App from "@/App";
+import { AccessibleDescription } from "@/routes/demo/tests/AccessibleDescription.testSupport";
 import { RutasDelValle } from "@/routes/demo/tests/CompanyRegistrations.testSupport";
 import {
   type BusStepExample,
@@ -15,8 +16,11 @@ import {
   EnglishBusRegistration,
   ExpectedBusDrawing,
   ExpectedBusPage,
+  RejectedBusValue,
+  type RejectedBusValueRow,
   SpanishBusRegistration,
 } from "@/routes/demo/tests/ExpectedBus.testSupport";
+import { ExpectedFieldErrors } from "@/routes/demo/tests/ExpectedFieldErrors.testSupport";
 import { ServerFake } from "@/routes/demo/tests/ServerFake.testSupport";
 import { BrowserFake } from "@/shared/tests/BrowserFake.testSupport";
 
@@ -158,6 +162,47 @@ class BusPage {
       ),
       color: checked?.labels?.[0]?.textContent,
     };
+  }
+
+  /** Return the error of each text field of the current step, by label, and the label of the one with the keyboard focus, or null if none has it. An error is the text that describes a field marked as invalid, or null if it is not marked. */
+  static errors() {
+    const fields = screen.queryAllByRole<HTMLInputElement>("textbox");
+    const focused = fields.find((field) => field === document.activeElement);
+    return {
+      byLabel: Object.fromEntries(
+        fields.map((field) => [
+          field.labels?.[0]?.textContent,
+          field.getAttribute("aria-invalid") === "true"
+            ? AccessibleDescription.of(field)
+            : null,
+        ]),
+      ),
+      focused: focused?.labels?.[0]?.textContent ?? null,
+    };
+  }
+
+  /** Complete the steps before the one of that row, then finish it with the rejected value and everything else filled in. */
+  static async finishWithRejectedValue(row: RejectedBusValueRow) {
+    const { previous, example, label, value } = row;
+    await BusPage.open();
+    previous.forEach((step) => BusPage.complete(step));
+    BusPage.fillIn({ ...example, typed: { ...example.typed, [label]: value } });
+    BusPage.press(example.finish);
+  }
+
+  /** Check that the visitor is still in the step of that row, that its field has the focus and the only error, and that no bus was sent. */
+  static async showsOnlyErrorOf(row: RejectedBusValueRow) {
+    const { example, label, error } = row;
+    expect(BusPage.errors()).toEqual({
+      byLabel: {
+        ...Object.fromEntries(example.shown.fields.map((name) => [name, null])),
+        [label]: error,
+      },
+      focused: label,
+    });
+    expect(BusPage.currentStep().steps).toEqual(example.shown.steps);
+    const requests = await ServerFake.receivedRequests();
+    expect(requests.filter(({ method }) => method === "POST")).toEqual([]);
   }
 
   /** Wait for the buses of the company and check that they are only the saved one, with its details, announced as saved, and that the steps and the fields are gone. */
@@ -416,5 +461,58 @@ describe("#58 S3 See the bus in the drawing", () => {
     // Assert
     await BusPage.showsHeading(SAVED.heading);
     expect(BusDrawing.bodyPaintsByItem()).toEqual([[ExpectedBusDrawing.BLUE]]);
+  });
+});
+
+describe("#58 S4 Reject a step with missing data", () => {
+  it.each(RejectedBusValue.MISSING_ROWS)(
+    "#58 S4.2 stays in the $step step and says that the $data is required",
+    async (row) => {
+      // Act
+      await BusPage.finishWithRejectedValue(row);
+
+      // Assert
+      await BusPage.showsOnlyErrorOf(row);
+    },
+  );
+
+  it.each(RejectedBusValue.TOO_LONG_ROWS)(
+    "#58 S4.2 rejects a $data that is too long",
+    async (row) => {
+      // Act
+      await BusPage.finishWithRejectedValue(row);
+
+      // Assert
+      await BusPage.showsOnlyErrorOf(row);
+    },
+  );
+
+  it("#58 S4.2 removes the error of a field once it changes and then goes on", async () => {
+    // Arrange
+    const { BUS_STEP, CONDUCTOR_STEP } = SpanishBusRegistration;
+    const { REQUIRED } = ExpectedFieldErrors;
+    await BusPage.open();
+
+    // Act
+    BusPage.press(BUS_STEP.finish);
+
+    // Assert
+    expect(BusPage.errors()).toEqual({
+      byLabel: { Placa: REQUIRED, Modelo: REQUIRED },
+      focused: "Placa",
+    });
+
+    // Act
+    BusPage.type({ Placa: BUS_STEP.typed.Placa });
+
+    // Assert
+    expect(BusPage.errors().byLabel).toEqual({ Placa: null, Modelo: REQUIRED });
+
+    // Act
+    BusPage.type({ Modelo: BUS_STEP.typed.Modelo });
+    BusPage.press(BUS_STEP.finish);
+
+    // Assert
+    expect(BusPage.currentStep()).toEqual(CONDUCTOR_STEP.shown);
   });
 });

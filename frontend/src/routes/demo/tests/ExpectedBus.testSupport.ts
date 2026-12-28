@@ -1,5 +1,6 @@
 import { expect } from "vitest";
 import { RutasDelValle } from "@/routes/demo/tests/CompanyRegistrations.testSupport";
+import { ExpectedFieldErrors } from "@/routes/demo/tests/ExpectedFieldErrors.testSupport";
 import { RegisteredCompanies } from "@/routes/demo/tests/RegisteredCompanies.testSupport";
 
 /** What the page to register a bus shows in each language, written out independently of the production constants. */
@@ -284,6 +285,102 @@ export class ExpectedBusDrawing {
       situation: "but not one of exactly 19 characters",
       name: "Ana Sofía Rodríguez",
       painted: "Ana Sofía Rodríguez",
+    },
+  ];
+}
+
+/** One value that a step rejects: the step, the steps to complete before it, what the value is and the label of its field, the value itself and the error shown. */
+export interface RejectedBusValueRow {
+  step: string;
+  data: string;
+  label: string;
+  value: string;
+  error: string;
+  example: BusStepExample;
+  previous: BusStepExample[];
+}
+
+/** The values that each step rejects in Spanish, with the error each one gets, written out independently of the production constants. */
+export class RejectedBusValue {
+  private static readonly IN_BUS = {
+    step: "bus",
+    example: SpanishBusRegistration.BUS_STEP,
+    previous: [],
+  };
+  private static readonly IN_CONDUCTOR = {
+    step: "conductor",
+    example: SpanishBusRegistration.CONDUCTOR_STEP,
+    previous: [SpanishBusRegistration.BUS_STEP],
+  };
+  private static readonly IN_MONITOR = {
+    step: "monitor",
+    example: SpanishBusRegistration.MONITOR_STEP,
+    previous: [
+      SpanishBusRegistration.BUS_STEP,
+      SpanishBusRegistration.CONDUCTOR_STEP,
+    ],
+  };
+  static readonly MISSING_ROWS: RejectedBusValueRow[] = [
+    { ...RejectedBusValue.IN_BUS, data: "plate", label: "Placa", value: "" },
+    // Only spaces count as nothing.
+    { ...RejectedBusValue.IN_BUS, data: "model", label: "Modelo", value: "   " },
+    {
+      ...RejectedBusValue.IN_CONDUCTOR,
+      data: "full name",
+      label: "Nombre completo",
+      value: "",
+    },
+    {
+      ...RejectedBusValue.IN_CONDUCTOR,
+      data: "ID document",
+      label: "Documento",
+      value: "",
+    },
+    {
+      ...RejectedBusValue.IN_CONDUCTOR,
+      data: "phone",
+      label: "Teléfono",
+      value: "",
+    },
+    {
+      ...RejectedBusValue.IN_CONDUCTOR,
+      data: "license number",
+      label: "Número de licencia",
+      value: "",
+    },
+    {
+      ...RejectedBusValue.IN_MONITOR,
+      data: "full name",
+      label: "Nombre completo",
+      value: "",
+    },
+    {
+      ...RejectedBusValue.IN_MONITOR,
+      data: "ID document",
+      label: "Documento",
+      value: "",
+    },
+    {
+      ...RejectedBusValue.IN_MONITOR,
+      data: "phone",
+      label: "Teléfono",
+      value: "",
+    },
+  ].map((row) => ({ ...row, error: ExpectedFieldErrors.REQUIRED }));
+  static readonly TOO_LONG_ROWS: RejectedBusValueRow[] = [
+    {
+      ...RejectedBusValue.IN_BUS,
+      data: "plate",
+      label: "Placa",
+      value: "a".repeat(11),
+      error: "Máximo 10 caracteres",
+    },
+    {
+      ...RejectedBusValue.IN_CONDUCTOR,
+      data: "conductor's document",
+      label: "Documento",
+      value: "1".repeat(21),
+      error: "Máximo 20 caracteres",
     },
   ];
 }

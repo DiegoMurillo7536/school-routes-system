@@ -69,9 +69,17 @@ class BusConstants:
     UNIQUE_MONITOR_DOCUMENT_INDEX = "uq_monitors_document"
     UNKNOWN_COMPANY_MESSAGE = "The company is not registered."
     # The field of the request that each unique index keeps from being repeated.
-    FIELD_BY_UNIQUE_INDEX = {UNIQUE_PLATE_INDEX: "plate"}
+    FIELD_BY_UNIQUE_INDEX = {
+        UNIQUE_PLATE_INDEX: "plate",
+        UNIQUE_CONDUCTOR_DOCUMENT_INDEX: "conductor.document",
+        UNIQUE_MONITOR_DOCUMENT_INDEX: "monitor.document",
+    }
     # They never contain the repeated value, because the answers are logged.
-    TAKEN_MESSAGE_BY_FIELD = {"plate": "A bus with this plate is already registered."}
+    TAKEN_MESSAGE_BY_FIELD = {
+        "plate": "A bus with this plate is already registered.",
+        "conductor.document": "A conductor with this document is already registered.",
+        "monitor.document": "A monitor with this document is already registered.",
+    }
 
 
 class RequestLoggingConstants:

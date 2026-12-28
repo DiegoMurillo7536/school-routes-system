@@ -124,8 +124,9 @@ class SchoolRouteApi:
     def save_bus(self, company_id: CompanyId, bus: BusRequest) -> BusResponse:
         """Return the saved bus of the company.
 
-        Answers 404 when the company is not registered and 409, with the field to
-        blame, when a value that cannot be repeated already is.
+        Answers 404 when the company is not registered, 409, with the field to
+        blame, when a value that cannot be repeated already is, and 503 when the
+        database is unavailable.
         """
         try:
             return self.bus_saving(company_id, bus)
@@ -141,6 +142,8 @@ class SchoolRouteApi:
                     "message": BusConstants.TAKEN_MESSAGE_BY_FIELD[error.field],
                 },
             ) from error
+        except DatabaseUnavailableError as error:
+            raise self.unavailable("Could not save a bus") from error
 
     @staticmethod
     def unavailable(failure: str) -> HTTPException:

@@ -9,8 +9,12 @@ import { afterEach, describe, expect, it } from "vitest";
 import App from "@/App";
 import { RutasDelValle } from "@/routes/demo/tests/CompanyRegistrations.testSupport";
 import {
+  type BusStepExample,
+  BusTry215,
   CompanySelection,
+  EnglishBusRegistration,
   ExpectedBusPage,
+  SpanishBusRegistration,
 } from "@/routes/demo/tests/ExpectedBus.testSupport";
 import { ServerFake } from "@/routes/demo/tests/ServerFake.testSupport";
 import { BrowserFake } from "@/shared/tests/BrowserFake.testSupport";
@@ -83,7 +87,7 @@ class CompanyPage {
   }
 }
 
-/** Reads the page where the visitor registers a bus. */
+/** Uses the page where the visitor registers a bus and reads what it shows. */
 class BusPage {
   /** Wait until the main heading is that one and, if it never is, fail with the assertion error instead of a page dump. */
   static async showsHeading(heading: string) {
@@ -97,10 +101,82 @@ class BusPage {
     );
   }
 
-  /** Return the steps with the current one, the labels of the text fields and the colors with the checked one, each in page order. */
+  /** Open the simulation with the server ready to save the bus, choose the company from the list and wait for the first step. */
+  static async open() {
+    ServerFake.answerEach(BusTry215.ANSWERS);
+    CompanyPage.open();
+    await CompanyPage.chooseFromList();
+    await BusPage.showsHeading(
+      ExpectedBusPage.heading(CompanySelection.COMPANY),
+    );
+  }
+
+  /** Check that the page shows that step alone, fill it in and press the button that finishes it. */
+  static complete({ shown, typed, color, finish }: BusStepExample) {
+    expect(BusPage.currentStep()).toEqual(shown);
+    BusPage.type(typed);
+    if (color !== undefined) {
+      fireEvent.click(screen.getByRole("radio", { name: color }));
+    }
+    BusPage.press(finish);
+  }
+
+  /** Type each value in the field that the visitor can reach with that label. */
+  static type(valuesByLabel: Record<string, string>) {
+    Object.entries(valuesByLabel).forEach(([label, value]) =>
+      fireEvent.change(screen.getByRole("textbox", { name: label }), {
+        target: { value },
+      }),
+    );
+  }
+
+  /** Press the button with that name. */
+  static press(name: string) {
+    fireEvent.click(screen.getByRole("button", { name }));
+  }
+
+  /** Return whether the visitor can press a button with that name. */
+  static hasButton(name: string) {
+    return screen.queryByRole("button", { name }) !== null;
+  }
+
+  /** Return what the fields of the current step hold: the text of each one by its label, and the checked color, or undefined if the step has none. */
+  static values() {
+    const fields = screen.queryAllByRole<HTMLInputElement>("textbox");
+    const checked = screen
+      .queryAllByRole<HTMLInputElement>("radio")
+      .find((radio) => radio.checked);
+    return {
+      typed: Object.fromEntries(
+        fields.map((field) => [field.labels?.[0]?.textContent, field.value]),
+      ),
+      color: checked?.labels?.[0]?.textContent,
+    };
+  }
+
+  /** Wait for the buses of the company and check that they are only the saved one, with its details, announced as saved, and that the steps and the fields are gone. */
+  static async showsSavedBus({
+    heading,
+    status,
+    details,
+  }: typeof SpanishBusRegistration.SAVED) {
+    await BusPage.showsHeading(heading);
+    expect(screen.getByRole("status").textContent).toBe(status);
+    const main = screen.getByRole("main");
+    const detailsByItem = within(main)
+      .getAllByRole("listitem")
+      .map((item) =>
+        details.filter((detail) => item.textContent.includes(detail)),
+      );
+    expect(detailsByItem, "the details in each item").toEqual([details]);
+    expect(main.querySelectorAll('[aria-current="step"]')).toHaveLength(0);
+    expect(BusPage.values()).toEqual({ typed: {}, color: undefined });
+  }
+
+  /** Return the steps with the current one, the labels of the text fields and the colors with the checked one, if the step has them, each in page order. */
   static currentStep() {
     const main = within(screen.getByRole("main"));
-    const colorGroup = main.getByRole("group", {
+    const colorGroup = main.queryByRole("group", {
       name: ExpectedBusPage.COLOR_GROUP,
     });
     return {
@@ -111,12 +187,14 @@ class BusPage {
       fields: main
         .getAllByRole<HTMLInputElement>("textbox")
         .map((field) => field.labels?.[0]?.textContent),
-      colors: within(colorGroup)
-        .getAllByRole<HTMLInputElement>("radio")
-        .map((radio) => ({
-          name: radio.labels?.[0]?.textContent,
-          checked: radio.checked,
-        })),
+      colors: colorGroup
+        ? within(colorGroup)
+            .getAllByRole<HTMLInputElement>("radio")
+            .map((radio) => ({
+              name: radio.labels?.[0]?.textContent,
+              checked: radio.checked,
+            }))
+        : [],
     };
   }
 
@@ -164,4 +242,71 @@ describe("#58 S1 Go to the buses of a company", () => {
       });
     },
   );
+});
+
+describe("#58 S2 Register a bus with its conductor and its monitor", () => {
+  it("#58 S2.2 saves the bus filled in the three steps and shows it in the buses of the company", async () => {
+    // Arrange
+    const { BUS_STEP, CONDUCTOR_STEP, MONITOR_STEP, SAVED } =
+      SpanishBusRegistration;
+    await BusPage.open();
+
+    // Act
+    [BUS_STEP, CONDUCTOR_STEP, MONITOR_STEP].forEach((step) =>
+      BusPage.complete(step),
+    );
+
+    // Assert
+    await BusPage.showsSavedBus(SAVED);
+    const requests = await ServerFake.receivedRequests();
+    expect(requests.filter(({ method }) => method === "POST")).toEqual([
+      BusTry215.REQUEST,
+    ]);
+  });
+
+  it("#58 S2.2 keeps what the visitor typed when going back a step", async () => {
+    // Arrange
+    const { BACK, BUS_STEP, CONDUCTOR_STEP } = SpanishBusRegistration;
+    const conductorName = { "Nombre completo": "Óscar Beltrán" };
+    await BusPage.open();
+    expect(BusPage.hasButton(BACK), "Atrás in the bus step").toBe(false);
+    BusPage.complete(BUS_STEP);
+    expect(BusPage.currentStep()).toEqual(CONDUCTOR_STEP.shown);
+    BusPage.type(conductorName);
+
+    // Act
+    BusPage.press(BACK);
+
+    // Assert
+    expect(BusPage.currentStep().steps).toEqual(BUS_STEP.shown.steps);
+    expect(BusPage.values()).toEqual({
+      typed: BUS_STEP.typed,
+      color: BUS_STEP.color,
+    });
+
+    // Act
+    BusPage.press(BUS_STEP.finish);
+
+    // Assert
+    expect(BusPage.currentStep()).toEqual(CONDUCTOR_STEP.shown);
+    expect(BusPage.values().typed).toMatchObject(conductorName);
+  });
+
+  it("#58 S2.2 shows the steps and the saved bus in English", async () => {
+    // Arrange
+    const { LANGUAGE_BUTTON, BACK, BUS_STEP, CONDUCTOR_STEP, MONITOR_STEP } =
+      EnglishBusRegistration;
+    await BusPage.open();
+    BusPage.press(LANGUAGE_BUTTON);
+
+    // Act
+    BusPage.complete(BUS_STEP);
+    const hasBack = BusPage.hasButton(BACK);
+    BusPage.complete(CONDUCTOR_STEP);
+    BusPage.complete(MONITOR_STEP);
+
+    // Assert
+    expect(hasBack, "Back in the driver step").toBe(true);
+    await BusPage.showsSavedBus(EnglishBusRegistration.SAVED);
+  });
 });

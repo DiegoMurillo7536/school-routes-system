@@ -1,10 +1,11 @@
 from typing import Any
 
+import httpx
 import pytest
 
 from tests.api_support import ApiSupport
 from tests.company_support import CompanySupport
-from tests.constants import BusConstants
+from tests.constants import ApiConstants, BusConstants
 from tests.database_support import PostgresDatabase
 from tests.school_support import SchoolSupport
 
@@ -73,6 +74,16 @@ class BusSupport:
     def saved_rows(database: PostgresDatabase) -> dict[str, list[dict[str, Any]]]:
         """Return the saved buses, conductors and monitors, by the name of the table."""
         return {table: database.rows(table) for table in BusConstants.TABLES}
+
+    @staticmethod
+    def assert_unavailable(response: httpx.Response, log: str) -> None:
+        """Assert that response is the shared 503, without the crew's data in log."""
+        assert response.status_code == 503, response.text
+        # The whole answer, so it cannot also contain the data of the crew.
+        assert response.json() == ApiConstants.UNAVAILABLE_ANSWER
+        private = [*BusConstants.CONDUCTOR.values(), *BusConstants.MONITOR.values()]
+        leaked = [value for value in private if value in log]
+        assert leaked == [], "the log contains the data of the crew"
 
     @staticmethod
     def assert_nothing_saved(database: PostgresDatabase) -> None:

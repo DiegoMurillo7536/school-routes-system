@@ -4,7 +4,12 @@ import pytest
 
 from tests.api_support import ApiSupport
 from tests.bus_support import BusSupport
-from tests.constants import ApiConstants, BusConstants, SchoolConstants
+from tests.constants import (
+    ApiConstants,
+    BusConstants,
+    PostgresConstants,
+    SchoolConstants,
+)
 from tests.school_support import SchoolSupport
 
 
@@ -192,3 +197,41 @@ class TestBuses:
 
         # Assert
         assert response.status_code == 201, response.text
+
+    def test_58_s7_1_saving_answers_503_when_the_database_is_unavailable(
+        self, database, caplog
+    ):
+        """Issue 58 S7.1: without a database, saving answers 503 and saves nothing."""
+        # Arrange
+        company_id, *_ = SchoolSupport.register_companies()
+        caplog.set_level(logging.INFO)
+
+        # Act
+        with database.unavailable():
+            response = ApiSupport.save_bus(
+                company_id, BusSupport.bus(), raise_app_exceptions=False
+            )
+
+        # Assert
+        BusSupport.assert_unavailable(response, caplog.text)
+        BusSupport.assert_nothing_saved(database)
+
+    @pytest.mark.parametrize("table", BusConstants.TABLES)
+    def test_58_s7_1_saving_answers_503_when_an_insert_fails(
+        self, database, caplog, table
+    ):
+        """Issue 58 S7.1: a failed insert answers 503, logs its cause, saves nothing."""
+        # Arrange
+        company_id, *_ = SchoolSupport.register_companies()
+        database.fail_inserts(table)
+        caplog.set_level(logging.INFO)
+
+        # Act
+        response = ApiSupport.save_bus(
+            company_id, BusSupport.bus(), raise_app_exceptions=False
+        )
+
+        # Assert: the captured text includes the traceback of the cause.
+        BusSupport.assert_unavailable(response, caplog.text)
+        assert PostgresConstants.DISK_FULL_MESSAGE in caplog.text
+        BusSupport.assert_nothing_saved(database)

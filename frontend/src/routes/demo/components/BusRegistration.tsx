@@ -13,6 +13,11 @@ import {
 } from "@/routes/demo/services/BusesApi";
 import { type RegisteredCompany } from "@/routes/demo/services/CompaniesApi";
 import {
+  type BusFieldErrors,
+  BusFieldRules,
+  type BusFieldValues,
+} from "@/routes/demo/utils/BusFieldRules";
+import {
   type BusColor,
   type BusFieldName,
   type BusStep,
@@ -28,8 +33,10 @@ interface BusRegistrationProps {
 interface BusRegistrationState {
   /** The step the visitor is on. */
   step: BusStep;
-  /** What each text field holds, as the visitor wrote it. A field that never changed is missing. */
-  values: Partial<Record<BusFieldName, string>>;
+  /** What each text field holds. */
+  values: BusFieldValues;
+  /** Why each rejected field was rejected. It holds the reasons and not their texts, so the errors follow the language of the page. */
+  fieldErrors: BusFieldErrors;
   /** The chosen color. */
   color: BusColor;
   /** The bus as the server saved it, or undefined until it is saved. */
@@ -44,6 +51,7 @@ export default class BusRegistration extends LocalizedComponent<
   state: BusRegistrationState = {
     step: BusStepOptions.DEFAULT,
     values: {},
+    fieldErrors: {},
     color: BusColorOptions.DEFAULT,
   };
 
@@ -63,9 +71,12 @@ export default class BusRegistration extends LocalizedComponent<
     this.page.current?.focusTitle();
   };
 
-  /** Keep what a text field holds. */
+  /** Keep what a text field holds and remove its error, which was about its previous value. */
   private readonly changeField = (name: BusFieldName, value: string) => {
-    this.setState(({ values }) => ({ values: { ...values, [name]: value } }));
+    this.setState(({ values, fieldErrors }) => ({
+      values: { ...values, [name]: value },
+      fieldErrors: { ...fieldErrors, [name]: undefined },
+    }));
   };
 
   /** Keep the color the visitor chose. */
@@ -79,9 +90,19 @@ export default class BusRegistration extends LocalizedComponent<
     return IN_ORDER[IN_ORDER.indexOf(this.state.step) + distance];
   }
 
-  /** Open the next step without reloading the page or, in the last one, save the bus. */
+  /** Open the next step without reloading the page or, in the last one, save the bus. If a field of the current step breaks the rules, the visitor stays in it instead, with an error on each rejected field and the focus on the first one. */
   private readonly finishStep = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const { step, values } = this.state;
+    const fieldErrors = BusFieldRules.check(step, values);
+    this.setState({ fieldErrors });
+    const rejectedField = BusStepOptions.FIELDS[step].find(
+      (name) => fieldErrors[name],
+    );
+    if (rejectedField) {
+      this.openStep(step, rejectedField);
+      return;
+    }
     const nextStep = this.stepAt(1);
     if (nextStep) {
       this.openStep(nextStep);
@@ -98,10 +119,12 @@ export default class BusRegistration extends LocalizedComponent<
     }
   };
 
-  /** Show that step and, once it is no longer hidden, move the keyboard focus to its first field. */
-  private openStep(step: BusStep) {
-    const [firstField] = BusStepOptions.FIELDS[step];
-    this.setState({ step }, () => document.getElementById(firstField)?.focus());
+  /** Show that step and, once it is no longer hidden, move the keyboard focus to that field, which is its first one by default. */
+  private openStep(
+    step: BusStep,
+    field: BusFieldName = BusStepOptions.FIELDS[step][0],
+  ) {
+    this.setState({ step }, () => document.getElementById(field)?.focus());
   }
 
   /** Save the bus with its conductor and its monitor, unless a save is already on its way. Once saved, the buses of the company replace the steps and the title gets the focus. If it is not saved, the page stays as the visitor left it. */
@@ -120,8 +143,8 @@ export default class BusRegistration extends LocalizedComponent<
   /** Return what the visitor entered in the three steps, without outer spaces, in the shape the server expects. */
   private busData(): BusData {
     const { color, values } = this.state;
-    /** Return the trimmed value of one field, which is empty if it never changed. */
-    const valueOf = (name: BusFieldName) => (values[name] ?? "").trim();
+    /** Return the trimmed text of one field. */
+    const valueOf = (name: BusFieldName) => BusFieldRules.textOf(name, values);
     return {
       plate: valueOf("plate"),
       model: valueOf("model"),
@@ -142,7 +165,7 @@ export default class BusRegistration extends LocalizedComponent<
 
   /** Render the indicator of the steps and the form of each one. The steps the visitor is not on are only hidden, so that they keep what the visitor entered. */
   private renderSteps() {
-    const { step: currentStep, color } = this.state;
+    const { step: currentStep, color, fieldErrors } = this.state;
     const { busSteps, busContinue, busSave } = this.copy;
     const { IN_ORDER } = BusStepOptions;
     return (
@@ -156,6 +179,7 @@ export default class BusRegistration extends LocalizedComponent<
           <div key={step} hidden={step !== currentStep}>
             <BusStepForm
               step={step}
+              fieldErrors={fieldErrors}
               finishLabel={index < IN_ORDER.length - 1 ? busContinue : busSave}
               onFieldChange={this.changeField}
               onFinish={this.finishStep}

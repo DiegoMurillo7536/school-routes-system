@@ -78,6 +78,21 @@ export class BusStepOptions {
   };
 }
 
+/** The most characters each text field to register a bus accepts, which are the server's own limits. */
+export class BusFieldLimits {
+  static readonly MAX_CHARACTERS: Readonly<Record<BusFieldName, number>> = {
+    plate: 10,
+    model: 100,
+    "conductor.name": 100,
+    "conductor.document": 20,
+    "conductor.phone": 20,
+    "conductor.license_number": 20,
+    "monitor.name": 100,
+    "monitor.document": 20,
+    "monitor.phone": 20,
+  };
+}
+
 /** The colors offered for a bus, the one already selected and how a bus of each color is painted. */
 export class BusColorOptions {
   static readonly DEFAULT: BusColor = "yellow";

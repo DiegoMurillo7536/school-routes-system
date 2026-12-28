@@ -4,14 +4,18 @@ import FailureAlert from "@/routes/demo/components/FailureAlert";
 import PrimaryButton from "@/routes/demo/components/PrimaryButton";
 import SecondaryButton from "@/routes/demo/components/SecondaryButton";
 import { BusFieldLimits, BusStepOptions } from "@/routes/demo/constants";
-import { type BusFieldErrors } from "@/routes/demo/utils/BusFieldRules";
+import {
+  type BusFieldErrors,
+  type BusFieldValues,
+} from "@/routes/demo/utils/BusFieldRules";
 import { RequiredTextRules } from "@/routes/demo/utils/RequiredTextRules";
 import { type BusFieldName, type BusStep } from "@/shared/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
-/** What the form needs: its step, why each rejected field was rejected, the text of the button that finishes it, whom to tell on every change of a field, what to do when the visitor finishes the step and, optionally, when they go back, what to show below the text fields and what to say if finishing the step failed. Without the way back, the form has no button for it. */
+/** What the form needs: its step, what each text field holds, why each rejected field was rejected, the text of the button that finishes it, whom to tell on every change of a field, what to do when the visitor finishes the step and, optionally, when they go back, what to show below the text fields and what to say if finishing the step failed. Without the way back, the form has no button for it. */
 interface BusStepFormProps {
   step: BusStep;
+  values: BusFieldValues;
   fieldErrors: BusFieldErrors;
   finishLabel: string;
   onFieldChange: (name: BusFieldName, value: string) => void;
@@ -45,6 +49,7 @@ export default class BusStepForm extends LocalizedComponent<BusStepFormProps> {
   render() {
     const {
       step,
+      values,
       finishLabel,
       onFieldChange,
       onFinish,
@@ -61,6 +66,7 @@ export default class BusStepForm extends LocalizedComponent<BusStepFormProps> {
                 key={name}
                 name={name}
                 copy={this.copy.busFields[name]}
+                value={values[name] ?? ""}
                 error={this.errorText(name)}
                 onValueChange={(value) => onFieldChange(name, value)}
               />

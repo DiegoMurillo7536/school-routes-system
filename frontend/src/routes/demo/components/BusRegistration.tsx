@@ -3,6 +3,7 @@ import BusCard from "@/routes/demo/components/BusCard";
 import BusColorField from "@/routes/demo/components/BusColorField";
 import BusCrewIllustration from "@/routes/demo/components/BusCrewIllustration";
 import BusStepForm from "@/routes/demo/components/BusStepForm";
+import FakeDataButton from "@/routes/demo/components/FakeDataButton";
 import NumberedSteps from "@/routes/demo/components/NumberedSteps";
 import SimulationPage from "@/routes/demo/components/SimulationPage";
 import { BusColorOptions, BusStepOptions } from "@/routes/demo/constants";
@@ -17,6 +18,7 @@ import {
   BusFieldRules,
   type BusFieldValues,
 } from "@/routes/demo/utils/BusFieldRules";
+import { FakeBus } from "@/routes/demo/utils/FakeBus";
 import {
   type BusColor,
   type BusFieldName,
@@ -86,6 +88,17 @@ export default class BusRegistration extends LocalizedComponent<
   /** Keep the color the visitor chose. */
   private readonly chooseColor = (color: BusColor) => {
     this.setState({ color });
+  };
+
+  /** Replace what the three steps hold with the data of a fake bus, without errors or the alert of a failed save, and stay in the same step. Do nothing while a save is on its way, because its answer is about the data it was sent with. */
+  private readonly fillWithFakeData = () => {
+    if (!this.isSaving) {
+      this.setState({
+        ...FakeBus.create(),
+        fieldErrors: {},
+        savingFailed: false,
+      });
+    }
   };
 
   /** Return the step that many places after the current one, or before it if the number is negative, or undefined if there is none. */
@@ -185,14 +198,21 @@ export default class BusRegistration extends LocalizedComponent<
     };
   }
 
-  /** Render the indicator of the steps and the form of each one. The steps the visitor is not on are only hidden, so that they keep what the visitor entered. */
+  /** Render the button to fill the steps with fake data, their indicator and the form of each one. The steps the visitor is not on are only hidden, so that they keep what the visitor entered. */
   private renderSteps() {
-    const { step: currentStep, color, fieldErrors, savingFailed } = this.state;
+    const {
+      step: currentStep,
+      values,
+      color,
+      fieldErrors,
+      savingFailed,
+    } = this.state;
     const { busSteps, busContinue, busSave, busSavingFailed } = this.copy;
     const { IN_ORDER } = BusStepOptions;
     const lastStep = IN_ORDER.at(-1);
     return (
       <>
+        <FakeDataButton onFill={this.fillWithFakeData} />
         <NumberedSteps
           steps={IN_ORDER}
           names={busSteps}
@@ -202,6 +222,7 @@ export default class BusRegistration extends LocalizedComponent<
           <div key={step} hidden={step !== currentStep}>
             <BusStepForm
               step={step}
+              values={values}
               fieldErrors={fieldErrors}
               finishLabel={step === lastStep ? busSave : busContinue}
               onFieldChange={this.changeField}

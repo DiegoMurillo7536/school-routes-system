@@ -195,6 +195,8 @@ export interface PageCopy {
   busColorLabel: string;
   /** The name of each color a bus can have. */
   busColors: Readonly<Record<BusColor, string>>;
+  /** The button that fills in the steps to register a bus with fake data. */
+  busFakeData: string;
   /** The button that goes to the next step to register a bus. */
   busContinue: string;
   /** The button that goes back to the previous step. */
@@ -460,6 +462,7 @@ export class Translations {
         green: "Verde",
         orange: "Naranja",
       },
+      busFakeData: "Llenar con datos de prueba",
       busContinue: "Continuar",
       busBack: "Atrás",
       busSave: "Guardar bus",
@@ -705,6 +708,7 @@ export class Translations {
         green: "Green",
         orange: "Orange",
       },
+      busFakeData: "Fill with test data",
       busContinue: "Continue",
       busBack: "Back",
       busSave: "Save bus",

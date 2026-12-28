@@ -14,9 +14,11 @@ import {
   BusTry215,
   CompanySelection,
   EnglishBusRegistration,
+  type EnteredBusStep,
   ExpectedBusDrawing,
   ExpectedBusPage,
   FailedBusSaving,
+  FakeBusData,
   RejectedBusValue,
   type RejectedBusValueRow,
   SpanishBusRegistration,
@@ -154,7 +156,7 @@ class BusPage {
   }
 
   /** Return what the fields of the current step hold: the text of each one by its label, and the checked color, or undefined if the step has none. */
-  static values() {
+  static values(): EnteredBusStep {
     const fields = screen.queryAllByRole<HTMLInputElement>("textbox");
     const checked = screen
       .queryAllByRole<HTMLInputElement>("radio")
@@ -429,6 +431,33 @@ class BusDrawing {
     return ExpectedBusDrawing.BODY_PAINTS.filter((paint) =>
       fills.includes(paint),
     );
+  }
+}
+
+/** Asks for fake data and reads the steps that it fills in. */
+class FakeDataCase {
+  /** Check that the current step offers fake data under that name, and ask for it. */
+  static fill(button: string) {
+    expect(BusPage.hasButton(button), `"${button}" in the step`).toBe(true);
+    BusPage.press(button);
+  }
+
+  /** Check that the page shows that step with text in every field and no errors, and return what the step holds. */
+  static filledValuesOf(step: BusStepExample) {
+    expect(BusPage.currentStep().steps).toEqual(step.shown.steps);
+    expect(BusPage.errors().byLabel).toEqual(BusPage.expectedErrors(step));
+    const values = BusPage.values();
+    const emptyFields = step.shown.fields.filter(
+      (label) => values.typed[label].trim() === "",
+    );
+    expect(emptyFields, "the fields without text").toEqual([]);
+    return values;
+  }
+
+  /** Return the requests to save something that the page sent so far. */
+  static async sentPosts() {
+    const requests = await ServerFake.receivedRequests();
+    return requests.filter(({ method }) => method === "POST");
   }
 }
 
@@ -725,5 +754,76 @@ describe("#58 S7 Keep the data when the service fails", () => {
       BusTry215.REQUEST,
       BusTry215.REQUEST,
     ]);
+  });
+});
+
+describe("#60 S1 Fill the steps with fake data", () => {
+  it("#60 S1 fills the three steps with fake data that replaces what was typed, and saves nothing", async () => {
+    // Arrange
+    const { BUS_STEP, CONDUCTOR_STEP, MONITOR_STEP, SAVED } =
+      SpanishBusRegistration;
+    await BusPage.open();
+    BusPage.type({ Placa: FakeBusData.REPLACED_PLATE });
+    BusPage.press(BUS_STEP.finish);
+    expect(BusPage.errors().byLabel).toEqual({
+      Placa: null,
+      Modelo: ExpectedFieldErrors.REQUIRED,
+    });
+
+    // Act
+    FakeDataCase.fill(FakeBusData.BUTTON);
+
+    // Assert
+    const bus = FakeDataCase.filledValuesOf(BUS_STEP);
+    expect(bus.typed.Placa).not.toBe(FakeBusData.REPLACED_PLATE);
+    BusPage.press(BUS_STEP.finish);
+    const conductor = FakeDataCase.filledValuesOf(CONDUCTOR_STEP);
+    BusPage.press(CONDUCTOR_STEP.finish);
+    const monitor = FakeDataCase.filledValuesOf(MONITOR_STEP);
+    const entered = [bus, conductor, monitor];
+    expect(BusDrawing.wide().texts).toEqual(FakeBusData.drawnTexts(entered));
+    expect(await FakeDataCase.sentPosts()).toEqual([]);
+
+    // Act
+    BusPage.press(MONITOR_STEP.finish);
+
+    // Assert
+    await BusPage.showsHeading(SAVED.heading);
+    expect(await FakeDataCase.sentPosts()).toEqual([
+      FakeBusData.requestOf(entered),
+    ]);
+  });
+
+  it.each(FakeBusData.LATER_STEP_ROWS)(
+    "#60 S1 keeps the visitor in the $step step and replaces the steps before it too",
+    async ({ stepIndex }) => {
+      // Arrange
+      const { BACK, BUS_STEP, STEPS } = SpanishBusRegistration;
+      const stepsBefore = STEPS.slice(0, stepIndex);
+      await BusPage.open();
+      stepsBefore.forEach((step) => BusPage.complete(step));
+
+      // Act
+      FakeDataCase.fill(FakeBusData.BUTTON);
+
+      // Assert
+      FakeDataCase.filledValuesOf(STEPS[stepIndex]);
+      stepsBefore.forEach(() => BusPage.press(BACK));
+      const bus = FakeDataCase.filledValuesOf(BUS_STEP);
+      expect(bus.typed.Placa).not.toBe(FakeBusData.REPLACED_PLATE);
+    },
+  );
+
+  it("#60 S1 fills the step with fake data in English", async () => {
+    // Arrange
+    const { LANGUAGE_BUTTON, BUS_STEP } = EnglishBusRegistration;
+    await BusPage.open();
+    BusPage.press(LANGUAGE_BUTTON);
+
+    // Act
+    FakeDataCase.fill(FakeBusData.ENGLISH_BUTTON);
+
+    // Assert
+    FakeDataCase.filledValuesOf(BUS_STEP);
   });
 });

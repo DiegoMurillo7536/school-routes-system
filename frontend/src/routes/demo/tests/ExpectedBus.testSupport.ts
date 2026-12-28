@@ -532,3 +532,65 @@ export class FailedBusSaving {
   static readonly ENGLISH_ALERT =
     "We couldn't save the bus. Please try again.";
 }
+
+/** What the visitor entered in one step: the text of each field by its label, and the label of the color, or undefined if the step has none. */
+export interface EnteredBusStep {
+  typed: Record<string, string>;
+  color?: string;
+}
+
+/** Filling the steps with fake data: the button in each language and the request that what the steps hold must become, written out independently of the production constants. The data itself is random, so no test expects a concrete value. */
+export class FakeBusData {
+  static readonly BUTTON = "Llenar con datos de prueba";
+  static readonly ENGLISH_BUTTON = "Fill with test data";
+  /** The plate that the visitor types before asking for fake data. */
+  static readonly REPLACED_PLATE = "TRY 215";
+  /** The steps after the first one, each with its position. */
+  static readonly LATER_STEP_ROWS = [
+    { step: "conductor", stepIndex: 1 },
+    { step: "monitor", stepIndex: 2 },
+  ];
+  /** The color that the server expects for each label in Spanish. */
+  private static readonly COLORS: Record<string, string> = {
+    Amarillo: "yellow",
+    Blanco: "white",
+    Azul: "blue",
+    Verde: "green",
+    Naranja: "orange",
+  };
+
+  /** Return the request that saves exactly what the three steps hold in Spanish. */
+  static requestOf([bus, conductor, monitor]: EnteredBusStep[]) {
+    return {
+      ...BusTry215.REQUEST,
+      body: {
+        plate: bus.typed.Placa,
+        model: bus.typed.Modelo,
+        color: FakeBusData.COLORS[bus.color ?? ""],
+        conductor: {
+          name: conductor.typed["Nombre completo"],
+          document: conductor.typed.Documento,
+          phone: conductor.typed["Teléfono"],
+          license_number: conductor.typed["Número de licencia"],
+        },
+        monitor: {
+          name: monitor.typed["Nombre completo"],
+          document: monitor.typed.Documento,
+          phone: monitor.typed["Teléfono"],
+        },
+      },
+    };
+  }
+
+  /** Return the texts of the wide drawing in Spanish, in alphabetical order, when it shows the plate and both names that the three steps hold. */
+  static drawnTexts([bus, conductor, monitor]: EnteredBusStep[]) {
+    return [
+      "Conductor",
+      "Monitor",
+      "Rutas del Valle",
+      bus.typed.Placa,
+      conductor.typed["Nombre completo"],
+      monitor.typed["Nombre completo"],
+    ].sort();
+  }
+}

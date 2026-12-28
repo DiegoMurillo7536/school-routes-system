@@ -16,6 +16,7 @@ import {
   EnglishBusRegistration,
   ExpectedBusDrawing,
   ExpectedBusPage,
+  FailedBusSaving,
   RejectedBusValue,
   type RejectedBusValueRow,
   SpanishBusRegistration,
@@ -209,6 +210,38 @@ class BusPage {
     expect(BusPage.values()).toEqual({ typed, color });
   }
 
+  /** Open the simulation, prepare the server for the save, fill in the three steps and save the bus. */
+  static async saveWhile(arrangeServer: () => void) {
+    await BusPage.open();
+    arrangeServer();
+    SpanishBusRegistration.STEPS.forEach((step) => BusPage.complete(step));
+  }
+
+  /** Go back from the step at that position to the first one and return, checking that each step before it keeps what the visitor entered. */
+  static keepsStepsBefore(stepIndex: number) {
+    const stepsBefore = SpanishBusRegistration.STEPS.slice(0, stepIndex);
+    [...stepsBefore].reverse().forEach((step) => {
+      BusPage.press(SpanishBusRegistration.BACK);
+      BusPage.keepsValuesOf(step);
+    });
+    stepsBefore.forEach((step) => BusPage.press(step.finish));
+  }
+
+  /** Return the whole text of every alert that says something, in page order. */
+  static alertTexts() {
+    return screen
+      .queryAllByRole("alert")
+      .map((alert) => alert.textContent)
+      .filter((text) => text !== "");
+  }
+
+  /** Wait until the page has only that alert with text. */
+  static async showsOnlyAlert(text: string) {
+    await waitFor(() => expect(BusPage.alertTexts()).toEqual([text]), {
+      onTimeout: (error) => error,
+    });
+  }
+
   /** Check that the visitor is still in the step of that row, that its field has the focus and the only error, and that no bus was sent. */
   static async showsOnlyErrorOf(row: RejectedBusValueRow) {
     const { example, label, error } = row;
@@ -285,9 +318,9 @@ class BusPage {
 class TakenValueCase {
   /** Fill in the three steps and save the bus, which the server rejects. */
   static async saveRejected({ rejection }: TakenBusValueRow) {
-    await BusPage.open();
-    ServerFake.answerEach(BusTry215.answersWith(rejection));
-    SpanishBusRegistration.STEPS.forEach((step) => BusPage.complete(step));
+    await BusPage.saveWhile(() =>
+      ServerFake.answerEach(BusTry215.answersWith(rejection)),
+    );
   }
 
   /** Wait for the step of the taken value and check that its field has the focus and the only error, and that the step keeps what the visitor entered. */
@@ -316,16 +349,6 @@ class TakenValueCase {
     BusPage.press(SpanishBusRegistration.LANGUAGE_BUTTON);
   }
 
-  /** Go back to the first step and return, checking that each step before the one of the taken value keeps what the visitor entered. */
-  static keepsStepsBefore({ stepIndex }: TakenBusValueRow) {
-    const stepsBefore = SpanishBusRegistration.STEPS.slice(0, stepIndex);
-    [...stepsBefore].reverse().forEach((step) => {
-      BusPage.press(SpanishBusRegistration.BACK);
-      BusPage.keepsValuesOf(step);
-    });
-    stepsBefore.forEach((step) => BusPage.press(step.finish));
-  }
-
   /** Type another value, go on through the steps after it, checking that each one keeps what the visitor entered without errors, and save the bus, which the server now accepts. */
   static saveWithNewValue(row: TakenBusValueRow) {
     const { stepIndex, label, newValue, newAnswer } = row;
@@ -342,6 +365,39 @@ class TakenValueCase {
       BusPage.press(stepAfter.finish);
     });
   }
+}
+
+/** One way in which saving a bus fails without the visitor having done anything wrong: what happens and how to make the server fake do it. */
+interface SavingFailureRow {
+  situation: string;
+  arrangeFailure: () => void;
+}
+
+/** The ways in which saving a bus fails without the visitor having done anything wrong. */
+class SavingFailureExample {
+  static readonly ROWS: SavingFailureRow[] = [
+    {
+      situation: "the server answers 503",
+      /** Make the server answer that it is unavailable. */
+      arrangeFailure: () =>
+        ServerFake.answerEach(
+          BusTry215.answersWith(FailedBusSaving.UNAVAILABLE),
+        ),
+    },
+    {
+      situation: "the server cannot be reached",
+      /** Make every request fail before it reaches the server. */
+      arrangeFailure: () => ServerFake.loseConnection(),
+    },
+    {
+      situation: "the server blames an unknown field",
+      /** Make the server answer a conflict about an unknown field. */
+      arrangeFailure: () =>
+        ServerFake.answerEach(
+          BusTry215.answersWith(FailedBusSaving.UNKNOWN_CONFLICT),
+        ),
+    },
+  ];
 }
 
 /** Reads the drawings of the bus. */
@@ -606,7 +662,7 @@ describe("#58 S5 and S6 Reject a repeated plate or ID document", () => {
       // Assert
       await TakenValueCase.showsError(row);
       TakenValueCase.showsErrorInEnglish(row);
-      TakenValueCase.keepsStepsBefore(row);
+      BusPage.keepsStepsBefore(row.stepIndex);
 
       // Act
       TakenValueCase.saveWithNewValue(row);
@@ -620,4 +676,54 @@ describe("#58 S5 and S6 Reject a repeated plate or ID document", () => {
       ]);
     },
   );
+});
+
+describe("#58 S7 Keep the data when the service fails", () => {
+  it.each(SavingFailureExample.ROWS)(
+    "#58 S7.2 asks to try again and keeps all the data when $situation",
+    async ({ arrangeFailure }) => {
+      // Arrange
+      const { LANGUAGE_BUTTON, MONITOR_STEP, STEPS } = SpanishBusRegistration;
+
+      // Act
+      await BusPage.saveWhile(arrangeFailure);
+
+      // Assert
+      await BusPage.showsOnlyAlert(FailedBusSaving.SPANISH_ALERT);
+      expect(BusPage.errors().byLabel).toEqual(
+        BusPage.expectedErrors(MONITOR_STEP),
+      );
+      BusPage.keepsValuesOf(MONITOR_STEP);
+
+      // Act
+      BusPage.press(EnglishBusRegistration.LANGUAGE_BUTTON);
+
+      // Assert
+      expect(BusPage.alertTexts()).toEqual([FailedBusSaving.ENGLISH_ALERT]);
+      BusPage.press(LANGUAGE_BUTTON);
+      BusPage.keepsStepsBefore(STEPS.indexOf(MONITOR_STEP));
+    },
+  );
+
+  it("#58 S7.2 saves the same data when the visitor tries again, and removes the alert", async () => {
+    // Arrange
+    const { MONITOR_STEP, SAVED } = SpanishBusRegistration;
+    await BusPage.saveWhile(() =>
+      ServerFake.answerEach(BusTry215.answersWith(FailedBusSaving.UNAVAILABLE)),
+    );
+    await BusPage.showsOnlyAlert(FailedBusSaving.SPANISH_ALERT);
+    ServerFake.answerEach(BusTry215.ANSWERS);
+
+    // Act
+    BusPage.press(MONITOR_STEP.finish);
+
+    // Assert
+    await BusPage.showsSavedBus(SAVED);
+    expect(BusPage.alertTexts()).toEqual([]);
+    const requests = await ServerFake.receivedRequests();
+    expect(requests.filter(({ method }) => method === "POST")).toEqual([
+      BusTry215.REQUEST,
+      BusTry215.REQUEST,
+    ]);
+  });
 });

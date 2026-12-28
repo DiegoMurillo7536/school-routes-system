@@ -514,3 +514,21 @@ export class TakenBusValue {
     },
   ];
 }
+
+/** Saving a bus that fails without the visitor having done anything wrong: the server's answers and the alert in each language, written out independently of the production constants. */
+export class FailedBusSaving {
+  static readonly UNAVAILABLE = {
+    status: 503,
+    body: { detail: "The service is unavailable. Try again later." },
+  };
+  static readonly UNKNOWN_CONFLICT = {
+    status: 409,
+    body: {
+      detail: { field: "chassis", message: "This chassis is already registered." },
+    },
+  };
+  static readonly SPANISH_ALERT =
+    "No pudimos guardar el bus. Inténtalo de nuevo.";
+  static readonly ENGLISH_ALERT =
+    "We couldn't save the bus. Please try again.";
+}

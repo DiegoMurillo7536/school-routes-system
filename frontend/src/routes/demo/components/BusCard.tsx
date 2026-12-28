@@ -1,4 +1,4 @@
-import { CompanyBusSign } from "@/routes/demo/constants";
+import { BusColorOptions, CompanyBusSign } from "@/routes/demo/constants";
 import { type SavedBus } from "@/routes/demo/services/BusesApi";
 import { PaintedName } from "@/routes/demo/utils/PaintedName";
 import Bus from "@/shared/drawings/Bus";
@@ -12,16 +12,17 @@ interface BusCardProps {
 
 /** One bus in the list of the buses of a company. */
 export default class BusCard extends LocalizedComponent<BusCardProps> {
-  /** Render a small bus with the company name, hidden from assistive technology because the page already says it. */
+  /** Render a small bus of its color with the company name, hidden from assistive technology because the page already says it. */
   private renderDrawing() {
+    const { bus, companyName } = this.props;
     const paintedName = new PaintedName(
-      this.props.companyName,
+      companyName,
       this.copy.defaultCompanyName,
       CompanyBusSign,
     );
     return (
       <svg viewBox="0 0 512 284" width="128" height="71" aria-hidden="true" className="shrink-0">
-        <Bus x={252} y={268} sign={paintedName.text} signFontSize={paintedName.fontSize} />
+        <Bus x={252} y={268} paint={BusColorOptions.PAINTS[bus.color]} sign={paintedName.text} signFontSize={paintedName.fontSize} />
       </svg>
     );
   }

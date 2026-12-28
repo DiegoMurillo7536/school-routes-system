@@ -28,6 +28,8 @@ export class DrawingPalette {
   static readonly BLUE_SPARKLE = "#A5B4FC";
   static readonly SKY_BLUE_SHIRT = "#0EA5E9";
   static readonly BUS_BLUE = "#5863FC";
+  /** The lower body of a blue bus. */
+  static readonly BUS_BLUE_SHADE = "#312CD5";
   static readonly BRAND_BLUE = "#3C3AF1";
   static readonly CHILD_TROUSERS = "#1E3A8A";
   static readonly PHONE_SPEAKER = "#282987";
@@ -48,6 +50,8 @@ export class DrawingPalette {
   static readonly GREEN_SHIRT = "#10B981";
   static readonly BUS_GREEN = "#4FA85A";
   static readonly CHECK_GREEN = "#16A34A";
+  /** The lower body of a green bus. */
+  static readonly BUS_GREEN_SHADE = "#2F7D3B";
   static readonly DEEP_GREEN = "#15803D";
 
   // Yellows and sands, from light to dark.
@@ -68,6 +72,8 @@ export class DrawingPalette {
   // Oranges and browns, from light to dark.
   static readonly SAFETY_VEST = "#FB923C";
   static readonly BUS_ORANGE = "#EE7B30";
+  /** The lower body of an orange bus. */
+  static readonly BUS_ORANGE_SHADE = "#C2571A";
   static readonly SCHOOL_ROOF = "#B5542B";
   static readonly AMBER_OUTLINE = "#B45309";
   static readonly WOOD_BROWN = "#8A5A2B";
@@ -96,11 +102,52 @@ export class DrawingFont {
   static readonly FAMILY = "Lexend Variable, sans-serif";
 }
 
+/** The colors that a bus is painted with. */
+export interface BusPaint {
+  readonly body: string;
+  /** The band along the bottom of the body. */
+  readonly lowerBody: string;
+  /** The thin border of the white sign, only for a body too light to tell them apart. */
+  readonly signBorder?: string;
+}
+
+/** The paints a bus can have. */
+export class BusPaints {
+  static readonly YELLOW: BusPaint = {
+    body: DrawingPalette.SCHOOL_YELLOW,
+    lowerBody: DrawingPalette.BUS_LOWER_BODY,
+  };
+  static readonly WHITE: BusPaint = {
+    body: DrawingPalette.LANE_MARKING,
+    lowerBody: DrawingPalette.LIGHT_SLATE,
+    signBorder: DrawingPalette.LIGHT_SLATE,
+  };
+  static readonly BLUE: BusPaint = {
+    body: DrawingPalette.BUS_BLUE,
+    lowerBody: DrawingPalette.BUS_BLUE_SHADE,
+  };
+  static readonly GREEN: BusPaint = {
+    body: DrawingPalette.BUS_GREEN,
+    lowerBody: DrawingPalette.BUS_GREEN_SHADE,
+  };
+  static readonly ORANGE: BusPaint = {
+    body: DrawingPalette.BUS_ORANGE,
+    lowerBody: DrawingPalette.BUS_ORANGE_SHADE,
+  };
+}
+
 /** The white sign on the side of the bus, in the units of the bus. */
 export class BusSign {
   /** The middle of the sign, where its text is centered. */
   static readonly CENTER_X = -17;
   static readonly WIDTH = 418;
+}
+
+/** The license plate between the wheels of the bus, in the units of the bus. */
+export class BusPlate {
+  /** The middle of the plate, where its text is centered. */
+  static readonly CENTER_X = -4;
+  static readonly WIDTH = 140;
 }
 
 /** The white sign across the front of the school, in the units of the school. */

@@ -1,10 +1,10 @@
 import { createRef, type SubmitEvent } from "react";
 import BusCard from "@/routes/demo/components/BusCard";
 import BusColorField from "@/routes/demo/components/BusColorField";
+import BusCrewIllustration from "@/routes/demo/components/BusCrewIllustration";
 import BusStepForm from "@/routes/demo/components/BusStepForm";
 import NumberedSteps from "@/routes/demo/components/NumberedSteps";
 import SimulationPage from "@/routes/demo/components/SimulationPage";
-import WideBusIllustration from "@/routes/demo/components/WideBusIllustration";
 import { BusColorOptions, BusStepOptions } from "@/routes/demo/constants";
 import {
   type BusData,
@@ -36,7 +36,7 @@ interface BusRegistrationState {
   savedBus?: SavedBus;
 }
 
-/** The page to register a bus of the company selected for the demo: a wide drawing of the bus with the company name painted on it, above the steps to enter the bus, its conductor and its monitor, replaced by the buses of the company once the bus is saved. */
+/** The page to register a bus of the company selected for the demo: a wide drawing of the bus, which shows what the visitor enters, above the steps to enter the bus, its conductor and its monitor, replaced by the buses of the company once the bus is saved. */
 export default class BusRegistration extends LocalizedComponent<
   BusRegistrationProps,
   BusRegistrationState
@@ -191,7 +191,7 @@ export default class BusRegistration extends LocalizedComponent<
     );
   }
 
-  /** Render the page of the simulation with the drawing above the steps or above the buses of the company, which hide the notice. */
+  /** Render the page of the simulation with the drawing of the bus, as it was saved or as the visitor enters it, above the steps or above the buses of the company, which hide the notice. */
   render() {
     const { name } = this.props.company;
     const { savedBus } = this.state;
@@ -201,7 +201,12 @@ export default class BusRegistration extends LocalizedComponent<
         ref={this.page}
         heading={savedBus ? busListHeading(name) : busHeading(name)}
         noticeHidden={savedBus !== undefined}
-        drawing={<WideBusIllustration companyName={name} />}
+        drawing={
+          <BusCrewIllustration
+            companyName={name}
+            bus={savedBus ?? this.busData()}
+          />
+        }
         drawingPlace="above"
       >
         {savedBus ? this.renderSavedBus(savedBus) : this.renderSteps()}

@@ -18,7 +18,7 @@ export default class BusColorField extends LocalizedComponent<BusColorFieldProps
       <fieldset>
         <legend className="text-base font-semibold">{busColorLabel}</legend>
         <div className="mt-1.5 flex flex-wrap gap-2.5">
-          {BusColorOptions.IN_ORDER.map(({ color, swatch }) => (
+          {BusColorOptions.IN_ORDER.map((color) => (
             <label
               key={color}
               className="flex min-h-11 cursor-pointer items-center gap-2 rounded-control border-[1.5px] border-slate-500 bg-white px-3.5 text-base font-medium has-checked:border-brand-600 has-checked:bg-brand-50 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-600"
@@ -33,7 +33,7 @@ export default class BusColorField extends LocalizedComponent<BusColorFieldProps
               />
               <span
                 aria-hidden="true"
-                style={{ backgroundColor: swatch }}
+                style={{ backgroundColor: BusColorOptions.PAINTS[color].body }}
                 className="size-5 rounded-full border border-slate-500"
               />
               {busColors[color]}

@@ -6,8 +6,10 @@ import {
   type SchoolStep,
 } from "@/shared/constants";
 import {
+  type BusPaint,
+  BusPaints,
+  BusPlate,
   BusSign,
-  DrawingPalette as Palette,
   SchoolSign,
 } from "@/shared/drawings/constants";
 
@@ -76,16 +78,23 @@ export class BusStepOptions {
   };
 }
 
-/** The colors offered for a bus, each with the paint of its swatch, and the one already selected. */
+/** The colors offered for a bus, the one already selected and how a bus of each color is painted. */
 export class BusColorOptions {
   static readonly DEFAULT: BusColor = "yellow";
-  static readonly IN_ORDER: readonly { color: BusColor; swatch: string }[] = [
-    { color: "yellow", swatch: Palette.SCHOOL_YELLOW },
-    { color: "white", swatch: Palette.LANE_MARKING },
-    { color: "blue", swatch: Palette.BUS_BLUE },
-    { color: "green", swatch: Palette.BUS_GREEN },
-    { color: "orange", swatch: Palette.BUS_ORANGE },
+  static readonly IN_ORDER: readonly BusColor[] = [
+    "yellow",
+    "white",
+    "blue",
+    "green",
+    "orange",
   ];
+  static readonly PAINTS: Readonly<Record<BusColor, BusPaint>> = {
+    yellow: BusPaints.YELLOW,
+    white: BusPaints.WHITE,
+    blue: BusPaints.BLUE,
+    green: BusPaints.GREEN,
+    orange: BusPaints.ORANGE,
+  };
 }
 
 /** The look shared by the cards that offer a company. */
@@ -138,12 +147,32 @@ export interface NameSign {
   readonly WIDTH: number;
   /** The font size of a name short enough to fit at it. */
   readonly MAX_FONT_SIZE: number;
+  /** The room left free on each side of the name: PaintedNameRules.SIGN_PADDING by default. */
+  readonly PADDING?: number;
+  /** The most characters painted, counting the ellipsis: PaintedNameRules.MAX_CHARACTERS by default. */
+  readonly MAX_CHARACTERS?: number;
 }
 
 /** The sign on the bus, for the name of the company, in the units of the bus. */
 export class CompanyBusSign {
   static readonly WIDTH = BusSign.WIDTH;
   static readonly MAX_FONT_SIZE = 34;
+}
+
+/** The license plate of the bus, in the units of the bus. */
+export class BusPlateSign {
+  static readonly WIDTH = BusPlate.WIDTH;
+  static readonly MAX_FONT_SIZE = 22;
+  static readonly PADDING = 8;
+  static readonly MAX_CHARACTERS = 10;
+}
+
+/** The speech bubble with the name of the conductor or the monitor, in the units of its drawing. */
+export class CrewBubble {
+  static readonly WIDTH = 204;
+  static readonly MAX_FONT_SIZE = 18;
+  static readonly PADDING = 4;
+  static readonly MAX_CHARACTERS = 19;
 }
 
 /** The sign on the school, for its name, in the units of the school. */
@@ -154,9 +183,9 @@ export class SchoolNameSign {
 
 /** The rules that shorten a painted name, estimate its width and keep it inside its sign. */
 export class PaintedNameRules {
-  /** The room left free on each side of the name, in the units of the piece with the sign. */
+  /** The room left free on each side of the name, in the units of the piece with the sign, unless the sign sets its own. */
   static readonly SIGN_PADDING = 16;
-  /** The most characters of a name that are painted, counting the ellipsis that ends a shortened one. */
+  /** The most characters of a name that are painted, counting the ellipsis that ends a shortened one, unless the sign sets its own. */
   static readonly MAX_CHARACTERS = 24;
   static readonly ELLIPSIS = "…";
   /** Matches a character that bold Lexend draws narrow: digits, spaces, common punctuation, lowercase letters other than "m", "w" and "æ", and the narrowest capitals. */

@@ -600,3 +600,27 @@ export class FakeBusData {
     ].sort();
   }
 }
+
+/** Leaving the first bus of "Rutas del Valle" for later: the button, what the page without buses shows and the title of the steps that it opens, in each language, written out independently of the production constants. */
+export class ExpectedNoBuses {
+  static readonly SPANISH = {
+    later: "Hacerlo después",
+    heading: "Los buses de Rutas del Valle",
+    text: "Rutas del Valle todavía no tiene buses",
+    register: "Registrar un bus",
+    stepsHeading: "Registra un bus de Rutas del Valle",
+  };
+  static readonly ENGLISH = {
+    later: "Do it later",
+    heading: "The buses of Rutas del Valle",
+    text: "Rutas del Valle has no buses yet",
+    register: "Register a bus",
+    stepsHeading: "Register a bus for Rutas del Valle",
+  };
+  /** Every step, with its position. */
+  static readonly STEP_ROWS = [
+    { step: "bus", stepIndex: 0 },
+    { step: "conductor", stepIndex: 1 },
+    { step: "monitor", stepIndex: 2 },
+  ];
+}

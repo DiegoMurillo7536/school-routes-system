@@ -17,6 +17,7 @@ import {
   type EnteredBusStep,
   ExpectedBusDrawing,
   ExpectedBusPage,
+  ExpectedNoBuses,
   FailedBusSaving,
   FakeBusData,
   RejectedBusValue,
@@ -496,6 +497,45 @@ class FakeDataCase {
   }
 }
 
+/** Leaves the first bus of a company just registered for later and reads the page that opens. */
+class LaterCase {
+  /** Open the simulation, register "Rutas del Valle" with the form and wait for its first step. */
+  static async openSteps() {
+    ServerFake.answerEach(CompanySelection.ANSWERS);
+    CompanyPage.open();
+    CompanyPage.register();
+    await BusPage.showsHeading(ExpectedNoBuses.SPANISH.stepsHeading);
+  }
+
+  /** Check that the current step offers to leave the bus for later under that name, and do it. */
+  static leave(button: string) {
+    expect(BusPage.hasButton(button), `"${button}" in the step`).toBe(true);
+    BusPage.press(button);
+  }
+
+  /** Wait for the page of the company without buses and check that its title has the focus, that it says so and offers to register one, and that the steps and the fields are gone. */
+  static async showsNoBuses({
+    heading,
+    text,
+    register,
+  }: typeof ExpectedNoBuses.SPANISH) {
+    await LaterCase.showsFocusedHeading(heading);
+    const main = screen.getByRole("main");
+    expect(main.textContent).toContain(text);
+    expect(BusPage.hasButton(register), `"${register}"`).toBe(true);
+    expect(within(main).queryAllByRole("listitem"), "the steps").toEqual([]);
+    expect(BusPage.values()).toEqual({ typed: {}, color: undefined });
+  }
+
+  /** Wait until the main heading is that one and check that it has the keyboard focus. */
+  static async showsFocusedHeading(heading: string) {
+    await BusPage.showsHeading(heading);
+    expect(document.activeElement?.textContent, "the focused text").toBe(
+      heading,
+    );
+  }
+}
+
 afterEach(() => {
   ServerFake.reset();
   BrowserFake.reset();
@@ -922,5 +962,74 @@ describe("#60 S2 Get a different bus each time", () => {
     });
     const colors = new Set(buses.map(({ color }) => color));
     expect(colors.size, "how many colors appear").toBeGreaterThan(1);
+  });
+});
+
+describe("#60 S3 Leave the bus for later", () => {
+  it("#60 S3 says that the company has no buses when the visitor leaves it for later, and offers to register one", async () => {
+    // Arrange
+    const { SPANISH } = ExpectedNoBuses;
+    await LaterCase.openSteps();
+    BusPage.complete(SpanishBusRegistration.BUS_STEP);
+    BusPage.type({ "Nombre completo": "Óscar Beltrán" });
+
+    // Act
+    LaterCase.leave(SPANISH.later);
+
+    // Assert
+    await LaterCase.showsNoBuses(SPANISH);
+    expect(BusDrawing.wide()).toEqual(ExpectedBusDrawing.EMPTY);
+    const requests = await ServerFake.receivedRequests();
+    expect(requests.filter(({ method }) => method === "POST")).toEqual([
+      RutasDelValle.REQUEST,
+    ]);
+
+    // Act
+    BusPage.press(SPANISH.register);
+
+    // Assert
+    await LaterCase.showsFocusedHeading(SPANISH.stepsHeading);
+    expect(BusPage.currentStep()).toEqual(ExpectedBusPage.FIRST_STEP);
+    expect(BusPage.values()).toEqual({
+      typed: { Placa: "", Modelo: "" },
+      color: "Amarillo",
+    });
+  });
+
+  it.each(ExpectedNoBuses.STEP_ROWS)(
+    "#60 S3 can leave the $step step",
+    async ({ stepIndex }) => {
+      // Arrange
+      const { SPANISH } = ExpectedNoBuses;
+      const { STEPS } = SpanishBusRegistration;
+      await LaterCase.openSteps();
+      STEPS.slice(0, stepIndex).forEach((step) => BusPage.complete(step));
+      expect(BusPage.currentStep()).toEqual(STEPS[stepIndex].shown);
+
+      // Act
+      LaterCase.leave(SPANISH.later);
+
+      // Assert
+      await LaterCase.showsNoBuses(SPANISH);
+    },
+  );
+
+  it("#60 S3 leaves the bus for later in English", async () => {
+    // Arrange
+    const { ENGLISH } = ExpectedNoBuses;
+    await LaterCase.openSteps();
+    BusPage.press(EnglishBusRegistration.LANGUAGE_BUTTON);
+
+    // Act
+    LaterCase.leave(ENGLISH.later);
+
+    // Assert
+    await LaterCase.showsNoBuses(ENGLISH);
+
+    // Act
+    BusPage.press(ENGLISH.register);
+
+    // Assert
+    await LaterCase.showsFocusedHeading(ENGLISH.stepsHeading);
   });
 });

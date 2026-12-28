@@ -1,6 +1,7 @@
 import {
   ProductName,
   type BusColor,
+  type BusFieldName,
   type BusStep,
   type CompanyTask,
   type SchoolStep,
@@ -185,14 +186,22 @@ export interface PageCopy {
   busHeading: (companyName: string) => string;
   /** The name of each step to register a bus. */
   busSteps: Readonly<Record<BusStep, string>>;
-  /** The text fields of the step of the bus. */
-  busFields: Readonly<Record<"plate" | "model", DemoFieldCopy>>;
+  /** The text fields of the three steps. */
+  busFields: Readonly<Record<BusFieldName, DemoFieldCopy>>;
   /** The name of the group of colors for the bus. */
   busColorLabel: string;
   /** The name of each color a bus can have. */
   busColors: Readonly<Record<BusColor, string>>;
   /** The button that goes to the next step to register a bus. */
   busContinue: string;
+  /** The button that goes back to the previous step. */
+  busBack: string;
+  /** The button of the last step, which saves the bus with its conductor and its monitor. */
+  busSave: string;
+  /** Return the title of the page with the buses of that company. */
+  busListHeading: (companyName: string) => string;
+  /** Return what that page says when the bus with that plate has just been saved. */
+  busSaved: (plate: string) => string;
   /** What the sign of the school shows while the school has no name. */
   defaultSchoolName: string;
   /** What the bus shows while the company has no name. */
@@ -404,6 +413,34 @@ export class Translations {
       busFields: {
         plate: { label: "Placa", placeholder: "Ej.: TRY 215" },
         model: { label: "Modelo", placeholder: "Ej.: Chevrolet NKR 2022" },
+        "conductor.name": {
+          label: "Nombre completo",
+          placeholder: "Ej.: Hernán Pardo",
+        },
+        "conductor.document": {
+          label: "Documento",
+          placeholder: "Ej.: 1020555014",
+        },
+        "conductor.phone": {
+          label: "Teléfono",
+          placeholder: "Ej.: 300 555 0142",
+        },
+        "conductor.license_number": {
+          label: "Número de licencia",
+          placeholder: "Ej.: LC-204518",
+        },
+        "monitor.name": {
+          label: "Nombre completo",
+          placeholder: "Ej.: Paula Nieto",
+        },
+        "monitor.document": {
+          label: "Documento",
+          placeholder: "Ej.: 1020555031",
+        },
+        "monitor.phone": {
+          label: "Teléfono",
+          placeholder: "Ej.: 300 555 0178",
+        },
       },
       busColorLabel: "Color",
       busColors: {
@@ -414,6 +451,12 @@ export class Translations {
         orange: "Naranja",
       },
       busContinue: "Continuar",
+      busBack: "Atrás",
+      busSave: "Guardar bus",
+      /** Title the page with the buses of a company in Spanish. */
+      busListHeading: (companyName) => `Los buses de ${companyName}`,
+      /** Tell that a bus was saved in Spanish. */
+      busSaved: (plate) => `Guardamos el bus ${plate}.`,
       defaultSchoolName: "Tu colegio",
       defaultCompanyName: "Tu empresa",
       /** Name the bus in Spanish. */
@@ -618,6 +661,25 @@ export class Translations {
       busFields: {
         plate: { label: "Plate", placeholder: "E.g. TRY 215" },
         model: { label: "Model", placeholder: "E.g. Chevrolet NKR 2022" },
+        "conductor.name": {
+          label: "Full name",
+          placeholder: "E.g. Hernán Pardo",
+        },
+        "conductor.document": {
+          label: "ID document",
+          placeholder: "E.g. 1020555014",
+        },
+        "conductor.phone": { label: "Phone", placeholder: "E.g. 300 555 0142" },
+        "conductor.license_number": {
+          label: "License number",
+          placeholder: "E.g. LC-204518",
+        },
+        "monitor.name": { label: "Full name", placeholder: "E.g. Paula Nieto" },
+        "monitor.document": {
+          label: "ID document",
+          placeholder: "E.g. 1020555031",
+        },
+        "monitor.phone": { label: "Phone", placeholder: "E.g. 300 555 0178" },
       },
       busColorLabel: "Color",
       busColors: {
@@ -628,6 +690,12 @@ export class Translations {
         orange: "Orange",
       },
       busContinue: "Continue",
+      busBack: "Back",
+      busSave: "Save bus",
+      /** Title the page with the buses of a company in English. */
+      busListHeading: (companyName) => `The buses of ${companyName}`,
+      /** Tell that a bus was saved in English. */
+      busSaved: (plate) => `We saved the bus ${plate}.`,
       defaultSchoolName: "Your school",
       defaultCompanyName: "Your company",
       /** Name the bus in English. */

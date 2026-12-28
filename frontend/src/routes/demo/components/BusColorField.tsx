@@ -1,10 +1,18 @@
 import { BusColorOptions } from "@/routes/demo/constants";
+import { type BusColor } from "@/shared/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
-/** The group of radios to choose the color of a bus, with the default color already selected. */
-export default class BusColorField extends LocalizedComponent {
+/** What the group needs: the chosen color and whom to tell when the visitor chooses another one. */
+interface BusColorFieldProps {
+  chosenColor: BusColor;
+  onChoose: (color: BusColor) => void;
+}
+
+/** The group of radios to choose the color of a bus. */
+export default class BusColorField extends LocalizedComponent<BusColorFieldProps> {
   /** Render a radio for each color, with a swatch of it hidden from assistive technology before its name. */
   render() {
+    const { chosenColor, onChoose } = this.props;
     const { busColorLabel, busColors } = this.copy;
     return (
       <fieldset>
@@ -19,7 +27,8 @@ export default class BusColorField extends LocalizedComponent {
                 type="radio"
                 name="color"
                 value={color}
-                defaultChecked={color === BusColorOptions.DEFAULT}
+                checked={color === chosenColor}
+                onChange={() => onChoose(color)}
                 className="size-5 cursor-pointer accent-brand-600 outline-none"
               />
               <span

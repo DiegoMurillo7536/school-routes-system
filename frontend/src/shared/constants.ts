@@ -31,6 +31,16 @@ export type SchoolStep = "school" | "companies";
 /** The steps to register a bus: the bus, its conductor and its monitor. */
 export type BusStep = "bus" | "conductor" | "monitor";
 
+/** The data that the conductor and the monitor of a bus have in common. */
+type CrewField = "name" | "document" | "phone";
+
+/** The text fields to register a bus, named as the server names them: those of the conductor and of the monitor start with their step. */
+export type BusFieldName =
+  | "plate"
+  | "model"
+  | `${"conductor" | "monitor"}.${CrewField}`
+  | "conductor.license_number";
+
 /** The colors a bus can have, as the server names them. */
 export type BusColor = "yellow" | "white" | "blue" | "green" | "orange";
 

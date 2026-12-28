@@ -1,5 +1,6 @@
 import {
   type BusColor,
+  type BusFieldName,
   type BusStep,
   type CompanyTask,
   type SchoolStep,
@@ -14,6 +15,11 @@ import {
 export class ApiPaths {
   static readonly COMPANIES = "/api/companies";
   static readonly SCHOOLS = "/api/schools";
+
+  /** Return the path of the buses of the company with that id. */
+  static busesOf(companyId: number) {
+    return `${ApiPaths.COMPANIES}/${companyId}/buses`;
+  }
 }
 
 /** The HTTP status codes of the server's answers that the demo tells apart. */
@@ -50,7 +56,7 @@ export class SchoolStepOptions {
   static readonly IN_ORDER: readonly SchoolStep[] = ["school", "companies"];
 }
 
-/** The steps to register a bus and the one it starts with. */
+/** The steps to register a bus, the one it starts with and the text fields of each one, in order. */
 export class BusStepOptions {
   static readonly DEFAULT: BusStep = "bus";
   static readonly IN_ORDER: readonly BusStep[] = [
@@ -58,6 +64,16 @@ export class BusStepOptions {
     "conductor",
     "monitor",
   ];
+  static readonly FIELDS: Readonly<Record<BusStep, readonly BusFieldName[]>> = {
+    bus: ["plate", "model"],
+    conductor: [
+      "conductor.name",
+      "conductor.document",
+      "conductor.phone",
+      "conductor.license_number",
+    ],
+    monitor: ["monitor.name", "monitor.document", "monitor.phone"],
+  };
 }
 
 /** The colors offered for a bus, each with the paint of its swatch, and the one already selected. */

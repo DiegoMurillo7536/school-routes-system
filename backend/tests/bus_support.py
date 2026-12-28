@@ -71,6 +71,34 @@ class BusSupport:
         return second, rows
 
     @staticmethod
+    def save(company_id: int, bus: dict[str, Any]) -> dict[str, Any]:
+        """Save bus in company_id and return how the API must answer it from then on.
+
+        That is its data with its id and, of its crew, only the names.
+        """
+        saved = ApiSupport.save_bus(company_id, bus)
+        assert saved.status_code == 201, saved.text
+        return {
+            "id": saved.json()["id"],
+            "plate": bus["plate"],
+            "model": bus["model"],
+            "color": bus["color"],
+            "conductor": {"name": bus["conductor"]["name"]},
+            "monitor": {"name": bus["monitor"]["name"]},
+        }
+
+    @staticmethod
+    def private_values(*buses: dict[str, Any]) -> list[str]:
+        """Return the documents, phones and license numbers of the crews of buses."""
+        return [
+            person[field]
+            for bus in buses
+            for person in (bus["conductor"], bus["monitor"])
+            for field in BusConstants.PRIVATE_FIELDS
+            if field in person
+        ]
+
+    @staticmethod
     def saved_rows(database: PostgresDatabase) -> dict[str, list[dict[str, Any]]]:
         """Return the saved buses, conductors and monitors, by the name of the table."""
         return {table: database.rows(table) for table in BusConstants.TABLES}

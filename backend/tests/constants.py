@@ -196,6 +196,14 @@ class BusConstants:
         "document": "1020555058",
         "phone": "300 555 0126",
     }
+    # What makes a third bus of the other one: only the values that cannot repeat.
+    THIRD_BUS_VALUES = {
+        "plate": "BUS 907",
+        "conductor.document": "1020555063",
+        "monitor.document": "1020555079",
+    }
+    # The data of the crew that is never answered or logged.
+    PRIVATE_FIELDS = ("document", "phone", "license_number")
     # The plate of BUS, also once capitals and spaces are ignored.
     REPEATED_PLATES = ("TRY 215", "try215", "  Try 215  ")
     PLATE_TAKEN_ANSWER = {

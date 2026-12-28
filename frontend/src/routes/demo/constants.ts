@@ -112,6 +112,16 @@ export class BusColorOptions {
   };
 }
 
+/** The bus drawn while a company has none: of the default color, without a plate or a crew. */
+export class EmptyBus {
+  static readonly DATA = {
+    color: BusColorOptions.DEFAULT,
+    plate: "",
+    conductor: { name: "" },
+    monitor: { name: "" },
+  };
+}
+
 /** The lists and formats that the data of a fake bus is made from. */
 export class FakeBusOptions {
   static readonly PLATE_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";

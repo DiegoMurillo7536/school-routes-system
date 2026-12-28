@@ -1,5 +1,5 @@
 import { createRef } from "react";
-import BusRegistration from "@/routes/demo/components/BusRegistration";
+import CompanyBuses from "@/routes/demo/components/CompanyBuses";
 import {
   type ListedCompany,
   type RegisteredCompany,
@@ -21,7 +21,7 @@ interface CompanySimulationState {
   selectedCompany?: RegisteredCompany;
 }
 
-/** The simulation of a route company: the page of a simulation with the switch between registering a fake route company and choosing an existing one, and the form or the list for it, beside a bus with the company name painted on it. Once a company is selected, the page to register a bus of that company replaces it. */
+/** The simulation of a route company: the page of a simulation with the switch between registering a fake route company and choosing an existing one, and the form or the list for it, beside a bus with the company name painted on it. Once a company is selected, its buses replace it. */
 export default class CompanySimulation extends LocalizedComponent<
   object,
   CompanySimulationState
@@ -58,7 +58,7 @@ export default class CompanySimulation extends LocalizedComponent<
     this.setState({ typedCompanyName });
   };
 
-  /** Select the company just registered or confirmed in the list, which opens the page to register its bus. */
+  /** Select the company just registered or confirmed in the list, which opens its buses. */
   private readonly selectCompany = (selectedCompany: RegisteredCompany) => {
     this.setState({ selectedCompany });
   };
@@ -69,11 +69,11 @@ export default class CompanySimulation extends LocalizedComponent<
     return task === "register" ? typedCompanyName : (chosenCompany?.name ?? "");
   }
 
-  /** Render the page of the simulation with the switch and the form or the list of companies, and with the bus as its drawing, or the page to register a bus once a company is selected. The form is only hidden while the visitor is on the other task, so that it keeps what they typed. The list is only on the page while its task is open, so that it loads again each time. */
+  /** Render the page of the simulation with the switch and the form or the list of companies, and with the bus as its drawing, or the buses of the company once one is selected. The form is only hidden while the visitor is on the other task, so that it keeps what they typed. The list is only on the page while its task is open, so that it loads again each time. */
   render() {
     const { chosenCompany, selectedCompany, task } = this.state;
     if (selectedCompany) {
-      return <BusRegistration company={selectedCompany} />;
+      return <CompanyBuses company={selectedCompany} />;
     }
     return (
       <SimulationPage

@@ -12,7 +12,7 @@ import { RequiredTextRules } from "@/routes/demo/utils/RequiredTextRules";
 import { type BusFieldName, type BusStep } from "@/shared/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
-/** What the form needs: its step, what each text field holds, why each rejected field was rejected, the text of the button that finishes it, whom to tell on every change of a field, what to do when the visitor finishes the step and, optionally, when they go back, what to show below the text fields and what to say if finishing the step failed. Without the way back, the form has no button for it. */
+/** What the form needs: its step, what each text field holds, why each rejected field was rejected, the text of the button that finishes it, whom to tell on every change of a field, what to do when the visitor finishes the step, when they leave the bus for later and, optionally, when they go back, what to show below the text fields and what to say if finishing the step failed. Without the way back, the form has no button for it. */
 interface BusStepFormProps {
   step: BusStep;
   values: BusFieldValues;
@@ -20,6 +20,7 @@ interface BusStepFormProps {
   finishLabel: string;
   onFieldChange: (name: BusFieldName, value: string) => void;
   onFinish: SubmitEventHandler<HTMLFormElement>;
+  onLater: () => void;
   onBack?: () => void;
   children?: ReactNode;
   failureMessage?: string;
@@ -45,7 +46,7 @@ export default class BusStepForm extends LocalizedComponent<BusStepFormProps> {
     );
   }
 
-  /** Render the fields in a tinted box, in two columns on wide screens, where the first one takes a whole row if they are odd, and the alert that the step failed and the buttons below it. The alert shares a box with the buttons so that it takes no space while it is empty. */
+  /** Render the fields in a tinted box, in two columns on wide screens, where the first one takes a whole row if they are odd, and the alert that the step failed and the buttons below it. On phones, the buttons that do not fit in the row go to the next one and each row is filled. The alert shares a box with the buttons so that it takes no space while it is empty. */
   render() {
     const {
       step,
@@ -53,6 +54,7 @@ export default class BusStepForm extends LocalizedComponent<BusStepFormProps> {
       finishLabel,
       onFieldChange,
       onFinish,
+      onLater,
       onBack,
       children,
       failureMessage,
@@ -76,13 +78,20 @@ export default class BusStepForm extends LocalizedComponent<BusStepFormProps> {
         </div>
         <div>
           <FailureAlert message={failureMessage} />
-          <div className="flex gap-3 sm:w-fit">
+          <div className="flex flex-wrap gap-3 sm:w-fit">
             {onBack && (
               <SecondaryButton type="button" onClick={onBack}>
                 {this.copy.busBack}
               </SecondaryButton>
             )}
-            <PrimaryButton type="submit">{finishLabel}</PrimaryButton>
+            <div className="grow">
+              <PrimaryButton type="submit">{finishLabel}</PrimaryButton>
+            </div>
+            <div className="flex grow *:grow">
+              <SecondaryButton type="button" onClick={onLater}>
+                {this.copy.busLater}
+              </SecondaryButton>
+            </div>
           </div>
         </div>
       </form>

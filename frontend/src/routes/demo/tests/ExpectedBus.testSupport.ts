@@ -47,6 +47,7 @@ export class CompanySelection {
   static readonly ANSWERS = {
     "GET /api/companies": { status: 200, body: RegisteredCompanies.ANSWER },
     "POST /api/companies": { status: 201, body: RutasDelValle.CREATED },
+    "GET /api/companies/9/buses": { status: 200, body: [] },
   };
 }
 
@@ -260,10 +261,12 @@ export class ExpectedBusDrawing {
   static readonly NAME = 'Bus escolar con el nombre "Rutas del Valle" pintado';
   static readonly YELLOW = "#F5B700";
   static readonly BLUE = "#5863FC";
+  static readonly ORANGE = "#EE7B30";
   /** The paints that only the body of a bus has, unlike those of its headlight or the sun. */
   static readonly BODY_PAINTS = [
     ExpectedBusDrawing.YELLOW,
     ExpectedBusDrawing.BLUE,
+    ExpectedBusDrawing.ORANGE,
   ];
   static readonly EMPTY = {
     texts: ["Rutas del Valle"],
@@ -623,4 +626,53 @@ export class ExpectedNoBuses {
     { step: "conductor", stepIndex: 1 },
     { step: "monitor", stepIndex: 2 },
   ];
+}
+
+/** The buses that "Rutas del Valle" already has when the visitor chooses it from the list, "BUS 907" and the older "TRY 215": the server's answers, the requests that the page must send and what it shows in Spanish, written out independently of the production constants. */
+export class ExistingBuses {
+  static readonly BUS_907 = {
+    id: 2,
+    plate: "BUS 907",
+    model: "Mercedes-Benz LO 2019",
+    color: "orange",
+    conductor: { name: "Rosa Quintero" },
+    monitor: { name: "Iván Salcedo" },
+  };
+  static readonly ANSWERS: Record<string, ServerAnswer> = {
+    ...CompanySelection.ANSWERS,
+    "GET /api/companies/9/buses": {
+      status: 200,
+      body: [ExistingBuses.BUS_907, BusTry215.SAVED],
+    },
+  };
+  static readonly REQUESTS = [
+    expect.objectContaining({ method: "GET", path: "/api/companies" }),
+    expect.objectContaining({
+      method: "GET",
+      path: "/api/companies/9/buses",
+    }),
+  ];
+  static readonly HEADING = "Los buses de Rutas del Valle";
+  /** The details in the item of each bus, newest first. */
+  static readonly DETAILS = [
+    [
+      "BUS 907",
+      "Mercedes-Benz LO 2019",
+      "Color: Naranja",
+      "Conductor: Rosa Quintero",
+      "Monitor: Iván Salcedo",
+    ],
+    SpanishBusRegistration.SAVED.details,
+  ];
+  static readonly DRAWING = {
+    texts: [
+      "BUS 907",
+      "Conductor",
+      "Iván Salcedo",
+      "Monitor",
+      "Rosa Quintero",
+      "Rutas del Valle",
+    ],
+    bodyPaints: [ExpectedBusDrawing.ORANGE],
+  };
 }

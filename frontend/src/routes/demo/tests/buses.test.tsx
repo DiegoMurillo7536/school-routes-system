@@ -15,6 +15,7 @@ import {
   CompanySelection,
   EnglishBusRegistration,
   type EnteredBusStep,
+  ExistingBuses,
   ExpectedBusDrawing,
   ExpectedBusPage,
   ExpectedNoBuses,
@@ -27,7 +28,10 @@ import {
   type TakenBusValueRow,
 } from "@/routes/demo/tests/ExpectedBus.testSupport";
 import { ExpectedFieldErrors } from "@/routes/demo/tests/ExpectedFieldErrors.testSupport";
-import { ServerFake } from "@/routes/demo/tests/ServerFake.testSupport";
+import {
+  type ServerAnswer,
+  ServerFake,
+} from "@/routes/demo/tests/ServerFake.testSupport";
 import { BrowserFake } from "@/shared/tests/BrowserFake.testSupport";
 
 /** One way to select the company: what the visitor does and how to do it on the open page. */
@@ -536,6 +540,30 @@ class LaterCase {
   }
 }
 
+/** Chooses "Rutas del Valle" from the list and reads the buses that it already has. */
+class ExistingBusesCase {
+  /** Open the simulation with those answers of the server and choose the company from the list. */
+  static async choose(answers: Record<string, ServerAnswer>) {
+    ServerFake.answerEach(answers);
+    CompanyPage.open();
+    await CompanyPage.chooseFromList();
+  }
+
+  /** Check that the page lists a bus with each of those groups of details, in that order, and has no steps and no fields. */
+  static showsOnly(detailsByBus: string[][]) {
+    const main = screen.getByRole("main");
+    const allDetails = detailsByBus.flat();
+    const detailsByItem = within(main)
+      .getAllByRole("listitem")
+      .map((item) =>
+        allDetails.filter((detail) => item.textContent.includes(detail)),
+      );
+    expect(detailsByItem, "the details in each item").toEqual(detailsByBus);
+    expect(main.querySelectorAll('[aria-current="step"]')).toHaveLength(0);
+    expect(BusPage.values()).toEqual({ typed: {}, color: undefined });
+  }
+}
+
 afterEach(() => {
   ServerFake.reset();
   BrowserFake.reset();
@@ -1031,5 +1059,44 @@ describe("#60 S3 Leave the bus for later", () => {
 
     // Assert
     await LaterCase.showsFocusedHeading(ENGLISH.stepsHeading);
+  });
+});
+
+describe("#60 S4 See the buses that a company already has", () => {
+  it("#60 S4.2 shows the buses of the chosen company, newest first", async () => {
+    // Act
+    await ExistingBusesCase.choose(ExistingBuses.ANSWERS);
+
+    // Assert
+    await LaterCase.showsFocusedHeading(ExistingBuses.HEADING);
+    ExistingBusesCase.showsOnly(ExistingBuses.DETAILS);
+    expect(screen.queryByRole("status"), "the saved message").toBeNull();
+    expect(BusDrawing.wide()).toEqual(ExistingBuses.DRAWING);
+    expect(await ServerFake.receivedRequests()).toEqual(ExistingBuses.REQUESTS);
+  });
+
+  it("#60 S4.2 opens the steps when the chosen company has no buses", async () => {
+    // Act
+    await ExistingBusesCase.choose(CompanySelection.ANSWERS);
+
+    // Assert
+    await LaterCase.showsFocusedHeading(ExpectedNoBuses.SPANISH.stepsHeading);
+    expect(BusPage.currentStep()).toEqual(ExpectedBusPage.FIRST_STEP);
+    expect(BusPage.values()).toEqual({
+      typed: { Placa: "", Modelo: "" },
+      color: "Amarillo",
+    });
+    expect(await ServerFake.receivedRequests()).toEqual(ExistingBuses.REQUESTS);
+  });
+
+  it("#60 S4.2 asks for no buses when the company was just registered", async () => {
+    // Act
+    await LaterCase.openSteps();
+
+    // Assert
+    expect(BusPage.currentStep()).toEqual(ExpectedBusPage.FIRST_STEP);
+    expect(await ServerFake.receivedRequests()).toEqual([
+      RutasDelValle.REQUEST,
+    ]);
   });
 });

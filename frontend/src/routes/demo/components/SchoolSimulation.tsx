@@ -9,6 +9,7 @@ import SecondaryButton from "@/routes/demo/components/SecondaryButton";
 import SelectionConfirmation from "@/routes/demo/components/SelectionConfirmation";
 import SimulationPage from "@/routes/demo/components/SimulationPage";
 import { SchoolNameLimit, SchoolStepOptions } from "@/routes/demo/constants";
+import { type RegisteredCompany } from "@/routes/demo/services/CompaniesApi";
 import {
   type CreatedSchool,
   SchoolsApi,
@@ -28,8 +29,8 @@ interface SchoolSimulationState {
   schoolName: string;
   /** Why that name was rejected, by the rules or by the server, or undefined if it was not. */
   schoolNameError?: FieldErrorReason;
-  /** The ids of the marked companies, in the order they were marked. */
-  markedCompanyIds: number[];
+  /** The marked companies, in the order they were marked. */
+  markedCompanies: RegisteredCompany[];
   /** Whether the visitor tried to save the school with no company marked. */
   companyMissing: boolean;
   /** Whether the last save failed for a reason that is not about the name. */
@@ -38,7 +39,7 @@ interface SchoolSimulationState {
   createdSchool?: CreatedSchool;
 }
 
-/** The simulation of a school: the page of a simulation with the steps to create a fake school, first its name and then the companies that work with it, replaced by a confirmation once it is created, beside a drawing of the school with a bus for each marked company. */
+/** The simulation of a school: the page of a simulation with the steps to create a fake school, first its name and then the companies that work with it, replaced by a confirmation once it is created, beside a drawing of the school with the name of each marked company on its own bus. */
 export default class SchoolSimulation extends LocalizedComponent<
   object,
   SchoolSimulationState
@@ -46,7 +47,7 @@ export default class SchoolSimulation extends LocalizedComponent<
   state: SchoolSimulationState = {
     step: SchoolStepOptions.DEFAULT,
     schoolName: "",
-    markedCompanyIds: [],
+    markedCompanies: [],
     companyMissing: false,
     savingFailed: false,
   };
@@ -102,12 +103,12 @@ export default class SchoolSimulation extends LocalizedComponent<
     this.setState({ schoolName, schoolNameError: undefined });
   };
 
-  /** Mark the company with that id, or unmark it if it was marked, and remove the error of a missing company. */
-  private readonly toggleCompany = (companyId: number) => {
-    this.setState(({ markedCompanyIds }) => ({
-      markedCompanyIds: markedCompanyIds.includes(companyId)
-        ? markedCompanyIds.filter((id) => id !== companyId)
-        : [...markedCompanyIds, companyId],
+  /** Mark that company, or unmark it if it was marked, and remove the error of a missing company. */
+  private readonly toggleCompany = (company: RegisteredCompany) => {
+    this.setState(({ markedCompanies }) => ({
+      markedCompanies: markedCompanies.some(({ id }) => id === company.id)
+        ? markedCompanies.filter(({ id }) => id !== company.id)
+        : [...markedCompanies, company],
       companyMissing: false,
     }));
   };
@@ -117,8 +118,8 @@ export default class SchoolSimulation extends LocalizedComponent<
     if (this.isSaving) {
       return;
     }
-    const { schoolName, markedCompanyIds } = this.state;
-    if (markedCompanyIds.length === 0) {
+    const { schoolName, markedCompanies } = this.state;
+    if (markedCompanies.length === 0) {
       this.setState({ companyMissing: true, savingFailed: false }, () =>
         this.companyChecklist.current?.focusFirstCard(),
       );
@@ -128,11 +129,11 @@ export default class SchoolSimulation extends LocalizedComponent<
     this.isSaving = true;
     const result = await SchoolsApi.create({
       name: schoolName.trim(),
-      company_ids: markedCompanyIds,
+      company_ids: markedCompanies.map(({ id }) => id),
     });
     this.isSaving = false;
     if (result.status === "created") {
-      this.setState({ createdSchool: result.school, markedCompanyIds });
+      this.setState({ createdSchool: result.school, markedCompanies });
     } else if (result.status === "nameTaken") {
       this.setState({ schoolNameError: "nameTaken" });
       this.openSchool();
@@ -147,7 +148,7 @@ export default class SchoolSimulation extends LocalizedComponent<
       step,
       schoolName,
       schoolNameError,
-      markedCompanyIds,
+      markedCompanies,
       companyMissing,
       savingFailed,
       createdSchool,
@@ -166,7 +167,7 @@ export default class SchoolSimulation extends LocalizedComponent<
         drawing={
           <SchoolIllustration
             schoolName={createdSchool?.name ?? schoolName}
-            companyCount={markedCompanyIds.length}
+            companyNames={markedCompanies.map(({ name }) => name)}
           />
         }
       >
@@ -188,7 +189,7 @@ export default class SchoolSimulation extends LocalizedComponent<
             <div ref={this.companiesStep} hidden={step !== "companies"}>
               <CompanyChecklist
                 ref={this.companyChecklist}
-                markedIds={markedCompanyIds}
+                markedIds={markedCompanies.map(({ id }) => id)}
                 companyMissing={companyMissing}
                 onToggle={this.toggleCompany}
               >

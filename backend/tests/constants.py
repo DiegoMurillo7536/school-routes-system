@@ -162,6 +162,30 @@ class SchoolConstants:
     )
 
 
+class BusConstants:
+    """Fixed settings for testing the buses API."""
+
+    # Filled in with the id of the company.
+    BUSES_PATH = "/api/companies/{company_id}/buses"
+    BUSES_TABLE = "buses"
+    CONDUCTORS_TABLE = "conductors"
+    MONITORS_TABLE = "monitors"
+    TABLES = (BUSES_TABLE, CONDUCTORS_TABLE, MONITORS_TABLE)
+    BUS = {"plate": "TRY 215", "model": "Hino FC 2021", "color": "blue"}
+    CONDUCTOR = {
+        "name": "Óscar Beltrán",
+        "document": "1020555027",
+        "phone": "300 555 0163",
+        "license_number": "LC-318240",
+    }
+    MONITOR = {
+        "name": "Paula Nieto",
+        "document": "1020555031",
+        "phone": "300 555 0178",
+    }
+    UNKNOWN_COMPANY_ANSWER = {"detail": "The company is not registered."}
+
+
 class ComposeDatabaseConstants:
     """Fixed settings for reading PostgreSQL inside the db container."""
 

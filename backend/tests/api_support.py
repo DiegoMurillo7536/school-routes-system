@@ -5,7 +5,12 @@ import httpx
 from fastapi import FastAPI
 
 from app.asgi import app
-from tests.constants import ApiConstants, CompanyConstants, SchoolConstants
+from tests.constants import (
+    ApiConstants,
+    BusConstants,
+    CompanyConstants,
+    SchoolConstants,
+)
 
 
 class ApiSupport:
@@ -70,4 +75,17 @@ class ApiSupport:
             SchoolConstants.SCHOOLS_PATH,
             raise_app_exceptions=raise_app_exceptions,
             json=school,
+        )
+
+    @staticmethod
+    def save_bus(
+        company_id: int, bus: Any, *, raise_app_exceptions: bool = True
+    ) -> httpx.Response:
+        """Send bus to the endpoint of the real app that saves buses of company_id."""
+        return ApiSupport.send(
+            app,
+            "POST",
+            BusConstants.BUSES_PATH.format(company_id=company_id),
+            raise_app_exceptions=raise_app_exceptions,
+            json=bus,
         )

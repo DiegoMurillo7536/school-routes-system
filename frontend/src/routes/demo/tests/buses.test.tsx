@@ -13,6 +13,7 @@ import {
   BusTry215,
   CompanySelection,
   EnglishBusRegistration,
+  ExpectedBusDrawing,
   ExpectedBusPage,
   SpanishBusRegistration,
 } from "@/routes/demo/tests/ExpectedBus.testSupport";
@@ -112,13 +113,18 @@ class BusPage {
   }
 
   /** Check that the page shows that step alone, fill it in and press the button that finishes it. */
-  static complete({ shown, typed, color, finish }: BusStepExample) {
-    expect(BusPage.currentStep()).toEqual(shown);
+  static complete(step: BusStepExample) {
+    expect(BusPage.currentStep()).toEqual(step.shown);
+    BusPage.fillIn(step);
+    BusPage.press(step.finish);
+  }
+
+  /** Type the values of that step and choose its color, if it has one, without finishing the step. */
+  static fillIn({ typed, color }: BusStepExample) {
     BusPage.type(typed);
     if (color !== undefined) {
       fireEvent.click(screen.getByRole("radio", { name: color }));
     }
-    BusPage.press(finish);
   }
 
   /** Type each value in the field that the visitor can reach with that label. */
@@ -211,6 +217,38 @@ class BusPage {
       .map((node) => node.textContent)
       .join("")
       .trim();
+  }
+}
+
+/** Reads the drawings of the bus. */
+class BusDrawing {
+  /** Return the texts of the wide drawing, in alphabetical order, and the paints of the body of its bus. */
+  static wide() {
+    const drawing = screen.getByRole("img", { name: ExpectedBusDrawing.NAME });
+    return {
+      texts: Array.from(
+        drawing.querySelectorAll("text"),
+        (text) => text.textContent,
+      ).sort(),
+      bodyPaints: BusDrawing.bodyPaintsIn(drawing),
+    };
+  }
+
+  /** Return the paints of the body of the small bus in each item of the buses of the company. */
+  static bodyPaintsByItem() {
+    return within(screen.getByRole("main"))
+      .getAllByRole("listitem")
+      .map(BusDrawing.bodyPaintsIn);
+  }
+
+  /** Return which of the paints that only the body of a bus has are used inside that element. */
+  private static bodyPaintsIn(this: void, element: HTMLElement) {
+    const fills = Array.from(element.querySelectorAll("[fill]"), (piece) =>
+      piece.getAttribute("fill"),
+    );
+    return ExpectedBusDrawing.BODY_PAINTS.filter((paint) =>
+      fills.includes(paint),
+    );
   }
 }
 
@@ -308,5 +346,75 @@ describe("#58 S2 Register a bus with its conductor and its monitor", () => {
     // Assert
     expect(hasBack, "Back in the driver step").toBe(true);
     await BusPage.showsSavedBus(EnglishBusRegistration.SAVED);
+  });
+});
+
+describe("#58 S3 See the bus in the drawing", () => {
+  it("#58 S3 shows the color, the plate and both names in the drawing as the visitor fills them in", async () => {
+    // Arrange
+    const { BUS_STEP, CONDUCTOR_STEP, MONITOR_STEP, SAVED } =
+      SpanishBusRegistration;
+    await BusPage.open();
+    expect(BusDrawing.wide()).toEqual(ExpectedBusDrawing.EMPTY);
+
+    // Act
+    BusPage.fillIn(BUS_STEP);
+
+    // Assert
+    expect(BusDrawing.wide()).toEqual(ExpectedBusDrawing.WITH_BUS);
+
+    // Act
+    BusPage.press(BUS_STEP.finish);
+    BusPage.fillIn(CONDUCTOR_STEP);
+
+    // Assert
+    expect(BusDrawing.wide()).toEqual(ExpectedBusDrawing.WITH_CONDUCTOR);
+
+    // Act
+    BusPage.press(CONDUCTOR_STEP.finish);
+    BusPage.fillIn(MONITOR_STEP);
+
+    // Assert
+    expect(BusDrawing.wide()).toEqual(ExpectedBusDrawing.WITH_MONITOR);
+
+    // Act
+    BusPage.press(MONITOR_STEP.finish);
+
+    // Assert
+    await BusPage.showsHeading(SAVED.heading);
+    expect(BusDrawing.wide()).toEqual(ExpectedBusDrawing.WITH_MONITOR);
+  });
+
+  it.each(ExpectedBusDrawing.LONG_NAME_ROWS)(
+    "#58 S3 shortens a long name in the drawing, $situation",
+    async ({ name, painted }) => {
+      // Arrange
+      await BusPage.open();
+      BusPage.complete(SpanishBusRegistration.BUS_STEP);
+
+      // Act
+      BusPage.type({ "Nombre completo": name });
+
+      // Assert
+      expect(BusDrawing.wide().texts).toEqual(
+        ["Conductor", "Rutas del Valle", "TRY 215", painted].sort(),
+      );
+    },
+  );
+
+  it("#58 S3 paints the saved bus of the list in its color", async () => {
+    // Arrange
+    const { BUS_STEP, CONDUCTOR_STEP, MONITOR_STEP, SAVED } =
+      SpanishBusRegistration;
+    await BusPage.open();
+
+    // Act
+    [BUS_STEP, CONDUCTOR_STEP, MONITOR_STEP].forEach((step) =>
+      BusPage.complete(step),
+    );
+
+    // Assert
+    await BusPage.showsHeading(SAVED.heading);
+    expect(BusDrawing.bodyPaintsByItem()).toEqual([[ExpectedBusDrawing.BLUE]]);
   });
 });

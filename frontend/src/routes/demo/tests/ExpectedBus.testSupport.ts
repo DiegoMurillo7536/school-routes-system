@@ -234,3 +234,56 @@ export class EnglishBusRegistration {
     ],
   };
 }
+
+/** The wide drawing of the bus of "Rutas del Valle" in Spanish as the visitor fills in "TRY 215", written out independently of the production constants. */
+export class ExpectedBusDrawing {
+  static readonly NAME = 'Bus escolar con el nombre "Rutas del Valle" pintado';
+  static readonly YELLOW = "#F5B700";
+  static readonly BLUE = "#5863FC";
+  /** The paints that only the body of a bus has, unlike those of its headlight or the sun. */
+  static readonly BODY_PAINTS = [
+    ExpectedBusDrawing.YELLOW,
+    ExpectedBusDrawing.BLUE,
+  ];
+  static readonly EMPTY = {
+    texts: ["Rutas del Valle"],
+    bodyPaints: [ExpectedBusDrawing.YELLOW],
+  };
+  static readonly WITH_BUS = {
+    texts: ["Rutas del Valle", "TRY 215"],
+    bodyPaints: [ExpectedBusDrawing.BLUE],
+  };
+  static readonly WITH_CONDUCTOR = {
+    ...ExpectedBusDrawing.WITH_BUS,
+    texts: ["Conductor", "Rutas del Valle", "TRY 215", "Óscar Beltrán"],
+  };
+  static readonly WITH_MONITOR = {
+    ...ExpectedBusDrawing.WITH_BUS,
+    texts: [
+      "Conductor",
+      "Monitor",
+      "Paula Nieto",
+      "Rutas del Valle",
+      "TRY 215",
+      "Óscar Beltrán",
+    ],
+  };
+  /** The names of a conductor around the most characters that the drawing shows, which are 19 with the ellipsis. */
+  static readonly LONG_NAME_ROWS = [
+    {
+      situation: "cut in the middle of a word",
+      name: "María Fernanda Rodríguez Castellanos",
+      painted: "María Fernanda Rod…",
+    },
+    {
+      situation: "cut after a space, which is removed",
+      name: "María Elena Rojas Castellanos",
+      painted: "María Elena Rojas…",
+    },
+    {
+      situation: "but not one of exactly 19 characters",
+      name: "Ana Sofía Rodríguez",
+      painted: "Ana Sofía Rodríguez",
+    },
+  ];
+}

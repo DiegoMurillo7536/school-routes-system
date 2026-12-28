@@ -454,6 +454,41 @@ class FakeDataCase {
     return values;
   }
 
+  /** Ask for fake data in the first step, go on to the last one and go back, and return what the three steps held, in order. */
+  static fillAndReadSteps() {
+    const { BACK, STEPS } = SpanishBusRegistration;
+    FakeDataCase.fill(FakeBusData.BUTTON);
+    const entered = STEPS.map((step, index) => {
+      if (index > 0) {
+        BusPage.press(STEPS[index - 1].finish);
+      }
+      return FakeDataCase.filledValuesOf(step);
+    });
+    STEPS.slice(1).forEach(() => BusPage.press(BACK));
+    return entered;
+  }
+
+  /** Ask for fake data many times in the first step and return the plate, the checked color and the texts of the drawing after each press. The elements are looked up only once, because looking them up by role is slow. */
+  static fillManyTimes() {
+    const button = screen.getByRole("button", { name: FakeBusData.BUTTON });
+    const plate = screen.getByRole<HTMLInputElement>("textbox", {
+      name: "Placa",
+    });
+    const colors = screen.getAllByRole<HTMLInputElement>("radio");
+    const drawing = screen.getByRole("img", { name: ExpectedBusDrawing.NAME });
+    return Array.from({ length: FakeBusData.MANY }, () => {
+      fireEvent.click(button);
+      return {
+        plate: plate.value,
+        color: colors.find((radio) => radio.checked)?.labels?.[0]?.textContent,
+        drawnTexts: Array.from(
+          drawing.querySelectorAll("text"),
+          (text) => text.textContent,
+        ),
+      };
+    });
+  }
+
   /** Return the requests to save something that the page sent so far. */
   static async sentPosts() {
     const requests = await ServerFake.receivedRequests();
@@ -825,5 +860,67 @@ describe("#60 S1 Fill the steps with fake data", () => {
 
     // Assert
     FakeDataCase.filledValuesOf(BUS_STEP);
+  });
+
+  it("#60 S1 removes the alert of a failed save", async () => {
+    // Arrange
+    await BusPage.saveWhile(() =>
+      ServerFake.answerEach(BusTry215.answersWith(FailedBusSaving.UNAVAILABLE)),
+    );
+    await BusPage.showsOnlyAlert(FailedBusSaving.SPANISH_ALERT);
+
+    // Act
+    FakeDataCase.fill(FakeBusData.BUTTON);
+
+    // Assert
+    expect(BusPage.alertTexts()).toEqual([]);
+    FakeDataCase.filledValuesOf(SpanishBusRegistration.MONITOR_STEP);
+  });
+});
+
+describe("#60 S2 Get a different bus each time", () => {
+  it("#60 S2 fills in another plate and other documents each time", async () => {
+    // Arrange
+    await BusPage.open();
+    const [bus, conductor, monitor] = FakeDataCase.fillAndReadSteps();
+
+    // Act
+    const [newBus, newConductor, newMonitor] = FakeDataCase.fillAndReadSteps();
+
+    // Assert
+    expect(newBus.typed.Placa, "the plate").not.toBe(bus.typed.Placa);
+    expect(newConductor.typed.Documento, "the conductor's document").not.toBe(
+      conductor.typed.Documento,
+    );
+    expect(newMonitor.typed.Documento, "the monitor's document").not.toBe(
+      monitor.typed.Documento,
+    );
+    expect(conductor.typed.Documento, "the first documents").not.toBe(
+      monitor.typed.Documento,
+    );
+    expect(newConductor.typed.Documento, "the second documents").not.toBe(
+      newMonitor.typed.Documento,
+    );
+  });
+
+  it("#60 S2 every fake bus follows the rules and the colors vary", async () => {
+    // Arrange
+    await BusPage.open();
+
+    // Act
+    const buses = FakeDataCase.fillManyTimes();
+
+    // Assert
+    buses.forEach(({ plate, drawnTexts }) => {
+      expect(plate).toMatch(FakeBusData.PLATE);
+      expect(plate).not.toBe(FakeBusData.REPLACED_PLATE);
+      expect(drawnTexts, "the company, the plate and the crew").toHaveLength(6);
+      expect(
+        drawnTexts.filter((text) => text.endsWith(FakeBusData.ELLIPSIS)),
+        "the shortened names",
+      ).toEqual([]);
+    });
+    const colors = new Set(buses.map(({ color }) => color));
+    expect(colors.size, "how many colors appear").toBeGreaterThan(1);
   });
 });

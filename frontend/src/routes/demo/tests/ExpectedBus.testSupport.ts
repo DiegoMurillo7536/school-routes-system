@@ -545,6 +545,12 @@ export class FakeBusData {
   static readonly ENGLISH_BUTTON = "Fill with test data";
   /** The plate that the visitor types before asking for fake data. */
   static readonly REPLACED_PLATE = "TRY 215";
+  /** Three capital letters, a space and three digits. */
+  static readonly PLATE = /^[A-Z]{3} \d{3}$/;
+  /** What ends a name that the drawing shortens. */
+  static readonly ELLIPSIS = "…";
+  /** How many buses a test asks for to see that they vary: with 5 colors, all of them having the same one is practically impossible. */
+  static readonly MANY = 30;
   /** The steps after the first one, each with its position. */
   static readonly LATER_STEP_ROWS = [
     { step: "conductor", stepIndex: 1 },

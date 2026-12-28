@@ -2,6 +2,7 @@ import { expect } from "vitest";
 import { RutasDelValle } from "@/routes/demo/tests/CompanyRegistrations.testSupport";
 import { ExpectedFieldErrors } from "@/routes/demo/tests/ExpectedFieldErrors.testSupport";
 import { RegisteredCompanies } from "@/routes/demo/tests/RegisteredCompanies.testSupport";
+import { type ServerAnswer } from "@/routes/demo/tests/ServerFake.testSupport";
 
 /** What the page to register a bus shows in each language, written out independently of the production constants. */
 export class ExpectedBusPage {
@@ -86,24 +87,32 @@ export class BusTry215 {
       },
     },
   };
-  static readonly ANSWERS = {
-    ...CompanySelection.ANSWERS,
-    [`POST ${BusTry215.PATH}`]: {
-      status: 201,
-      body: {
-        id: 1,
-        plate: "TRY 215",
-        model: "Hino FC 2021",
-        color: "blue",
-        conductor: { name: "Óscar Beltrán" },
-        monitor: { name: "Paula Nieto" },
-      },
-    },
+  /** The bus as the server answers it once it is saved. */
+  static readonly SAVED = {
+    id: 1,
+    plate: "TRY 215",
+    model: "Hino FC 2021",
+    color: "blue",
+    conductor: { name: "Óscar Beltrán" },
+    monitor: { name: "Paula Nieto" },
   };
+  static readonly ANSWERS = BusTry215.answersWith({
+    status: 201,
+    body: BusTry215.SAVED,
+  });
+
+  /** Return the server's answers when saving the bus gets that one. */
+  static answersWith(saving: ServerAnswer): Record<string, ServerAnswer> {
+    return {
+      ...CompanySelection.ANSWERS,
+      [`POST ${BusTry215.PATH}`]: saving,
+    };
+  }
 }
 
 /** Registering the bus "TRY 215" in Spanish, step by step, and what the page shows once it is saved, written out independently of the production constants. */
 export class SpanishBusRegistration {
+  static readonly LANGUAGE_BUTTON = "Español";
   static readonly BACK = "Atrás";
   static readonly BUS_STEP: BusStepExample = {
     shown: ExpectedBusPage.FIRST_STEP,
@@ -151,6 +160,11 @@ export class SpanishBusRegistration {
     },
     finish: "Guardar bus",
   };
+  static readonly STEPS = [
+    SpanishBusRegistration.BUS_STEP,
+    SpanishBusRegistration.CONDUCTOR_STEP,
+    SpanishBusRegistration.MONITOR_STEP,
+  ];
   static readonly SAVED = {
     heading: "Los buses de Rutas del Valle",
     status: "Guardamos el bus TRY 215.",
@@ -223,6 +237,11 @@ export class EnglishBusRegistration {
     },
     finish: "Save bus",
   };
+  static readonly STEPS = [
+    EnglishBusRegistration.BUS_STEP,
+    EnglishBusRegistration.CONDUCTOR_STEP,
+    EnglishBusRegistration.MONITOR_STEP,
+  ];
   static readonly SAVED = {
     heading: "The buses of Rutas del Valle",
     status: "We saved the bus TRY 215.",
@@ -381,6 +400,59 @@ export class RejectedBusValue {
       label: "Documento",
       value: "1".repeat(21),
       error: "Máximo 20 caracteres",
+    },
+  ];
+}
+
+/** One value that the server rejects because another bus has it: the scenario, the name and the position of its step, what the value is and its label in each language, the server's answer, the error shown in each language, the value typed instead, and what is then sent, answered and shown. */
+export interface TakenBusValueRow {
+  scenario: string;
+  step: string;
+  stepIndex: number;
+  data: string;
+  label: string;
+  englishLabel: string;
+  rejection: ServerAnswer;
+  error: string;
+  englishError: string;
+  newValue: string;
+  newBody: typeof BusTry215.REQUEST.body;
+  newAnswer: ServerAnswer;
+  saved: typeof SpanishBusRegistration.SAVED;
+}
+
+/** The values that the server rejects because another bus has them, written out independently of the production constants. */
+export class TakenBusValue {
+  static readonly ROWS: TakenBusValueRow[] = [
+    {
+      scenario: "S5.2",
+      step: "bus",
+      stepIndex: 0,
+      data: "plate",
+      label: "Placa",
+      englishLabel: "Plate",
+      rejection: {
+        status: 409,
+        body: {
+          detail: {
+            field: "plate",
+            message: "A bus with this plate is already registered.",
+          },
+        },
+      },
+      error: "Ya existe un bus con esta placa",
+      englishError: "A bus with this plate already exists",
+      newValue: "TRY 216",
+      newBody: { ...BusTry215.REQUEST.body, plate: "TRY 216" },
+      newAnswer: {
+        status: 201,
+        body: { ...BusTry215.SAVED, plate: "TRY 216" },
+      },
+      saved: {
+        heading: SpanishBusRegistration.SAVED.heading,
+        status: "Guardamos el bus TRY 216.",
+        details: ["TRY 216", ...SpanishBusRegistration.SAVED.details.slice(1)],
+      },
     },
   ];
 }

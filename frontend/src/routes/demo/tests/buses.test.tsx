@@ -19,6 +19,8 @@ import {
   RejectedBusValue,
   type RejectedBusValueRow,
   SpanishBusRegistration,
+  TakenBusValue,
+  type TakenBusValueRow,
 } from "@/routes/demo/tests/ExpectedBus.testSupport";
 import { ExpectedFieldErrors } from "@/routes/demo/tests/ExpectedFieldErrors.testSupport";
 import { ServerFake } from "@/routes/demo/tests/ServerFake.testSupport";
@@ -190,14 +192,28 @@ class BusPage {
     BusPage.press(example.finish);
   }
 
+  /** Return the errors expected in that step, by label, when only those fields have one. */
+  static expectedErrors(
+    { shown }: BusStepExample,
+    errorsByLabel: Record<string, string> = {},
+  ): Record<string, string | null> {
+    return {
+      ...Object.fromEntries(shown.fields.map((label) => [label, null])),
+      ...errorsByLabel,
+    };
+  }
+
+  /** Check that the page shows that step with what the visitor entered in it. */
+  static keepsValuesOf({ shown, typed, color }: BusStepExample) {
+    expect(BusPage.currentStep().steps).toEqual(shown.steps);
+    expect(BusPage.values()).toEqual({ typed, color });
+  }
+
   /** Check that the visitor is still in the step of that row, that its field has the focus and the only error, and that no bus was sent. */
   static async showsOnlyErrorOf(row: RejectedBusValueRow) {
     const { example, label, error } = row;
     expect(BusPage.errors()).toEqual({
-      byLabel: {
-        ...Object.fromEntries(example.shown.fields.map((name) => [name, null])),
-        [label]: error,
-      },
+      byLabel: BusPage.expectedErrors(example, { [label]: error }),
       focused: label,
     });
     expect(BusPage.currentStep().steps).toEqual(example.shown.steps);
@@ -262,6 +278,69 @@ class BusPage {
       .map((node) => node.textContent)
       .join("")
       .trim();
+  }
+}
+
+/** Saves a bus with a value that another bus has, and follows what the visitor finds and does next. */
+class TakenValueCase {
+  /** Fill in the three steps and save the bus, which the server rejects. */
+  static async saveRejected({ rejection }: TakenBusValueRow) {
+    await BusPage.open();
+    ServerFake.answerEach(BusTry215.answersWith(rejection));
+    SpanishBusRegistration.STEPS.forEach((step) => BusPage.complete(step));
+  }
+
+  /** Wait for the step of the taken value and check that its field has the focus and the only error, and that the step keeps what the visitor entered. */
+  static async showsError({ stepIndex, label, error }: TakenBusValueRow) {
+    const step = SpanishBusRegistration.STEPS[stepIndex];
+    await waitFor(
+      () =>
+        expect(BusPage.errors()).toEqual({
+          byLabel: BusPage.expectedErrors(step, { [label]: error }),
+          focused: label,
+        }),
+      { onTimeout: (failure) => failure },
+    );
+    BusPage.keepsValuesOf(step);
+  }
+
+  /** Check that the same error reads in English while that language is chosen, and go back to Spanish. */
+  static showsErrorInEnglish(row: TakenBusValueRow) {
+    const { stepIndex, englishLabel, englishError } = row;
+    BusPage.press(EnglishBusRegistration.LANGUAGE_BUTTON);
+    expect(BusPage.errors().byLabel).toEqual(
+      BusPage.expectedErrors(EnglishBusRegistration.STEPS[stepIndex], {
+        [englishLabel]: englishError,
+      }),
+    );
+    BusPage.press(SpanishBusRegistration.LANGUAGE_BUTTON);
+  }
+
+  /** Go back to the first step and return, checking that each step before the one of the taken value keeps what the visitor entered. */
+  static keepsStepsBefore({ stepIndex }: TakenBusValueRow) {
+    const stepsBefore = SpanishBusRegistration.STEPS.slice(0, stepIndex);
+    [...stepsBefore].reverse().forEach((step) => {
+      BusPage.press(SpanishBusRegistration.BACK);
+      BusPage.keepsValuesOf(step);
+    });
+    stepsBefore.forEach((step) => BusPage.press(step.finish));
+  }
+
+  /** Type another value, go on through the steps after it, checking that each one keeps what the visitor entered without errors, and save the bus, which the server now accepts. */
+  static saveWithNewValue(row: TakenBusValueRow) {
+    const { stepIndex, label, newValue, newAnswer } = row;
+    const [step, ...stepsAfter] =
+      SpanishBusRegistration.STEPS.slice(stepIndex);
+    ServerFake.answerEach(BusTry215.answersWith(newAnswer));
+    BusPage.type({ [label]: newValue });
+    BusPage.press(step.finish);
+    stepsAfter.forEach((stepAfter) => {
+      BusPage.keepsValuesOf(stepAfter);
+      expect(BusPage.errors().byLabel).toEqual(
+        BusPage.expectedErrors(stepAfter),
+      );
+      BusPage.press(stepAfter.finish);
+    });
   }
 }
 
@@ -515,4 +594,30 @@ describe("#58 S4 Reject a step with missing data", () => {
     // Assert
     expect(BusPage.currentStep()).toEqual(CONDUCTOR_STEP.shown);
   });
+});
+
+describe("#58 S5 and S6 Reject a repeated plate or ID document", () => {
+  it.each(TakenBusValue.ROWS)(
+    "#58 $scenario goes back to the $step step with the error on the $data and keeps the rest",
+    async (row) => {
+      // Act
+      await TakenValueCase.saveRejected(row);
+
+      // Assert
+      await TakenValueCase.showsError(row);
+      TakenValueCase.showsErrorInEnglish(row);
+      TakenValueCase.keepsStepsBefore(row);
+
+      // Act
+      TakenValueCase.saveWithNewValue(row);
+
+      // Assert
+      await BusPage.showsSavedBus(row.saved);
+      const requests = await ServerFake.receivedRequests();
+      expect(requests.filter(({ method }) => method === "POST")).toEqual([
+        BusTry215.REQUEST,
+        { ...BusTry215.REQUEST, body: row.newBody },
+      ]);
+    },
+  );
 });

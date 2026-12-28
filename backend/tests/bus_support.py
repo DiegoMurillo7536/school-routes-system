@@ -1,5 +1,7 @@
 from typing import Any
 
+import pytest
+
 from tests.company_support import CompanySupport
 from tests.constants import BusConstants
 from tests.database_support import PostgresDatabase
@@ -16,6 +18,22 @@ class BusSupport:
             "conductor": {**BusConstants.CONDUCTOR},
             "monitor": {**BusConstants.MONITOR},
         }
+
+    @staticmethod
+    def bus_with(values: dict[str, str]) -> dict[str, Any]:
+        """Return a valid request body with values replaced by their field path."""
+        return CompanySupport.with_values(BusSupport.bus(), values)
+
+    @staticmethod
+    def invalid_values() -> list[Any]:
+        """Return a test case for each field with each value a bus must reject."""
+        return [
+            *CompanySupport.invalid_values(BusConstants.FIELD_LIMITS),
+            pytest.param("color", BusConstants.UNKNOWN_COLOR, id="color-unknown"),
+            pytest.param(
+                "color", BusConstants.COLOR_IN_CAPITALS, id="color-in-capitals"
+            ),
+        ]
 
     @staticmethod
     def only_saved(

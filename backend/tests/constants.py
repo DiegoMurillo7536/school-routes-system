@@ -183,6 +183,21 @@ class BusConstants:
         "document": "1020555031",
         "phone": "300 555 0178",
     }
+    # The most characters each text accepts, by its path in the request body.
+    FIELD_LIMITS = {
+        "plate": 10,
+        "model": 100,
+        "conductor.name": 100,
+        "conductor.document": 20,
+        "conductor.phone": 20,
+        "conductor.license_number": 20,
+        "monitor.name": 100,
+        "monitor.document": 20,
+        "monitor.phone": 20,
+    }
+    COLORS = ("yellow", "white", "blue", "green", "orange")
+    UNKNOWN_COLOR = "purple"
+    COLOR_IN_CAPITALS = "BLUE"
     UNKNOWN_COMPANY_ANSWER = {"detail": "The company is not registered."}
 
 

@@ -1,6 +1,8 @@
+import pytest
+
 from tests.api_support import ApiSupport
 from tests.bus_support import BusSupport
-from tests.constants import BusConstants, SchoolConstants
+from tests.constants import ApiConstants, BusConstants, SchoolConstants
 from tests.school_support import SchoolSupport
 
 
@@ -61,3 +63,67 @@ class TestBuses:
         assert response.status_code == 404, response.text
         assert response.json() == BusConstants.UNKNOWN_COMPANY_ANSWER
         BusSupport.assert_nothing_saved(database)
+
+    @pytest.mark.parametrize(("field", "value"), BusSupport.invalid_values())
+    def test_58_s4_1_a_bus_with_an_invalid_field_is_not_saved(
+        self, database, field, value
+    ):
+        """Issue 58 S4.1: one invalid field answers 422 and saves nothing."""
+        # Arrange
+        company_id, *_ = SchoolSupport.register_companies()
+
+        # Act
+        response = ApiSupport.save_bus(
+            company_id,
+            BusSupport.bus_with({field: value}),
+            raise_app_exceptions=False,
+        )
+
+        # Assert
+        assert response.status_code == 422, response.text
+        SchoolSupport.assert_explained(response)
+        BusSupport.assert_nothing_saved(database)
+
+    def test_58_s4_1_values_at_their_limit_are_saved_without_outer_spaces(
+        self, database
+    ):
+        """Issue 58 S4.1: outer spaces are removed and do not count for the limits."""
+        # Arrange
+        company_id, *_ = SchoolSupport.register_companies()
+        spaces = ApiConstants.OUTER_SPACES
+        longest = {
+            field: "x" * limit for field, limit in BusConstants.FIELD_LIMITS.items()
+        }
+        padded = {field: f"{spaces}{value}{spaces}" for field, value in longest.items()}
+        expected = BusSupport.bus_with(longest)
+        conductor, monitor = expected.pop("conductor"), expected.pop("monitor")
+
+        # Act
+        response = ApiSupport.save_bus(
+            company_id, BusSupport.bus_with(padded), raise_app_exceptions=False
+        )
+
+        # Assert
+        assert response.status_code == 201, response.text
+        BusSupport.only_saved(database, BusConstants.BUSES_TABLE, expected)
+        BusSupport.only_saved(database, BusConstants.CONDUCTORS_TABLE, conductor)
+        BusSupport.only_saved(database, BusConstants.MONITORS_TABLE, monitor)
+
+    @pytest.mark.parametrize("color", BusConstants.COLORS)
+    def test_58_s4_1_a_bus_of_each_color_is_saved(self, database, color):
+        """Issue 58 S4.1: every color that the page offers is accepted."""
+        # Arrange
+        company_id, *_ = SchoolSupport.register_companies()
+
+        # Act
+        response = ApiSupport.save_bus(
+            company_id,
+            BusSupport.bus_with({"color": color}),
+            raise_app_exceptions=False,
+        )
+
+        # Assert
+        assert response.status_code == 201, response.text
+        BusSupport.only_saved(
+            database, BusConstants.BUSES_TABLE, {**BusConstants.BUS, "color": color}
+        )

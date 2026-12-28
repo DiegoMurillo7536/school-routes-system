@@ -30,7 +30,11 @@ class CompanySupport:
     @staticmethod
     def registration_with(values: dict[str, str]) -> dict[str, Any]:
         """Return a valid request body with values replaced by their field path."""
-        body = CompanySupport.registration()
+        return CompanySupport.with_values(CompanySupport.registration(), values)
+
+    @staticmethod
+    def with_values(body: dict[str, Any], values: dict[str, str]) -> dict[str, Any]:
+        """Return body after replacing values in it by their field path."""
         for field, value in values.items():
             *parents, key = field.split(".")
             target = body
@@ -40,11 +44,16 @@ class CompanySupport:
         return body
 
     @staticmethod
-    def invalid_values() -> list[Any]:
-        """Return a test case for each field with each value it must reject."""
+    def invalid_values(
+        field_limits: dict[str, int] = CompanyConstants.FIELD_LIMITS,
+    ) -> list[Any]:
+        """Return a test case for each field with each value it must reject.
+
+        The fields are those of field_limits, which are a company's by default.
+        """
         return [
             pytest.param(field, value, id=f"{field}-{reason}")
-            for field, limit in CompanyConstants.FIELD_LIMITS.items()
+            for field, limit in field_limits.items()
             for reason, value in (
                 ("empty", ""),
                 ("only-spaces", ApiConstants.OUTER_SPACES),

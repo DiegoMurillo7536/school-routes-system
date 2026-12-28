@@ -5,11 +5,14 @@ import { AccessibleDescription } from "@/routes/demo/tests/AccessibleDescription
 import { RutaFeliz } from "@/routes/demo/tests/CompanyRegistrations.testSupport";
 import {
   ColegioMarAzul,
+  EstimatedText,
+  ExpectedBusNames,
   ExpectedCompanyAddition,
   ExpectedSchoolCreation,
   ExpectedSchoolDrawing,
   ExpectedSchoolPage,
   InvalidSchoolName,
+  LongNamedCompany,
 } from "@/routes/demo/tests/ExpectedSchool.testSupport";
 import { ExpectedChoicePage } from "@/routes/demo/tests/ExpectedSimulation.testSupport";
 import { RegisteredCompanies } from "@/routes/demo/tests/RegisteredCompanies.testSupport";
@@ -169,6 +172,28 @@ class SchoolPage {
     };
   }
 
+  /** Return the words painted on the buses, from the first bus drawn to the last, without the sign of the school with that name. */
+  static busSigns(schoolName: string) {
+    return [...screen.getByRole("main").querySelectorAll("svg text")]
+      .map((text) => text.textContent)
+      .filter((sign) => sign !== schoolName);
+  }
+
+  /** Return the words painted on each bus and whether their estimated width fits inside its sign, which is the widest rectangle of the bus. Without a font size or a sign, they do not fit. */
+  static busSignFits(schoolName: string) {
+    return [...screen.getByRole("main").querySelectorAll("svg text")]
+      .filter(({ textContent }) => textContent !== schoolName)
+      .map((sign) => {
+        const text = sign.textContent;
+        const fontSize = Number(sign.getAttribute("font-size") ?? NaN);
+        const rectangles = sign.parentElement?.querySelectorAll("rect") ?? [];
+        const signWidth = Math.max(
+          ...[...rectangles].map((rect) => Number(rect.getAttribute("width"))),
+        );
+        return { text, fits: EstimatedText.width(text, fontSize) <= signWidth };
+      });
+  }
+
   /** Return the text of every alert the visitor can reach that says something, in page order. */
   static alertTexts() {
     return screen
@@ -256,13 +281,13 @@ describe("#52 S3 See the school in the drawing", () => {
 
     // Assert
     expect(SchoolPage.drawing()).toEqual(
-      ExpectedSchoolDrawing.of(ExpectedSchoolDrawing.DEFAULT_NAME, 0),
+      ExpectedSchoolDrawing.of(ExpectedSchoolDrawing.DEFAULT_NAME, []),
     );
   });
 
   it.each(ExpectedSchoolDrawing.MARKING_ROWS)(
-    "#52 S3 shows the name of the school and $buses buses when the visitor $situation",
-    async ({ pressed, buses }) => {
+    "#52 S3 shows the name of the school and $marked.length buses when the visitor $situation",
+    async ({ pressed, marked }) => {
       // Arrange
       ServerFake.answerEach(ColegioMarAzul.ANSWERS);
       await SchoolPage.openCompaniesStep();
@@ -272,7 +297,7 @@ describe("#52 S3 See the school in the drawing", () => {
 
       // Assert
       expect(SchoolPage.drawing()).toEqual(
-        ExpectedSchoolDrawing.of(ColegioMarAzul.NAME, buses),
+        ExpectedSchoolDrawing.of(ColegioMarAzul.NAME, marked),
       );
     },
   );
@@ -300,7 +325,9 @@ describe("#52 S4 Register a company that is not in the list", () => {
       RutaFeliz.MARKED_CARD,
       ...ExpectedCompanyAddition.cardsWithMarked(newestNames),
     ]);
-    expect(drawing).toEqual(ExpectedSchoolDrawing.of(ColegioMarAzul.NAME, 5));
+    expect(drawing).toEqual(
+      ExpectedSchoolDrawing.of(ColegioMarAzul.NAME, newestNames),
+    );
     expect(await SchoolPage.savingRequests()).toEqual([
       RutaFeliz.REQUEST,
       ExpectedCompanyAddition.SCHOOL_REQUEST,
@@ -483,5 +510,118 @@ describe("#52 S8.2 Keep the data when the school cannot be saved", () => {
 
     // Assert
     expect(await SchoolPage.savingRequests()).toEqual([ColegioMarAzul.REQUEST]);
+  });
+});
+
+describe("#55 S1 See the name of each marked company on its bus", () => {
+  it("#55 S1 shows a bus with the name of each marked company, in the order they were marked", async () => {
+    // Arrange
+    ServerFake.answerEach(ColegioMarAzul.ANSWERS);
+    await SchoolPage.openCompaniesStep();
+
+    // Act
+    ExpectedBusNames.FIRST_MARKED.forEach(SchoolPage.mark);
+
+    // Assert
+    expect(SchoolPage.busSigns(ColegioMarAzul.NAME)).toEqual(
+      ExpectedBusNames.FIRST_MARKED,
+    );
+
+    // Act
+    ExpectedBusNames.MARKED_LATER.forEach(SchoolPage.mark);
+
+    // Assert
+    expect(SchoolPage.busSigns(ColegioMarAzul.NAME)).toEqual(
+      ExpectedBusNames.ALL_MARKED,
+    );
+  });
+});
+
+describe("#55 S2 Remove the bus of an unmarked company", () => {
+  it("#55 S2 removes only the bus of the company that the visitor unmarks", async () => {
+    // Arrange
+    const [unmarked, stillMarked] = ExpectedBusNames.FIRST_MARKED;
+    ServerFake.answerEach(ColegioMarAzul.ANSWERS);
+    await SchoolPage.openCompaniesStep();
+    ExpectedBusNames.FIRST_MARKED.forEach(SchoolPage.mark);
+
+    // Assert
+    expect(SchoolPage.busSigns(ColegioMarAzul.NAME)).toEqual(
+      ExpectedBusNames.FIRST_MARKED,
+    );
+
+    // Act
+    SchoolPage.mark(unmarked);
+
+    // Assert
+    expect(SchoolPage.busSigns(ColegioMarAzul.NAME)).toEqual([stillMarked]);
+  });
+});
+
+describe("#55 S3 See the name of a company registered there", () => {
+  it("#55 S3 shows a bus with the name of the company that the visitor registers", async () => {
+    // Arrange
+    ServerFake.answerEach(ExpectedCompanyAddition.ANSWERS);
+    await SchoolPage.openCompaniesStep();
+
+    // Act
+    SchoolPage.press(ExpectedCompanyAddition.OPEN);
+    await SchoolPage.registerRutaFeliz();
+
+    // Assert
+    expect(SchoolPage.busSigns(ColegioMarAzul.NAME)).toEqual([RutaFeliz.NAME]);
+  });
+});
+
+describe("#55 S4 Shorten a long company name", () => {
+  it("#55 S4 shortens a long company name and shrinks its text to fit inside the sign", async () => {
+    // Arrange
+    ServerFake.answerEach(LongNamedCompany.ANSWERS);
+    await SchoolPage.openCompaniesStep();
+
+    // Act
+    SchoolPage.mark(LongNamedCompany.NAME);
+
+    // Assert
+    expect(SchoolPage.busSignFits(ColegioMarAzul.NAME)).toEqual([
+      LongNamedCompany.PAINTED,
+    ]);
+  });
+});
+
+describe("#55 S5 Keep the names once the school is created", () => {
+  it("#55 S5 keeps the bus of each company once the school is created", async () => {
+    // Arrange
+    const { save } = ExpectedSchoolCreation.SPANISH;
+    ServerFake.answerEach(ColegioMarAzul.ANSWERS);
+    await SchoolPage.openCompaniesStep();
+    ColegioMarAzul.COMPANIES.forEach(SchoolPage.mark);
+
+    // Act
+    SchoolPage.press(save);
+    await SchoolPage.confirmation(save);
+
+    // Assert
+    expect(SchoolPage.busSigns(ColegioMarAzul.NAME)).toEqual(
+      ColegioMarAzul.COMPANIES,
+    );
+  });
+});
+
+describe("#55 S6 Show 5 buses at most", () => {
+  it("#55 S6 keeps the buses of the first 5 companies marked when a sixth is registered", async () => {
+    // Arrange
+    const oldestNames = RegisteredCompanies.ANSWER.map(({ name }) => name).reverse();
+    ServerFake.answerEach(ExpectedCompanyAddition.ANSWERS);
+    await SchoolPage.openCompaniesStep();
+    oldestNames.forEach(SchoolPage.mark);
+
+    // Act
+    SchoolPage.press(ExpectedCompanyAddition.OPEN);
+    await SchoolPage.registerRutaFeliz();
+
+    // Assert
+    expect(await SchoolPage.checklist()).toContainEqual(RutaFeliz.MARKED_CARD);
+    expect(SchoolPage.busSigns(ColegioMarAzul.NAME)).toEqual(oldestNames);
   });
 });

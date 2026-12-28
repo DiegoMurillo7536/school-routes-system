@@ -10,7 +10,7 @@ import LocalizedComponent from "@/shared/language/LocalizedComponent";
 interface CompanyChecklistProps {
   markedIds: readonly number[];
   companyMissing: boolean;
-  onToggle: (companyId: number) => void;
+  onToggle: (company: LocatedCompany) => void;
   children: ReactNode;
 }
 
@@ -50,7 +50,7 @@ export default class CompanyChecklist extends LocalizedComponent<
 
   /** Add the company just registered as the first card, marked and with the focus. */
   private readonly addCompany = (company: LocatedCompany) => {
-    this.props.onToggle(company.id);
+    this.props.onToggle(company);
     this.setState(
       ({ addedCompanies }) => ({
         addedCompanies: [company, ...addedCompanies],

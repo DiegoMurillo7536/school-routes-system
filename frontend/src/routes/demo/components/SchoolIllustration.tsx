@@ -1,5 +1,5 @@
 import SimulationDrawing from "@/routes/demo/components/SimulationDrawing";
-import { SchoolBusRow, SchoolNameSign } from "@/routes/demo/constants";
+import { CompanyBusSign, SchoolBusRow, SchoolNameSign } from "@/routes/demo/constants";
 import { PaintedName } from "@/routes/demo/utils/PaintedName";
 import Bus from "@/shared/drawings/Bus";
 import Cloud from "@/shared/drawings/Cloud";
@@ -7,13 +7,13 @@ import School from "@/shared/drawings/School";
 import { DrawingPalette as Palette } from "@/shared/drawings/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
-/** What the drawing needs: the name of the school for its sign and how many companies work with it. */
+/** What the drawing needs: the name of the school for its sign and the names of the companies that work with it, in the order of their buses. */
 interface SchoolIllustrationProps {
   schoolName: string;
-  companyCount: number;
+  companyNames: readonly string[];
 }
 
-/** Drawing of a school with its name, shortened if it is long, on its sign, and a row with a bus for each of its companies on the road in front of it. */
+/** Drawing of a school with its name, shortened if it is long, on its sign, and a row with a bus for each of its companies, with the company's name, shortened if it is long, on it, on the road in front of it. */
 export default class SchoolIllustration extends LocalizedComponent<SchoolIllustrationProps> {
   /** Render the sun, a cloud and the hills. */
   private renderLandscape() {
@@ -27,14 +27,17 @@ export default class SchoolIllustration extends LocalizedComponent<SchoolIllustr
     );
   }
 
-  /** Render the buses in a centered row, smaller when there are too many to fit at their largest size. */
+  /** Render the buses of the first companies, as many as the row can have, in a centered row, smaller when there are too many to fit at their largest size, each with the name of its company painted to fit its sign. */
   private renderBuses() {
-    const count = Math.min(this.props.companyCount, SchoolBusRow.MAX_BUSES);
+    const paintedNames = this.props.companyNames
+      .slice(0, SchoolBusRow.MAX_BUSES)
+      .map((name) => new PaintedName(name, this.copy.defaultCompanyName, CompanyBusSign));
+    const count = paintedNames.length;
     const step = Math.min(SchoolBusRow.MAX_STEP, SchoolBusRow.WIDTH / count);
     const firstX = SchoolBusRow.CENTER_X - ((count - 1) * step) / 2;
     const scale = (step - SchoolBusRow.GAP) / SchoolBusRow.FULL_BUS_WIDTH;
-    return Array.from({ length: count }, (_, index) => (
-      <Bus key={index} x={firstX + index * step} y={SchoolBusRow.GROUND_Y} scale={scale} sign={this.copy.busSign} signFontSize={40} />
+    return paintedNames.map((paintedName, index) => (
+      <Bus key={index} x={firstX + index * step} y={SchoolBusRow.GROUND_Y} scale={scale} sign={paintedName.text} signFontSize={paintedName.fontSize} />
     ));
   }
 

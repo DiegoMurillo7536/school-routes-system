@@ -110,26 +110,71 @@ export class ExpectedSchoolDrawing {
     {
       situation: "unmarks the only company marked",
       pressed: ["Rutas del Valle", "Rutas del Valle"],
-      buses: 0,
+      marked: [],
     },
     {
       situation: "marks 3 companies",
       pressed: ["Buses El Roble", "Rutas del Valle", "El Buen Camino"],
-      buses: 3,
+      marked: ["Buses El Roble", "Rutas del Valle", "El Buen Camino"],
     },
     {
       situation: "marks the 5 companies",
       pressed: RegisteredCompanies.ANSWER.map(({ name }) => name),
-      buses: 5,
+      marked: RegisteredCompanies.ANSWER.map(({ name }) => name),
     },
   ];
 
-  /** Return the only drawing expected, announced with that school name, and the words painted on it: the name on the school and the sign of each bus. */
-  static of(schoolName: string, buses: number) {
+  /** Return the only drawing expected, announced with that school name, and the words painted on it in alphabetical order: the name on the school and the name of a company on each bus. */
+  static of(schoolName: string, companyNames: string[]) {
     return {
       drawings: [`Colegio con el nombre "${schoolName}" en su letrero`],
-      signs: [schoolName, ...Array<string>(buses).fill("ESCOLAR")],
+      signs: [schoolName, ...companyNames].sort(),
     };
+  }
+}
+
+/** The companies the visitor marks to see their names on the buses: first the two of the scenario and then two more, so that the order they are marked in is neither the one of the checklist nor the alphabetical one. */
+export class ExpectedBusNames {
+  static readonly FIRST_MARKED = ["Buses El Roble", "Rutas del Valle"];
+  static readonly MARKED_LATER = ["El Buen Camino", "Transportes La Colina"];
+  static readonly ALL_MARKED = [
+    ...ExpectedBusNames.FIRST_MARKED,
+    ...ExpectedBusNames.MARKED_LATER,
+  ];
+}
+
+/** A company whose name is too long for the sign of a bus: the server's answers with it in the list and what its bus must show, written out independently of the production constants. */
+export class LongNamedCompany {
+  static readonly NAME = "Transportes Escolares del Norte";
+  static readonly ANSWERS = {
+    ...ColegioMarAzul.ANSWERS,
+    "GET /api/companies": {
+      status: 200,
+      body: [
+        {
+          id: 14,
+          name: LongNamedCompany.NAME,
+          address: "Calle 170 # 8-41",
+          created_at: "2026-03-15T12:00:00Z",
+          administrator: { name: "Sergio Molina", role: "Gerente" },
+        },
+        ...RegisteredCompanies.ANSWER,
+      ],
+    },
+  };
+  static readonly PAINTED = { text: "Transportes Escolares d…", fits: true };
+}
+
+/** The room that a text takes on a sign, estimated because the tests have no text layout. */
+export class EstimatedText {
+  /** The average width of a character in bold Lexend, as a share of the font size: "Transportes Escolares d…" measures 0.54 with the font of the site, rounded up to leave a margin. */
+  static readonly AVERAGE_CHARACTER_EMS = 0.6;
+
+  /** Return about how wide that text is at that font size, in the units of its drawing. */
+  static width(text: string, fontSize: number) {
+    return (
+      Array.from(text).length * fontSize * EstimatedText.AVERAGE_CHARACTER_EMS
+    );
   }
 }
 

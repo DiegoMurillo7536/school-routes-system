@@ -6,7 +6,7 @@ import { type LocatedCompany } from "@/routes/demo/services/CompaniesApi";
 interface CompanyCheckCardProps {
   company: LocatedCompany;
   marked: boolean;
-  onToggle: (companyId: number) => void;
+  onToggle: (company: LocatedCompany) => void;
 }
 
 /** A checkbox card that offers one registered company to work with the school. */
@@ -14,7 +14,7 @@ export default class CompanyCheckCard extends Component<CompanyCheckCardProps> {
   /** Render the checkbox on the left of the company's name and address, with the whole card as its label. */
   render() {
     const { company, marked, onToggle } = this.props;
-    const { id, name, address } = company;
+    const { name, address } = company;
     return (
       <label
         className={`flex min-h-15 cursor-pointer items-center gap-3 px-3.5 py-2 ${CompanyCardLook.CLASSES}`}
@@ -22,7 +22,7 @@ export default class CompanyCheckCard extends Component<CompanyCheckCardProps> {
         <input
           type="checkbox"
           checked={marked}
-          onChange={() => onToggle(id)}
+          onChange={() => onToggle(company)}
           className="size-5 shrink-0 cursor-pointer accent-brand-600 outline-none"
         />
         <span className="flex min-w-0 flex-col gap-0.5">

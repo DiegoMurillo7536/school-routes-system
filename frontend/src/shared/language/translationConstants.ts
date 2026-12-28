@@ -1,5 +1,7 @@
 import {
   ProductName,
+  type BusColor,
+  type BusStep,
   type CompanyTask,
   type SchoolStep,
   type Language,
@@ -159,10 +161,6 @@ export interface PageCopy {
   demoCancel: string;
   /** What the demo form says when the company could not be saved and no field is to blame. */
   demoSavingFailed: string;
-  /** What the confirmation says after the quoted name of a company just created. */
-  demoCompanyCreated: string;
-  /** What the confirmation says after the quoted name of a company chosen in the list. */
-  demoCompanySelected: string;
   /** The title of the list of existing companies. */
   demoCompanyListName: string;
   /** The date of a company registered today. */
@@ -183,6 +181,18 @@ export interface PageCopy {
   demoNoCompaniesText: string;
   /** The button that leads from there to the form. */
   demoRegisterFirst: string;
+  /** Return the title of the page to register a bus of that company. */
+  busHeading: (companyName: string) => string;
+  /** The name of each step to register a bus. */
+  busSteps: Readonly<Record<BusStep, string>>;
+  /** The text fields of the step of the bus. */
+  busFields: Readonly<Record<"plate" | "model", DemoFieldCopy>>;
+  /** The name of the group of colors for the bus. */
+  busColorLabel: string;
+  /** The name of each color a bus can have. */
+  busColors: Readonly<Record<BusColor, string>>;
+  /** The button that goes to the next step to register a bus. */
+  busContinue: string;
   /** What the sign of the school shows while the school has no name. */
   defaultSchoolName: string;
   /** What the bus shows while the company has no name. */
@@ -378,9 +388,6 @@ export class Translations {
       demoSubmit: "Registrar empresa",
       demoCancel: "Cancelar",
       demoSavingFailed: "No pudimos guardar la empresa. Inténtalo de nuevo.",
-      demoCompanyCreated:
-        "fue creada y es la empresa seleccionada para la demo.",
-      demoCompanySelected: "es la empresa seleccionada para la demo.",
       demoCompanyListName: "Últimas 5 empresas registradas",
       demoToday: "Hoy",
       demoYesterday: "Ayer",
@@ -391,6 +398,22 @@ export class Translations {
       demoNoCompaniesHeading: "Todavía no hay empresas",
       demoNoCompaniesText: "Registra la primera y aparecerá aquí.",
       demoRegisterFirst: "Registrar una empresa",
+      /** Title the page to register a bus in Spanish. */
+      busHeading: (companyName) => `Registra un bus de ${companyName}`,
+      busSteps: { bus: "Bus", conductor: "Conductor", monitor: "Monitor" },
+      busFields: {
+        plate: { label: "Placa", placeholder: "Ej.: TRY 215" },
+        model: { label: "Modelo", placeholder: "Ej.: Chevrolet NKR 2022" },
+      },
+      busColorLabel: "Color",
+      busColors: {
+        yellow: "Amarillo",
+        white: "Blanco",
+        blue: "Azul",
+        green: "Verde",
+        orange: "Naranja",
+      },
+      busContinue: "Continuar",
       defaultSchoolName: "Tu colegio",
       defaultCompanyName: "Tu empresa",
       /** Name the bus in Spanish. */
@@ -579,9 +602,6 @@ export class Translations {
       demoSubmit: "Register company",
       demoCancel: "Cancel",
       demoSavingFailed: "We couldn't save the company. Please try again.",
-      demoCompanyCreated:
-        "was created and is the company selected for the demo.",
-      demoCompanySelected: "is the company selected for the demo.",
       demoCompanyListName: "Last 5 registered companies",
       demoToday: "Today",
       demoYesterday: "Yesterday",
@@ -592,6 +612,22 @@ export class Translations {
       demoNoCompaniesHeading: "There are no companies yet",
       demoNoCompaniesText: "Register the first one and it will appear here.",
       demoRegisterFirst: "Register a company",
+      /** Title the page to register a bus in English. */
+      busHeading: (companyName) => `Register a bus for ${companyName}`,
+      busSteps: { bus: "Bus", conductor: "Driver", monitor: "Monitor" },
+      busFields: {
+        plate: { label: "Plate", placeholder: "E.g. TRY 215" },
+        model: { label: "Model", placeholder: "E.g. Chevrolet NKR 2022" },
+      },
+      busColorLabel: "Color",
+      busColors: {
+        yellow: "Yellow",
+        white: "White",
+        blue: "Blue",
+        green: "Green",
+        orange: "Orange",
+      },
+      busContinue: "Continue",
       defaultSchoolName: "Your school",
       defaultCompanyName: "Your company",
       /** Name the bus in English. */

@@ -28,6 +28,12 @@ export type CompanyTask = "register" | "choose";
 /** The steps to create a school: naming it and marking the companies that work with it. */
 export type SchoolStep = "school" | "companies";
 
+/** The steps to register a bus: the bus, its conductor and its monitor. */
+export type BusStep = "bus" | "conductor" | "monitor";
+
+/** The colors a bus can have, as the server names them. */
+export type BusColor = "yellow" | "white" | "blue" | "green" | "orange";
+
 /** The languages the page is available in, as the codes used in the page's lang attribute. */
 export type Language = "es" | "en";
 

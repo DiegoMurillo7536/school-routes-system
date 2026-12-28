@@ -2,6 +2,7 @@
 export class DrawingPalette {
   // Whites and grays, from light to dark.
   static readonly WHITE = "#FFFFFF";
+  /** The lines of the road and the paint of a white bus. */
   static readonly LANE_MARKING = "#F8FAFC";
   static readonly PHONE_LIST_ROW = "#F1F5F9";
   static readonly SIDEWALK = "#E2E8F0";
@@ -26,6 +27,7 @@ export class DrawingPalette {
   static readonly SCREEN_BLUE = "#7DD3FC";
   static readonly BLUE_SPARKLE = "#A5B4FC";
   static readonly SKY_BLUE_SHIRT = "#0EA5E9";
+  static readonly BUS_BLUE = "#5863FC";
   static readonly BRAND_BLUE = "#3C3AF1";
   static readonly CHILD_TROUSERS = "#1E3A8A";
   static readonly PHONE_SPEAKER = "#282987";
@@ -44,6 +46,7 @@ export class DrawingPalette {
   // Other greens, from light to dark.
   static readonly CHECK_BACKGROUND = "#DCFCE7";
   static readonly GREEN_SHIRT = "#10B981";
+  static readonly BUS_GREEN = "#4FA85A";
   static readonly CHECK_GREEN = "#16A34A";
   static readonly DEEP_GREEN = "#15803D";
 
@@ -64,6 +67,7 @@ export class DrawingPalette {
 
   // Oranges and browns, from light to dark.
   static readonly SAFETY_VEST = "#FB923C";
+  static readonly BUS_ORANGE = "#EE7B30";
   static readonly SCHOOL_ROOF = "#B5542B";
   static readonly AMBER_OUTLINE = "#B45309";
   static readonly WOOD_BROWN = "#8A5A2B";

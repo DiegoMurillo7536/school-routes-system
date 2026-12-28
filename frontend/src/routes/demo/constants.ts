@@ -1,5 +1,14 @@
-import { type CompanyTask, type SchoolStep } from "@/shared/constants";
-import { BusSign, SchoolSign } from "@/shared/drawings/constants";
+import {
+  type BusColor,
+  type BusStep,
+  type CompanyTask,
+  type SchoolStep,
+} from "@/shared/constants";
+import {
+  BusSign,
+  DrawingPalette as Palette,
+  SchoolSign,
+} from "@/shared/drawings/constants";
 
 /** The paths of the server's API. */
 export class ApiPaths {
@@ -39,6 +48,28 @@ export class CompanyTaskOptions {
 export class SchoolStepOptions {
   static readonly DEFAULT: SchoolStep = "school";
   static readonly IN_ORDER: readonly SchoolStep[] = ["school", "companies"];
+}
+
+/** The steps to register a bus and the one it starts with. */
+export class BusStepOptions {
+  static readonly DEFAULT: BusStep = "bus";
+  static readonly IN_ORDER: readonly BusStep[] = [
+    "bus",
+    "conductor",
+    "monitor",
+  ];
+}
+
+/** The colors offered for a bus, each with the paint of its swatch, and the one already selected. */
+export class BusColorOptions {
+  static readonly DEFAULT: BusColor = "yellow";
+  static readonly IN_ORDER: readonly { color: BusColor; swatch: string }[] = [
+    { color: "yellow", swatch: Palette.SCHOOL_YELLOW },
+    { color: "white", swatch: Palette.LANE_MARKING },
+    { color: "blue", swatch: Palette.BUS_BLUE },
+    { color: "green", swatch: Palette.BUS_GREEN },
+    { color: "orange", swatch: Palette.BUS_ORANGE },
+  ];
 }
 
 /** The look shared by the cards that offer a company. */

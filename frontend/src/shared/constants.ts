@@ -41,9 +41,13 @@ export type BusFieldName =
   | `${"conductor" | "monitor"}.${CrewField}`
   | "conductor.license_number";
 
-/** The text fields to register a bus whose value cannot be the one of another bus. */
+/** The text fields to register a bus whose value cannot be repeated: the plate among the buses, and each document among the conductors or among the monitors. */
 export class UniqueBusFields {
-  static readonly ALL = ["plate"] as const satisfies readonly BusFieldName[];
+  static readonly ALL = [
+    "plate",
+    "conductor.document",
+    "monitor.document",
+  ] as const satisfies readonly BusFieldName[];
 }
 
 /** One of those fields. */

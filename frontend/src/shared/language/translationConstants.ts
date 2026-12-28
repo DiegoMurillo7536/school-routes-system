@@ -446,7 +446,11 @@ export class Translations {
         },
       },
       busColorLabel: "Color",
-      busFieldsTaken: { plate: "Ya existe un bus con esta placa" },
+      busFieldsTaken: {
+        plate: "Ya existe un bus con esta placa",
+        "conductor.document": "Ya existe un conductor con este documento",
+        "monitor.document": "Ya existe un monitor con este documento",
+      },
       busColors: {
         yellow: "Amarillo",
         white: "Blanco",
@@ -686,7 +690,11 @@ export class Translations {
         "monitor.phone": { label: "Phone", placeholder: "E.g. 300 555 0178" },
       },
       busColorLabel: "Color",
-      busFieldsTaken: { plate: "A bus with this plate already exists" },
+      busFieldsTaken: {
+        plate: "A bus with this plate already exists",
+        "conductor.document": "A driver with this document already exists",
+        "monitor.document": "A monitor with this document already exists",
+      },
       busColors: {
         yellow: "Yellow",
         white: "White",

@@ -1,12 +1,9 @@
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StringConstraints, field_validator
 
-from app.constants import ApiConstants, CompanyConstants, SchoolConstants
-
-# A text that is kept without its outer spaces.
-TrimmedText = Annotated[str, StringConstraints(strip_whitespace=True)]
+from app.constants import ApiConstants, BusConstants, CompanyConstants, SchoolConstants
 
 # A text that must have something left once its outer spaces are removed.
 RequiredText = Annotated[
@@ -17,7 +14,7 @@ RequiredText = Annotated[
 # An id that a company can have, so the database can always look it up.
 CompanyId = Annotated[
     int,
-    Field(ge=SchoolConstants.COMPANY_ID_MIN, le=SchoolConstants.COMPANY_ID_MAX),
+    Field(ge=CompanyConstants.ID_MIN, le=CompanyConstants.ID_MAX),
 ]
 
 
@@ -86,15 +83,17 @@ class SchoolResponse(BaseModel):
 class CrewMemberRequest(BaseModel):
     """The data that every person who works in a bus has."""
 
-    name: TrimmedText
-    document: TrimmedText
-    phone: TrimmedText
+    name: RequiredText = Field(max_length=BusConstants.NAME_MAX_LENGTH)
+    document: RequiredText = Field(max_length=BusConstants.DOCUMENT_MAX_LENGTH)
+    phone: RequiredText = Field(max_length=BusConstants.PHONE_MAX_LENGTH)
 
 
 class ConductorRequest(CrewMemberRequest):
     """The conductor sent when saving a bus."""
 
-    license_number: TrimmedText
+    license_number: RequiredText = Field(
+        max_length=BusConstants.LICENSE_NUMBER_MAX_LENGTH
+    )
 
 
 class MonitorRequest(CrewMemberRequest):
@@ -104,9 +103,9 @@ class MonitorRequest(CrewMemberRequest):
 class BusRequest(BaseModel):
     """The bus to save, with its conductor and its monitor."""
 
-    plate: TrimmedText
-    model: TrimmedText
-    color: TrimmedText
+    plate: RequiredText = Field(max_length=BusConstants.PLATE_MAX_LENGTH)
+    model: RequiredText = Field(max_length=BusConstants.MODEL_MAX_LENGTH)
+    color: Literal[BusConstants.COLORS]
     # The request logger hides these two keys, because they hold personal data.
     conductor: ConductorRequest
     monitor: MonitorRequest

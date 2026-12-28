@@ -22,6 +22,9 @@ class CompanyConstants:
     """Fixed settings for companies and their administrators."""
 
     COMPANIES_PATH = "/api/companies"
+    ID_MIN = 1
+    # The largest id that a BIGINT column can hold.
+    ID_MAX = 2**63 - 1
     NEWEST_COMPANIES_LIMIT = 5
     NAME_MAX_LENGTH = 100
     ADDRESS_MAX_LENGTH = 200
@@ -40,9 +43,6 @@ class SchoolConstants:
     # The name PostgreSQL gave to the foreign key, as the migration sets none.
     COMPANY_FOREIGN_KEY = "school_company_company_id_fkey"
     MIN_COMPANIES = 1
-    COMPANY_ID_MIN = 1
-    # The largest id that a BIGINT column can hold.
-    COMPANY_ID_MAX = 2**63 - 1
     REPEATED_COMPANY_MESSAGE = "A company can only be once in a school."
     NAME_TAKEN_MESSAGE = "A school with this name is already registered."
     UNKNOWN_COMPANY_MESSAGE = "One of the companies is not registered."
@@ -55,6 +55,7 @@ class BusConstants:
     BUSES_PATH = f"{CompanyConstants.COMPANIES_PATH}/{{company_id}}/buses"
     PLATE_MAX_LENGTH = 10
     MODEL_MAX_LENGTH = 100
+    COLORS = ("yellow", "white", "blue", "green", "orange")
     COLOR_MAX_LENGTH = 10
     NAME_MAX_LENGTH = 100
     DOCUMENT_MAX_LENGTH = 20

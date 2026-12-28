@@ -112,6 +112,61 @@ export class BusColorOptions {
   };
 }
 
+/** The lists and formats that the data of a fake bus is made from. */
+export class FakeBusOptions {
+  static readonly PLATE_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  static readonly PLATE_LETTER_COUNT = 3;
+  static readonly PLATE_DIGIT_COUNT = 3;
+  static readonly MODELS: readonly string[] = [
+    "Chevrolet NKR 2022",
+    "Chevrolet NPR 2019",
+    "Hino FC 2020",
+    "Hino Dutro 2023",
+    "Mercedes-Benz LO 916 2021",
+    "Volkswagen 9.160 2018",
+    "Nissan Urvan 2024",
+    "Renault Master 2022",
+  ];
+  /** First names of 9 characters at most, so that with any last name they fit in the 19 of CrewBubble. */
+  static readonly FIRST_NAMES: readonly string[] = [
+    "Adriana",
+    "Andrés",
+    "Camila",
+    "Germán",
+    "Julián",
+    "Lucía",
+    "Mateo",
+    "Mónica",
+    "Nicolás",
+    "Sebastián",
+    "Sofía",
+    "Valentina",
+  ];
+  /** Last names of 9 characters at most, for the same reason. */
+  static readonly LAST_NAMES: readonly string[] = [
+    "Cárdenas",
+    "Gómez",
+    "Herrera",
+    "Martínez",
+    "Molina",
+    "Muñoz",
+    "Ospina",
+    "Peña",
+    "Quintero",
+    "Ramírez",
+    "Rodríguez",
+    "Vélez",
+  ];
+  /** The start of every fake document. No real Colombian document of 10 digits starts with 99, so a fake one belongs to nobody. */
+  static readonly DOCUMENT_PREFIX = "99";
+  static readonly DOCUMENT_DIGIT_COUNT = 8;
+  /** The start of every fake phone, with the invented 555. */
+  static readonly PHONE_PREFIX = "300 555 ";
+  static readonly PHONE_DIGIT_COUNT = 4;
+  static readonly LICENSE_PREFIX = "LC-";
+  static readonly LICENSE_DIGIT_COUNT = 6;
+}
+
 /** The look shared by the cards that offer a company. */
 export class CompanyCardLook {
   /** The shape, colors, text and focus outline, also while the card is checked. Each component adds its own layout. */

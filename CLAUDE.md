@@ -25,6 +25,8 @@ Run them from the folder shown.
   running (Colima on this machine).
 - The end-to-end tests are left out by default. They build the whole Compose
   stack and take minutes.
+- If frontend tests time out on a busy machine, add
+  `--maxWorkers=2 --testTimeout=30000` to `npx vitest run`.
 - Compose reads its values from `.env`. Copy `.env.example` in a new checkout
   or worktree.
 
@@ -47,7 +49,7 @@ frontend/src/
     ├── animations/, layout/, navigation/
     └── tests/                tests of the whole site and shared helpers
 backend/
-├── app/                      FastAPI app: main.py, companies.py, schools.py, models.py, schemas.py
+├── app/                      FastAPI app: main.py, companies.py, schools.py, buses.py, models.py, schemas.py
 ├── migrations/versions/      Alembic migrations
 └── tests/                    pytest tests and their *_support.py helpers
 ```
@@ -77,6 +79,7 @@ backend/
 | `routes/demo/tests/RegisteredCompanies.testSupport.ts` | The companies the fake server has |
 | `routes/demo/tests/ExpectedSchool.testSupport.ts` | Texts and drawing expected on the school page |
 | `routes/demo/tests/ExpectedSimulation.testSupport.ts` | Texts expected on the demo choice and company pages |
+| `routes/demo/tests/ExpectedBus.testSupport.ts` | Texts, requests, answers and drawing expected in the bus steps |
 | `routes/demo/tests/AccessibleDescription.testSupport.ts` | Reads what a screen reader says about an element |
 
 Reset `ServerFake` and `BrowserFake` in `afterEach`.
@@ -85,7 +88,7 @@ Reset `ServerFake` and `BrowserFake` in `afterEach`.
 
 - Pydantic models, never dataclasses. Constants in `app/constants.py`, and
   test constants in `tests/constants.py`.
-- Helpers live in `tests/*_support.py`, such as `company_support.py` and
-  `school_support.py`.
+- Helpers live in `tests/*_support.py`, such as `company_support.py`,
+  `school_support.py` and `bus_support.py`.
 - A change to the database needs an Alembic migration in
   `migrations/versions/`.

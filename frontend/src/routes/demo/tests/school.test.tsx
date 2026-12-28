@@ -588,3 +588,22 @@ describe("#55 S4 Shorten a long company name", () => {
     ]);
   });
 });
+
+describe("#55 S5 Keep the names once the school is created", () => {
+  it("#55 S5 keeps the bus of each company once the school is created", async () => {
+    // Arrange
+    const { save } = ExpectedSchoolCreation.SPANISH;
+    ServerFake.answerEach(ColegioMarAzul.ANSWERS);
+    await SchoolPage.openCompaniesStep();
+    ColegioMarAzul.COMPANIES.forEach(SchoolPage.mark);
+
+    // Act
+    SchoolPage.press(save);
+    await SchoolPage.confirmation(save);
+
+    // Assert
+    expect(SchoolPage.busSigns(ColegioMarAzul.NAME)).toEqual(
+      ColegioMarAzul.COMPANIES,
+    );
+  });
+});

@@ -519,3 +519,24 @@ describe("#55 S1 See the name of each marked company on its bus", () => {
     );
   });
 });
+
+describe("#55 S2 Remove the bus of an unmarked company", () => {
+  it("#55 S2 removes only the bus of the company that the visitor unmarks", async () => {
+    // Arrange
+    const [unmarked, stillMarked] = ExpectedBusNames.FIRST_MARKED;
+    ServerFake.answerEach(ColegioMarAzul.ANSWERS);
+    await SchoolPage.openCompaniesStep();
+    ExpectedBusNames.FIRST_MARKED.forEach(SchoolPage.mark);
+
+    // Assert
+    expect(SchoolPage.busSigns(ColegioMarAzul.NAME)).toEqual(
+      ExpectedBusNames.FIRST_MARKED,
+    );
+
+    // Act
+    SchoolPage.mark(unmarked);
+
+    // Assert
+    expect(SchoolPage.busSigns(ColegioMarAzul.NAME)).toEqual([stillMarked]);
+  });
+});

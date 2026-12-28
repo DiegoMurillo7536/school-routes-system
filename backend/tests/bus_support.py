@@ -25,6 +25,16 @@ class BusSupport:
         return CompanySupport.with_values(BusSupport.bus(), values)
 
     @staticmethod
+    def other_bus_with(values: dict[str, str]) -> dict[str, Any]:
+        """Return a body for another bus with values replaced by their field path."""
+        body = {
+            **BusConstants.OTHER_BUS,
+            "conductor": {**BusConstants.OTHER_CONDUCTOR},
+            "monitor": {**BusConstants.OTHER_MONITOR},
+        }
+        return CompanySupport.with_values(body, values)
+
+    @staticmethod
     def invalid_values() -> list[Any]:
         """Return a test case for each field with each value a bus must reject."""
         return [
@@ -46,7 +56,12 @@ class BusSupport:
         return rows[0]["id"]
 
     @staticmethod
+    def saved_rows(database: PostgresDatabase) -> dict[str, list[dict[str, Any]]]:
+        """Return the saved buses, conductors and monitors, by the name of the table."""
+        return {table: database.rows(table) for table in BusConstants.TABLES}
+
+    @staticmethod
     def assert_nothing_saved(database: PostgresDatabase) -> None:
         """Assert that there are no buses, conductors or monitors."""
-        saved = {table: database.rows(table) for table in BusConstants.TABLES}
+        saved = BusSupport.saved_rows(database)
         assert saved == {table: [] for table in BusConstants.TABLES}

@@ -183,6 +183,27 @@ class BusConstants:
         "document": "1020555031",
         "phone": "300 555 0178",
     }
+    # Another bus, with no value in common with the first one.
+    OTHER_BUS = {"plate": "QWE 481", "model": "Chevrolet NKR 2022", "color": "green"}
+    OTHER_CONDUCTOR = {
+        "name": "Hernán Salcedo",
+        "document": "1020555044",
+        "phone": "300 555 0191",
+        "license_number": "LC-774102",
+    }
+    OTHER_MONITOR = {
+        "name": "Lucía Ferrer",
+        "document": "1020555058",
+        "phone": "300 555 0126",
+    }
+    # The plate of BUS, also once capitals and spaces are ignored.
+    REPEATED_PLATES = ("TRY 215", "try215", "  Try 215  ")
+    PLATE_TAKEN_ANSWER = {
+        "detail": {
+            "field": "plate",
+            "message": "A bus with this plate is already registered.",
+        }
+    }
     # The most characters each text accepts, by its path in the request body.
     FIELD_LIMITS = {
         "plate": 10,

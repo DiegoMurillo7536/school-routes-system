@@ -127,3 +127,25 @@ class TestBuses:
         BusSupport.only_saved(
             database, BusConstants.BUSES_TABLE, {**BusConstants.BUS, "color": color}
         )
+
+    @pytest.mark.parametrize("plate", BusConstants.REPEATED_PLATES)
+    def test_58_s5_1_a_bus_with_a_saved_plate_is_not_saved(self, database, plate):
+        """Issue 58 S5.1: repeating a plate answers 409 and saves nothing new."""
+        # Arrange
+        first, second, _ = SchoolSupport.register_companies()
+        saved = ApiSupport.save_bus(first, BusSupport.bus())
+        assert saved.status_code == 201, saved.text
+        rows = BusSupport.saved_rows(database)
+        assert [len(rows[table]) for table in BusConstants.TABLES] == [1, 1, 1]
+
+        # Act
+        response = ApiSupport.save_bus(
+            second,
+            BusSupport.other_bus_with({"plate": plate}),
+            raise_app_exceptions=False,
+        )
+
+        # Assert
+        assert response.status_code == 409, response.text
+        assert response.json() == BusConstants.PLATE_TAKEN_ANSWER
+        assert BusSupport.saved_rows(database) == rows

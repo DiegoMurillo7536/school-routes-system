@@ -107,6 +107,7 @@ class BusRequest(BaseModel):
     plate: TrimmedText
     model: TrimmedText
     color: TrimmedText
+    # The request logger hides these two keys, because they hold personal data.
     conductor: ConductorRequest
     monitor: MonitorRequest
 
@@ -124,5 +125,6 @@ class BusResponse(BaseModel):
     plate: str
     model: str
     color: str
+    # The request logger hides these two keys, because they hold personal data.
     conductor: CrewMemberResponse
     monitor: CrewMemberResponse

@@ -12,7 +12,7 @@ class DatabaseConstants:
 
 
 class ApiConstants:
-    """Fixed settings shared by the companies and the schools."""
+    """Fixed settings shared by the companies, the schools and the buses."""
 
     TEXT_MIN_LENGTH = 1
     DATABASE_UNAVAILABLE_MESSAGE = "The service is unavailable. Try again later."
@@ -22,6 +22,9 @@ class CompanyConstants:
     """Fixed settings for companies and their administrators."""
 
     COMPANIES_PATH = "/api/companies"
+    ID_MIN = 1
+    # The largest id that a BIGINT column can hold.
+    ID_MAX = 2**63 - 1
     NEWEST_COMPANIES_LIMIT = 5
     NAME_MAX_LENGTH = 100
     ADDRESS_MAX_LENGTH = 200
@@ -40,12 +43,43 @@ class SchoolConstants:
     # The name PostgreSQL gave to the foreign key, as the migration sets none.
     COMPANY_FOREIGN_KEY = "school_company_company_id_fkey"
     MIN_COMPANIES = 1
-    COMPANY_ID_MIN = 1
-    # The largest id that a BIGINT column can hold.
-    COMPANY_ID_MAX = 2**63 - 1
     REPEATED_COMPANY_MESSAGE = "A company can only be once in a school."
     NAME_TAKEN_MESSAGE = "A school with this name is already registered."
     UNKNOWN_COMPANY_MESSAGE = "One of the companies is not registered."
+
+
+class BusConstants:
+    """Fixed settings for buses, their conductors and their monitors."""
+
+    # The route fills in the id of the company.
+    BUSES_PATH = f"{CompanyConstants.COMPANIES_PATH}/{{company_id}}/buses"
+    PLATE_MAX_LENGTH = 10
+    MODEL_MAX_LENGTH = 100
+    COLORS = ("yellow", "white", "blue", "green", "orange")
+    COLOR_MAX_LENGTH = 10
+    NAME_MAX_LENGTH = 100
+    DOCUMENT_MAX_LENGTH = 20
+    PHONE_MAX_LENGTH = 20
+    LICENSE_NUMBER_MAX_LENGTH = 20
+    COMPANY_FOREIGN_KEY = "fk_buses_company_id"
+    UNIQUE_CONDUCTOR_CONSTRAINT = "uq_buses_conductor_id"
+    UNIQUE_MONITOR_CONSTRAINT = "uq_buses_monitor_id"
+    UNIQUE_PLATE_INDEX = "uq_buses_plate"
+    UNIQUE_CONDUCTOR_DOCUMENT_INDEX = "uq_conductors_document"
+    UNIQUE_MONITOR_DOCUMENT_INDEX = "uq_monitors_document"
+    UNKNOWN_COMPANY_MESSAGE = "The company is not registered."
+    # The field of the request that each unique index keeps from being repeated.
+    FIELD_BY_UNIQUE_INDEX = {
+        UNIQUE_PLATE_INDEX: "plate",
+        UNIQUE_CONDUCTOR_DOCUMENT_INDEX: "conductor.document",
+        UNIQUE_MONITOR_DOCUMENT_INDEX: "monitor.document",
+    }
+    # They never contain the repeated value, because the answers are logged.
+    TAKEN_MESSAGE_BY_FIELD = {
+        "plate": "A bus with this plate is already registered.",
+        "conductor.document": "A conductor with this document is already registered.",
+        "monitor.document": "A monitor with this document is already registered.",
+    }
 
 
 class RequestLoggingConstants:
@@ -55,7 +89,7 @@ class RequestLoggingConstants:
     APP_LOGGER_NAME = "app"
     LINE_FORMAT = "%(asctime)s %(levelname)s %(message)s"
     # They can contain personal data. A 422 answer repeats rejected values in "input".
-    HIDDEN_KEYS = frozenset({"administrator", "input"})
+    HIDDEN_KEYS = frozenset({"administrator", "conductor", "monitor", "input"})
     HIDDEN = "***"
     NO_BODY = "-"
     NOT_JSON = "<not JSON>"

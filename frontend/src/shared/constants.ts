@@ -28,6 +28,34 @@ export type CompanyTask = "register" | "choose";
 /** The steps to create a school: naming it and marking the companies that work with it. */
 export type SchoolStep = "school" | "companies";
 
+/** The steps to register a bus: the bus, its conductor and its monitor. */
+export type BusStep = "bus" | "conductor" | "monitor";
+
+/** The data that the conductor and the monitor of a bus have in common. */
+type CrewField = "name" | "document" | "phone";
+
+/** The text fields to register a bus, named as the server names them: those of the conductor and of the monitor start with their step. */
+export type BusFieldName =
+  | "plate"
+  | "model"
+  | `${"conductor" | "monitor"}.${CrewField}`
+  | "conductor.license_number";
+
+/** The text fields to register a bus whose value cannot be repeated: the plate among the buses, and each document among the conductors or among the monitors. */
+export class UniqueBusFields {
+  static readonly ALL = [
+    "plate",
+    "conductor.document",
+    "monitor.document",
+  ] as const satisfies readonly BusFieldName[];
+}
+
+/** One of those fields. */
+export type UniqueBusField = (typeof UniqueBusFields.ALL)[number];
+
+/** The colors a bus can have, as the server names them. */
+export type BusColor = "yellow" | "white" | "blue" | "green" | "orange";
+
 /** The languages the page is available in, as the codes used in the page's lang attribute. */
 export type Language = "es" | "en";
 

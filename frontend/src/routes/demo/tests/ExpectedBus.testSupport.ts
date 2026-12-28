@@ -1,0 +1,534 @@
+import { expect } from "vitest";
+import { RutasDelValle } from "@/routes/demo/tests/CompanyRegistrations.testSupport";
+import { ExpectedFieldErrors } from "@/routes/demo/tests/ExpectedFieldErrors.testSupport";
+import { RegisteredCompanies } from "@/routes/demo/tests/RegisteredCompanies.testSupport";
+import { type ServerAnswer } from "@/routes/demo/tests/ServerFake.testSupport";
+
+/** What the page to register a bus shows in each language, written out independently of the production constants. */
+export class ExpectedBusPage {
+  static readonly COLOR_GROUP = "Color";
+  /** The first step with nothing typed yet, in Spanish. */
+  static readonly FIRST_STEP = {
+    steps: [
+      { name: "Bus", current: "step" },
+      { name: "Conductor", current: null },
+      { name: "Monitor", current: null },
+    ],
+    fields: ["Placa", "Modelo"],
+    colors: [
+      { name: "Amarillo", checked: true },
+      { name: "Blanco", checked: false },
+      { name: "Azul", checked: false },
+      { name: "Verde", checked: false },
+      { name: "Naranja", checked: false },
+    ],
+  };
+
+  /** Return the main heading expected in Spanish while registering a bus of that company. */
+  static heading(companyName: string) {
+    return `Registra un bus de ${companyName}`;
+  }
+
+  /** Return the main heading expected in English while registering a bus of that company. */
+  static englishHeading(companyName: string) {
+    return `Register a bus for ${companyName}`;
+  }
+}
+
+/** Selecting "Rutas del Valle" before registering its bus: the texts used in Spanish, written out independently of the production constants, and the server's answers. */
+export class CompanySelection {
+  static readonly COMPANY = RutasDelValle.CREATED.name;
+  static readonly PATH = "/demo/company";
+  static readonly SWITCH = "Qué quieres hacer";
+  static readonly CHOOSE = "Elegir una existente";
+  static readonly LIST = "Últimas 5 empresas registradas";
+  static readonly REGISTER_COMPANY = "Registrar empresa";
+  static readonly USE_COMPANY = "Usar esta empresa";
+  static readonly ANSWERS = {
+    "GET /api/companies": { status: 200, body: RegisteredCompanies.ANSWER },
+    "POST /api/companies": { status: 201, body: RutasDelValle.CREATED },
+  };
+}
+
+/** What one step to register a bus shows, what the visitor types under each label and the color they choose there, if any, and the button that finishes the step. */
+export interface BusStepExample {
+  shown: {
+    steps: { name: string; current: string | null }[];
+    fields: string[];
+    colors: { name: string; checked: boolean }[];
+  };
+  typed: Record<string, string>;
+  color?: string;
+  finish: string;
+}
+
+/** The bus "TRY 215" that the visitor registers for the company chosen from the list: the request it must become and the server's answers. */
+export class BusTry215 {
+  static readonly COMPANY_ID = 9;
+  static readonly PATH = `/api/companies/${BusTry215.COMPANY_ID}/buses`;
+  static readonly REQUEST = {
+    method: "POST",
+    path: BusTry215.PATH,
+    contentType: expect.stringMatching(/^application\/json\b/),
+    body: {
+      plate: "TRY 215",
+      model: "Hino FC 2021",
+      color: "blue",
+      conductor: {
+        name: "Óscar Beltrán",
+        document: "1020555027",
+        phone: "300 555 0163",
+        license_number: "LC-318240",
+      },
+      monitor: {
+        name: "Paula Nieto",
+        document: "1020555031",
+        phone: "300 555 0178",
+      },
+    },
+  };
+  /** The bus as the server answers it once it is saved. */
+  static readonly SAVED = {
+    id: 1,
+    plate: "TRY 215",
+    model: "Hino FC 2021",
+    color: "blue",
+    conductor: { name: "Óscar Beltrán" },
+    monitor: { name: "Paula Nieto" },
+  };
+  static readonly ANSWERS = BusTry215.answersWith({
+    status: 201,
+    body: BusTry215.SAVED,
+  });
+
+  /** Return the server's answers when saving the bus gets that one. */
+  static answersWith(saving: ServerAnswer): Record<string, ServerAnswer> {
+    return {
+      ...CompanySelection.ANSWERS,
+      [`POST ${BusTry215.PATH}`]: saving,
+    };
+  }
+}
+
+/** Registering the bus "TRY 215" in Spanish, step by step, and what the page shows once it is saved, written out independently of the production constants. */
+export class SpanishBusRegistration {
+  static readonly LANGUAGE_BUTTON = "Español";
+  static readonly BACK = "Atrás";
+  static readonly BUS_STEP: BusStepExample = {
+    shown: ExpectedBusPage.FIRST_STEP,
+    typed: { Placa: "TRY 215", Modelo: "Hino FC 2021" },
+    color: "Azul",
+    finish: "Continuar",
+  };
+  static readonly CONDUCTOR_STEP: BusStepExample = {
+    shown: {
+      steps: [
+        { name: "Bus", current: null },
+        { name: "Conductor", current: "step" },
+        { name: "Monitor", current: null },
+      ],
+      fields: [
+        "Nombre completo",
+        "Documento",
+        "Teléfono",
+        "Número de licencia",
+      ],
+      colors: [],
+    },
+    typed: {
+      "Nombre completo": "Óscar Beltrán",
+      Documento: "1020555027",
+      Teléfono: "300 555 0163",
+      "Número de licencia": "LC-318240",
+    },
+    finish: "Continuar",
+  };
+  static readonly MONITOR_STEP: BusStepExample = {
+    shown: {
+      steps: [
+        { name: "Bus", current: null },
+        { name: "Conductor", current: null },
+        { name: "Monitor", current: "step" },
+      ],
+      fields: ["Nombre completo", "Documento", "Teléfono"],
+      colors: [],
+    },
+    typed: {
+      "Nombre completo": "Paula Nieto",
+      Documento: "1020555031",
+      Teléfono: "300 555 0178",
+    },
+    finish: "Guardar bus",
+  };
+  static readonly STEPS = [
+    SpanishBusRegistration.BUS_STEP,
+    SpanishBusRegistration.CONDUCTOR_STEP,
+    SpanishBusRegistration.MONITOR_STEP,
+  ];
+  static readonly SAVED = {
+    heading: "Los buses de Rutas del Valle",
+    status: "Guardamos el bus TRY 215.",
+    details: [
+      "TRY 215",
+      "Hino FC 2021",
+      "Color: Azul",
+      "Conductor: Óscar Beltrán",
+      "Monitor: Paula Nieto",
+    ],
+  };
+}
+
+/** Registering the bus "TRY 215" in English, step by step, and what the page shows once it is saved, written out independently of the production constants. */
+export class EnglishBusRegistration {
+  static readonly LANGUAGE_BUTTON = "English";
+  static readonly BACK = "Back";
+  static readonly BUS_STEP: BusStepExample = {
+    shown: {
+      steps: [
+        { name: "Bus", current: "step" },
+        { name: "Driver", current: null },
+        { name: "Monitor", current: null },
+      ],
+      fields: ["Plate", "Model"],
+      colors: [
+        { name: "Yellow", checked: true },
+        { name: "White", checked: false },
+        { name: "Blue", checked: false },
+        { name: "Green", checked: false },
+        { name: "Orange", checked: false },
+      ],
+    },
+    typed: { Plate: "TRY 215", Model: "Hino FC 2021" },
+    color: "Blue",
+    finish: "Continue",
+  };
+  static readonly CONDUCTOR_STEP: BusStepExample = {
+    shown: {
+      steps: [
+        { name: "Bus", current: null },
+        { name: "Driver", current: "step" },
+        { name: "Monitor", current: null },
+      ],
+      fields: ["Full name", "ID document", "Phone", "License number"],
+      colors: [],
+    },
+    typed: {
+      "Full name": "Óscar Beltrán",
+      "ID document": "1020555027",
+      Phone: "300 555 0163",
+      "License number": "LC-318240",
+    },
+    finish: "Continue",
+  };
+  static readonly MONITOR_STEP: BusStepExample = {
+    shown: {
+      steps: [
+        { name: "Bus", current: null },
+        { name: "Driver", current: null },
+        { name: "Monitor", current: "step" },
+      ],
+      fields: ["Full name", "ID document", "Phone"],
+      colors: [],
+    },
+    typed: {
+      "Full name": "Paula Nieto",
+      "ID document": "1020555031",
+      Phone: "300 555 0178",
+    },
+    finish: "Save bus",
+  };
+  static readonly STEPS = [
+    EnglishBusRegistration.BUS_STEP,
+    EnglishBusRegistration.CONDUCTOR_STEP,
+    EnglishBusRegistration.MONITOR_STEP,
+  ];
+  static readonly SAVED = {
+    heading: "The buses of Rutas del Valle",
+    status: "We saved the bus TRY 215.",
+    details: [
+      "TRY 215",
+      "Hino FC 2021",
+      "Color: Blue",
+      "Driver: Óscar Beltrán",
+      "Monitor: Paula Nieto",
+    ],
+  };
+}
+
+/** The wide drawing of the bus of "Rutas del Valle" in Spanish as the visitor fills in "TRY 215", written out independently of the production constants. */
+export class ExpectedBusDrawing {
+  static readonly NAME = 'Bus escolar con el nombre "Rutas del Valle" pintado';
+  static readonly YELLOW = "#F5B700";
+  static readonly BLUE = "#5863FC";
+  /** The paints that only the body of a bus has, unlike those of its headlight or the sun. */
+  static readonly BODY_PAINTS = [
+    ExpectedBusDrawing.YELLOW,
+    ExpectedBusDrawing.BLUE,
+  ];
+  static readonly EMPTY = {
+    texts: ["Rutas del Valle"],
+    bodyPaints: [ExpectedBusDrawing.YELLOW],
+  };
+  static readonly WITH_BUS = {
+    texts: ["Rutas del Valle", "TRY 215"],
+    bodyPaints: [ExpectedBusDrawing.BLUE],
+  };
+  static readonly WITH_CONDUCTOR = {
+    ...ExpectedBusDrawing.WITH_BUS,
+    texts: ["Conductor", "Rutas del Valle", "TRY 215", "Óscar Beltrán"],
+  };
+  static readonly WITH_MONITOR = {
+    ...ExpectedBusDrawing.WITH_BUS,
+    texts: [
+      "Conductor",
+      "Monitor",
+      "Paula Nieto",
+      "Rutas del Valle",
+      "TRY 215",
+      "Óscar Beltrán",
+    ],
+  };
+  /** The names of a conductor around the most characters that the drawing shows, which are 19 with the ellipsis. */
+  static readonly LONG_NAME_ROWS = [
+    {
+      situation: "cut in the middle of a word",
+      name: "María Fernanda Rodríguez Castellanos",
+      painted: "María Fernanda Rod…",
+    },
+    {
+      situation: "cut after a space, which is removed",
+      name: "María Elena Rojas Castellanos",
+      painted: "María Elena Rojas…",
+    },
+    {
+      situation: "but not one of exactly 19 characters",
+      name: "Ana Sofía Rodríguez",
+      painted: "Ana Sofía Rodríguez",
+    },
+  ];
+}
+
+/** One value that a step rejects: the step, the steps to complete before it, what the value is and the label of its field, the value itself and the error shown. */
+export interface RejectedBusValueRow {
+  step: string;
+  data: string;
+  label: string;
+  value: string;
+  error: string;
+  example: BusStepExample;
+  previous: BusStepExample[];
+}
+
+/** The values that each step rejects in Spanish, with the error each one gets, written out independently of the production constants. */
+export class RejectedBusValue {
+  private static readonly IN_BUS = {
+    step: "bus",
+    example: SpanishBusRegistration.BUS_STEP,
+    previous: [],
+  };
+  private static readonly IN_CONDUCTOR = {
+    step: "conductor",
+    example: SpanishBusRegistration.CONDUCTOR_STEP,
+    previous: [SpanishBusRegistration.BUS_STEP],
+  };
+  private static readonly IN_MONITOR = {
+    step: "monitor",
+    example: SpanishBusRegistration.MONITOR_STEP,
+    previous: [
+      SpanishBusRegistration.BUS_STEP,
+      SpanishBusRegistration.CONDUCTOR_STEP,
+    ],
+  };
+  static readonly MISSING_ROWS: RejectedBusValueRow[] = [
+    { ...RejectedBusValue.IN_BUS, data: "plate", label: "Placa", value: "" },
+    // Only spaces count as nothing.
+    { ...RejectedBusValue.IN_BUS, data: "model", label: "Modelo", value: "   " },
+    {
+      ...RejectedBusValue.IN_CONDUCTOR,
+      data: "full name",
+      label: "Nombre completo",
+      value: "",
+    },
+    {
+      ...RejectedBusValue.IN_CONDUCTOR,
+      data: "ID document",
+      label: "Documento",
+      value: "",
+    },
+    {
+      ...RejectedBusValue.IN_CONDUCTOR,
+      data: "phone",
+      label: "Teléfono",
+      value: "",
+    },
+    {
+      ...RejectedBusValue.IN_CONDUCTOR,
+      data: "license number",
+      label: "Número de licencia",
+      value: "",
+    },
+    {
+      ...RejectedBusValue.IN_MONITOR,
+      data: "full name",
+      label: "Nombre completo",
+      value: "",
+    },
+    {
+      ...RejectedBusValue.IN_MONITOR,
+      data: "ID document",
+      label: "Documento",
+      value: "",
+    },
+    {
+      ...RejectedBusValue.IN_MONITOR,
+      data: "phone",
+      label: "Teléfono",
+      value: "",
+    },
+  ].map((row) => ({ ...row, error: ExpectedFieldErrors.REQUIRED }));
+  static readonly TOO_LONG_ROWS: RejectedBusValueRow[] = [
+    {
+      ...RejectedBusValue.IN_BUS,
+      data: "plate",
+      label: "Placa",
+      value: "a".repeat(11),
+      error: "Máximo 10 caracteres",
+    },
+    {
+      ...RejectedBusValue.IN_CONDUCTOR,
+      data: "conductor's document",
+      label: "Documento",
+      value: "1".repeat(21),
+      error: "Máximo 20 caracteres",
+    },
+  ];
+}
+
+/** One value that the server rejects because another bus has it: the scenario, the name and the position of its step, what the value is and its label in each language, the server's answer, the error shown in each language, the value typed instead, and what is then sent, answered and shown. */
+export interface TakenBusValueRow {
+  scenario: string;
+  step: string;
+  stepIndex: number;
+  data: string;
+  label: string;
+  englishLabel: string;
+  rejection: ServerAnswer;
+  error: string;
+  englishError: string;
+  newValue: string;
+  newBody: typeof BusTry215.REQUEST.body;
+  newAnswer: ServerAnswer;
+  saved: typeof SpanishBusRegistration.SAVED;
+}
+
+/** The values that the server rejects because another bus has them, written out independently of the production constants. */
+export class TakenBusValue {
+  static readonly ROWS: TakenBusValueRow[] = [
+    {
+      scenario: "S5.2",
+      step: "bus",
+      stepIndex: 0,
+      data: "plate",
+      label: "Placa",
+      englishLabel: "Plate",
+      rejection: {
+        status: 409,
+        body: {
+          detail: {
+            field: "plate",
+            message: "A bus with this plate is already registered.",
+          },
+        },
+      },
+      error: "Ya existe un bus con esta placa",
+      englishError: "A bus with this plate already exists",
+      newValue: "TRY 216",
+      newBody: { ...BusTry215.REQUEST.body, plate: "TRY 216" },
+      newAnswer: {
+        status: 201,
+        body: { ...BusTry215.SAVED, plate: "TRY 216" },
+      },
+      saved: {
+        heading: SpanishBusRegistration.SAVED.heading,
+        status: "Guardamos el bus TRY 216.",
+        details: ["TRY 216", ...SpanishBusRegistration.SAVED.details.slice(1)],
+      },
+    },
+    {
+      scenario: "S6.2",
+      step: "conductor",
+      stepIndex: 1,
+      data: "document",
+      label: "Documento",
+      englishLabel: "ID document",
+      rejection: {
+        status: 409,
+        body: {
+          detail: {
+            field: "conductor.document",
+            message: "A conductor with this document is already registered.",
+          },
+        },
+      },
+      error: "Ya existe un conductor con este documento",
+      englishError: "A driver with this document already exists",
+      newValue: "1020555063",
+      newBody: {
+        ...BusTry215.REQUEST.body,
+        conductor: {
+          ...BusTry215.REQUEST.body.conductor,
+          document: "1020555063",
+        },
+      },
+      newAnswer: { status: 201, body: BusTry215.SAVED },
+      saved: SpanishBusRegistration.SAVED,
+    },
+    {
+      scenario: "S6.2",
+      step: "monitor",
+      stepIndex: 2,
+      data: "document",
+      label: "Documento",
+      englishLabel: "ID document",
+      rejection: {
+        status: 409,
+        body: {
+          detail: {
+            field: "monitor.document",
+            message: "A monitor with this document is already registered.",
+          },
+        },
+      },
+      error: "Ya existe un monitor con este documento",
+      englishError: "A monitor with this document already exists",
+      newValue: "1020555079",
+      newBody: {
+        ...BusTry215.REQUEST.body,
+        monitor: {
+          ...BusTry215.REQUEST.body.monitor,
+          document: "1020555079",
+        },
+      },
+      newAnswer: { status: 201, body: BusTry215.SAVED },
+      saved: SpanishBusRegistration.SAVED,
+    },
+  ];
+}
+
+/** Saving a bus that fails without the visitor having done anything wrong: the server's answers and the alert in each language, written out independently of the production constants. */
+export class FailedBusSaving {
+  static readonly UNAVAILABLE = {
+    status: 503,
+    body: { detail: "The service is unavailable. Try again later." },
+  };
+  static readonly UNKNOWN_CONFLICT = {
+    status: 409,
+    body: {
+      detail: { field: "chassis", message: "This chassis is already registered." },
+    },
+  };
+  static readonly SPANISH_ALERT =
+    "No pudimos guardar el bus. Inténtalo de nuevo.";
+  static readonly ENGLISH_ALERT =
+    "We couldn't save the bus. Please try again.";
+}

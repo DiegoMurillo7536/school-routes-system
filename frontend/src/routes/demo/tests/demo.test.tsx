@@ -11,6 +11,7 @@ import App from "@/App";
 import { AccessibleDescription } from "@/routes/demo/tests/AccessibleDescription.testSupport";
 import { BrowserFake } from "@/shared/tests/BrowserFake.testSupport";
 import { RutasDelValle } from "@/routes/demo/tests/CompanyRegistrations.testSupport";
+import { ExpectedBusPage } from "@/routes/demo/tests/ExpectedBus.testSupport";
 import { ExpectedFieldErrors } from "@/routes/demo/tests/ExpectedFieldErrors.testSupport";
 import { RegisteredCompanies } from "@/routes/demo/tests/RegisteredCompanies.testSupport";
 import { ServerFake } from "@/routes/demo/tests/ServerFake.testSupport";
@@ -29,8 +30,6 @@ class ExpectedCompanyPage {
     "Cargo",
   ];
   static readonly SUBMIT = "Registrar empresa";
-  static readonly CONFIRMATION =
-    '"Rutas del Valle" fue creada y es la empresa seleccionada para la demo.';
   static readonly REPEATED_NAME_ERROR = "Ya existe una empresa con este nombre";
   static readonly REQUIRED_ERROR = ExpectedFieldErrors.REQUIRED;
   static readonly SAVING_ERROR =
@@ -114,8 +113,6 @@ class ExpectedCompanySwitch {
 class ExpectedCompanyList {
   static readonly NAME = "Últimas 5 empresas registradas";
   static readonly USE = "Usar esta empresa";
-  static readonly CONFIRMATION =
-    '"Rutas del Valle" es la empresa seleccionada para la demo.';
   static readonly NOTHING_CHOSEN_ERROR = "Elige una empresa de la lista";
 }
 
@@ -179,8 +176,6 @@ class ExpectedEnglishChoosing {
   static readonly LIST_NAME = "Last 5 registered companies";
   static readonly USE = "Use this company";
   static readonly NOTHING_CHOSEN_ERROR = "Choose a company from the list";
-  static readonly CONFIRMATION =
-    '"Buses El Roble" is the company selected for the demo.';
   static readonly DEFAULT_COMPANY_NAME = "Your company";
   static readonly TEXTS_ABOVE = [
     "Change simulation",
@@ -716,7 +711,7 @@ describe("#27 S1 Warn that the demo needs made-up data", () => {
 });
 
 describe("#27 S2 Register a company with its administrator", () => {
-  it("#27 S2.2 sends the company to the server and replaces the form with the confirmation that it was created and selected", async () => {
+  it("#27 S2.2 sends the company to the server and replaces the form with the bus step of that company", async () => {
     // Arrange
     ServerFake.answer(201, RutasDelValle.CREATED);
     OpenPage.openCompanyPageInSpanish();
@@ -732,9 +727,11 @@ describe("#27 S2 Register a company with its administrator", () => {
       ]),
     );
     await Eventually.passes(() =>
-      expect(OpenPage.statusText()).toBe(ExpectedCompanyPage.CONFIRMATION),
+      expect(OpenPage.mainHeadings()).toEqual([
+        ExpectedBusPage.heading(RutasDelValle.CREATED.name),
+      ]),
     );
-    expect(screen.queryAllByRole("textbox")).toEqual([]);
+    expect(CompanyForm.shownFields()).toEqual([]);
     expect(
       screen.queryByRole("button", { name: ExpectedCompanyPage.SUBMIT }),
     ).toBeNull();
@@ -917,7 +914,7 @@ describe("#27 S7 Keep the visitor's data when saving fails", () => {
     },
   );
 
-  it("#27 S7.2 sends the same data when the visitor tries again without retyping, and replaces the alert with the confirmation", async () => {
+  it("#27 S7.2 sends the same data when the visitor tries again without retyping, and replaces the alert with the bus step of that company", async () => {
     // Arrange
     ServerFake.answer(503, {});
     OpenPage.openCompanyPageInSpanish();
@@ -933,7 +930,9 @@ describe("#27 S7 Keep the visitor's data when saving fails", () => {
 
     // Assert
     await Eventually.passes(() =>
-      expect(OpenPage.statusText()).toBe(ExpectedCompanyPage.CONFIRMATION),
+      expect(OpenPage.mainHeadings()).toEqual([
+        ExpectedBusPage.heading(RutasDelValle.CREATED.name),
+      ]),
     );
     expect(OpenPage.alertTexts()).toEqual([]);
     expect(await ServerFake.receivedRequests()).toEqual([
@@ -1097,7 +1096,7 @@ describe("#31 S3 Show the chosen company on the bus", () => {
 });
 
 describe("#31 S4 Use the chosen company", () => {
-  it('#31 S4 replaces the switch and the list with the confirmation that the chosen company is selected, keeps its name on the bus and sends nothing else to the server', async () => {
+  it('#31 S4 replaces the switch and the list with the bus step of the chosen company, keeps its name on the bus and sends nothing else to the server', async () => {
     // Arrange
     const chosenName = "Rutas del Valle";
     ServerFake.answer(200, RegisteredCompanies.ANSWER);
@@ -1111,9 +1110,9 @@ describe("#31 S4 Use the chosen company", () => {
 
     // Assert
     await Eventually.passes(() =>
-      expect(OpenPage.statusText(), "the confirmation").toBe(
-        ExpectedCompanyList.CONFIRMATION,
-      ),
+      expect(OpenPage.mainHeadings()).toEqual([
+        ExpectedBusPage.heading(chosenName),
+      ]),
     );
     expect(CompanySwitch.options()).toBeNull();
     expect(CompanyList.cards()).toBeNull();
@@ -1272,7 +1271,7 @@ describe("#31 S7 Try again when the companies cannot be loaded", () => {
 });
 
 describe("#31 S8 Choose a company in English", () => {
-  it("#31 S8 changes the list and its dates from Spanish to English, keeps the choice without asking the server again, and confirms it in English", async () => {
+  it("#31 S8 changes the list and its dates from Spanish to English, keeps the choice without asking the server again, and asks for its bus in English", async () => {
     // Arrange
     const chosenName = "Buses El Roble";
     const [, chosenDetails] = RegisteredCompanies.DETAILS;
@@ -1306,9 +1305,9 @@ describe("#31 S8 Choose a company in English", () => {
 
     // Assert
     await Eventually.passes(() =>
-      expect(OpenPage.statusText(), "the confirmation").toBe(
-        ExpectedEnglishChoosing.CONFIRMATION,
-      ),
+      expect(OpenPage.mainHeadings()).toEqual([
+        ExpectedBusPage.englishHeading(chosenName),
+      ]),
     );
   });
 

@@ -162,6 +162,81 @@ class SchoolConstants:
     )
 
 
+class BusConstants:
+    """Fixed settings for testing the buses API."""
+
+    # Filled in with the id of the company.
+    BUSES_PATH = "/api/companies/{company_id}/buses"
+    BUSES_TABLE = "buses"
+    CONDUCTORS_TABLE = "conductors"
+    MONITORS_TABLE = "monitors"
+    TABLES = (BUSES_TABLE, CONDUCTORS_TABLE, MONITORS_TABLE)
+    BUS = {"plate": "TRY 215", "model": "Hino FC 2021", "color": "blue"}
+    CONDUCTOR = {
+        "name": "Óscar Beltrán",
+        "document": "1020555027",
+        "phone": "300 555 0163",
+        "license_number": "LC-318240",
+    }
+    MONITOR = {
+        "name": "Paula Nieto",
+        "document": "1020555031",
+        "phone": "300 555 0178",
+    }
+    # Another bus, with no value in common with the first one.
+    OTHER_BUS = {"plate": "QWE 481", "model": "Chevrolet NKR 2022", "color": "green"}
+    OTHER_CONDUCTOR = {
+        "name": "Hernán Salcedo",
+        "document": "1020555044",
+        "phone": "300 555 0191",
+        "license_number": "LC-774102",
+    }
+    OTHER_MONITOR = {
+        "name": "Lucía Ferrer",
+        "document": "1020555058",
+        "phone": "300 555 0126",
+    }
+    # The plate of BUS, also once capitals and spaces are ignored.
+    REPEATED_PLATES = ("TRY 215", "try215", "  Try 215  ")
+    PLATE_TAKEN_ANSWER = {
+        "detail": {
+            "field": "plate",
+            "message": "A bus with this plate is already registered.",
+        }
+    }
+    # The answer to each repeated document, by its path in the request body.
+    DOCUMENT_TAKEN_ANSWERS = {
+        "conductor.document": {
+            "detail": {
+                "field": "conductor.document",
+                "message": "A conductor with this document is already registered.",
+            }
+        },
+        "monitor.document": {
+            "detail": {
+                "field": "monitor.document",
+                "message": "A monitor with this document is already registered.",
+            }
+        },
+    }
+    # The most characters each text accepts, by its path in the request body.
+    FIELD_LIMITS = {
+        "plate": 10,
+        "model": 100,
+        "conductor.name": 100,
+        "conductor.document": 20,
+        "conductor.phone": 20,
+        "conductor.license_number": 20,
+        "monitor.name": 100,
+        "monitor.document": 20,
+        "monitor.phone": 20,
+    }
+    COLORS = ("yellow", "white", "blue", "green", "orange")
+    UNKNOWN_COLOR = "purple"
+    COLOR_IN_CAPITALS = "BLUE"
+    UNKNOWN_COMPANY_ANSWER = {"detail": "The company is not registered."}
+
+
 class ComposeDatabaseConstants:
     """Fixed settings for reading PostgreSQL inside the db container."""
 

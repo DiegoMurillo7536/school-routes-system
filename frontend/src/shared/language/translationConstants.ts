@@ -1,9 +1,13 @@
 import {
   ProductName,
+  type BusColor,
+  type BusFieldName,
+  type BusStep,
   type CompanyTask,
   type SchoolStep,
   type Language,
   type SimulationRole,
+  type UniqueBusField,
 } from "@/shared/constants";
 
 /** User-visible copy of one process step: its label, its sentence and the accessible name of its illustration. */
@@ -159,10 +163,6 @@ export interface PageCopy {
   demoCancel: string;
   /** What the demo form says when the company could not be saved and no field is to blame. */
   demoSavingFailed: string;
-  /** What the confirmation says after the quoted name of a company just created. */
-  demoCompanyCreated: string;
-  /** What the confirmation says after the quoted name of a company chosen in the list. */
-  demoCompanySelected: string;
   /** The title of the list of existing companies. */
   demoCompanyListName: string;
   /** The date of a company registered today. */
@@ -183,6 +183,30 @@ export interface PageCopy {
   demoNoCompaniesText: string;
   /** The button that leads from there to the form. */
   demoRegisterFirst: string;
+  /** Return the title of the page to register a bus of that company. */
+  busHeading: (companyName: string) => string;
+  /** The name of each step to register a bus. */
+  busSteps: Readonly<Record<BusStep, string>>;
+  /** The text fields of the three steps. */
+  busFields: Readonly<Record<BusFieldName, DemoFieldCopy>>;
+  /** What a field says when its value belongs to another bus. */
+  busFieldsTaken: Readonly<Record<UniqueBusField, string>>;
+  /** The name of the group of colors for the bus. */
+  busColorLabel: string;
+  /** The name of each color a bus can have. */
+  busColors: Readonly<Record<BusColor, string>>;
+  /** The button that goes to the next step to register a bus. */
+  busContinue: string;
+  /** The button that goes back to the previous step. */
+  busBack: string;
+  /** The button of the last step, which saves the bus with its conductor and its monitor. */
+  busSave: string;
+  /** What the last step says when the bus could not be saved and no field is to blame. */
+  busSavingFailed: string;
+  /** Return the title of the page with the buses of that company. */
+  busListHeading: (companyName: string) => string;
+  /** Return what that page says when the bus with that plate has just been saved. */
+  busSaved: (plate: string) => string;
   /** What the sign of the school shows while the school has no name. */
   defaultSchoolName: string;
   /** What the bus shows while the company has no name. */
@@ -378,9 +402,6 @@ export class Translations {
       demoSubmit: "Registrar empresa",
       demoCancel: "Cancelar",
       demoSavingFailed: "No pudimos guardar la empresa. Inténtalo de nuevo.",
-      demoCompanyCreated:
-        "fue creada y es la empresa seleccionada para la demo.",
-      demoCompanySelected: "es la empresa seleccionada para la demo.",
       demoCompanyListName: "Últimas 5 empresas registradas",
       demoToday: "Hoy",
       demoYesterday: "Ayer",
@@ -391,6 +412,62 @@ export class Translations {
       demoNoCompaniesHeading: "Todavía no hay empresas",
       demoNoCompaniesText: "Registra la primera y aparecerá aquí.",
       demoRegisterFirst: "Registrar una empresa",
+      /** Title the page to register a bus in Spanish. */
+      busHeading: (companyName) => `Registra un bus de ${companyName}`,
+      busSteps: { bus: "Bus", conductor: "Conductor", monitor: "Monitor" },
+      busFields: {
+        plate: { label: "Placa", placeholder: "Ej.: TRY 215" },
+        model: { label: "Modelo", placeholder: "Ej.: Chevrolet NKR 2022" },
+        "conductor.name": {
+          label: "Nombre completo",
+          placeholder: "Ej.: Hernán Pardo",
+        },
+        "conductor.document": {
+          label: "Documento",
+          placeholder: "Ej.: 1020555014",
+        },
+        "conductor.phone": {
+          label: "Teléfono",
+          placeholder: "Ej.: 300 555 0142",
+        },
+        "conductor.license_number": {
+          label: "Número de licencia",
+          placeholder: "Ej.: LC-204518",
+        },
+        "monitor.name": {
+          label: "Nombre completo",
+          placeholder: "Ej.: Paula Nieto",
+        },
+        "monitor.document": {
+          label: "Documento",
+          placeholder: "Ej.: 1020555031",
+        },
+        "monitor.phone": {
+          label: "Teléfono",
+          placeholder: "Ej.: 300 555 0178",
+        },
+      },
+      busColorLabel: "Color",
+      busFieldsTaken: {
+        plate: "Ya existe un bus con esta placa",
+        "conductor.document": "Ya existe un conductor con este documento",
+        "monitor.document": "Ya existe un monitor con este documento",
+      },
+      busColors: {
+        yellow: "Amarillo",
+        white: "Blanco",
+        blue: "Azul",
+        green: "Verde",
+        orange: "Naranja",
+      },
+      busContinue: "Continuar",
+      busBack: "Atrás",
+      busSave: "Guardar bus",
+      busSavingFailed: "No pudimos guardar el bus. Inténtalo de nuevo.",
+      /** Title the page with the buses of a company in Spanish. */
+      busListHeading: (companyName) => `Los buses de ${companyName}`,
+      /** Tell that a bus was saved in Spanish. */
+      busSaved: (plate) => `Guardamos el bus ${plate}.`,
       defaultSchoolName: "Tu colegio",
       defaultCompanyName: "Tu empresa",
       /** Name the bus in Spanish. */
@@ -579,9 +656,6 @@ export class Translations {
       demoSubmit: "Register company",
       demoCancel: "Cancel",
       demoSavingFailed: "We couldn't save the company. Please try again.",
-      demoCompanyCreated:
-        "was created and is the company selected for the demo.",
-      demoCompanySelected: "is the company selected for the demo.",
       demoCompanyListName: "Last 5 registered companies",
       demoToday: "Today",
       demoYesterday: "Yesterday",
@@ -592,6 +666,53 @@ export class Translations {
       demoNoCompaniesHeading: "There are no companies yet",
       demoNoCompaniesText: "Register the first one and it will appear here.",
       demoRegisterFirst: "Register a company",
+      /** Title the page to register a bus in English. */
+      busHeading: (companyName) => `Register a bus for ${companyName}`,
+      busSteps: { bus: "Bus", conductor: "Driver", monitor: "Monitor" },
+      busFields: {
+        plate: { label: "Plate", placeholder: "E.g. TRY 215" },
+        model: { label: "Model", placeholder: "E.g. Chevrolet NKR 2022" },
+        "conductor.name": {
+          label: "Full name",
+          placeholder: "E.g. Hernán Pardo",
+        },
+        "conductor.document": {
+          label: "ID document",
+          placeholder: "E.g. 1020555014",
+        },
+        "conductor.phone": { label: "Phone", placeholder: "E.g. 300 555 0142" },
+        "conductor.license_number": {
+          label: "License number",
+          placeholder: "E.g. LC-204518",
+        },
+        "monitor.name": { label: "Full name", placeholder: "E.g. Paula Nieto" },
+        "monitor.document": {
+          label: "ID document",
+          placeholder: "E.g. 1020555031",
+        },
+        "monitor.phone": { label: "Phone", placeholder: "E.g. 300 555 0178" },
+      },
+      busColorLabel: "Color",
+      busFieldsTaken: {
+        plate: "A bus with this plate already exists",
+        "conductor.document": "A driver with this document already exists",
+        "monitor.document": "A monitor with this document already exists",
+      },
+      busColors: {
+        yellow: "Yellow",
+        white: "White",
+        blue: "Blue",
+        green: "Green",
+        orange: "Orange",
+      },
+      busContinue: "Continue",
+      busBack: "Back",
+      busSave: "Save bus",
+      busSavingFailed: "We couldn't save the bus. Please try again.",
+      /** Title the page with the buses of a company in English. */
+      busListHeading: (companyName) => `The buses of ${companyName}`,
+      /** Tell that a bus was saved in English. */
+      busSaved: (plate) => `We saved the bus ${plate}.`,
       defaultSchoolName: "Your school",
       defaultCompanyName: "Your company",
       /** Name the bus in English. */

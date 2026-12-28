@@ -1,10 +1,10 @@
 import { createRef, type RefObject, type SubmitEvent } from "react";
 import CompanyChecklist from "@/routes/demo/components/CompanyChecklist";
 import FailureAlert from "@/routes/demo/components/FailureAlert";
+import NumberedSteps from "@/routes/demo/components/NumberedSteps";
 import PrimaryButton from "@/routes/demo/components/PrimaryButton";
 import SchoolIllustration from "@/routes/demo/components/SchoolIllustration";
 import SchoolNameForm from "@/routes/demo/components/SchoolNameForm";
-import SchoolSteps from "@/routes/demo/components/SchoolSteps";
 import SecondaryButton from "@/routes/demo/components/SecondaryButton";
 import SelectionConfirmation from "@/routes/demo/components/SelectionConfirmation";
 import SimulationPage from "@/routes/demo/components/SimulationPage";
@@ -155,6 +155,7 @@ export default class SchoolSimulation extends LocalizedComponent<
     } = this.state;
     const {
       schoolHeading,
+      schoolSteps,
       schoolBack,
       schoolSave,
       schoolSavingFailed,
@@ -178,7 +179,11 @@ export default class SchoolSimulation extends LocalizedComponent<
           />
         ) : (
           <>
-            <SchoolSteps currentStep={step} />
+            <NumberedSteps
+              steps={SchoolStepOptions.IN_ORDER}
+              names={schoolSteps}
+              currentStep={step}
+            />
             <div ref={this.schoolStep} hidden={step !== "school"}>
               <SchoolNameForm
                 error={schoolNameError}

@@ -1,10 +1,27 @@
-import { type CompanyTask, type SchoolStep } from "@/shared/constants";
-import { BusSign, SchoolSign } from "@/shared/drawings/constants";
+import {
+  type BusColor,
+  type BusFieldName,
+  type BusStep,
+  type CompanyTask,
+  type SchoolStep,
+} from "@/shared/constants";
+import {
+  type BusPaint,
+  BusPaints,
+  BusPlate,
+  BusSign,
+  SchoolSign,
+} from "@/shared/drawings/constants";
 
 /** The paths of the server's API. */
 export class ApiPaths {
   static readonly COMPANIES = "/api/companies";
   static readonly SCHOOLS = "/api/schools";
+
+  /** Return the path of the buses of the company with that id. */
+  static busesOf(companyId: number) {
+    return `${ApiPaths.COMPANIES}/${companyId}/buses`;
+  }
 }
 
 /** The HTTP status codes of the server's answers that the demo tells apart. */
@@ -39,6 +56,60 @@ export class CompanyTaskOptions {
 export class SchoolStepOptions {
   static readonly DEFAULT: SchoolStep = "school";
   static readonly IN_ORDER: readonly SchoolStep[] = ["school", "companies"];
+}
+
+/** The steps to register a bus, the one it starts with and the text fields of each one, in order. */
+export class BusStepOptions {
+  static readonly DEFAULT: BusStep = "bus";
+  static readonly IN_ORDER: readonly BusStep[] = [
+    "bus",
+    "conductor",
+    "monitor",
+  ];
+  static readonly FIELDS: Readonly<Record<BusStep, readonly BusFieldName[]>> = {
+    bus: ["plate", "model"],
+    conductor: [
+      "conductor.name",
+      "conductor.document",
+      "conductor.phone",
+      "conductor.license_number",
+    ],
+    monitor: ["monitor.name", "monitor.document", "monitor.phone"],
+  };
+}
+
+/** The most characters each text field to register a bus accepts, which are the server's own limits. */
+export class BusFieldLimits {
+  static readonly MAX_CHARACTERS: Readonly<Record<BusFieldName, number>> = {
+    plate: 10,
+    model: 100,
+    "conductor.name": 100,
+    "conductor.document": 20,
+    "conductor.phone": 20,
+    "conductor.license_number": 20,
+    "monitor.name": 100,
+    "monitor.document": 20,
+    "monitor.phone": 20,
+  };
+}
+
+/** The colors offered for a bus, the one already selected and how a bus of each color is painted. */
+export class BusColorOptions {
+  static readonly DEFAULT: BusColor = "yellow";
+  static readonly IN_ORDER: readonly BusColor[] = [
+    "yellow",
+    "white",
+    "blue",
+    "green",
+    "orange",
+  ];
+  static readonly PAINTS: Readonly<Record<BusColor, BusPaint>> = {
+    yellow: BusPaints.YELLOW,
+    white: BusPaints.WHITE,
+    blue: BusPaints.BLUE,
+    green: BusPaints.GREEN,
+    orange: BusPaints.ORANGE,
+  };
 }
 
 /** The look shared by the cards that offer a company. */
@@ -91,12 +162,32 @@ export interface NameSign {
   readonly WIDTH: number;
   /** The font size of a name short enough to fit at it. */
   readonly MAX_FONT_SIZE: number;
+  /** The room left free on each side of the name: PaintedNameRules.SIGN_PADDING by default. */
+  readonly PADDING?: number;
+  /** The most characters painted, counting the ellipsis: PaintedNameRules.MAX_CHARACTERS by default. */
+  readonly MAX_CHARACTERS?: number;
 }
 
 /** The sign on the bus, for the name of the company, in the units of the bus. */
 export class CompanyBusSign {
   static readonly WIDTH = BusSign.WIDTH;
   static readonly MAX_FONT_SIZE = 34;
+}
+
+/** The license plate of the bus, in the units of the bus. */
+export class BusPlateSign {
+  static readonly WIDTH = BusPlate.WIDTH;
+  static readonly MAX_FONT_SIZE = 22;
+  static readonly PADDING = 8;
+  static readonly MAX_CHARACTERS = 10;
+}
+
+/** The speech bubble with the name of the conductor or the monitor, in the units of its drawing. */
+export class CrewBubble {
+  static readonly WIDTH = 204;
+  static readonly MAX_FONT_SIZE = 18;
+  static readonly PADDING = 4;
+  static readonly MAX_CHARACTERS = 19;
 }
 
 /** The sign on the school, for its name, in the units of the school. */
@@ -107,9 +198,9 @@ export class SchoolNameSign {
 
 /** The rules that shorten a painted name, estimate its width and keep it inside its sign. */
 export class PaintedNameRules {
-  /** The room left free on each side of the name, in the units of the piece with the sign. */
+  /** The room left free on each side of the name, in the units of the piece with the sign, unless the sign sets its own. */
   static readonly SIGN_PADDING = 16;
-  /** The most characters of a name that are painted, counting the ellipsis that ends a shortened one. */
+  /** The most characters of a name that are painted, counting the ellipsis that ends a shortened one, unless the sign sets its own. */
   static readonly MAX_CHARACTERS = 24;
   static readonly ELLIPSIS = "…";
   /** Matches a character that bold Lexend draws narrow: digits, spaces, common punctuation, lowercase letters other than "m", "w" and "æ", and the narrowest capitals. */

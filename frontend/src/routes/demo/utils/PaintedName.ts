@@ -10,8 +10,8 @@ export class PaintedName {
 
   /** Trim the name and shorten it if it is long, or use the default name if it is empty. */
   constructor(name: string, defaultName: string, sign: NameSign) {
-    this.text = PaintedName.shorten(name.trim()) || defaultName;
     this.sign = sign;
+    this.text = this.shorten(name.trim()) || defaultName;
   }
 
   /** Return the largest font size for short names, and a smaller one the more room the letters may take, so the text stays inside the sign. */
@@ -23,18 +23,24 @@ export class PaintedName {
         (ems, character) => ems + PaintedName.characterEms(character),
         0,
       );
-    const room = this.sign.WIDTH - 2 * PaintedNameRules.SIGN_PADDING;
-    return Math.min(this.sign.MAX_FONT_SIZE, Math.floor(room / widthInEms));
+    const {
+      WIDTH,
+      MAX_FONT_SIZE,
+      PADDING = PaintedNameRules.SIGN_PADDING,
+    } = this.sign;
+    const room = WIDTH - 2 * PADDING;
+    return Math.min(MAX_FONT_SIZE, Math.floor(room / widthInEms));
   }
 
-  /** Return the name as it is if it fits in the most characters painted, or else its start followed by an ellipsis. */
-  private static shorten(name: string) {
+  /** Return the name as it is if it fits in the most characters painted on the sign, or else its start followed by an ellipsis. */
+  private shorten(name: string) {
+    const { MAX_CHARACTERS = PaintedNameRules.MAX_CHARACTERS } = this.sign;
     // Array.from splits by code point, so an emoji is never cut in half.
     const characters = Array.from(name);
-    if (characters.length <= PaintedNameRules.MAX_CHARACTERS) {
+    if (characters.length <= MAX_CHARACTERS) {
       return name;
     }
-    const start = characters.slice(0, PaintedNameRules.MAX_CHARACTERS - 1);
+    const start = characters.slice(0, MAX_CHARACTERS - 1);
     return start.join("").trimEnd() + PaintedNameRules.ELLIPSIS;
   }
 

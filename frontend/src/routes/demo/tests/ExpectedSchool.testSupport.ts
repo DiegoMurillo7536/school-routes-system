@@ -143,6 +143,41 @@ export class ExpectedBusNames {
   ];
 }
 
+/** A company whose name is too long for the sign of a bus: the server's answers with it in the list and what its bus must show, written out independently of the production constants. */
+export class LongNamedCompany {
+  static readonly NAME = "Transportes Escolares del Norte";
+  static readonly ANSWERS = {
+    ...ColegioMarAzul.ANSWERS,
+    "GET /api/companies": {
+      status: 200,
+      body: [
+        {
+          id: 14,
+          name: LongNamedCompany.NAME,
+          address: "Calle 170 # 8-41",
+          created_at: "2026-03-15T12:00:00Z",
+          administrator: { name: "Sergio Molina", role: "Gerente" },
+        },
+        ...RegisteredCompanies.ANSWER,
+      ],
+    },
+  };
+  static readonly PAINTED = { text: "Transportes Escolares d…", fits: true };
+}
+
+/** The room that a text takes on a sign, estimated because the tests have no text layout. */
+export class EstimatedText {
+  /** The average width of a character in bold Lexend, as a share of the font size: "Transportes Escolares d…" measures 0.54 with the font of the site, rounded up to leave a margin. */
+  static readonly AVERAGE_CHARACTER_EMS = 0.6;
+
+  /** Return about how wide that text is at that font size, in the units of its drawing. */
+  static width(text: string, fontSize: number) {
+    return (
+      Array.from(text).length * fontSize * EstimatedText.AVERAGE_CHARACTER_EMS
+    );
+  }
+}
+
 /** Registering a company while marking those of the school: the buttons in Spanish, written out independently of the production constants, the server's answers and the request that then saves the school with the newest 5 companies and the new one. */
 export class ExpectedCompanyAddition {
   static readonly OPEN = "+ Registrar otra empresa";

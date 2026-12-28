@@ -5,12 +5,14 @@ import { AccessibleDescription } from "@/routes/demo/tests/AccessibleDescription
 import { RutaFeliz } from "@/routes/demo/tests/CompanyRegistrations.testSupport";
 import {
   ColegioMarAzul,
+  EstimatedText,
   ExpectedBusNames,
   ExpectedCompanyAddition,
   ExpectedSchoolCreation,
   ExpectedSchoolDrawing,
   ExpectedSchoolPage,
   InvalidSchoolName,
+  LongNamedCompany,
 } from "@/routes/demo/tests/ExpectedSchool.testSupport";
 import { ExpectedChoicePage } from "@/routes/demo/tests/ExpectedSimulation.testSupport";
 import { RegisteredCompanies } from "@/routes/demo/tests/RegisteredCompanies.testSupport";
@@ -175,6 +177,21 @@ class SchoolPage {
     return [...screen.getByRole("main").querySelectorAll("svg text")]
       .map((text) => text.textContent)
       .filter((sign) => sign !== schoolName);
+  }
+
+  /** Return the words painted on each bus and whether their estimated width fits inside its sign, which is the widest rectangle of the bus. Without a font size or a sign, they do not fit. */
+  static busSignFits(schoolName: string) {
+    return [...screen.getByRole("main").querySelectorAll("svg text")]
+      .filter(({ textContent }) => textContent !== schoolName)
+      .map((sign) => {
+        const text = sign.textContent;
+        const fontSize = Number(sign.getAttribute("font-size") ?? NaN);
+        const rectangles = sign.parentElement?.querySelectorAll("rect") ?? [];
+        const signWidth = Math.max(
+          ...[...rectangles].map((rect) => Number(rect.getAttribute("width"))),
+        );
+        return { text, fits: EstimatedText.width(text, fontSize) <= signWidth };
+      });
   }
 
   /** Return the text of every alert the visitor can reach that says something, in page order. */
@@ -553,5 +570,21 @@ describe("#55 S3 See the name of a company registered there", () => {
 
     // Assert
     expect(SchoolPage.busSigns(ColegioMarAzul.NAME)).toEqual([RutaFeliz.NAME]);
+  });
+});
+
+describe("#55 S4 Shorten a long company name", () => {
+  it("#55 S4 shortens a long company name and shrinks its text to fit inside the sign", async () => {
+    // Arrange
+    ServerFake.answerEach(LongNamedCompany.ANSWERS);
+    await SchoolPage.openCompaniesStep();
+
+    // Act
+    SchoolPage.mark(LongNamedCompany.NAME);
+
+    // Assert
+    expect(SchoolPage.busSignFits(ColegioMarAzul.NAME)).toEqual([
+      LongNamedCompany.PAINTED,
+    ]);
   });
 });

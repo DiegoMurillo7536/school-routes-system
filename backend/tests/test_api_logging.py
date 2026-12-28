@@ -11,8 +11,10 @@ from pydantic import BaseModel
 
 from app.main import SchoolRouteApi
 from tests.api_support import ApiSupport
+from tests.bus_support import BusSupport
 from tests.company_support import CompanySupport
 from tests.constants import (
+    BusConstants,
     CompanyConstants,
     MigrationConstants,
     PostgresConstants,
@@ -90,6 +92,12 @@ class TestApiLogging:
         return {**company, "administrator": RequestLoggingConstants.HIDDEN}
 
     @staticmethod
+    def without_crew(bus: dict[str, Any]) -> dict[str, Any]:
+        """Return bus as it must be logged, with its conductor and monitor hidden."""
+        hidden = RequestLoggingConstants.HIDDEN
+        return {**bus, "conductor": hidden, "monitor": hidden}
+
+    @staticmethod
     def without_inputs(response: httpx.Response) -> dict[str, Any]:
         """Return a 422 answer as it must be logged, with each input hidden."""
         return {
@@ -120,6 +128,34 @@ class TestApiLogging:
         )
         assert caplog.text.count(CompanyConstants.ACCENTED_NAME) == 2
         assert CompanyConstants.OTHER_ADMINISTRATOR["name"] not in caplog.text
+
+    def test_58_s8_saving_a_bus_is_logged_without_its_conductor_and_its_monitor(
+        self, database, caplog
+    ):
+        """Issue 58 S8: a 201 logs the bus sent and the answer, but not its crew."""
+        # Arrange
+        registered = ApiSupport.register(CompanySupport.registration())
+        assert registered.status_code == 201, registered.text
+        company_id = registered.json()["id"]
+        caplog.clear()
+        bus = BusSupport.bus()
+
+        # Act
+        response = ApiSupport.save_bus(company_id, bus)
+
+        # Assert
+        assert response.status_code == 201, response.text
+        saved = database.rows(BusConstants.BUSES_TABLE)[0]
+        path = BusConstants.BUSES_PATH.format(company_id=company_id)
+        assert LoggedMessage.from_records(caplog) == LoggedMessage.exchange(
+            f"POST {path}",
+            self.without_crew(bus),
+            201,
+            self.without_crew({"id": saved["id"], **BusConstants.BUS}),
+        )
+        private = [*BusConstants.CONDUCTOR.values(), *BusConstants.MONITOR.values()]
+        leaked = [value for value in private if value in caplog.text]
+        assert leaked == [], "the log contains the data of the crew"
 
     def test_a_repeated_name_is_logged_with_its_409(self, database, caplog):
         """A 409 logs the company sent and the answer."""

@@ -1,5 +1,6 @@
 import { type ReactNode, type SubmitEventHandler } from "react";
 import DemoTextField from "@/routes/demo/components/DemoTextField";
+import FailureAlert from "@/routes/demo/components/FailureAlert";
 import PrimaryButton from "@/routes/demo/components/PrimaryButton";
 import SecondaryButton from "@/routes/demo/components/SecondaryButton";
 import { BusFieldLimits, BusStepOptions } from "@/routes/demo/constants";
@@ -8,7 +9,7 @@ import { RequiredTextRules } from "@/routes/demo/utils/RequiredTextRules";
 import { type BusFieldName, type BusStep } from "@/shared/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
-/** What the form needs: its step, why each rejected field was rejected, the text of the button that finishes it, whom to tell on every change of a field, what to do when the visitor finishes the step and, optionally, when they go back, and what to show below the text fields. Without the way back, the form has no button for it. */
+/** What the form needs: its step, why each rejected field was rejected, the text of the button that finishes it, whom to tell on every change of a field, what to do when the visitor finishes the step and, optionally, when they go back, what to show below the text fields and what to say if finishing the step failed. Without the way back, the form has no button for it. */
 interface BusStepFormProps {
   step: BusStep;
   fieldErrors: BusFieldErrors;
@@ -17,6 +18,7 @@ interface BusStepFormProps {
   onFinish: SubmitEventHandler<HTMLFormElement>;
   onBack?: () => void;
   children?: ReactNode;
+  failureMessage?: string;
 }
 
 /** The form of one step to register a bus, with the text fields of that step. */
@@ -39,10 +41,17 @@ export default class BusStepForm extends LocalizedComponent<BusStepFormProps> {
     );
   }
 
-  /** Render the fields in a tinted box, in two columns on wide screens, where the first one takes a whole row if they are odd, and the buttons below it. */
+  /** Render the fields in a tinted box, in two columns on wide screens, where the first one takes a whole row if they are odd, and the alert that the step failed and the buttons below it. The alert shares a box with the buttons so that it takes no space while it is empty. */
   render() {
-    const { step, finishLabel, onFieldChange, onFinish, onBack, children } =
-      this.props;
+    const {
+      step,
+      finishLabel,
+      onFieldChange,
+      onFinish,
+      onBack,
+      children,
+      failureMessage,
+    } = this.props;
     return (
       <form onSubmit={onFinish} className="mt-6 flex flex-col gap-6">
         <div className="flex flex-col gap-4.5 rounded-card bg-brand-50 p-4 sm:p-6">
@@ -59,13 +68,16 @@ export default class BusStepForm extends LocalizedComponent<BusStepFormProps> {
           </div>
           {children}
         </div>
-        <div className="flex gap-3 sm:w-fit">
-          {onBack && (
-            <SecondaryButton type="button" onClick={onBack}>
-              {this.copy.busBack}
-            </SecondaryButton>
-          )}
-          <PrimaryButton type="submit">{finishLabel}</PrimaryButton>
+        <div>
+          <FailureAlert message={failureMessage} />
+          <div className="flex gap-3 sm:w-fit">
+            {onBack && (
+              <SecondaryButton type="button" onClick={onBack}>
+                {this.copy.busBack}
+              </SecondaryButton>
+            )}
+            <PrimaryButton type="submit">{finishLabel}</PrimaryButton>
+          </div>
         </div>
       </form>
     );

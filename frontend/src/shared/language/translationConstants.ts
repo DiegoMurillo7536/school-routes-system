@@ -201,6 +201,8 @@ export interface PageCopy {
   busBack: string;
   /** The button of the last step, which saves the bus with its conductor and its monitor. */
   busSave: string;
+  /** What the last step says when the bus could not be saved and no field is to blame. */
+  busSavingFailed: string;
   /** Return the title of the page with the buses of that company. */
   busListHeading: (companyName: string) => string;
   /** Return what that page says when the bus with that plate has just been saved. */
@@ -461,6 +463,7 @@ export class Translations {
       busContinue: "Continuar",
       busBack: "Atrás",
       busSave: "Guardar bus",
+      busSavingFailed: "No pudimos guardar el bus. Inténtalo de nuevo.",
       /** Title the page with the buses of a company in Spanish. */
       busListHeading: (companyName) => `Los buses de ${companyName}`,
       /** Tell that a bus was saved in Spanish. */
@@ -705,6 +708,7 @@ export class Translations {
       busContinue: "Continue",
       busBack: "Back",
       busSave: "Save bus",
+      busSavingFailed: "We couldn't save the bus. Please try again.",
       /** Title the page with the buses of a company in English. */
       busListHeading: (companyName) => `The buses of ${companyName}`,
       /** Tell that a bus was saved in English. */

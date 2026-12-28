@@ -40,6 +40,8 @@ interface BusRegistrationState {
   fieldErrors: BusFieldErrors;
   /** The chosen color. */
   color: BusColor;
+  /** Whether the last save failed for a reason that is not about a field. */
+  savingFailed: boolean;
   /** The bus as the server saved it, or undefined until it is saved. */
   savedBus?: SavedBus;
 }
@@ -54,6 +56,7 @@ export default class BusRegistration extends LocalizedComponent<
     values: {},
     fieldErrors: {},
     color: BusColorOptions.DEFAULT,
+    savingFailed: false,
   };
 
   /** The page, to move the focus to its title. */
@@ -112,7 +115,7 @@ export default class BusRegistration extends LocalizedComponent<
     }
   };
 
-  /** Go back to the previous step, unless a save is on its way, because its answer is about the last step. */
+  /** Go back to the previous step, unless a save is on its way, because its answer is about the data it was sent with. */
   private readonly goBack = () => {
     const previousStep = this.stepAt(-1);
     if (previousStep && !this.isSaving) {
@@ -120,12 +123,14 @@ export default class BusRegistration extends LocalizedComponent<
     }
   };
 
-  /** Show that step and, once it is no longer hidden, move the keyboard focus to that field, which is its first one by default. */
+  /** Show that step without the alert of a failed save and, once it is no longer hidden, move the keyboard focus to that field, which is its first one by default. */
   private openStep(
     step: BusStep,
     field: BusFieldName = BusStepOptions.FIELDS[step][0],
   ) {
-    this.setState({ step }, () => document.getElementById(field)?.focus());
+    this.setState({ step, savingFailed: false }, () =>
+      document.getElementById(field)?.focus(),
+    );
   }
 
   /** Open the step of that field, with the error that its value belongs to another bus and the focus on it. */
@@ -139,11 +144,12 @@ export default class BusRegistration extends LocalizedComponent<
     }
   }
 
-  /** Save the bus with its conductor and its monitor, unless a save is already on its way. Once saved, the buses of the company replace the steps and the title gets the focus. If a value belongs to another bus, the visitor goes back to the step of its field. If it is not saved for any other reason, the page stays as the visitor left it. */
+  /** Save the bus with its conductor and its monitor, unless a save is already on its way. Once saved, the buses of the company replace the steps and the title gets the focus. If a value belongs to another bus, the visitor goes back to the step of its field. If it is not saved for any other reason, the page stays as the visitor left it, with an alert that saving failed. */
   private async saveBus() {
     if (this.isSaving) {
       return;
     }
+    this.setState({ savingFailed: false });
     this.isSaving = true;
     const result = await BusesApi.save(this.props.company.id, this.busData());
     this.isSaving = false;
@@ -151,6 +157,8 @@ export default class BusRegistration extends LocalizedComponent<
       this.setState({ savedBus: result.bus }, this.focusTitle);
     } else if (result.status === "fieldTaken") {
       this.rejectTakenField(result.field);
+    } else {
+      this.setState({ savingFailed: true });
     }
   }
 
@@ -179,9 +187,10 @@ export default class BusRegistration extends LocalizedComponent<
 
   /** Render the indicator of the steps and the form of each one. The steps the visitor is not on are only hidden, so that they keep what the visitor entered. */
   private renderSteps() {
-    const { step: currentStep, color, fieldErrors } = this.state;
-    const { busSteps, busContinue, busSave } = this.copy;
+    const { step: currentStep, color, fieldErrors, savingFailed } = this.state;
+    const { busSteps, busContinue, busSave, busSavingFailed } = this.copy;
     const { IN_ORDER } = BusStepOptions;
+    const lastStep = IN_ORDER.at(-1);
     return (
       <>
         <NumberedSteps
@@ -194,10 +203,13 @@ export default class BusRegistration extends LocalizedComponent<
             <BusStepForm
               step={step}
               fieldErrors={fieldErrors}
-              finishLabel={index < IN_ORDER.length - 1 ? busContinue : busSave}
+              finishLabel={step === lastStep ? busSave : busContinue}
               onFieldChange={this.changeField}
               onFinish={this.finishStep}
               onBack={index > 0 ? this.goBack : undefined}
+              failureMessage={
+                savingFailed && step === lastStep ? busSavingFailed : undefined
+              }
             >
               {step === "bus" && (
                 <BusColorField

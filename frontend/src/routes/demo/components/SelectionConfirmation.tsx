@@ -1,13 +1,13 @@
 import { Component } from "react";
 import { DrawingPalette as Palette } from "@/shared/drawings/constants";
 
-/** What the confirmation needs: the name of the school or the company as the server saved it, and what to say after that name. */
+/** What the confirmation needs: the name of the school as the server saved it, and what to say after that name. */
 interface SelectionConfirmationProps {
   name: string;
   outcome: string;
 }
 
-/** Panel that announces the school or the company selected for the demo. */
+/** Panel that announces the school selected for the demo. */
 export default class SelectionConfirmation extends Component<SelectionConfirmationProps> {
   /** Render the message as a status, beside a check mark hidden from assistive technology. */
   render() {

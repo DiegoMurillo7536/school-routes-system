@@ -454,5 +454,63 @@ export class TakenBusValue {
         details: ["TRY 216", ...SpanishBusRegistration.SAVED.details.slice(1)],
       },
     },
+    {
+      scenario: "S6.2",
+      step: "conductor",
+      stepIndex: 1,
+      data: "document",
+      label: "Documento",
+      englishLabel: "ID document",
+      rejection: {
+        status: 409,
+        body: {
+          detail: {
+            field: "conductor.document",
+            message: "A conductor with this document is already registered.",
+          },
+        },
+      },
+      error: "Ya existe un conductor con este documento",
+      englishError: "A driver with this document already exists",
+      newValue: "1020555063",
+      newBody: {
+        ...BusTry215.REQUEST.body,
+        conductor: {
+          ...BusTry215.REQUEST.body.conductor,
+          document: "1020555063",
+        },
+      },
+      newAnswer: { status: 201, body: BusTry215.SAVED },
+      saved: SpanishBusRegistration.SAVED,
+    },
+    {
+      scenario: "S6.2",
+      step: "monitor",
+      stepIndex: 2,
+      data: "document",
+      label: "Documento",
+      englishLabel: "ID document",
+      rejection: {
+        status: 409,
+        body: {
+          detail: {
+            field: "monitor.document",
+            message: "A monitor with this document is already registered.",
+          },
+        },
+      },
+      error: "Ya existe un monitor con este documento",
+      englishError: "A monitor with this document already exists",
+      newValue: "1020555079",
+      newBody: {
+        ...BusTry215.REQUEST.body,
+        monitor: {
+          ...BusTry215.REQUEST.body.monitor,
+          document: "1020555079",
+        },
+      },
+      newAnswer: { status: 201, body: BusTry215.SAVED },
+      saved: SpanishBusRegistration.SAVED,
+    },
   ];
 }

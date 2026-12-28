@@ -24,6 +24,11 @@ export default class BusStepForm extends LocalizedComponent<BusStepFormProps> {
   /** Return the text of a field's error in the language of the page, or undefined if the field has none. */
   private errorText(name: BusFieldName) {
     const reason = this.props.fieldErrors[name];
+    if (reason === "taken") {
+      const takenTexts: Partial<Record<BusFieldName, string>> =
+        this.copy.busFieldsTaken;
+      return takenTexts[name];
+    }
     return (
       reason &&
       RequiredTextRules.errorText(

@@ -41,6 +41,14 @@ export type BusFieldName =
   | `${"conductor" | "monitor"}.${CrewField}`
   | "conductor.license_number";
 
+/** The text fields to register a bus whose value cannot be the one of another bus. */
+export class UniqueBusFields {
+  static readonly ALL = ["plate"] as const satisfies readonly BusFieldName[];
+}
+
+/** One of those fields. */
+export type UniqueBusField = (typeof UniqueBusFields.ALL)[number];
+
 /** The colors a bus can have, as the server names them. */
 export type BusColor = "yellow" | "white" | "blue" | "green" | "orange";
 

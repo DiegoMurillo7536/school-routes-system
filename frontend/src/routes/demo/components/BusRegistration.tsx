@@ -21,6 +21,7 @@ import {
   type BusColor,
   type BusFieldName,
   type BusStep,
+  type UniqueBusField,
 } from "@/shared/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
@@ -127,7 +128,18 @@ export default class BusRegistration extends LocalizedComponent<
     this.setState({ step }, () => document.getElementById(field)?.focus());
   }
 
-  /** Save the bus with its conductor and its monitor, unless a save is already on its way. Once saved, the buses of the company replace the steps and the title gets the focus. If it is not saved, the page stays as the visitor left it. */
+  /** Open the step of that field, with the error that its value belongs to another bus and the focus on it. */
+  private rejectTakenField(field: UniqueBusField) {
+    const step = BusStepOptions.IN_ORDER.find((candidate) =>
+      BusStepOptions.FIELDS[candidate].includes(field),
+    );
+    if (step) {
+      this.setState({ fieldErrors: { [field]: "taken" } });
+      this.openStep(step, field);
+    }
+  }
+
+  /** Save the bus with its conductor and its monitor, unless a save is already on its way. Once saved, the buses of the company replace the steps and the title gets the focus. If a value belongs to another bus, the visitor goes back to the step of its field. If it is not saved for any other reason, the page stays as the visitor left it. */
   private async saveBus() {
     if (this.isSaving) {
       return;
@@ -137,6 +149,8 @@ export default class BusRegistration extends LocalizedComponent<
     this.isSaving = false;
     if (result.status === "saved") {
       this.setState({ savedBus: result.bus }, this.focusTitle);
+    } else if (result.status === "fieldTaken") {
+      this.rejectTakenField(result.field);
     }
   }
 

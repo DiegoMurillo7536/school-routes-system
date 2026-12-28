@@ -8,8 +8,8 @@ import { type BusFieldName, type BusStep } from "@/shared/constants";
 /** What each text field to register a bus holds, as the visitor wrote it. A field that never changed is missing. */
 export type BusFieldValues = Partial<Record<BusFieldName, string>>;
 
-/** Why each rejected field was rejected, by field name. A field without an error is missing or undefined. */
-export type BusFieldErrors = Partial<Record<BusFieldName, TextErrorReason>>;
+/** Why each rejected field was rejected, by the rules or because its value belongs to another bus, by field name. A field without an error is missing or undefined. */
+export type BusFieldErrors = Partial<Record<BusFieldName, TextErrorReason | "taken">>;
 
 /** The rules that the text fields of each step to register a bus must follow, which are the same as the server's. */
 export class BusFieldRules {

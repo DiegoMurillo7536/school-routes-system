@@ -7,6 +7,7 @@ import {
   type SchoolStep,
   type Language,
   type SimulationRole,
+  type UniqueBusField,
 } from "@/shared/constants";
 
 /** User-visible copy of one process step: its label, its sentence and the accessible name of its illustration. */
@@ -188,6 +189,8 @@ export interface PageCopy {
   busSteps: Readonly<Record<BusStep, string>>;
   /** The text fields of the three steps. */
   busFields: Readonly<Record<BusFieldName, DemoFieldCopy>>;
+  /** What a field says when its value belongs to another bus. */
+  busFieldsTaken: Readonly<Record<UniqueBusField, string>>;
   /** The name of the group of colors for the bus. */
   busColorLabel: string;
   /** The name of each color a bus can have. */
@@ -443,6 +446,7 @@ export class Translations {
         },
       },
       busColorLabel: "Color",
+      busFieldsTaken: { plate: "Ya existe un bus con esta placa" },
       busColors: {
         yellow: "Amarillo",
         white: "Blanco",
@@ -682,6 +686,7 @@ export class Translations {
         "monitor.phone": { label: "Phone", placeholder: "E.g. 300 555 0178" },
       },
       busColorLabel: "Color",
+      busFieldsTaken: { plate: "A bus with this plate already exists" },
       busColors: {
         yellow: "Yellow",
         white: "White",

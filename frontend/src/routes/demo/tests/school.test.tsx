@@ -607,3 +607,21 @@ describe("#55 S5 Keep the names once the school is created", () => {
     );
   });
 });
+
+describe("#55 S6 Show 5 buses at most", () => {
+  it("#55 S6 keeps the buses of the first 5 companies marked when a sixth is registered", async () => {
+    // Arrange
+    const oldestNames = RegisteredCompanies.ANSWER.map(({ name }) => name).reverse();
+    ServerFake.answerEach(ExpectedCompanyAddition.ANSWERS);
+    await SchoolPage.openCompaniesStep();
+    oldestNames.forEach(SchoolPage.mark);
+
+    // Act
+    SchoolPage.press(ExpectedCompanyAddition.OPEN);
+    await SchoolPage.registerRutaFeliz();
+
+    // Assert
+    expect(await SchoolPage.checklist()).toContainEqual(RutaFeliz.MARKED_CARD);
+    expect(SchoolPage.busSigns(ColegioMarAzul.NAME)).toEqual(oldestNames);
+  });
+});

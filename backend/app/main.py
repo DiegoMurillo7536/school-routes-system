@@ -3,7 +3,12 @@ from collections.abc import Callable
 
 from fastapi import FastAPI, HTTPException, Response, status
 
-from app.constants import ApiConstants, CompanyConstants, SchoolConstants
+from app.constants import (
+    ApiConstants,
+    BusConstants,
+    CompanyConstants,
+    SchoolConstants,
+)
 from app.exceptions import (
     CompanyNameTakenError,
     DatabaseUnavailableError,
@@ -12,7 +17,10 @@ from app.exceptions import (
 )
 from app.request_logging import RequestLoggingMiddleware
 from app.schemas import (
+    BusRequest,
+    BusResponse,
     CompanyDetailsResponse,
+    CompanyId,
     CompanyRequest,
     CompanyResponse,
     SchoolRequest,
@@ -31,12 +39,14 @@ class SchoolRouteApi:
         company_registration: Callable[[CompanyRequest], CompanyResponse] | None = None,
         newest_companies: Callable[[], list[CompanyDetailsResponse]] | None = None,
         school_creation: Callable[[SchoolRequest], SchoolResponse] | None = None,
+        bus_saving: Callable[[int, BusRequest], BusResponse] | None = None,
     ) -> None:
-        """Keep the health probe and, if given, the company and school operations."""
+        """Keep the health probe and, if given, the other operations."""
         self.database_check = database_check
         self.company_registration = company_registration
         self.newest_companies = newest_companies
         self.school_creation = school_creation
+        self.bus_saving = bus_saving
 
     def build(self) -> FastAPI:
         """Build the FastAPI app with a route for each collaborator it was given."""
@@ -52,6 +62,10 @@ class SchoolRouteApi:
         if self.school_creation is not None:
             app.post(SchoolConstants.SCHOOLS_PATH, status_code=status.HTTP_201_CREATED)(
                 self.create_school
+            )
+        if self.bus_saving is not None:
+            app.post(BusConstants.BUSES_PATH, status_code=status.HTTP_201_CREATED)(
+                self.save_bus
             )
         return app
 
@@ -105,6 +119,18 @@ class SchoolRouteApi:
             ) from error
         except DatabaseUnavailableError as error:
             raise self.unavailable("Could not create a school") from error
+
+    def save_bus(self, company_id: CompanyId, bus: BusRequest) -> BusResponse:
+        """Return the saved bus of the company.
+
+        Answers 404 when the company is not registered.
+        """
+        try:
+            return self.bus_saving(company_id, bus)
+        except UnknownCompanyError as error:
+            raise HTTPException(
+                status.HTTP_404_NOT_FOUND, BusConstants.UNKNOWN_COMPANY_MESSAGE
+            ) from error
 
     @staticmethod
     def unavailable(failure: str) -> HTTPException:

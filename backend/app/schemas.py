@@ -5,6 +5,9 @@ from pydantic import BaseModel, Field, StringConstraints, field_validator
 
 from app.constants import ApiConstants, CompanyConstants, SchoolConstants
 
+# A text that is kept without its outer spaces.
+TrimmedText = Annotated[str, StringConstraints(strip_whitespace=True)]
+
 # A text that must have something left once its outer spaces are removed.
 RequiredText = Annotated[
     str,
@@ -78,3 +81,48 @@ class SchoolResponse(BaseModel):
 
     id: int
     name: str
+
+
+class CrewMemberRequest(BaseModel):
+    """The data that every person who works in a bus has."""
+
+    name: TrimmedText
+    document: TrimmedText
+    phone: TrimmedText
+
+
+class ConductorRequest(CrewMemberRequest):
+    """The conductor sent when saving a bus."""
+
+    license_number: TrimmedText
+
+
+class MonitorRequest(CrewMemberRequest):
+    """The monitor sent when saving a bus."""
+
+
+class BusRequest(BaseModel):
+    """The bus to save, with its conductor and its monitor."""
+
+    plate: TrimmedText
+    model: TrimmedText
+    color: TrimmedText
+    conductor: ConductorRequest
+    monitor: MonitorRequest
+
+
+class CrewMemberResponse(BaseModel):
+    """The conductor or the monitor of a saved bus, without their private data."""
+
+    name: str
+
+
+class BusResponse(BaseModel):
+    """The saved bus, with its conductor and its monitor."""
+
+    id: int
+    plate: str
+    model: str
+    color: str
+    conductor: CrewMemberResponse
+    monitor: CrewMemberResponse

@@ -11,7 +11,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
-from app.constants import CompanyConstants, SchoolConstants
+from app.constants import BusConstants, CompanyConstants, SchoolConstants
 
 
 class Base(DeclarativeBase):
@@ -81,4 +81,69 @@ class SchoolCompany(Base):
         UniqueConstraint(
             school_id, company_id, name=SchoolConstants.UNIQUE_COMPANY_CONSTRAINT
         ),
+    )
+
+
+class CrewMember(Base):
+    """The base of the people who work in a bus."""
+
+    __abstract__ = True
+
+    name: Mapped[str] = mapped_column(String(BusConstants.NAME_MAX_LENGTH))
+    document: Mapped[str] = mapped_column(String(BusConstants.DOCUMENT_MAX_LENGTH))
+    phone: Mapped[str] = mapped_column(String(BusConstants.PHONE_MAX_LENGTH))
+
+
+class Conductor(CrewMember):
+    """The person who drives a bus."""
+
+    __tablename__ = "conductors"
+
+    license_number: Mapped[str] = mapped_column(
+        String(BusConstants.LICENSE_NUMBER_MAX_LENGTH)
+    )
+
+    # Two conductors cannot have the same document.
+    __table_args__ = (
+        Index(BusConstants.UNIQUE_CONDUCTOR_DOCUMENT_INDEX, "document", unique=True),
+    )
+
+
+class Monitor(CrewMember):
+    """The person who takes care of the students in a bus."""
+
+    __tablename__ = "monitors"
+
+    # Two monitors cannot have the same document.
+    __table_args__ = (
+        Index(BusConstants.UNIQUE_MONITOR_DOCUMENT_INDEX, "document", unique=True),
+    )
+
+
+class Bus(Base):
+    """A bus of a company, with its conductor and its monitor."""
+
+    __tablename__ = "buses"
+
+    company_id: Mapped[int] = mapped_column(
+        ForeignKey("companies.id", name=BusConstants.COMPANY_FOREIGN_KEY)
+    )
+    plate: Mapped[str] = mapped_column(String(BusConstants.PLATE_MAX_LENGTH))
+    model: Mapped[str] = mapped_column(String(BusConstants.MODEL_MAX_LENGTH))
+    color: Mapped[str] = mapped_column(String(BusConstants.COLOR_MAX_LENGTH))
+    conductor_id: Mapped[int] = mapped_column(ForeignKey("conductors.id"))
+    monitor_id: Mapped[int] = mapped_column(ForeignKey("monitors.id"))
+    conductor: Mapped[Conductor] = relationship()
+    monitor: Mapped[Monitor] = relationship()
+
+    __table_args__ = (
+        # Two buses cannot have the same plate, ignoring capital letters and spaces.
+        Index(
+            BusConstants.UNIQUE_PLATE_INDEX,
+            func.lower(func.regexp_replace(plate, r"\s", "", "g")),
+            unique=True,
+        ),
+        # Each conductor and each monitor is in only one bus.
+        UniqueConstraint(conductor_id, name=BusConstants.UNIQUE_CONDUCTOR_CONSTRAINT),
+        UniqueConstraint(monitor_id, name=BusConstants.UNIQUE_MONITOR_CONSTRAINT),
     )

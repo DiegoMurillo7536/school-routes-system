@@ -7,7 +7,7 @@ class SchoolNameTakenError(Exception):
 
 
 class UnknownCompanyError(Exception):
-    """A school was given a company that is not registered."""
+    """A school or a bus was given a company that is not registered."""
 
 
 class DatabaseUnavailableError(Exception):

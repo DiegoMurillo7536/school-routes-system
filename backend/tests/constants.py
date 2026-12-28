@@ -204,6 +204,21 @@ class BusConstants:
             "message": "A bus with this plate is already registered.",
         }
     }
+    # The answer to each repeated document, by its path in the request body.
+    DOCUMENT_TAKEN_ANSWERS = {
+        "conductor.document": {
+            "detail": {
+                "field": "conductor.document",
+                "message": "A conductor with this document is already registered.",
+            }
+        },
+        "monitor.document": {
+            "detail": {
+                "field": "monitor.document",
+                "message": "A monitor with this document is already registered.",
+            }
+        },
+    }
     # The most characters each text accepts, by its path in the request body.
     FIELD_LIMITS = {
         "plate": 10,

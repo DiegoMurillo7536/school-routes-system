@@ -2,9 +2,11 @@ from typing import Any
 
 import pytest
 
+from tests.api_support import ApiSupport
 from tests.company_support import CompanySupport
 from tests.constants import BusConstants
 from tests.database_support import PostgresDatabase
+from tests.school_support import SchoolSupport
 
 
 class BusSupport:
@@ -54,6 +56,18 @@ class BusSupport:
         assert len(rows) == 1, f"{table}: {rows}"
         CompanySupport.assert_saved(rows[0], expected)
         return rows[0]["id"]
+
+    @staticmethod
+    def save_first_bus(
+        database: PostgresDatabase,
+    ) -> tuple[int, dict[str, list[dict[str, Any]]]]:
+        """Save bus() in one company, and return the id of another one and the rows."""
+        first, second, _ = SchoolSupport.register_companies()
+        saved = ApiSupport.save_bus(first, BusSupport.bus())
+        assert saved.status_code == 201, saved.text
+        rows = BusSupport.saved_rows(database)
+        assert [len(rows[table]) for table in BusConstants.TABLES] == [1, 1, 1]
+        return second, rows
 
     @staticmethod
     def saved_rows(database: PostgresDatabase) -> dict[str, list[dict[str, Any]]]:

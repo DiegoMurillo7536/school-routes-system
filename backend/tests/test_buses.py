@@ -1,3 +1,5 @@
+import logging
+
 import pytest
 
 from tests.api_support import ApiSupport
@@ -132,15 +134,11 @@ class TestBuses:
     def test_58_s5_1_a_bus_with_a_saved_plate_is_not_saved(self, database, plate):
         """Issue 58 S5.1: repeating a plate answers 409 and saves nothing new."""
         # Arrange
-        first, second, _ = SchoolSupport.register_companies()
-        saved = ApiSupport.save_bus(first, BusSupport.bus())
-        assert saved.status_code == 201, saved.text
-        rows = BusSupport.saved_rows(database)
-        assert [len(rows[table]) for table in BusConstants.TABLES] == [1, 1, 1]
+        other_company_id, rows = BusSupport.save_first_bus(database)
 
         # Act
         response = ApiSupport.save_bus(
-            second,
+            other_company_id,
             BusSupport.other_bus_with({"plate": plate}),
             raise_app_exceptions=False,
         )
@@ -149,3 +147,48 @@ class TestBuses:
         assert response.status_code == 409, response.text
         assert response.json() == BusConstants.PLATE_TAKEN_ANSWER
         assert BusSupport.saved_rows(database) == rows
+
+    @pytest.mark.parametrize("field", BusConstants.DOCUMENT_TAKEN_ANSWERS)
+    def test_58_s6_1_a_bus_with_a_saved_document_is_not_saved(
+        self, database, caplog, field
+    ):
+        """Issue 58 S6.1: repeating a document answers 409 and saves nothing new."""
+        # Arrange
+        other_company_id, rows = BusSupport.save_first_bus(database)
+        person, key = field.split(".")
+        document = BusSupport.bus()[person][key]
+        caplog.set_level(logging.INFO)
+
+        # Act
+        response = ApiSupport.save_bus(
+            other_company_id,
+            BusSupport.other_bus_with({field: document}),
+            raise_app_exceptions=False,
+        )
+
+        # Assert
+        assert response.status_code == 409, response.text
+        # The whole answer, so it cannot also contain the document.
+        assert response.json() == BusConstants.DOCUMENT_TAKEN_ANSWERS[field]
+        assert BusSupport.saved_rows(database) == rows
+        assert document not in caplog.text, "the log contains the document"
+
+    def test_58_s6_1_a_conductor_and_a_monitor_may_share_a_document(self, database):
+        """Issue 58 S6.1: documents only repeat among conductors or among monitors."""
+        # Arrange
+        other_company_id, _ = BusSupport.save_first_bus(database)
+
+        # Act
+        response = ApiSupport.save_bus(
+            other_company_id,
+            BusSupport.other_bus_with(
+                {
+                    "conductor.document": BusConstants.MONITOR["document"],
+                    "monitor.document": BusConstants.CONDUCTOR["document"],
+                }
+            ),
+            raise_app_exceptions=False,
+        )
+
+        # Assert
+        assert response.status_code == 201, response.text

@@ -110,27 +110,37 @@ export class ExpectedSchoolDrawing {
     {
       situation: "unmarks the only company marked",
       pressed: ["Rutas del Valle", "Rutas del Valle"],
-      buses: 0,
+      marked: [],
     },
     {
       situation: "marks 3 companies",
       pressed: ["Buses El Roble", "Rutas del Valle", "El Buen Camino"],
-      buses: 3,
+      marked: ["Buses El Roble", "Rutas del Valle", "El Buen Camino"],
     },
     {
       situation: "marks the 5 companies",
       pressed: RegisteredCompanies.ANSWER.map(({ name }) => name),
-      buses: 5,
+      marked: RegisteredCompanies.ANSWER.map(({ name }) => name),
     },
   ];
 
-  /** Return the only drawing expected, announced with that school name, and the words painted on it: the name on the school and the sign of each bus. */
-  static of(schoolName: string, buses: number) {
+  /** Return the only drawing expected, announced with that school name, and the words painted on it in alphabetical order: the name on the school and the name of a company on each bus. */
+  static of(schoolName: string, companyNames: string[]) {
     return {
       drawings: [`Colegio con el nombre "${schoolName}" en su letrero`],
-      signs: [schoolName, ...Array<string>(buses).fill("ESCOLAR")],
+      signs: [schoolName, ...companyNames].sort(),
     };
   }
+}
+
+/** The companies the visitor marks to see their names on the buses: first the two of the scenario and then two more, so that the order they are marked in is neither the one of the checklist nor the alphabetical one. */
+export class ExpectedBusNames {
+  static readonly FIRST_MARKED = ["Buses El Roble", "Rutas del Valle"];
+  static readonly MARKED_LATER = ["El Buen Camino", "Transportes La Colina"];
+  static readonly ALL_MARKED = [
+    ...ExpectedBusNames.FIRST_MARKED,
+    ...ExpectedBusNames.MARKED_LATER,
+  ];
 }
 
 /** Registering a company while marking those of the school: the buttons in Spanish, written out independently of the production constants, the server's answers and the request that then saves the school with the newest 5 companies and the new one. */

@@ -73,7 +73,7 @@ class ElementFont {
 
 /** Opens the pages of the site and finds their titles and buttons. */
 class FontPage {
-  static readonly PATHS = ["/", "/demo", "/demo/company"];
+  static readonly PATHS = ["/", "/demo", "/demo/school", "/demo/company"];
   static readonly TITLES = "h1, h2, h3";
   /** The buttons, except those of the language switch, the only ones with a language, and the links with the corners of a button. */
   static readonly BUTTONS = "button:not([lang]), a.rounded-control";

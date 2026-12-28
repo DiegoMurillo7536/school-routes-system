@@ -52,10 +52,18 @@ class PostgresConstants:
     )
 
 
+class ApiConstants:
+    """Fixed settings shared by the tests of the companies and the schools."""
+
+    BASE_URL = "http://testserver"
+    OUTER_SPACES = "   "
+    # The whole answer, so it cannot also contain connection details.
+    UNAVAILABLE_ANSWER = {"detail": "The service is unavailable. Try again later."}
+
+
 class CompanyConstants:
     """Fixed settings for testing the companies API."""
 
-    BASE_URL = "http://testserver"
     COMPANIES_PATH = "/api/companies"
     COMPANIES_TABLE = "companies"
     ADMINISTRATORS_TABLE = "administrators"
@@ -75,9 +83,6 @@ class CompanyConstants:
         "administrator.name": 100,
         "administrator.role": 100,
     }
-    OUTER_SPACES = "   "
-    # The whole answer, so it cannot also contain connection details.
-    UNAVAILABLE_ANSWER = {"detail": "The service is unavailable. Try again later."}
     # In the order they are saved. No order by id or by a text matches the dates,
     # and the oldest one is neither the first nor the last.
     DATED_COMPANIES = (
@@ -125,6 +130,35 @@ class CompanyConstants:
         "Rutas del Valle",
         "Escolares del Norte",
         "Andina Escolar",
+    )
+
+
+class SchoolConstants:
+    """Fixed settings for testing the schools API."""
+
+    SCHOOLS_PATH = "/api/schools"
+    SCHOOLS_TABLE = "schools"
+    SCHOOL_COMPANY_TABLE = "school_company"
+    NAME = "Colegio Mar Azul"
+    # The same name as NAME once capitals and outer spaces are ignored.
+    REPEATED_NAME = "  colegio mar azul  "
+    COMPANY_NAMES = ("Rutas del Valle", "Buses La Colina", "El Buen Camino")
+    # The first company registered in an empty database, and one never registered.
+    REGISTERED_COMPANY_ID = 1
+    UNKNOWN_COMPANY_ID = 999
+    # One more than the largest id that a BIGINT column can hold.
+    TOO_BIG_COMPANY_ID = 2**63
+    # The most characters the name of a school accepts.
+    NAME_LIMIT = 100
+    # In lower case. Any of them in an answer would reveal the database.
+    DATABASE_DETAILS = (
+        "psycopg",
+        "sqlalchemy",
+        "insert into",
+        "violates",
+        "foreign key",
+        "constraint",
+        "school_company",
     )
 
 

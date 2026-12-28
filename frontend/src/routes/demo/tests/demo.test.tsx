@@ -8,7 +8,11 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import App from "@/App";
+import { AccessibleDescription } from "@/routes/demo/tests/AccessibleDescription.testSupport";
 import { BrowserFake } from "@/shared/tests/BrowserFake.testSupport";
+import { RutasDelValle } from "@/routes/demo/tests/CompanyRegistrations.testSupport";
+import { ExpectedFieldErrors } from "@/routes/demo/tests/ExpectedFieldErrors.testSupport";
+import { RegisteredCompanies } from "@/routes/demo/tests/RegisteredCompanies.testSupport";
 import { ServerFake } from "@/routes/demo/tests/ServerFake.testSupport";
 
 /** The address of the route company page and what it shows in Spanish, written out independently of the production constants. */
@@ -28,7 +32,7 @@ class ExpectedCompanyPage {
   static readonly CONFIRMATION =
     '"Rutas del Valle" fue creada y es la empresa seleccionada para la demo.';
   static readonly REPEATED_NAME_ERROR = "Ya existe una empresa con este nombre";
-  static readonly REQUIRED_ERROR = "Este campo es obligatorio";
+  static readonly REQUIRED_ERROR = ExpectedFieldErrors.REQUIRED;
   static readonly SAVING_ERROR =
     "No pudimos guardar la empresa. Inténtalo de nuevo.";
 
@@ -135,65 +139,6 @@ class ExpectedLoadingFailure {
   static readonly HIDDEN = { alerts: [], retry: false };
 }
 
-/** The companies the server already has, newest first as it sends them, and what the card of each one must show. */
-class RegisteredCompanies {
-  static readonly ANSWER = [
-    {
-      id: 12,
-      name: "Transportes La Colina",
-      address: "Carrera 7 # 80-15",
-      created_at: "2026-03-14T15:20:00Z",
-      administrator: { name: "Andrés Pardo", role: "Gerente" },
-    },
-    {
-      id: 11,
-      name: "Buses El Roble",
-      address: "Avenida 19 # 104-62",
-      created_at: "2026-03-13T14:05:00Z",
-      administrator: { name: "Marta Quintero", role: "Directora" },
-    },
-    {
-      id: 9,
-      name: "Rutas del Valle",
-      address: "Calle 45 # 12-30",
-      created_at: "2026-03-10T21:45:00Z",
-      administrator: { name: "Laura Gómez", role: "Coordinadora" },
-    },
-    {
-      id: 8,
-      name: "Escolares Andinos",
-      address: "Transversal 3 # 52-08",
-      created_at: "2026-02-27T16:30:00Z",
-      administrator: { name: "Julián Rojas", role: "Supervisor" },
-    },
-    {
-      id: 5,
-      name: "Movilidad San José",
-      address: "Diagonal 61 # 24-77",
-      created_at: "2026-02-19T13:10:00Z",
-      administrator: { name: "Paula Nieto", role: "Secretaria" },
-    },
-  ];
-  static readonly DETAILS = [
-    ["Transportes La Colina", "Carrera 7 # 80-15", "Andrés Pardo, Gerente"],
-    ["Buses El Roble", "Avenida 19 # 104-62", "Marta Quintero, Directora"],
-    ["Rutas del Valle", "Calle 45 # 12-30", "Laura Gómez, Coordinadora"],
-    ["Escolares Andinos", "Transversal 3 # 52-08", "Julián Rojas, Supervisor"],
-    ["Movilidad San José", "Diagonal 61 # 24-77", "Paula Nieto, Secretaria"],
-  ];
-  static readonly UNCHECKED_CARDS = RegisteredCompanies.DETAILS.map(
-    (details) => ({ checked: false, details }),
-  );
-
-  /** Return the cards expected when only the company with that name is chosen. */
-  static cardsWithOnlyChosen(companyName: string) {
-    return RegisteredCompanies.DETAILS.map((details) => ({
-      checked: details.includes(companyName),
-      details,
-    }));
-  }
-}
-
 /** A visitor in Bogotá, five hours behind UTC, on the evening of December 1, when it is already December 2 in UTC; and companies whose dates come out wrong if the page uses the UTC day or counts periods of 24 hours. */
 class CompaniesSeenFromBogota {
   static readonly NOW = "2026-12-02T01:30:00Z";
@@ -288,30 +233,6 @@ class ExpectedEnglishChoosing {
   }
 }
 
-/** The company the visitor registers: what they type under each label, the request it must become and the server's answer. */
-class RutasDelValle {
-  static readonly TYPED = {
-    "Nombre de la empresa": "Rutas del Valle",
-    Dirección: "Calle 45 # 12-30",
-    "Nombre del administrador": "Laura Gómez",
-    Cargo: "Coordinadora",
-  };
-  static readonly REQUEST = {
-    method: "POST",
-    path: "/api/companies",
-    contentType: expect.stringMatching(/^application\/json\b/),
-    body: {
-      name: "Rutas del Valle",
-      address: "Calle 45 # 12-30",
-      administrator: { name: "Laura Gómez", role: "Coordinadora" },
-    },
-  };
-  static readonly CREATED = { id: 1, name: "Rutas del Valle" };
-  static readonly ALREADY_REGISTERED = {
-    detail: "A company with this name is already registered.",
-  };
-}
-
 /** One case of the name on the bus: what the visitor types under each label, if anything, and the text painted. */
 interface PaintedNameRow {
   situation: string;
@@ -371,7 +292,7 @@ class InvalidValueExample {
       field: "Nombre de la empresa",
       situation: "of 101 characters",
       value: "a".repeat(101),
-      error: "Máximo 100 caracteres",
+      error: ExpectedFieldErrors.OVER_100_CHARACTERS,
     },
     {
       field: "Dirección",
@@ -395,7 +316,7 @@ class InvalidValueExample {
       field: "Nombre del administrador",
       situation: "of 101 characters",
       value: "a".repeat(101),
-      error: "Máximo 100 caracteres",
+      error: ExpectedFieldErrors.OVER_100_CHARACTERS,
     },
     {
       field: "Cargo",
@@ -407,7 +328,7 @@ class InvalidValueExample {
       field: "Cargo",
       situation: "of 101 characters",
       value: "a".repeat(101),
-      error: "Máximo 100 caracteres",
+      error: ExpectedFieldErrors.OVER_100_CHARACTERS,
     },
   ];
 }
@@ -563,18 +484,6 @@ class CompanySwitch {
       name: ExpectedCompanySwitch.NAME,
     });
     fireEvent.click(within(group).getByRole("button", { name }));
-  }
-}
-
-/** Reads what a screen reader adds to the name of an element. */
-class AccessibleDescription {
-  /** Return the text of the elements that aria-describedby names, or "" if there are none. */
-  static of(element: HTMLElement) {
-    return (element.getAttribute("aria-describedby") ?? "")
-      .split(/\s+/)
-      .map((id) => document.getElementById(id)?.textContent ?? "")
-      .join(" ")
-      .trim();
   }
 }
 

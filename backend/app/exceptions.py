@@ -2,5 +2,13 @@ class CompanyNameTakenError(Exception):
     """Another company is already registered with the same name."""
 
 
+class SchoolNameTakenError(Exception):
+    """Another school is already saved with the same name."""
+
+
+class UnknownCompanyError(Exception):
+    """A school was given a company that is not registered."""
+
+
 class DatabaseUnavailableError(Exception):
     """The database cannot be reached or stopped answering."""

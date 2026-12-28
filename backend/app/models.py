@@ -6,11 +6,12 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     String,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
-from app.constants import CompanyConstants
+from app.constants import CompanyConstants, SchoolConstants
 
 
 class Base(DeclarativeBase):
@@ -52,3 +53,32 @@ class Administrator(Base):
     name: Mapped[str] = mapped_column(String(CompanyConstants.NAME_MAX_LENGTH))
     role: Mapped[str] = mapped_column(String(CompanyConstants.ROLE_MAX_LENGTH))
     company: Mapped[Company] = relationship()
+
+
+class School(Base):
+    """A school that works with route companies."""
+
+    __tablename__ = "schools"
+
+    name: Mapped[str] = mapped_column(String(SchoolConstants.NAME_MAX_LENGTH))
+
+    # Two schools cannot have the same name, ignoring capital letters.
+    __table_args__ = (
+        Index(SchoolConstants.UNIQUE_NAME_INDEX, func.lower(name), unique=True),
+    )
+
+
+class SchoolCompany(Base):
+    """A link between a school and a company that works with it."""
+
+    __tablename__ = "school_company"
+
+    school_id: Mapped[int] = mapped_column(ForeignKey("schools.id"))
+    company_id: Mapped[int] = mapped_column(ForeignKey("companies.id"))
+
+    # The same company is only once in a school.
+    __table_args__ = (
+        UniqueConstraint(
+            school_id, company_id, name=SchoolConstants.UNIQUE_COMPANY_CONSTRAINT
+        ),
+    )

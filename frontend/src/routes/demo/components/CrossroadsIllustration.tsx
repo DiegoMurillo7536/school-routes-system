@@ -1,3 +1,4 @@
+import { CompanyBusSign, SchoolNameSign } from "@/routes/demo/constants";
 import Bus from "@/shared/drawings/Bus";
 import Cloud from "@/shared/drawings/Cloud";
 import School from "@/shared/drawings/School";
@@ -40,9 +41,9 @@ export default class CrossroadsIllustration extends LocalizedComponent {
       <svg viewBox="0 0 1104 440" role="img" aria-label={crossroadsIllustrationName} className="block h-auto w-full">
         {this.renderLandscape()}
         {this.renderRoad()}
-        <School x={244.8} y={343.6} scale={0.86} sign={defaultSchoolName} />
+        <School x={244.8} y={343.6} scale={0.86} sign={defaultSchoolName} signFontSize={SchoolNameSign.MAX_FONT_SIZE} />
         <Signpost x={552} y={372} leftSign={crossroadsSigns.school} rightSign={crossroadsSigns.company} />
-        <Bus x={868.8} y={394.2} scale={0.86} sign={defaultCompanyName} signFontSize={34} />
+        <Bus x={868.8} y={394.2} scale={0.86} sign={defaultCompanyName} signFontSize={CompanyBusSign.MAX_FONT_SIZE} />
       </svg>
     );
   }

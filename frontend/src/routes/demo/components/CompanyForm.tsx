@@ -1,23 +1,26 @@
 import { createRef, type SubmitEvent } from "react";
 import {
   CompaniesApi,
-  type RegisteredCompany,
+  type LocatedCompany,
 } from "@/routes/demo/services/CompaniesApi";
 import {
   CompanyFieldRules,
   type FieldErrors,
   type FieldName,
 } from "@/routes/demo/utils/CompanyFieldRules";
+import { RequiredTextRules } from "@/routes/demo/utils/RequiredTextRules";
 import { CompanyFieldLimits } from "@/routes/demo/constants";
 import DemoTextField from "@/routes/demo/components/DemoTextField";
 import FailureAlert from "@/routes/demo/components/FailureAlert";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 import PrimaryButton from "@/routes/demo/components/PrimaryButton";
+import SecondaryButton from "@/routes/demo/components/SecondaryButton";
 
-/** What the form needs: whom to tell about the company name on every change, and about the company once the server has created it. */
+/** What the form needs: whom to tell about the company once the server has created it, with the address the visitor typed, and, optionally, about the company name on every change and when the visitor cancels. Without the last one, the form has no button to cancel. */
 interface CompanyFormProps {
-  onCompanyNameChange: (companyName: string) => void;
-  onRegistered: (company: RegisteredCompany) => void;
+  onCompanyNameChange?: (companyName: string) => void;
+  onRegistered: (company: LocatedCompany) => void;
+  onCancel?: () => void;
 }
 
 /** The state of CompanyForm: why each rejected field was rejected and whether the last registration failed for a reason that is not about a field. It holds the facts and not their texts, so the errors follow the language of the page. */
@@ -64,7 +67,10 @@ export default class CompanyForm extends LocalizedComponent<
     });
     this.isRegistering = false;
     if (result.status === "created") {
-      this.props.onRegistered(result.company);
+      this.props.onRegistered({
+        ...result.company,
+        address: values.address,
+      });
     } else if (result.status === "nameTaken") {
       this.setState(
         { fieldErrors: { companyName: "nameTaken" } },
@@ -72,6 +78,13 @@ export default class CompanyForm extends LocalizedComponent<
       );
     } else {
       this.setState({ savingFailed: true });
+    }
+  };
+
+  /** Tell that the visitor cancelled, unless a registration is on its way, because it can no longer be stopped. */
+  private readonly cancel = () => {
+    if (!this.isRegistering) {
+      this.props.onCancel?.();
     }
   };
 
@@ -106,19 +119,24 @@ export default class CompanyForm extends LocalizedComponent<
       fieldErrors: { ...fieldErrors, [name]: undefined },
     }));
     if (name === "companyName") {
-      this.props.onCompanyNameChange(value);
+      this.props.onCompanyNameChange?.(value);
     }
   }
 
   /** Return the text of a field's error in the language of the page, or undefined if the field has none. */
   private errorText(name: FieldName) {
     const reason = this.state.fieldErrors[name];
-    if (reason === "tooLong") {
-      return this.copy.demoFieldTooLong(
-        CompanyFieldLimits.MAX_CHARACTERS[name],
-      );
+    if (reason === "nameTaken") {
+      return this.copy.demoFieldErrors.nameTaken;
     }
-    return reason && this.copy.demoFieldErrors[reason];
+    return (
+      reason &&
+      RequiredTextRules.errorText(
+        reason,
+        CompanyFieldLimits.MAX_CHARACTERS[name],
+        this.copy,
+      )
+    );
   }
 
   /** Return what every field needs: its name, its copy, the text of its error, if it was rejected, and what to do when it changes. */
@@ -132,7 +150,7 @@ export default class CompanyForm extends LocalizedComponent<
     };
   }
 
-  /** Render the fields, the alert that saving failed and the submit button. The alert shares a box with the button so that it takes no space while it is empty. */
+  /** Render the fields, the alert that saving failed and the buttons. The alert shares a box with the buttons so that it takes no space while it is empty. */
   render() {
     return (
       <form
@@ -152,7 +170,14 @@ export default class CompanyForm extends LocalizedComponent<
               this.state.savingFailed ? this.copy.demoSavingFailed : undefined
             }
           />
-          <PrimaryButton type="submit">{this.copy.demoSubmit}</PrimaryButton>
+          <div className="flex gap-3">
+            {this.props.onCancel && (
+              <SecondaryButton type="button" onClick={this.cancel}>
+                {this.copy.demoCancel}
+              </SecondaryButton>
+            )}
+            <PrimaryButton type="submit">{this.copy.demoSubmit}</PrimaryButton>
+          </div>
         </div>
       </form>
     );

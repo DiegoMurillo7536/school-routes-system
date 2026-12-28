@@ -1,9 +1,10 @@
-import { type CompanyTask } from "@/shared/constants";
-import { BusSign } from "@/shared/drawings/constants";
+import { type CompanyTask, type SchoolStep } from "@/shared/constants";
+import { BusSign, SchoolSign } from "@/shared/drawings/constants";
 
 /** The paths of the server's API. */
 export class ApiPaths {
   static readonly COMPANIES = "/api/companies";
+  static readonly SCHOOLS = "/api/schools";
 }
 
 /** The HTTP status codes of the server's answers that the demo tells apart. */
@@ -23,10 +24,28 @@ export class CompanyFieldLimits {
   } as const;
 }
 
+/** The most characters the name of a school accepts, which is the server's own limit. */
+export class SchoolNameLimit {
+  static readonly MAX_CHARACTERS = 100;
+}
+
 /** The tasks offered on the route company page and the one it starts with. */
 export class CompanyTaskOptions {
   static readonly DEFAULT: CompanyTask = "register";
   static readonly IN_ORDER: readonly CompanyTask[] = ["register", "choose"];
+}
+
+/** The steps to create a school and the one it starts with. */
+export class SchoolStepOptions {
+  static readonly DEFAULT: SchoolStep = "school";
+  static readonly IN_ORDER: readonly SchoolStep[] = ["school", "companies"];
+}
+
+/** The look shared by the cards that offer a company. */
+export class CompanyCardLook {
+  /** The shape, colors, text and focus outline, also while the card is checked. Each component adds its own layout. */
+  static readonly CLASSES =
+    "rounded-control border-[1.5px] border-slate-300 bg-white text-sm wrap-anywhere text-slate-600 has-checked:border-brand-600 has-checked:bg-brand-50 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-600";
 }
 
 /** The look shared by the primary button and the primary link. */
@@ -36,19 +55,60 @@ export class PrimaryLook {
     "rounded-control bg-brand-600 px-6 font-display text-lg font-semibold text-white hover:bg-brand-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-600";
 }
 
-/** The frame of the company bus illustration. */
-export class CompanyBusScene {
-  /** The id of the clip path that rounds the drawing's corners, which no other element of the page may use. */
-  static readonly CLIP_ID = "company-bus-scene-clip";
+/** The look shared by the outlined buttons for the actions that are not the main one. */
+export class SecondaryLook {
+  /** The shape, colors, text and focus outline. Each component adds its own size. */
+  static readonly CLASSES =
+    "rounded-control border-[1.5px] border-brand-600 bg-white px-5.5 font-display text-base font-semibold text-brand-700 hover:bg-brand-50 hover:text-brand-950 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-600";
 }
 
-/** The measures that keep the company name inside the sign on the bus, in the units of the bus. */
+/** The frame of the drawing beside a simulation. */
+export class SimulationScene {
+  /** The id of the clip path that rounds the drawing's corners, which no other element may use. A page has only one of these drawings. */
+  static readonly CLIP_ID = "simulation-scene-clip";
+}
+
+/** The row of buses in front of the school, in the units of its drawing. */
+export class SchoolBusRow {
+  /** The most buses drawn, however many companies are marked. */
+  static readonly MAX_BUSES = 5;
+  /** The middle of the row, which is the middle of the drawing. */
+  static readonly CENTER_X = 280;
+  /** The ground under the buses. */
+  static readonly GROUND_Y = 489;
+  /** The room shared by the buses, each with its gap. */
+  static readonly WIDTH = 531;
+  /** The most a bus takes with its gap, so that 1 or 2 are as big as 3. */
+  static readonly MAX_STEP = 173;
+  /** The room left free between two buses. */
+  static readonly GAP = 5;
+  /** The room a bus takes at scale 1. */
+  static readonly FULL_BUS_WIDTH = 504;
+}
+
+/** The measures of a sign that has a name painted on it, in the units of its piece. */
+export interface NameSign {
+  readonly WIDTH: number;
+  /** The font size of a name short enough to fit at it. */
+  readonly MAX_FONT_SIZE: number;
+}
+
+/** The sign on the bus, for the name of the company, in the units of the bus. */
 export class CompanyBusSign {
-  /** The room left free on each side of the name. */
-  static readonly PADDING = 16;
-  /** The room for the name: the sign less its padding. */
-  static readonly TEXT_WIDTH = BusSign.WIDTH - 2 * CompanyBusSign.PADDING;
+  static readonly WIDTH = BusSign.WIDTH;
   static readonly MAX_FONT_SIZE = 34;
+}
+
+/** The sign on the school, for its name, in the units of the school. */
+export class SchoolNameSign {
+  static readonly WIDTH = SchoolSign.WIDTH;
+  static readonly MAX_FONT_SIZE = 36;
+}
+
+/** The rules that shorten a painted name, estimate its width and keep it inside its sign. */
+export class PaintedNameRules {
+  /** The room left free on each side of the name, in the units of the piece with the sign. */
+  static readonly SIGN_PADDING = 16;
   /** The most characters of a name that are painted, counting the ellipsis that ends a shortened one. */
   static readonly MAX_CHARACTERS = 24;
   static readonly ELLIPSIS = "…";

@@ -1,6 +1,7 @@
 import {
   ProductName,
   type CompanyTask,
+  type SchoolStep,
   type Language,
   type SimulationRole,
 } from "@/shared/constants";
@@ -102,12 +103,40 @@ export interface PageCopy {
   crossroadsSigns: Readonly<Record<SimulationRole, string>>;
   /** The choice below that drawing for each role. */
   simulationChoices: Readonly<Record<SimulationRole, SimulationChoiceCopy>>;
-  /** What the school's choice says while its simulation is not ready. */
-  schoolSimulationComingSoon: string;
+  /** The link in the school's choice that opens its simulation. */
+  schoolSimulationLink: string;
   /** The link in the route company's choice that opens its simulation. */
   companySimulationLink: string;
   /** The link of a simulation that goes back to choose what to simulate. */
   changeSimulationLink: string;
+  /** The title of the school page. */
+  schoolHeading: string;
+  /** The field for the name of the school. */
+  schoolNameField: DemoFieldCopy;
+  /** The error when the name of the school belongs to another one. */
+  schoolNameTaken: string;
+  /** The name of each step to create a school. */
+  schoolSteps: Readonly<Record<SchoolStep, string>>;
+  /** The button that goes to the second step. */
+  schoolContinue: string;
+  /** The question that the checklist of companies answers. */
+  schoolCompaniesQuestion: string;
+  /** What the checklist says while no company is registered. */
+  schoolNoCompanies: string;
+  /** The error when the visitor saves the school with no company marked. */
+  schoolNoCompanyMarked: string;
+  /** The button below the checklist that opens the form to register a company. */
+  schoolRegisterCompany: string;
+  /** The same button while no company is registered. */
+  schoolRegisterFirstCompany: string;
+  /** The button that goes back to the first step. */
+  schoolBack: string;
+  /** The button that creates the school. */
+  schoolSave: string;
+  /** What the school page says when the school could not be saved and its name is not to blame. */
+  schoolSavingFailed: string;
+  /** What the confirmation says after the quoted name of a school just created. */
+  schoolCreated: string;
   /** The title of the route company page. */
   demoHeading: string;
   demoNotice: string;
@@ -126,6 +155,8 @@ export interface PageCopy {
   /** What a field of the demo form says when its value has more characters than it accepts. */
   demoFieldTooLong: (maxCharacters: number) => string;
   demoSubmit: string;
+  /** The button that closes the demo form without registering the company, where the form can be closed. */
+  demoCancel: string;
   /** What the demo form says when the company could not be saved and no field is to blame. */
   demoSavingFailed: string;
   /** What the confirmation says after the quoted name of a company just created. */
@@ -158,6 +189,8 @@ export interface PageCopy {
   defaultCompanyName: string;
   /** Return the accessible name of the bus that has that company name painted on it. */
   companyBusName: (companyName: string) => string;
+  /** Return the accessible name of the drawing of the school that has that name on its sign. */
+  schoolIllustrationName: (schoolName: string) => string;
   footerNote: string;
 }
 
@@ -289,9 +322,27 @@ export class Translations {
           text: "Registro mi empresa o uso una que ya existe.",
         },
       },
-      schoolSimulationComingSoon: "Próximamente",
+      schoolSimulationLink: "Ir al colegio",
       companySimulationLink: "Ir a la empresa",
       changeSimulationLink: "Cambiar de simulación",
+      schoolHeading: "Arma tu colegio ficticio",
+      schoolNameField: {
+        label: "Nombre del colegio",
+        placeholder: "Ej.: Colegio Mar Azul",
+      },
+      schoolNameTaken: "Ya existe un colegio con este nombre",
+      schoolSteps: { school: "Colegio", companies: "Empresas" },
+      schoolContinue: "Continuar",
+      schoolCompaniesQuestion:
+        "¿Qué empresas de rutas trabajan con el colegio?",
+      schoolNoCompanies: "Todavía no hay empresas.",
+      schoolNoCompanyMarked: "Marca o registra al menos una empresa.",
+      schoolRegisterCompany: "+ Registrar otra empresa",
+      schoolRegisterFirstCompany: "+ Registrar una empresa",
+      schoolBack: "Atrás",
+      schoolSave: "Guardar colegio",
+      schoolSavingFailed: "No pudimos guardar el colegio. Inténtalo de nuevo.",
+      schoolCreated: "fue creado y es el colegio seleccionado para la demo.",
       demoHeading: "Selecciona o registra tu empresa de rutas ficticia",
       demoNotice:
         "Es una prueba: usa datos inventados, porque otros visitantes podrán verlos.",
@@ -325,6 +376,7 @@ export class Translations {
       /** Tell the most characters a field accepts in Spanish. */
       demoFieldTooLong: (maxCharacters) => `Máximo ${maxCharacters} caracteres`,
       demoSubmit: "Registrar empresa",
+      demoCancel: "Cancelar",
       demoSavingFailed: "No pudimos guardar la empresa. Inténtalo de nuevo.",
       demoCompanyCreated:
         "fue creada y es la empresa seleccionada para la demo.",
@@ -344,6 +396,9 @@ export class Translations {
       /** Name the bus in Spanish. */
       companyBusName: (companyName) =>
         `Bus escolar con el nombre "${companyName}" pintado`,
+      /** Name the drawing of the school in Spanish. */
+      schoolIllustrationName: (schoolName) =>
+        `Colegio con el nombre "${schoolName}" en su letrero`,
       footerNote: `${ProductName.FULL} · Transporte escolar organizado`,
     },
     en: {
@@ -469,9 +524,26 @@ export class Translations {
           text: "I register my company or use one that already exists.",
         },
       },
-      schoolSimulationComingSoon: "Coming soon",
+      schoolSimulationLink: "Go to the school",
       companySimulationLink: "Go to the company",
       changeSimulationLink: "Change simulation",
+      schoolHeading: "Build your fake school",
+      schoolNameField: {
+        label: "School name",
+        placeholder: "E.g. Blue Sea School",
+      },
+      schoolNameTaken: "A school with this name already exists",
+      schoolSteps: { school: "School", companies: "Companies" },
+      schoolContinue: "Continue",
+      schoolCompaniesQuestion: "Which route companies work with the school?",
+      schoolNoCompanies: "There are no companies yet.",
+      schoolNoCompanyMarked: "Mark or register at least one company.",
+      schoolRegisterCompany: "+ Register another company",
+      schoolRegisterFirstCompany: "+ Register a company",
+      schoolBack: "Back",
+      schoolSave: "Save school",
+      schoolSavingFailed: "We couldn't save the school. Please try again.",
+      schoolCreated: "was created and is the school selected for the demo.",
       demoHeading: "Choose or register your fake route company",
       demoNotice:
         "This is a demo: use made-up data, because other visitors will be able to see it.",
@@ -505,6 +577,7 @@ export class Translations {
       /** Tell the most characters a field accepts in English. */
       demoFieldTooLong: (maxCharacters) => `Maximum ${maxCharacters} characters`,
       demoSubmit: "Register company",
+      demoCancel: "Cancel",
       demoSavingFailed: "We couldn't save the company. Please try again.",
       demoCompanyCreated:
         "was created and is the company selected for the demo.",
@@ -524,6 +597,9 @@ export class Translations {
       /** Name the bus in English. */
       companyBusName: (companyName) =>
         `School bus with the name "${companyName}" painted on it`,
+      /** Name the drawing of the school in English. */
+      schoolIllustrationName: (schoolName) =>
+        `School with the name "${schoolName}" on its sign`,
       footerNote: `${ProductName.FULL} · Organized school transport`,
     },
   };

@@ -1,10 +1,12 @@
 import { Component } from "react";
-import { DrawingFont, DrawingPalette as Palette } from "@/shared/drawings/constants";
+import { DrawingFont, DrawingPalette as Palette, SchoolSign } from "@/shared/drawings/constants";
 import PlacedPiece, { type PlacementProps } from "@/shared/drawings/PlacedPiece";
 
 /** The props of School: its place and the text of its sign. */
 interface SchoolProps extends PlacementProps {
   sign: string;
+  /** The size of the sign's text, in the units of the school. */
+  signFontSize: number;
 }
 
 /**
@@ -61,10 +63,11 @@ export default class School extends Component<SchoolProps> {
 
   /** Render the sign with its text centered on it. */
   private renderSign() {
+    const { sign, signFontSize } = this.props;
     return (
       <>
-        <rect x="-210" y="-184" width="420" height="58" rx="12" fill={Palette.WHITE} stroke={Palette.PAPER_EDGE} strokeWidth="3" />
-        <text x="0" y="-155" textAnchor="middle" dominantBaseline="central" fontFamily={DrawingFont.FAMILY} fontWeight="700" fontSize="36" fill={Palette.NAVY}>{this.props.sign}</text>
+        <rect x={-SchoolSign.WIDTH / 2} y="-184" width={SchoolSign.WIDTH} height="58" rx="12" fill={Palette.WHITE} stroke={Palette.PAPER_EDGE} strokeWidth="3" />
+        <text x="0" y="-155" textAnchor="middle" dominantBaseline="central" fontFamily={DrawingFont.FAMILY} fontWeight="700" fontSize={signFontSize} fill={Palette.NAVY}>{sign}</text>
       </>
     );
   }

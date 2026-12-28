@@ -99,6 +99,11 @@ export class BusSign {
   static readonly WIDTH = 418;
 }
 
+/** The white sign across the front of the school, in the units of the school. */
+export class SchoolSign {
+  static readonly WIDTH = 420;
+}
+
 /** The style of a speech bubble that does not set its own, in the units of the bubble. */
 export class SpeechBubbleStyle {
   static readonly CORNER_RADIUS = 18;

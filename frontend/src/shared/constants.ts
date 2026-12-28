@@ -11,6 +11,8 @@ export class PagePaths {
   static readonly HOME = "/";
   /** The page to choose what to simulate. */
   static readonly DEMO = "/demo";
+  /** The simulation of a school. */
+  static readonly DEMO_SCHOOL = "/demo/school";
   /** The simulation of a route company. */
   static readonly DEMO_COMPANY = "/demo/company";
   /** The router's pattern for every path without its own page. */
@@ -22,6 +24,9 @@ export type SimulationRole = "school" | "company";
 
 /** What the visitor can do on the route company page to select a company: register a new one or choose an existing one. */
 export type CompanyTask = "register" | "choose";
+
+/** The steps to create a school: naming it and marking the companies that work with it. */
+export type SchoolStep = "school" | "companies";
 
 /** The languages the page is available in, as the codes used in the page's lang attribute. */
 export type Language = "es" | "en";

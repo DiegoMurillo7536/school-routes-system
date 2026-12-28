@@ -1,9 +1,10 @@
-import { CompanyBusScene } from "@/routes/demo/constants";
+import SimulationDrawing from "@/routes/demo/components/SimulationDrawing";
+import { CompanyBusSign } from "@/routes/demo/constants";
+import { PaintedName } from "@/routes/demo/utils/PaintedName";
 import Bus from "@/shared/drawings/Bus";
 import Cloud from "@/shared/drawings/Cloud";
 import { DrawingPalette as Palette } from "@/shared/drawings/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
-import { PaintedCompanyName } from "@/routes/demo/utils/PaintedCompanyName";
 
 /** What the bus needs: the company name to paint on its side. */
 interface CompanyBusIllustrationProps {
@@ -12,11 +13,10 @@ interface CompanyBusIllustrationProps {
 
 /** Drawing of a school bus on the road with the company name, shortened if it is long, on the white sign on its side. */
 export default class CompanyBusIllustration extends LocalizedComponent<CompanyBusIllustrationProps> {
-  /** Render the sky, the sun, a cloud and the hills. */
+  /** Render the sun, a cloud and the hills. */
   private renderLandscape() {
     return (
       <>
-        <rect width="560" height="520" fill={Palette.PALE_SKY_BLUE} />
         <circle cx="462" cy="82" r="38" fill={Palette.SUN_YELLOW} />
         <Cloud x={120} y={76} />
         <path d="M0 262 Q140 196 290 250 T560 220 V400 H0Z" fill={Palette.FAR_HILL} />
@@ -25,36 +25,17 @@ export default class CompanyBusIllustration extends LocalizedComponent<CompanyBu
     );
   }
 
-  /** Render the road with its curb and lane marking. */
-  private renderRoad() {
-    return (
-      <>
-        <rect y="358" width="560" height="162" fill={Palette.DARK_SLATE} />
-        <rect y="358" width="560" height="10" fill={Palette.LIGHT_SLATE} />
-        <path d="M20 446 H560" stroke={Palette.WHITE} strokeWidth="8" strokeDasharray="52 36" />
-      </>
-    );
-  }
-
-  /** Render the accessible drawing, back to front, clipped to a rounded frame. */
+  /** Render the drawing with the bus on its road. */
   render() {
-    const paintedName = new PaintedCompanyName(
+    const paintedName = new PaintedName(
       this.props.companyName,
       this.copy.defaultCompanyName,
+      CompanyBusSign,
     );
     return (
-      <svg viewBox="0 0 560 520" role="img" aria-label={this.copy.companyBusName(paintedName.text)} className="block h-auto w-full">
-        <defs>
-          <clipPath id={CompanyBusScene.CLIP_ID}>
-            <rect width="560" height="520" rx="28" />
-          </clipPath>
-        </defs>
-        <g clipPath={`url(#${CompanyBusScene.CLIP_ID})`}>
-          {this.renderLandscape()}
-          {this.renderRoad()}
-          <Bus x={280} y={384} sign={paintedName.text} signFontSize={paintedName.fontSize} />
-        </g>
-      </svg>
+      <SimulationDrawing name={this.copy.companyBusName(paintedName.text)} landscape={this.renderLandscape()}>
+        <Bus x={280} y={384} sign={paintedName.text} signFontSize={paintedName.fontSize} />
+      </SimulationDrawing>
     );
   }
 }

@@ -1,11 +1,13 @@
 import { CompanyFieldLimits } from "@/routes/demo/constants";
+import {
+  type FieldErrorReason,
+  RequiredTextRules,
+  type TextErrorReason,
+} from "@/routes/demo/utils/RequiredTextRules";
 import { type PageCopy } from "@/shared/language/translationConstants";
 
 /** The name that identifies each field of the company form, in the form and in the page copy. */
 export type FieldName = keyof PageCopy["demoFields"];
-
-/** Why the value of a field was rejected. */
-export type FieldErrorReason = "required" | "tooLong" | "nameTaken";
 
 /** Why each rejected field was rejected, by field name. A field without an error is missing or undefined. */
 export type FieldErrors = Partial<Record<FieldName, FieldErrorReason>>;
@@ -29,14 +31,10 @@ export class CompanyFieldRules {
   private static reasonFor(
     name: FieldName,
     values: Record<FieldName, string>,
-  ): FieldErrorReason | undefined {
-    // Array.from splits by code point, which is how the server counts characters.
-    const length = Array.from(values[name]).length;
-    if (length === 0) {
-      return "required";
-    }
-    return length > CompanyFieldLimits.MAX_CHARACTERS[name]
-      ? "tooLong"
-      : undefined;
+  ): TextErrorReason | undefined {
+    return RequiredTextRules.check(
+      values[name],
+      CompanyFieldLimits.MAX_CHARACTERS[name],
+    );
   }
 }

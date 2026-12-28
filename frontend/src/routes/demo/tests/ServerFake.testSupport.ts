@@ -6,6 +6,12 @@ export interface ReceivedRequest {
   body: unknown;
 }
 
+/** An answer of the server: its status and its JSON body. */
+export interface ServerAnswer {
+  status: number;
+  body: unknown;
+}
+
 /** Stands in for the server at the network boundary: it replaces window.fetch, records every request and gives the answer the test chose. */
 export class ServerFake {
   /** The content type of a JSON body. */
@@ -22,6 +28,16 @@ export class ServerFake {
     ServerFake.replaceFetch(() =>
       Promise.resolve(Response.json(body, { status })),
     );
+  }
+
+  /** Answer each request from now on with the answer listed under its method and path, such as "GET /api/companies", or with 404 if it is not listed. */
+  static answerEach(answers: Record<string, ServerAnswer>) {
+    ServerFake.replaceFetch(({ method, url }) => {
+      const { status, body } = answers[
+        `${method} ${new URL(url).pathname}`
+      ] ?? { status: 404, body: {} };
+      return Promise.resolve(Response.json(body, { status }));
+    });
   }
 
   /** Make every request from now on fail as fetch does when the network is down. */
@@ -43,8 +59,8 @@ export class ServerFake {
     ServerFake.received.splice(0);
   }
 
-  /** Replace window.fetch with one that records the request and then responds, remembering the original only the first time. */
-  private static replaceFetch(respond: () => Promise<Response>) {
+  /** Replace window.fetch with one that records the request and then responds to it, remembering the original only the first time. */
+  private static replaceFetch(respond: (request: Request) => Promise<Response>) {
     const original = window.fetch;
     ServerFake.restore ??= () => {
       window.fetch = original;
@@ -56,7 +72,7 @@ export class ServerFake {
           ? new Request(input, init)
           : new Request(new URL(input, window.location.href), init);
       ServerFake.received.push(request);
-      return respond();
+      return respond(request);
     };
   }
 

@@ -1,3 +1,5 @@
+import { ExpectedSchoolPage } from "@/routes/demo/tests/ExpectedSchool.testSupport";
+
 /** What the page to choose what to simulate shows in Spanish, written out independently of the production constants. */
 export class ExpectedChoicePage {
   static readonly LINK = "Probar demo";
@@ -17,13 +19,6 @@ export class ExpectedChoicePage {
     signs: ["Colegio", "Empresa", "Tu colegio", ExpectedChoicePage.BUS_SIGN],
     formFields: 0,
   };
-}
-
-/** How the school's choice says in Spanish that its simulation is not ready, written out independently of the production constants. */
-export class ExpectedSchoolAnnouncement {
-  static readonly CHOICE = "Soy un colegio";
-  static readonly TEXT = "Próximamente";
-  static readonly SHOWN = { inChoice: 1, inPage: 1, links: 0, buttons: 0 };
 }
 
 /** What identifies the route company page in Spanish, the choice and the link that lead to it, and the link to change the simulation, written out independently of the production constants. */
@@ -54,9 +49,9 @@ export class ExpectedChoiceTexts {
     texts: [
       ExpectedChoicePage.SHOWN.title,
       ExpectedChoicePage.SHOWN.texts[0],
-      ExpectedSchoolAnnouncement.CHOICE,
+      ExpectedChoicePage.SHOWN.choices[0],
       ExpectedChoicePage.SHOWN.texts[1],
-      ExpectedSchoolAnnouncement.TEXT,
+      ExpectedSchoolPage.SPANISH.link,
       ExpectedCompanyPage.CHOICE,
       ExpectedChoicePage.SHOWN.texts[2],
       ExpectedCompanyPage.LINK,
@@ -71,7 +66,7 @@ export class ExpectedChoiceTexts {
       "Try Trayo as a school or as a route company.",
       "I'm a school",
       "I create my school and select the route companies that work with it.",
-      "Coming soon",
+      ExpectedSchoolPage.ENGLISH.link,
       "I'm a route company",
       "I register my company or use one that already exists.",
       "Go to the company",

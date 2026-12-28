@@ -11,18 +11,41 @@ class DatabaseConstants:
     }
 
 
+class ApiConstants:
+    """Fixed settings shared by the companies and the schools."""
+
+    TEXT_MIN_LENGTH = 1
+    DATABASE_UNAVAILABLE_MESSAGE = "The service is unavailable. Try again later."
+
+
 class CompanyConstants:
     """Fixed settings for companies and their administrators."""
 
     COMPANIES_PATH = "/api/companies"
     NEWEST_COMPANIES_LIMIT = 5
-    TEXT_MIN_LENGTH = 1
     NAME_MAX_LENGTH = 100
     ADDRESS_MAX_LENGTH = 200
     ROLE_MAX_LENGTH = 100
     UNIQUE_NAME_INDEX = "uq_companies_lower_name"
     NAME_TAKEN_MESSAGE = "A company with this name is already registered."
-    DATABASE_UNAVAILABLE_MESSAGE = "The service is unavailable. Try again later."
+
+
+class SchoolConstants:
+    """Fixed settings for schools and their companies."""
+
+    SCHOOLS_PATH = "/api/schools"
+    NAME_MAX_LENGTH = 100
+    UNIQUE_NAME_INDEX = "uq_schools_lower_name"
+    UNIQUE_COMPANY_CONSTRAINT = "uq_school_company_school_id_company_id"
+    # The name PostgreSQL gave to the foreign key, as the migration sets none.
+    COMPANY_FOREIGN_KEY = "school_company_company_id_fkey"
+    MIN_COMPANIES = 1
+    COMPANY_ID_MIN = 1
+    # The largest id that a BIGINT column can hold.
+    COMPANY_ID_MAX = 2**63 - 1
+    REPEATED_COMPANY_MESSAGE = "A company can only be once in a school."
+    NAME_TAKEN_MESSAGE = "A school with this name is already registered."
+    UNKNOWN_COMPANY_MESSAGE = "One of the companies is not registered."
 
 
 class RequestLoggingConstants:

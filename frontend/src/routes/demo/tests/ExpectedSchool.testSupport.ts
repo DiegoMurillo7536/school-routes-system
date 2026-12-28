@@ -1,0 +1,169 @@
+import { expect } from "vitest";
+import { RutaFeliz } from "@/routes/demo/tests/CompanyRegistrations.testSupport";
+import { ExpectedFieldErrors } from "@/routes/demo/tests/ExpectedFieldErrors.testSupport";
+import { RegisteredCompanies } from "@/routes/demo/tests/RegisteredCompanies.testSupport";
+
+/** The link that opens the school simulation and what its page first shows in each language, written out independently of the production constants. */
+export class ExpectedSchoolPage {
+  static readonly PATH = "/demo/school";
+  static readonly SPANISH = {
+    link: "Ir al colegio",
+    title: "Arma tu colegio ficticio",
+    nameField: "Nombre del colegio",
+  };
+  static readonly ENGLISH = {
+    link: "Go to the school",
+    title: "Build your fake school",
+    nameField: "School name",
+  };
+}
+
+/** The school the visitor creates with 2 of the newest companies: the request it must become, the server's answers, the one it gives if the name is taken, another name to try then and the one it gives while it cannot save schools. */
+export class ColegioMarAzul {
+  static readonly NAME = "Colegio Mar Azul";
+  static readonly OTHER_NAME = "Colegio Mar Verde";
+  static readonly COMPANIES = ["Rutas del Valle", "El Buen Camino"];
+  static readonly REQUEST = {
+    method: "POST",
+    path: "/api/schools",
+    contentType: expect.stringMatching(/^application\/json\b/),
+    body: { name: ColegioMarAzul.NAME, company_ids: [9, 5] },
+  };
+  static readonly ANSWERS = {
+    "GET /api/companies": { status: 200, body: RegisteredCompanies.ANSWER },
+    "POST /api/schools": {
+      status: 201,
+      body: { id: 1, name: ColegioMarAzul.NAME },
+    },
+  };
+  static readonly ALREADY_REGISTERED = {
+    status: 409,
+    body: { detail: "A school with this name is already registered." },
+  };
+  static readonly UNAVAILABLE = { status: 503, body: {} };
+}
+
+/** The buttons that create the school, the errors when no company is marked, when the name is taken and when the school could not be saved, and the page once it is created in each language, written out independently of the production constants. */
+export class ExpectedSchoolCreation {
+  static readonly SPANISH = {
+    nameField: ExpectedSchoolPage.SPANISH.nameField,
+    next: "Continuar",
+    back: "Atrás",
+    save: "Guardar colegio",
+    noCompanyError: "Marca o registra al menos una empresa.",
+    nameTakenError: "Ya existe un colegio con este nombre",
+    savingError: "No pudimos guardar el colegio. Inténtalo de nuevo.",
+    confirmation:
+      '"Colegio Mar Azul" fue creado y es el colegio seleccionado para la demo.',
+  };
+  static readonly ENGLISH = {
+    nameField: ExpectedSchoolPage.ENGLISH.nameField,
+    next: "Continue",
+    back: "Back",
+    save: "Save school",
+    noCompanyError: "Mark or register at least one company.",
+    nameTakenError: "A school with this name already exists",
+    savingError: "We couldn't save the school. Please try again.",
+    confirmation:
+      '"Colegio Mar Azul" was created and is the school selected for the demo.',
+  };
+  /** One row for each language, for the tests that check the page in both. */
+  static readonly LANGUAGE_ROWS = [
+    {
+      name: "Spanish",
+      language: "es",
+      expected: ExpectedSchoolCreation.SPANISH,
+    },
+    {
+      name: "English",
+      language: "en",
+      expected: ExpectedSchoolCreation.ENGLISH,
+    },
+  ];
+}
+
+/** The school names that the first step rejects, with the error each one gets in Spanish. */
+export class InvalidSchoolName {
+  static readonly ROWS = [
+    {
+      situation: "left empty",
+      value: "",
+      error: ExpectedFieldErrors.REQUIRED,
+    },
+    {
+      situation: "with only spaces",
+      value: "   ",
+      error: ExpectedFieldErrors.REQUIRED,
+    },
+    {
+      situation: "of 101 characters",
+      value: "a".repeat(101),
+      error: ExpectedFieldErrors.OVER_100_CHARACTERS,
+    },
+  ];
+}
+
+/** What the drawing beside the steps must show in Spanish, written out independently of the production constants. */
+export class ExpectedSchoolDrawing {
+  static readonly DEFAULT_NAME = "Tu colegio";
+  static readonly MARKING_ROWS = [
+    {
+      situation: "unmarks the only company marked",
+      pressed: ["Rutas del Valle", "Rutas del Valle"],
+      buses: 0,
+    },
+    {
+      situation: "marks 3 companies",
+      pressed: ["Buses El Roble", "Rutas del Valle", "El Buen Camino"],
+      buses: 3,
+    },
+    {
+      situation: "marks the 5 companies",
+      pressed: RegisteredCompanies.ANSWER.map(({ name }) => name),
+      buses: 5,
+    },
+  ];
+
+  /** Return the only drawing expected, announced with that school name, and the words painted on it: the name on the school and the sign of each bus. */
+  static of(schoolName: string, buses: number) {
+    return {
+      drawings: [`Colegio con el nombre "${schoolName}" en su letrero`],
+      signs: [schoolName, ...Array<string>(buses).fill("ESCOLAR")],
+    };
+  }
+}
+
+/** Registering a company while marking those of the school: the buttons in Spanish, written out independently of the production constants, the server's answers and the request that then saves the school with the newest 5 companies and the new one. */
+export class ExpectedCompanyAddition {
+  static readonly OPEN = "+ Registrar otra empresa";
+  static readonly SUBMIT = "Registrar empresa";
+  static readonly CANCEL = "Cancelar";
+  static readonly BUTTONS_WHILE_CLOSED = [
+    ExpectedCompanyAddition.OPEN,
+    ExpectedSchoolCreation.SPANISH.back,
+    ExpectedSchoolCreation.SPANISH.save,
+  ].sort();
+  static readonly BUTTONS_WHILE_OPEN = [
+    ExpectedCompanyAddition.CANCEL,
+    ExpectedCompanyAddition.SUBMIT,
+  ].sort();
+  static readonly ANSWERS = {
+    ...ColegioMarAzul.ANSWERS,
+    "POST /api/companies": { status: 201, body: RutaFeliz.CREATED },
+  };
+  static readonly SCHOOL_REQUEST = {
+    ...ColegioMarAzul.REQUEST,
+    body: {
+      name: ColegioMarAzul.NAME,
+      company_ids: [12, 11, 9, 8, 5, RutaFeliz.CREATED.id],
+    },
+  };
+
+  /** Return the cards of the newest 5 companies in the checklist, with only the companies with those names marked. */
+  static cardsWithMarked(companyNames: string[]) {
+    return RegisteredCompanies.ANSWER.map(({ name, address }) => ({
+      label: `${name} ${address}`,
+      marked: companyNames.includes(name),
+    }));
+  }
+}

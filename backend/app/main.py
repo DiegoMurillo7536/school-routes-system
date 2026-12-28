@@ -10,6 +10,7 @@ from app.constants import (
     SchoolConstants,
 )
 from app.exceptions import (
+    BusFieldTakenError,
     CompanyNameTakenError,
     DatabaseUnavailableError,
     SchoolNameTakenError,
@@ -123,13 +124,22 @@ class SchoolRouteApi:
     def save_bus(self, company_id: CompanyId, bus: BusRequest) -> BusResponse:
         """Return the saved bus of the company.
 
-        Answers 404 when the company is not registered.
+        Answers 404 when the company is not registered and 409, with the field to
+        blame, when a value that cannot be repeated already is.
         """
         try:
             return self.bus_saving(company_id, bus)
         except UnknownCompanyError as error:
             raise HTTPException(
                 status.HTTP_404_NOT_FOUND, BusConstants.UNKNOWN_COMPANY_MESSAGE
+            ) from error
+        except BusFieldTakenError as error:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                {
+                    "field": error.field,
+                    "message": BusConstants.TAKEN_MESSAGE_BY_FIELD[error.field],
+                },
             ) from error
 
     @staticmethod

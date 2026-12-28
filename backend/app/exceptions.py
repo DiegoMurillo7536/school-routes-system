@@ -10,5 +10,14 @@ class UnknownCompanyError(Exception):
     """A school or a bus was given a company that is not registered."""
 
 
+class BusFieldTakenError(Exception):
+    """Another bus is already saved with the same value in a field."""
+
+    def __init__(self, field: str) -> None:
+        """Keep the path of the repeated field in the request."""
+        super().__init__(field)
+        self.field = field
+
+
 class DatabaseUnavailableError(Exception):
     """The database cannot be reached or stopped answering."""

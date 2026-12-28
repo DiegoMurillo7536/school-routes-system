@@ -540,3 +540,18 @@ describe("#55 S2 Remove the bus of an unmarked company", () => {
     expect(SchoolPage.busSigns(ColegioMarAzul.NAME)).toEqual([stillMarked]);
   });
 });
+
+describe("#55 S3 See the name of a company registered there", () => {
+  it("#55 S3 shows a bus with the name of the company that the visitor registers", async () => {
+    // Arrange
+    ServerFake.answerEach(ExpectedCompanyAddition.ANSWERS);
+    await SchoolPage.openCompaniesStep();
+
+    // Act
+    SchoolPage.press(ExpectedCompanyAddition.OPEN);
+    await SchoolPage.registerRutaFeliz();
+
+    // Assert
+    expect(SchoolPage.busSigns(ColegioMarAzul.NAME)).toEqual([RutaFeliz.NAME]);
+  });
+});

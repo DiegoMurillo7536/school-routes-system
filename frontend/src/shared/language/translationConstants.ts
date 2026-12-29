@@ -236,6 +236,17 @@ export interface PageCopy {
   studentListHeading: (schoolName: string) => string;
   /** Return what that page says when the student with that name has just been saved. */
   studentSaved: (studentName: string) => string;
+  /** The accessible name of the drawing of the student's card. */
+  studentCardIllustrationName: string;
+  /** What that card shows while the student or the parent has no name. */
+  studentCardNoName: string;
+  /** What that card shows while the student has no course or no schedule. */
+  studentCardNoDetail: string;
+  /** Return the accessible name of the drawing of that school with those students in front of it. */
+  schoolStudentsIllustrationName: (
+    schoolName: string,
+    studentNames: readonly string[],
+  ) => string;
   /** What the sign of the school shows while the school has no name. */
   defaultSchoolName: string;
   /** What the bus shows while the company has no name. */
@@ -537,6 +548,13 @@ export class Translations {
       studentListHeading: (schoolName) => `Los estudiantes de ${schoolName}`,
       /** Tell that a student was saved in Spanish. */
       studentSaved: (studentName) => `Guardamos a ${studentName}.`,
+      studentCardIllustrationName:
+        "El carné del estudiante, con su nombre, su curso, su jornada y su acudiente",
+      studentCardNoName: "Sin nombre aún",
+      studentCardNoDetail: "—",
+      /** Name the drawing of the school with its students in Spanish. */
+      schoolStudentsIllustrationName: (schoolName, studentNames) =>
+        `${schoolName} y sus estudiantes: ${studentNames.join(", ")}`,
       defaultSchoolName: "Tu colegio",
       defaultCompanyName: "Tu empresa",
       /** Name the bus in Spanish. */
@@ -822,6 +840,13 @@ export class Translations {
       studentListHeading: (schoolName) => `The students of ${schoolName}`,
       /** Tell that a student was saved in English. */
       studentSaved: (studentName) => `${studentName} was saved.`,
+      studentCardIllustrationName:
+        "The student's card, with their name, their grade, their schedule and their parent",
+      studentCardNoName: "No name yet",
+      studentCardNoDetail: "—",
+      /** Name the drawing of the school with its students in English. */
+      schoolStudentsIllustrationName: (schoolName, studentNames) =>
+        `${schoolName} and its students: ${studentNames.join(", ")}`,
       defaultSchoolName: "Your school",
       defaultCompanyName: "Your company",
       /** Name the bus in English. */

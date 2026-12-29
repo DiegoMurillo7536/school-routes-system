@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import {
   type BusColor,
   type BusFieldName,
@@ -13,8 +14,10 @@ import {
   BusPaints,
   BusPlate,
   BusSign,
+  DrawingPalette as Palette,
   SchoolSign,
 } from "@/shared/drawings/constants";
+import type Person from "@/shared/drawings/Person";
 
 /** The paths of the server's API, with their query if they have one. */
 export class ApiPaths {
@@ -153,6 +156,70 @@ export class StudentFormOptions {
   ];
 }
 
+/** How a student is drawn: their colors, their hair and their backpack. */
+export type StudentLook = Pick<
+  ComponentProps<typeof Person>,
+  | "skinColor"
+  | "hairColor"
+  | "shirtColor"
+  | "trousersColor"
+  | "hairStyle"
+  | "backpack"
+>;
+
+/** The looks that the drawn students take in turns. */
+export class StudentLooks {
+  static readonly IN_ORDER: readonly StudentLook[] = [
+    {
+      skinColor: Palette.MEDIUM_SKIN,
+      hairColor: Palette.DARK_BROWN_HAIR,
+      shirtColor: Palette.BRAND_BLUE,
+      trousersColor: Palette.NAVY,
+      hairStyle: "long",
+      backpack: { color: Palette.SCHOOL_YELLOW, side: "left" },
+    },
+    {
+      skinColor: Palette.TAN_SKIN,
+      hairColor: Palette.BLACK_HAIR,
+      shirtColor: Palette.BUS_GREEN,
+      trousersColor: Palette.NAVY,
+      hairStyle: "short",
+      backpack: { color: Palette.BUS_ORANGE, side: "left" },
+    },
+    {
+      skinColor: Palette.LIGHT_SKIN,
+      hairColor: Palette.BLACK_HAIR,
+      shirtColor: Palette.BUS_ORANGE,
+      trousersColor: Palette.NAVY,
+      hairStyle: "bun",
+      backpack: { color: Palette.BRAND_BLUE, side: "left" },
+    },
+    {
+      skinColor: Palette.DEEP_SKIN,
+      hairColor: Palette.BLACK_HAIR,
+      shirtColor: Palette.SCHOOL_YELLOW,
+      trousersColor: Palette.NAVY,
+      hairStyle: "short",
+      backpack: { color: Palette.PURPLE_SHIRT, side: "left" },
+    },
+    {
+      skinColor: Palette.LIGHT_SKIN,
+      hairColor: Palette.BROWN_HAIR,
+      shirtColor: Palette.PURPLE_SHIRT,
+      trousersColor: Palette.NAVY,
+      hairStyle: "long",
+      backpack: { color: Palette.GREEN_SHIRT, side: "left" },
+    },
+  ];
+  /** The look on the card of a student who is not saved yet. */
+  static readonly DEFAULT = StudentLooks.IN_ORDER[0];
+
+  /** Return the look of the student with that id, which is always the same. */
+  static of(studentId: number) {
+    return StudentLooks.IN_ORDER[studentId % StudentLooks.IN_ORDER.length];
+  }
+}
+
 /** The lists and formats that the data of a fake bus is made from. */
 export class FakeBusOptions {
   static readonly PLATE_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -253,6 +320,18 @@ export class SchoolBusRow {
   static readonly FULL_BUS_WIDTH = 504;
 }
 
+/** The row of students beside the school, in the units of its drawing. */
+export class SchoolStudentRow {
+  /** The middle of the room between the school and the right edge. */
+  static readonly CENTER_X = 825;
+  /** The ground under the students. */
+  static readonly GROUND_Y = 362;
+  /** The room shared by the students, enough for 5. */
+  static readonly WIDTH = 540;
+  /** The most room a student takes, so that a few stay together. */
+  static readonly MAX_STEP = 140;
+}
+
 /** The measures of a sign that has a name painted on it, in the units of its piece. */
 export interface NameSign {
   readonly WIDTH: number;
@@ -290,6 +369,26 @@ export class CrewBubble {
 export class SchoolNameSign {
   static readonly WIDTH = SchoolSign.WIDTH;
   static readonly MAX_FONT_SIZE = 36;
+}
+
+/** The top of the student's card, for the name of the school, in the units of its drawing. */
+export class StudentCardSchoolSign {
+  static readonly WIDTH = 348;
+  static readonly MAX_FONT_SIZE = 20;
+}
+
+/** The place for the name of the student on their card, in the units of its drawing. */
+export class StudentCardNameSign {
+  static readonly WIDTH = 348;
+  static readonly MAX_FONT_SIZE = 25;
+}
+
+/** The place for each detail on the student's card, beside its label, in the units of its drawing. */
+export class StudentCardDetailSign {
+  static readonly WIDTH = 196;
+  static readonly MAX_FONT_SIZE = 18;
+  static readonly PADDING = 0;
+  static readonly MAX_CHARACTERS = 21;
 }
 
 /** The rules that shorten a painted name, estimate its width and keep it inside its sign. */

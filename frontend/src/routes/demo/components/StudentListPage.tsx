@@ -1,5 +1,6 @@
 import { createRef } from "react";
 import SavedMessage from "@/routes/demo/components/SavedMessage";
+import SchoolStudentsIllustration from "@/routes/demo/components/SchoolStudentsIllustration";
 import SimulationPage from "@/routes/demo/components/SimulationPage";
 import StudentCard from "@/routes/demo/components/StudentCard";
 import { type SavedStudent } from "@/routes/demo/services/StudentsApi";
@@ -22,7 +23,7 @@ export default class StudentListPage extends LocalizedComponent<StudentListPageP
     this.page.current?.focusTitle();
   }
 
-  /** Render the page of the simulation, without the notice, with the message that a student was saved above the list, in the full width. */
+  /** Render the page of the simulation, without the notice, with the drawing of the school and its students and the message that a student was saved above the list, in the full width. */
   render() {
     const { schoolName, students, savedName } = this.props;
     const { studentListHeading, studentSaved } = this.copy;
@@ -32,6 +33,12 @@ export default class StudentListPage extends LocalizedComponent<StudentListPageP
         heading={studentListHeading(schoolName)}
         noticeHidden
         drawingPlace="above"
+        drawing={
+          <SchoolStudentsIllustration
+            schoolName={schoolName}
+            students={students}
+          />
+        }
       >
         <SavedMessage>{studentSaved(savedName)}</SavedMessage>
         <ul className="mt-5 flex flex-col gap-3">

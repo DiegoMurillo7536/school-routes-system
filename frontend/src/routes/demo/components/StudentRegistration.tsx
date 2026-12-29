@@ -2,6 +2,7 @@ import { createRef, type SubmitEvent } from "react";
 import DemoTextField from "@/routes/demo/components/DemoTextField";
 import PrimaryButton from "@/routes/demo/components/PrimaryButton";
 import SimulationPage from "@/routes/demo/components/SimulationPage";
+import StudentCardIllustration from "@/routes/demo/components/StudentCardIllustration";
 import StudentShiftField from "@/routes/demo/components/StudentShiftField";
 import { StudentFormOptions } from "@/routes/demo/constants";
 import { type CreatedSchool } from "@/routes/demo/services/SchoolsApi";
@@ -127,13 +128,28 @@ export default class StudentRegistration extends LocalizedComponent<
     );
   }
 
-  /** Render the page of the simulation with the form. Its button is as wide as the page on phones and as its label on wider screens. */
+  /** Render the card of the student with what the visitor has entered so far. */
+  private renderDrawing() {
+    const { values, shift } = this.state;
+    return (
+      <StudentCardIllustration
+        schoolName={this.props.school.name}
+        studentName={values["student.name"] ?? ""}
+        course={values["student.course"] ?? ""}
+        shift={shift}
+        parentName={values["parent.name"] ?? ""}
+      />
+    );
+  }
+
+  /** Render the page of the simulation with the form beside the card of the student. The button of the form is as wide as the page on phones and as its label on wider screens. */
   render() {
     const { studentHeading, studentSave } = this.copy;
     return (
       <SimulationPage
         ref={this.page}
         heading={studentHeading(this.props.school.name)}
+        drawing={this.renderDrawing()}
       >
         <form onSubmit={this.saveStudent} className="mt-6 flex flex-col gap-5">
           {StudentFormOptions.GROUPS.map((group) => this.renderGroup(group))}

@@ -1,4 +1,5 @@
 import CrewMember from "@/routes/demo/components/CrewMember";
+import WideStreet from "@/routes/demo/components/WideStreet";
 import {
   BusColorOptions,
   BusPlateSign,
@@ -20,29 +21,6 @@ interface BusCrewIllustrationProps {
 
 /** Wide drawing of a school bus on the road with the company name, shortened if it is long, on the white sign on its side, its plate between the wheels, and its monitor and its conductor at the windows, who say their names. */
 export default class BusCrewIllustration extends LocalizedComponent<BusCrewIllustrationProps> {
-  /** Render the sky, the sun, a cloud and the hills. */
-  private renderLandscape() {
-    return (
-      <>
-        <rect width="1104" height="390" fill={Palette.PALE_SKY_BLUE} />
-        <circle cx="150" cy="74" r="38" fill={Palette.SUN_YELLOW} />
-        <Cloud x={960} y={82} />
-        <path d="M0 220 Q260 150 560 216 T1104 180 V370 H0Z" fill={Palette.FAR_HILL} />
-        <path d="M0 276 Q300 232 620 272 T1104 250 V370 H0Z" fill={Palette.NEAR_HILL} />
-      </>
-    );
-  }
-
-  /** Render the road with its curb. */
-  private renderRoad() {
-    return (
-      <>
-        <rect y="328" width="1104" height="62" fill={Palette.DARK_SLATE} />
-        <rect y="328" width="1104" height="10" fill={Palette.LIGHT_SLATE} />
-      </>
-    );
-  }
-
   /** Render the bus of its color, with the company name and, once it has one, its plate in capital letters. */
   private renderBus(companyName: PaintedName) {
     const { color, plate } = this.props.bus;
@@ -90,8 +68,10 @@ export default class BusCrewIllustration extends LocalizedComponent<BusCrewIllus
     );
     return (
       <svg viewBox="0 0 1104 390" preserveAspectRatio="xMidYMid slice" role="img" aria-label={this.copy.companyBusName(paintedName.text)} className="block h-[clamp(230px,34vw,390px)] w-full rounded-panel">
-        {this.renderLandscape()}
-        {this.renderRoad()}
+        <WideStreet>
+          <circle cx="150" cy="74" r="38" fill={Palette.SUN_YELLOW} />
+          <Cloud x={960} y={82} />
+        </WideStreet>
         {this.renderBus(paintedName)}
         {this.renderCrew()}
       </svg>

@@ -13,8 +13,11 @@ class DatabaseConstants:
 
 
 class ApiConstants:
-    """Fixed settings shared by the companies, the schools and the buses."""
+    """Fixed settings shared by every resource of the API."""
 
+    ID_MIN = 1
+    # The largest id that a BIGINT column can hold.
+    ID_MAX = 2**63 - 1
     TEXT_MIN_LENGTH = 1
     DATABASE_UNAVAILABLE_MESSAGE = "The service is unavailable. Try again later."
 
@@ -23,9 +26,6 @@ class CompanyConstants:
     """Fixed settings for companies and their administrators."""
 
     COMPANIES_PATH = "/api/companies"
-    ID_MIN = 1
-    # The largest id that a BIGINT column can hold.
-    ID_MAX = 2**63 - 1
     NEWEST_COMPANIES_LIMIT = 5
     NAME_MAX_LENGTH = 100
     ADDRESS_MAX_LENGTH = 200
@@ -82,6 +82,20 @@ class BusConstants:
         "conductor.document": "A conductor with this document is already registered.",
         "monitor.document": "A monitor with this document is already registered.",
     }
+
+
+class StudentConstants:
+    """Fixed settings for students and their parents."""
+
+    # The route fills in the id of the school.
+    STUDENTS_PATH = f"{SchoolConstants.SCHOOLS_PATH}/{{school_id}}/students"
+    NAME_MAX_LENGTH = 100
+    DOCUMENT_MAX_LENGTH = 20
+    COURSE_MAX_LENGTH = 20
+    SHIFT_MAX_LENGTH = 10
+    PHONE_MAX_LENGTH = 20
+    SCHOOL_FOREIGN_KEY = "fk_students_school_id"
+    UNKNOWN_SCHOOL_MESSAGE = "The school is not registered."
 
 
 class FakeBusConstants:

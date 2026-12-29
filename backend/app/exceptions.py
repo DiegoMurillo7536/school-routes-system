@@ -10,6 +10,10 @@ class UnknownCompanyError(Exception):
     """A school or a bus was given a company that is not registered."""
 
 
+class UnknownSchoolError(Exception):
+    """A student was given a school that is not registered."""
+
+
 class BusFieldTakenError(Exception):
     """Another bus is already saved with the same value in a field."""
 

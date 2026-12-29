@@ -11,7 +11,12 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
-from app.constants import BusConstants, CompanyConstants, SchoolConstants
+from app.constants import (
+    BusConstants,
+    CompanyConstants,
+    SchoolConstants,
+    StudentConstants,
+)
 
 
 class Base(DeclarativeBase):
@@ -147,3 +152,29 @@ class Bus(Base):
         UniqueConstraint(conductor_id, name=BusConstants.UNIQUE_CONDUCTOR_CONSTRAINT),
         UniqueConstraint(monitor_id, name=BusConstants.UNIQUE_MONITOR_CONSTRAINT),
     )
+
+
+class Parent(Base):
+    """The person responsible for a student."""
+
+    __tablename__ = "parents"
+
+    name: Mapped[str] = mapped_column(String(StudentConstants.NAME_MAX_LENGTH))
+    phone: Mapped[str] = mapped_column(String(StudentConstants.PHONE_MAX_LENGTH))
+    document: Mapped[str] = mapped_column(String(StudentConstants.DOCUMENT_MAX_LENGTH))
+
+
+class Student(Base):
+    """A student of a school, with its parent."""
+
+    __tablename__ = "students"
+
+    school_id: Mapped[int] = mapped_column(
+        ForeignKey("schools.id", name=StudentConstants.SCHOOL_FOREIGN_KEY)
+    )
+    name: Mapped[str] = mapped_column(String(StudentConstants.NAME_MAX_LENGTH))
+    document: Mapped[str] = mapped_column(String(StudentConstants.DOCUMENT_MAX_LENGTH))
+    course: Mapped[str] = mapped_column(String(StudentConstants.COURSE_MAX_LENGTH))
+    shift: Mapped[str] = mapped_column(String(StudentConstants.SHIFT_MAX_LENGTH))
+    parent_id: Mapped[int] = mapped_column(ForeignKey("parents.id"))
+    parent: Mapped[Parent] = relationship()

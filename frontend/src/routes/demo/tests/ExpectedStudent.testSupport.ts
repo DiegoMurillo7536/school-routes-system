@@ -40,11 +40,16 @@ export class SaraMolina {
       },
     },
   };
-  static readonly ANSWERS = {
-    ...ColegioMarAzul.ANSWERS,
-    [`POST ${SaraMolina.PATH}`]: { status: 201, body: { id: 1 } },
-  };
+  static readonly ANSWERS = SaraMolina.answersWith(1);
   static readonly PRIVATE_VALUES = ["9912345678", "300 555 0142", "9987654321"];
+
+  /** Return the server's answers when the next student saved gets that id. */
+  static answersWith(id: number) {
+    return {
+      ...ColegioMarAzul.ANSWERS,
+      [`POST ${SaraMolina.PATH}`]: { status: 201, body: { id } },
+    };
+  }
 }
 
 /** Registering "Sara Molina" in each language, with outer spaces in her name, written out independently of the production constants. */
@@ -150,6 +155,58 @@ export class ExpectedStudentDrawing {
         "Acudiente",
         ...values,
       ].sort(),
+    };
+  }
+}
+
+/** Registering more students after "Sara Molina" in Spanish, written out independently of the production constants. */
+export class ExpectedMoreStudents {
+  static readonly ANOTHER = "Registrar otro estudiante";
+  /** Her brother, with the same parent. */
+  static readonly MATEO = ExpectedMoreStudents.student(
+    "Mateo Molina",
+    "9923456789",
+    "2.º A",
+    "Tarde",
+  );
+  static readonly SIBLINGS_DRAWING =
+    "Colegio Mar Azul y sus estudiantes: Mateo Molina, Sara Molina";
+  /** Ids as a server used by other visitors gives them, neither in a row nor from 1. */
+  static readonly SPACED_IDS = [41, 58];
+  static readonly SIX_NAMES = ["Ana", "Beto", "Carla", "Darío", "Elisa", "Fabio"];
+  static readonly NEWEST_5_NAMES = ["Fabio", "Elisa", "Darío", "Carla", "Beto"];
+  static readonly NEWEST_5_DRAWING =
+    "Colegio Mar Azul y sus estudiantes: Fabio, Elisa, Darío, Carla, Beto";
+
+  /** Return how to register a student with those values and the parent of "Sara Molina", and what the page then shows. */
+  static student(
+    name: string,
+    document: string,
+    course = "4.º B",
+    schedule = "Mañana",
+  ): StudentRegistrationExample {
+    const sara = ExpectedStudentRegistration.SPANISH;
+    return {
+      ...sara,
+      typed: {
+        ...sara.typed,
+        Estudiante: {
+          "Nombre completo": name,
+          Documento: document,
+          Curso: course,
+        },
+      },
+      chosenSchedule: schedule,
+      saved: {
+        ...sara.saved,
+        status: `Guardamos a ${name}.`,
+        name,
+        details: [
+          `Curso: ${course}`,
+          `Jornada: ${schedule}`,
+          "Acudiente: Lucía Molina",
+        ],
+      },
     };
   }
 }

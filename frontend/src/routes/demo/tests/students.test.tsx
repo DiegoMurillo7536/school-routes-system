@@ -12,6 +12,7 @@ import {
   ExpectedSchoolPage,
 } from "@/routes/demo/tests/ExpectedSchool.testSupport";
 import {
+  ExpectedMoreStudents,
   ExpectedStudentDrawing,
   ExpectedStudentRegistration,
   SaraMolina,
@@ -97,6 +98,65 @@ class StudentPage {
       StudentPage.type(StudentPage.group(group), values),
     );
     fireEvent.click(screen.getByRole("radio", { name: chosenSchedule }));
+  }
+
+  /** Fill in the form and save the student, which gets that id from the server, and wait for the page with the students. */
+  static async register(student: StudentRegistrationExample, id: number) {
+    ServerFake.answerEach(SaraMolina.answersWith(id));
+    StudentPage.fillIn(student);
+    StudentPage.press(student.save);
+    await StudentPage.showsHeading(student.saved.heading);
+  }
+
+  /** Open the form again from the page with the students. */
+  static async openAnother() {
+    const name = ExpectedMoreStudents.ANOTHER;
+    expect(
+      screen.queryAllByRole("button", { name }),
+      `the buttons "${name}"`,
+    ).toHaveLength(1);
+    StudentPage.press(name);
+    await StudentPage.showsHeading(
+      ExpectedStudentRegistration.SPANISH.school.studentHeading,
+    );
+  }
+
+  /** Return the text that each text field holds, in page order. */
+  static fieldValues() {
+    return screen
+      .getAllByRole<HTMLInputElement>("textbox")
+      .map(({ value }) => value);
+  }
+
+  /** Return the colors of the child on the card beside the form, from back to front. */
+  static cardLook() {
+    return StudentPage.portraitColors(
+      within(screen.getByRole("main")).getByRole("img"),
+    );
+  }
+
+  /** Return the colors of the child beside that name in the list, from back to front. */
+  static listLook(name: string) {
+    const items = screen.getAllByRole("listitem");
+    const item = items.find(
+      (listItem) => within(listItem).queryByRole("heading", { name }) !== null,
+    );
+    return StudentPage.portraitColors(item);
+  }
+
+  /** Return the colors of the portrait inside that element, which is an SVG of its own, and check that there is one with several colors. */
+  private static portraitColors(element?: HTMLElement) {
+    const pieces =
+      element?.querySelectorAll(":scope svg [fill], :scope svg [stroke]") ?? [];
+    const colors = [...pieces].map((piece) => ({
+      fill: piece.getAttribute("fill"),
+      stroke: piece.getAttribute("stroke"),
+    }));
+    expect(
+      new Set(colors.map(({ fill }) => fill)).size,
+      "the colors of a portrait",
+    ).toBeGreaterThan(3);
+    return colors;
   }
 
   /** Return the requests that asked the server to save a student. */
@@ -209,5 +269,92 @@ describe("#64 S1.4 See the student in the drawings", () => {
     expect(StudentPage.drawings()).toEqual([
       ExpectedStudentDrawing.SCHOOL_WITH_SARA,
     ]);
+  });
+});
+
+describe("#64 S2.2 Register another student on the page", () => {
+  it("#64 S2.2 shows the new student before the others", async () => {
+    // Arrange
+    const sara = ExpectedStudentRegistration.SPANISH;
+    const mateo = ExpectedMoreStudents.MATEO;
+    const [saraId, mateoId] = ExpectedMoreStudents.SPACED_IDS;
+    ServerFake.answerEach(ColegioMarAzul.ANSWERS);
+    await StudentPage.open("es", sara);
+    await StudentPage.register(sara, saraId);
+
+    // Act
+    await StudentPage.openAnother();
+
+    // Assert
+    expect(document.activeElement?.textContent, "the focused text").toBe(
+      sara.school.studentHeading,
+    );
+    expect(StudentPage.fieldValues()).toEqual(["", "", "", "", "", ""]);
+    expect(StudentPage.schedules(sara)).toEqual(
+      sara.schedules.map((name) => ({ name, chosen: false })),
+    );
+
+    // Act
+    await StudentPage.register(mateo, mateoId);
+
+    // Assert
+    expect(screen.getByRole("status").textContent).toBe(mateo.saved.status);
+    // Of the details of Mateo, Sara only has the parent.
+    expect(StudentPage.students(mateo.saved.details)).toEqual([
+      { headings: [mateo.saved.name], details: mateo.saved.details },
+      { headings: [sara.saved.name], details: ["Acudiente: Lucía Molina"] },
+    ]);
+    expect(StudentPage.drawings().map(({ name }) => name)).toEqual([
+      ExpectedMoreStudents.SIBLINGS_DRAWING,
+    ]);
+  });
+
+  it("#64 S2.2 shows only the newest 5", async () => {
+    // Arrange
+    const [first, ...others] = ExpectedMoreStudents.SIX_NAMES.map(
+      (name, index) => ExpectedMoreStudents.student(name, `991234500${index}`),
+    );
+    ServerFake.answerEach(ColegioMarAzul.ANSWERS);
+    await StudentPage.open("es", first);
+
+    // Act
+    await StudentPage.register(first, 1);
+    for (const [index, student] of others.entries()) {
+      await StudentPage.openAnother();
+      await StudentPage.register(student, index + 2);
+    }
+
+    // Assert
+    expect(
+      StudentPage.students([]).flatMap(({ headings }) => headings),
+    ).toEqual(ExpectedMoreStudents.NEWEST_5_NAMES);
+    expect(StudentPage.drawings().map(({ name }) => name)).toEqual([
+      ExpectedMoreStudents.NEWEST_5_DRAWING,
+    ]);
+  });
+
+  it("#64 S2.2 draws the same child on the card and in the list", async () => {
+    // Arrange
+    const sara = ExpectedStudentRegistration.SPANISH;
+    const mateo = ExpectedMoreStudents.MATEO;
+    const [saraId, mateoId] = ExpectedMoreStudents.SPACED_IDS;
+    ServerFake.answerEach(ColegioMarAzul.ANSWERS);
+    await StudentPage.open("es", sara);
+    const saraLook = StudentPage.cardLook();
+
+    // Act
+    await StudentPage.register(sara, saraId);
+
+    // Assert
+    expect(StudentPage.listLook(sara.saved.name)).toEqual(saraLook);
+
+    // Act
+    await StudentPage.openAnother();
+    const mateoLook = StudentPage.cardLook();
+    await StudentPage.register(mateo, mateoId);
+
+    // Assert
+    expect(StudentPage.listLook(mateo.saved.name)).toEqual(mateoLook);
+    expect(StudentPage.listLook(sara.saved.name)).toEqual(saraLook);
   });
 });

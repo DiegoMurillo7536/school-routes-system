@@ -12,6 +12,7 @@ import {
   ExpectedSchoolPage,
 } from "@/routes/demo/tests/ExpectedSchool.testSupport";
 import {
+  ExpectedStudentDrawing,
   ExpectedStudentRegistration,
   SaraMolina,
   type StudentRegistrationExample,
@@ -115,6 +116,18 @@ class StudentPage {
         details: details.filter((detail) => item.textContent.includes(detail)),
       }));
   }
+
+  /** Return each drawing of the main part that has a name, with the texts painted on it in alphabetical order. */
+  static drawings() {
+    return within(screen.getByRole("main"))
+      .queryAllByRole("img")
+      .map((drawing) => ({
+        name: drawing.getAttribute("aria-label"),
+        texts: [...drawing.querySelectorAll("text")]
+          .map((text) => text.textContent)
+          .sort(),
+      }));
+  }
 }
 
 afterEach(() => {
@@ -161,4 +174,40 @@ describe("#64 S1.3 Register the first student on the page", () => {
       ).toEqual([]);
     },
   );
+});
+
+describe("#64 S1.4 See the student in the drawings", () => {
+  it("#64 S1.4 shows on the card what the visitor types", async () => {
+    // Arrange
+    const expected = ExpectedStudentRegistration.SPANISH;
+    ServerFake.answerEach(SaraMolina.ANSWERS);
+    await StudentPage.open("es", expected);
+
+    // Assert
+    expect(StudentPage.drawings()).toEqual([ExpectedStudentDrawing.EMPTY_CARD]);
+
+    // Act
+    StudentPage.fillIn(expected);
+
+    // Assert
+    // The whole card, so it cannot also show the documents or the phone.
+    expect(StudentPage.drawings()).toEqual([ExpectedStudentDrawing.SARA_CARD]);
+  });
+
+  it("#64 S1.4 draws the registered students in front of the school", async () => {
+    // Arrange
+    const expected = ExpectedStudentRegistration.SPANISH;
+    ServerFake.answerEach(SaraMolina.ANSWERS);
+    await StudentPage.open("es", expected);
+
+    // Act
+    StudentPage.fillIn(expected);
+    StudentPage.press(expected.save);
+    await StudentPage.showsHeading(expected.saved.heading);
+
+    // Assert
+    expect(StudentPage.drawings()).toEqual([
+      ExpectedStudentDrawing.SCHOOL_WITH_SARA,
+    ]);
+  });
 });

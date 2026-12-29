@@ -119,3 +119,37 @@ export class ExpectedStudentRegistration {
     },
   ];
 }
+
+/** The drawings of the students in Spanish, written out independently of the production constants: each one with its accessible name and the texts painted on it, in alphabetical order. */
+export class ExpectedStudentDrawing {
+  static readonly EMPTY_CARD = ExpectedStudentDrawing.card([
+    "Sin nombre aún",
+    "—",
+    "—",
+    "Sin nombre aún",
+  ]);
+  static readonly SARA_CARD = ExpectedStudentDrawing.card([
+    "Sara Molina",
+    "4.º B",
+    "Mañana",
+    "Lucía Molina",
+  ]);
+  static readonly SCHOOL_WITH_SARA = {
+    name: "Colegio Mar Azul y sus estudiantes: Sara Molina",
+    texts: [ColegioMarAzul.NAME],
+  };
+
+  /** Return the card of a student of "Colegio Mar Azul" with those values besides its labels. */
+  private static card(values: string[]) {
+    return {
+      name: "El carné del estudiante, con su nombre, su curso, su jornada y su acudiente",
+      texts: [
+        ColegioMarAzul.NAME,
+        "Curso",
+        "Jornada",
+        "Acudiente",
+        ...values,
+      ].sort(),
+    };
+  }
+}

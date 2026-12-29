@@ -16,8 +16,9 @@ import LocalizedComponent from "@/shared/language/LocalizedComponent";
 import PrimaryButton from "@/routes/demo/components/PrimaryButton";
 import SecondaryButton from "@/routes/demo/components/SecondaryButton";
 
-/** What the form needs: whom to tell about the company once the server has created it, with the address the visitor typed, and, optionally, about the company name on every change and when the visitor cancels. Without the last one, the form has no button to cancel. */
+/** What the form needs: whom to tell about the company once the server has created it, with the address the visitor typed, and, optionally, about the company name on every change and when the visitor cancels, and whether the company also gets an invented bus, which it does not by default. Without onCancel, the form has no button to cancel. */
 interface CompanyFormProps {
+  withBus?: boolean;
   onCompanyNameChange?: (companyName: string) => void;
   onRegistered: (company: LocatedCompany) => void;
   onCancel?: () => void;
@@ -64,6 +65,7 @@ export default class CompanyForm extends LocalizedComponent<
       name: values.companyName,
       address: values.address,
       administrator: { name: values.administratorName, role: values.role },
+      ...(this.props.withBus && { with_bus: true }),
     });
     this.isRegistering = false;
     if (result.status === "created") {

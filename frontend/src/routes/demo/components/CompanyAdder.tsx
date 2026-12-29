@@ -16,7 +16,7 @@ interface CompanyAdderState {
   formOpen: boolean;
 }
 
-/** The button to register a company that is missing in a list, replaced by the form while it is open. */
+/** The button to register a company that is missing in a list, replaced by the form while it is open. The company is registered with an invented bus. */
 export default class CompanyAdder extends LocalizedComponent<
   CompanyAdderProps,
   CompanyAdderState
@@ -58,6 +58,7 @@ export default class CompanyAdder extends LocalizedComponent<
       return (
         <CompanyForm
           ref={this.companyForm}
+          withBus
           onRegistered={this.addCompany}
           onCancel={this.cancelForm}
         />

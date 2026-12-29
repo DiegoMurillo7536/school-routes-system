@@ -10,6 +10,8 @@ export interface CompanyRegistration {
   name: string;
   address: string;
   administrator: { name: string; role: string };
+  /** Present only to ask the server to also save an invented bus for the company. */
+  with_bus?: true;
 }
 
 /** A company saved on the server, as the server identifies it. */

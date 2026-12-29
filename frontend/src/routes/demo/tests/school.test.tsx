@@ -130,12 +130,32 @@ class SchoolPage {
       ?.textContent;
   }
 
-  /** Fill in the company form with the data of "Ruta Feliz", send it and wait until the form closes. */
-  static async registerRutaFeliz() {
-    const { OPEN, SUBMIT } = ExpectedCompanyAddition;
+  /** Fill in the company form with the data of "Ruta Feliz". */
+  static fillInRutaFeliz() {
     Object.entries(RutaFeliz.TYPED).forEach(([label, text]) =>
       SchoolPage.type(label, text),
     );
+  }
+
+  /** Return what the company form holds, by the label of each field. */
+  static companyFormValues() {
+    return Object.fromEntries(
+      Object.keys(RutaFeliz.TYPED).map((label) => [
+        label,
+        SchoolPage.valueOf(label),
+      ]),
+    );
+  }
+
+  /** Fill in the company form with the data of "Ruta Feliz", send it and wait until the form closes. */
+  static async registerRutaFeliz() {
+    SchoolPage.fillInRutaFeliz();
+    await SchoolPage.submitCompany();
+  }
+
+  /** Send the company form as it is and wait until it closes. */
+  static async submitCompany() {
+    const { OPEN, SUBMIT } = ExpectedCompanyAddition;
     SchoolPage.press(SUBMIT);
     await screen.findByRole("button", { name: OPEN });
   }
@@ -641,5 +661,45 @@ describe("#62 S1.2 See only the companies with buses", () => {
     expect(await SchoolPage.checklist()).toEqual(
       CompaniesWithBuses.SCHOOL_CARDS,
     );
+  });
+});
+
+describe("#62 S3.3 Ask for a bus for the company registered from the school", () => {
+  it("#62 S3.3 keeps the data when the company and its bus cannot be saved, and registers them on the next try", async () => {
+    // Arrange
+    const unmarkedCards = ExpectedCompanyAddition.cardsWithMarked([]);
+    ServerFake.answerEach({
+      ...ExpectedCompanyAddition.ANSWERS,
+      "POST /api/companies": ColegioMarAzul.UNAVAILABLE,
+    });
+    await SchoolPage.openCompaniesStep();
+    SchoolPage.press(ExpectedCompanyAddition.OPEN);
+    SchoolPage.fillInRutaFeliz();
+
+    // Act
+    SchoolPage.press(ExpectedCompanyAddition.SUBMIT);
+    await SchoolPage.settle();
+
+    // Assert
+    expect(SchoolPage.alertTexts()).toEqual([
+      ExpectedCompanyAddition.SAVING_ERROR,
+    ]);
+    expect(SchoolPage.companyFormValues()).toEqual(RutaFeliz.TYPED);
+    expect(await SchoolPage.checklist()).toEqual(unmarkedCards);
+
+    // Act
+    ServerFake.answerEach(ExpectedCompanyAddition.ANSWERS);
+    await SchoolPage.submitCompany();
+
+    // Assert
+    expect(await SchoolPage.checklist()).toEqual([
+      RutaFeliz.MARKED_CARD,
+      ...unmarkedCards,
+    ]);
+    expect(SchoolPage.alertTexts()).toEqual([]);
+    expect(await SchoolPage.savingRequests()).toEqual([
+      RutaFeliz.REQUEST,
+      RutaFeliz.REQUEST,
+    ]);
   });
 });

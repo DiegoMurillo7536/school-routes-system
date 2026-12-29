@@ -178,11 +178,13 @@ export class EstimatedText {
   }
 }
 
-/** Registering a company while marking those of the school: the buttons in Spanish, written out independently of the production constants, the server's answers and the request that then saves the school with the newest 5 companies and the new one. */
+/** Registering a company while marking those of the school: the buttons and the error when it could not be saved in Spanish, written out independently of the production constants, the server's answers and the request that then saves the school with the newest 5 companies and the new one. */
 export class ExpectedCompanyAddition {
   static readonly OPEN = "+ Registrar otra empresa";
   static readonly SUBMIT = "Registrar empresa";
   static readonly CANCEL = "Cancelar";
+  static readonly SAVING_ERROR =
+    "No pudimos guardar la empresa. Inténtalo de nuevo.";
   static readonly BUTTONS_WHILE_CLOSED = [
     ExpectedCompanyAddition.OPEN,
     ExpectedSchoolCreation.SPANISH.back,

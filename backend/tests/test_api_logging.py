@@ -19,7 +19,9 @@ from tests.constants import (
     MigrationConstants,
     PostgresConstants,
     RequestLoggingConstants,
+    StudentConstants,
 )
+from tests.student_support import StudentSupport
 
 
 class LoggedMessage(BaseModel):
@@ -156,6 +158,35 @@ class TestApiLogging:
         private = [*BusConstants.CONDUCTOR.values(), *BusConstants.MONITOR.values()]
         leaked = [value for value in private if value in caplog.text]
         assert leaked == [], "the log contains the data of the crew"
+
+    def test_64_s1_2_saving_a_student_is_logged_without_the_student_and_the_parent(
+        self, database, caplog
+    ):
+        """Issue 64 S1.2: a 201 is logged with the student and the parent hidden."""
+        # Arrange
+        school_id, _ = StudentSupport.register_schools()
+        caplog.clear()
+
+        # Act
+        response = ApiSupport.save_student(school_id, StudentSupport.student())
+
+        # Assert
+        assert response.status_code == 201, response.text
+        saved = database.rows(StudentConstants.STUDENTS_TABLE)[0]
+        path = StudentConstants.STUDENTS_PATH.format(school_id=school_id)
+        hidden = RequestLoggingConstants.HIDDEN
+        assert LoggedMessage.from_records(caplog) == LoggedMessage.exchange(
+            f"POST {path}",
+            {"student": hidden, "parent": hidden},
+            201,
+            {"id": saved["id"]},
+        )
+        private = [
+            *StudentConstants.STUDENT.values(),
+            *StudentConstants.PARENT.values(),
+        ]
+        leaked = [value for value in private if value in caplog.text]
+        assert leaked == [], "the log contains the data of the student or the parent"
 
     def test_a_repeated_name_is_logged_with_its_409(self, database, caplog):
         """A 409 logs the company sent and the answer."""

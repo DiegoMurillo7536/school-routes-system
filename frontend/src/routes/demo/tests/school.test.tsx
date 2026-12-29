@@ -15,7 +15,10 @@ import {
   LongNamedCompany,
 } from "@/routes/demo/tests/ExpectedSchool.testSupport";
 import { ExpectedChoicePage } from "@/routes/demo/tests/ExpectedSimulation.testSupport";
-import { RegisteredCompanies } from "@/routes/demo/tests/RegisteredCompanies.testSupport";
+import {
+  CompaniesWithBuses,
+  RegisteredCompanies,
+} from "@/routes/demo/tests/RegisteredCompanies.testSupport";
 import { ServerFake } from "@/routes/demo/tests/ServerFake.testSupport";
 import { BrowserFake } from "@/shared/tests/BrowserFake.testSupport";
 
@@ -623,5 +626,20 @@ describe("#55 S6 Show 5 buses at most", () => {
     // Assert
     expect(await SchoolPage.checklist()).toContainEqual(RutaFeliz.MARKED_CARD);
     expect(SchoolPage.busSigns(ColegioMarAzul.NAME)).toEqual(oldestNames);
+  });
+});
+
+describe("#62 S1.2 See only the companies with buses", () => {
+  it("#62 S1.2 shows only the companies with buses", async () => {
+    // Arrange
+    ServerFake.answerEach(CompaniesWithBuses.ANSWERS);
+
+    // Act
+    await SchoolPage.openCompaniesStep();
+
+    // Assert
+    expect(await SchoolPage.checklist()).toEqual(
+      CompaniesWithBuses.SCHOOL_CARDS,
+    );
   });
 });

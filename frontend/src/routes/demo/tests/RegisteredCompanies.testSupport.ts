@@ -56,3 +56,30 @@ export class RegisteredCompanies {
     }));
   }
 }
+
+/** The server when "Transportes La Colina", the newest company, has no buses: its answers to asking for every company and for only those with buses, and the unmarked cards that a school must see. */
+export class CompaniesWithBuses {
+  static readonly ANSWERS = {
+    "GET /api/companies": { status: 200, body: RegisteredCompanies.ANSWER },
+    "GET /api/companies?with_buses=true": {
+      status: 200,
+      body: [
+        ...RegisteredCompanies.ANSWER.slice(1),
+        {
+          id: 3,
+          name: "Viajes El Faro",
+          address: "Calle 170 # 9-50",
+          created_at: "2026-02-11T18:25:00Z",
+          administrator: { name: "Carolina Mejía", role: "Jefa de rutas" },
+        },
+      ],
+    },
+  };
+  static readonly SCHOOL_CARDS = [
+    { label: "Buses El Roble Avenida 19 # 104-62", marked: false },
+    { label: "Rutas del Valle Calle 45 # 12-30", marked: false },
+    { label: "Escolares Andinos Transversal 3 # 52-08", marked: false },
+    { label: "El Buen Camino Diagonal 61 # 24-77", marked: false },
+    { label: "Viajes El Faro Calle 170 # 9-50", marked: false },
+  ];
+}

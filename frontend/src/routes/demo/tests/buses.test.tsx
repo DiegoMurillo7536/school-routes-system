@@ -10,6 +10,7 @@ import App from "@/App";
 import { AccessibleDescription } from "@/routes/demo/tests/AccessibleDescription.testSupport";
 import { RutasDelValle } from "@/routes/demo/tests/CompanyRegistrations.testSupport";
 import {
+  AnotherBus,
   type BusStepExample,
   BusTry215,
   CompanySelection,
@@ -547,6 +548,34 @@ class ExistingBusesCase {
     ServerFake.answerEach(answers);
     CompanyPage.open();
     await CompanyPage.chooseFromList();
+  }
+
+  /** Open the list of a company that has the buses with those plates, newest first, and wait for the buses, because the title may appear before them. */
+  static async openList(plates: string[]) {
+    await ExistingBusesCase.choose(AnotherBus.answersWith(plates));
+    await BusPage.showsHeading(ExistingBuses.HEADING);
+    await waitFor(
+      () => ExistingBusesCase.showsOnly(plates.map((plate) => [plate])),
+      { onTimeout: (error) => error },
+    );
+  }
+
+  /** Check that the list offers to register another bus under that name, and open its steps. */
+  static registerAnother(button = AnotherBus.BUTTON) {
+    expect(BusPage.hasButton(button), `"${button}" in the list`).toBe(true);
+    BusPage.press(button);
+  }
+
+  /** Open the steps from the list, register "BUS 907" and wait for the list again. */
+  static async saveAnother() {
+    ExistingBusesCase.registerAnother();
+    AnotherBus.STEPS.forEach((step) => BusPage.complete(step));
+    await LaterCase.showsFocusedHeading(ExistingBuses.HEADING);
+  }
+
+  /** Return the text of every status message, in page order. */
+  static statusTexts() {
+    return screen.queryAllByRole("status").map((status) => status.textContent);
   }
 
   /** Check that the page lists a bus with each of those groups of details, in that order, and has no steps and no fields. */
@@ -1098,5 +1127,79 @@ describe("#60 S4 See the buses that a company already has", () => {
     expect(await ServerFake.receivedRequests()).toEqual([
       RutasDelValle.REQUEST,
     ]);
+  });
+});
+
+describe("#60 S6 Register another bus", () => {
+  it("#60 S6 registers another bus in empty steps and shows it first", async () => {
+    // Arrange
+    await ExistingBusesCase.openList(["TRY 215"]);
+    expect(
+      BusPage.hasButton(ExpectedNoBuses.SPANISH.register),
+      "the button for a company without buses",
+    ).toBe(false);
+
+    // Act
+    ExistingBusesCase.registerAnother();
+
+    // Assert
+    await LaterCase.showsFocusedHeading(ExpectedNoBuses.SPANISH.stepsHeading);
+    expect(BusPage.currentStep()).toEqual(ExpectedBusPage.FIRST_STEP);
+    expect(BusPage.values()).toEqual({
+      typed: { Placa: "", Modelo: "" },
+      color: "Amarillo",
+    });
+
+    // Act
+    AnotherBus.STEPS.forEach((step) => BusPage.complete(step));
+
+    // Assert
+    await LaterCase.showsFocusedHeading(ExistingBuses.HEADING);
+    ExistingBusesCase.showsOnly(ExistingBuses.DETAILS);
+    expect(ExistingBusesCase.statusTexts()).toEqual([AnotherBus.STATUS]);
+    expect(BusDrawing.wide()).toEqual(ExistingBuses.DRAWING);
+    expect(await ServerFake.receivedRequests()).toEqual([
+      ...ExistingBuses.REQUESTS,
+      AnotherBus.REQUEST,
+    ]);
+  });
+
+  it("#60 S6 says nothing about the last saved bus after leaving another one for later", async () => {
+    // Arrange
+    await ExistingBusesCase.openList(["TRY 215"]);
+    await ExistingBusesCase.saveAnother();
+    expect(ExistingBusesCase.statusTexts()).toEqual([AnotherBus.STATUS]);
+
+    // Act
+    ExistingBusesCase.registerAnother();
+    LaterCase.leave(ExpectedNoBuses.SPANISH.later);
+
+    // Assert
+    await LaterCase.showsFocusedHeading(ExistingBuses.HEADING);
+    ExistingBusesCase.showsOnly(ExistingBuses.DETAILS);
+    expect(ExistingBusesCase.statusTexts()).toEqual([]);
+  });
+
+  it("#60 S6 keeps the newest 5 buses after saving one more", async () => {
+    // Arrange
+    await ExistingBusesCase.openList(AnotherBus.FIVE_PLATES);
+
+    // Act
+    await ExistingBusesCase.saveAnother();
+
+    // Assert
+    ExistingBusesCase.showsOnly(AnotherBus.NEWEST_FIVE_PLATES);
+  });
+
+  it("#60 S6 offers to register another bus in English", async () => {
+    // Arrange
+    await ExistingBusesCase.openList(["TRY 215"]);
+    BusPage.press(EnglishBusRegistration.LANGUAGE_BUTTON);
+
+    // Act
+    ExistingBusesCase.registerAnother(AnotherBus.ENGLISH_BUTTON);
+
+    // Assert
+    await BusPage.showsHeading(ExpectedNoBuses.ENGLISH.stepsHeading);
   });
 });

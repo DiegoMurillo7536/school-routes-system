@@ -676,3 +676,84 @@ export class ExistingBuses {
     bodyPaints: [ExpectedBusDrawing.ORANGE],
   };
 }
+
+/** Registering "BUS 907" for "Rutas del Valle", which already has other buses: the buttons of the list, the server's answers, what the visitor enters in Spanish, the request it must become and what the page says, written out independently of the production constants. */
+export class AnotherBus {
+  static readonly BUTTON = "Registrar otro bus";
+  static readonly ENGLISH_BUTTON = "Register another bus";
+  static readonly STATUS = "Guardamos el bus BUS 907.";
+  static readonly STEPS: BusStepExample[] = [
+    {
+      ...SpanishBusRegistration.BUS_STEP,
+      typed: { Placa: "BUS 907", Modelo: "Mercedes-Benz LO 2019" },
+      color: "Naranja",
+    },
+    {
+      ...SpanishBusRegistration.CONDUCTOR_STEP,
+      typed: {
+        "Nombre completo": "Rosa Quintero",
+        Documento: "1020555044",
+        Teléfono: "300 555 0191",
+        "Número de licencia": "LC-774102",
+      },
+    },
+    {
+      ...SpanishBusRegistration.MONITOR_STEP,
+      typed: {
+        "Nombre completo": "Iván Salcedo",
+        Documento: "1020555058",
+        Teléfono: "300 555 0126",
+      },
+    },
+  ];
+  static readonly REQUEST = {
+    ...BusTry215.REQUEST,
+    body: {
+      plate: "BUS 907",
+      model: "Mercedes-Benz LO 2019",
+      color: "orange",
+      conductor: {
+        name: "Rosa Quintero",
+        document: "1020555044",
+        phone: "300 555 0191",
+        license_number: "LC-774102",
+      },
+      monitor: {
+        name: "Iván Salcedo",
+        document: "1020555058",
+        phone: "300 555 0126",
+      },
+    },
+  };
+  /** The plates of the 5 buses of a company that has the most that the page lists, newest first. */
+  static readonly FIVE_PLATES = [
+    "QWE 105",
+    "QWE 104",
+    "QWE 103",
+    "QWE 102",
+    "QWE 101",
+  ];
+  /** The plates listed once "BUS 907" is saved in that company, each as the only detail of its bus. */
+  static readonly NEWEST_FIVE_PLATES = [
+    ["BUS 907"],
+    ["QWE 105"],
+    ["QWE 104"],
+    ["QWE 103"],
+    ["QWE 102"],
+  ];
+
+  /** Return the server's answers when the company has the buses with those plates, newest first, and "BUS 907" can be saved. */
+  static answersWith(plates: string[]): Record<string, ServerAnswer> {
+    return {
+      ...BusTry215.answersWith({ status: 201, body: ExistingBuses.BUS_907 }),
+      "GET /api/companies/9/buses": {
+        status: 200,
+        body: plates.map((plate, index) => ({
+          ...BusTry215.SAVED,
+          id: 100 - index,
+          plate,
+        })),
+      },
+    };
+  }
+}

@@ -81,6 +81,25 @@ class BusSupport:
         return BusSupport.answered(saved.json()["id"], bus)
 
     @staticmethod
+    def insert(
+        database: PostgresDatabase, company_id: int, bus: dict[str, Any]
+    ) -> None:
+        """Save bus straight in database, for the tests that cannot use the API."""
+        database.insert(
+            BusConstants.BUSES_TABLE,
+            {
+                **{field: bus[field] for field in BusConstants.BUS},
+                "company_id": company_id,
+                "conductor_id": database.insert(
+                    BusConstants.CONDUCTORS_TABLE, bus["conductor"]
+                ),
+                "monitor_id": database.insert(
+                    BusConstants.MONITORS_TABLE, bus["monitor"]
+                ),
+            },
+        )
+
+    @staticmethod
     def answered(bus_id: int, bus: dict[str, Any]) -> dict[str, Any]:
         """Return how the API must answer bus, once it is saved with bus_id.
 
@@ -167,11 +186,17 @@ class BusSupport:
     def only_bus_of(
         database: PostgresDatabase, company_id: int
     ) -> tuple[int, dict[str, Any]]:
-        """Assert that company_id has only 1 bus, and return its id and its data.
+        """Assert that company_id has only 1 bus, and return its id and its data."""
+        return BusSupport.only_bus_in(BusSupport.saved_rows(database), company_id)
+
+    @staticmethod
+    def only_bus_in(
+        rows: dict[str, list[dict[str, Any]]], company_id: int
+    ) -> tuple[int, dict[str, Any]]:
+        """Do the same as only_bus_of, with the rows of saved_rows already read.
 
         The data has the shape of a request body, with the crew that the bus has.
         """
-        rows = BusSupport.saved_rows(database)
         buses = [
             row
             for row in rows[BusConstants.BUSES_TABLE]

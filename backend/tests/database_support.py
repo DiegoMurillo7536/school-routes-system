@@ -178,10 +178,10 @@ class PostgresDatabase(BaseModel):
         """Open a connection to this database."""
         return self.server.connect(self.name, **options)
 
-    def migrate(self) -> None:
-        """Run the real alembic upgrade head on this database."""
+    def migrate(self, revision: str = MigrationConstants.LAST_REVISION) -> None:
+        """Run the real alembic upgrade on this database, up to revision."""
         result = subprocess.run(
-            [sys.executable, "-m", "alembic", "upgrade", "head"],
+            [sys.executable, "-m", "alembic", "upgrade", revision],
             cwd=MigrationConstants.BACKEND_DIR,
             env={**os.environ, "DATABASE_URL": self.url},
             capture_output=True,

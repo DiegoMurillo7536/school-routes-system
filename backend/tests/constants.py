@@ -6,6 +6,12 @@ class MigrationConstants:
 
     BACKEND_DIR = Path(__file__).resolve().parents[1]
     MIGRATION_TIMEOUT_SECONDS = 30
+    LAST_REVISION = "head"
+    # The last revision before the one that gives a bus to the companies.
+    REVISION_WITHOUT_FAKE_BUSES = "b8d3f62a90c5"
+    COMPANY_WITH_BUS = "El Buen Camino"
+    # Enough companies to notice invented data that repeats.
+    COMPANIES_WITHOUT_BUSES = tuple(f"Rutas del Valle {n}" for n in range(1, 31))
 
 
 class PostgresConstants:

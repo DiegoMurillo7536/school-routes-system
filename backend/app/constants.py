@@ -140,6 +140,9 @@ class FakeBusConstants:
     PHONE_DIGIT_COUNT = 4
     LICENSE_PREFIX = "LC-"
     LICENSE_DIGIT_COUNT = 6
+    # The most buses invented for a company while their data is already taken.
+    MAX_ATTEMPTS = 5
+    ALL_TAKEN_MESSAGE = "The data of every invented bus was already taken."
 
 
 class RequestLoggingConstants:

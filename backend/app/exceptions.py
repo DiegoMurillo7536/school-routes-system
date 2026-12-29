@@ -20,4 +20,4 @@ class BusFieldTakenError(Exception):
 
 
 class DatabaseUnavailableError(Exception):
-    """The database cannot be reached or stopped answering."""
+    """The database cannot be reached, stopped answering or cannot save the data now."""

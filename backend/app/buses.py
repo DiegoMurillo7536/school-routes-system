@@ -33,9 +33,9 @@ class BusRepository:
         except IntegrityError as error:
             if self.database.is_rule_broken(error, BusConstants.COMPANY_FOREIGN_KEY):
                 raise UnknownCompanyError from error
-            for index, field in BusConstants.FIELD_BY_UNIQUE_INDEX.items():
-                if self.database.is_rule_broken(error, index):
-                    raise BusFieldTakenError(field) from error
+            field = self.taken_field(error)
+            if field is not None:
+                raise BusFieldTakenError(field) from error
             raise
 
     def newest(self, company_id: int) -> list[BusResponse]:
@@ -69,6 +69,14 @@ class BusRepository:
             conductor=Conductor(**request.conductor.model_dump()),
             monitor=Monitor(**request.monitor.model_dump()),
         )
+
+    @staticmethod
+    def taken_field(error: IntegrityError) -> str | None:
+        """Return the field of the bus whose value is taken, if that caused error."""
+        for index, field in BusConstants.FIELD_BY_UNIQUE_INDEX.items():
+            if Database.is_rule_broken(error, index):
+                return field
+        return None
 
     @staticmethod
     def response_of(bus: Bus) -> BusResponse:

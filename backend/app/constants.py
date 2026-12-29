@@ -95,6 +95,7 @@ class StudentConstants:
     SHIFT_MAX_LENGTH = 10
     PHONE_MAX_LENGTH = 20
     SCHOOL_FOREIGN_KEY = "fk_students_school_id"
+    UNIQUE_PARENT_DOCUMENT_INDEX = "uq_parents_document"
     UNKNOWN_SCHOOL_MESSAGE = "The school is not registered."
 
 

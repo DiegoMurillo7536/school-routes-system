@@ -163,6 +163,11 @@ class Parent(Base):
     phone: Mapped[str] = mapped_column(String(StudentConstants.PHONE_MAX_LENGTH))
     document: Mapped[str] = mapped_column(String(StudentConstants.DOCUMENT_MAX_LENGTH))
 
+    # Two parents cannot have the same document.
+    __table_args__ = (
+        Index(StudentConstants.UNIQUE_PARENT_DOCUMENT_INDEX, "document", unique=True),
+    )
+
 
 class Student(Base):
     """A student of a school, with its parent."""

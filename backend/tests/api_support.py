@@ -10,6 +10,7 @@ from tests.constants import (
     BusConstants,
     CompanyConstants,
     SchoolConstants,
+    StudentConstants,
 )
 
 
@@ -107,4 +108,17 @@ class ApiSupport:
             "GET",
             BusConstants.BUSES_PATH.format(company_id=company_id),
             raise_app_exceptions=raise_app_exceptions,
+        )
+
+    @staticmethod
+    def save_student(
+        school_id: int, student: Any, *, raise_app_exceptions: bool = True
+    ) -> httpx.Response:
+        """Send student to the endpoint of the real app that saves those of school_id."""
+        return ApiSupport.send(
+            app,
+            "POST",
+            StudentConstants.STUDENTS_PATH.format(school_id=school_id),
+            raise_app_exceptions=raise_app_exceptions,
+            json=student,
         )

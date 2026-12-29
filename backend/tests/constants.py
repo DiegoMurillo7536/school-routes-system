@@ -265,6 +265,30 @@ class BusConstants:
     UNKNOWN_COMPANY_ANSWER = {"detail": "The company is not registered."}
 
 
+class StudentConstants:
+    """Fixed settings for testing the students API."""
+
+    # Filled in with the id of the school.
+    STUDENTS_PATH = "/api/schools/{school_id}/students"
+    STUDENTS_TABLE = "students"
+    PARENTS_TABLE = "parents"
+    TABLES = (STUDENTS_TABLE, PARENTS_TABLE)
+    SCHOOL_NAMES = ("Colegio Mar Azul", "Colegio Los Cerezos")
+    UNKNOWN_SCHOOL_ID = 999
+    STUDENT = {
+        "name": "Sara Molina",
+        "document": "9912345678",
+        "course": "4.º B",
+        "shift": "morning",
+    }
+    PARENT = {
+        "name": "Lucía Molina",
+        "phone": "300 555 0142",
+        "document": "9987654321",
+    }
+    UNKNOWN_SCHOOL_ANSWER = {"detail": "The school is not registered."}
+
+
 class ComposeDatabaseConstants:
     """Fixed settings for reading PostgreSQL inside the db container."""
 

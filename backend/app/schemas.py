@@ -31,6 +31,8 @@ class CompanyRequest(BaseModel):
     name: RequiredText = Field(max_length=CompanyConstants.NAME_MAX_LENGTH)
     address: RequiredText = Field(max_length=CompanyConstants.ADDRESS_MAX_LENGTH)
     administrator: AdministratorRequest
+    # Whether to also save an invented bus for the company.
+    with_bus: bool = False
 
 
 class CompanyResponse(BaseModel):

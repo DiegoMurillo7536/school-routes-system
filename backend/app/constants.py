@@ -83,6 +83,65 @@ class BusConstants:
     }
 
 
+class FakeBusConstants:
+    """The lists and formats that the data of an invented bus is made from.
+
+    They follow FakeBusOptions, in the constants of the demo in the frontend.
+    """
+
+    PLATE_LETTER_COUNT = 3
+    PLATE_DIGIT_COUNT = 3
+    MODELS = (
+        "Chevrolet NKR 2022",
+        "Chevrolet NPR 2019",
+        "Hino FC 2020",
+        "Hino Dutro 2023",
+        "Mercedes-Benz LO 916 2021",
+        "Volkswagen 9.160 2018",
+        "Nissan Urvan 2024",
+        "Renault Master 2022",
+    )
+    # First and last names have 9 characters at most, so the drawing of the bus
+    # shows any pair of them whole.
+    FIRST_NAMES = (
+        "Adriana",
+        "Andrés",
+        "Camila",
+        "Germán",
+        "Julián",
+        "Lucía",
+        "Mateo",
+        "Mónica",
+        "Nicolás",
+        "Sebastián",
+        "Sofía",
+        "Valentina",
+    )
+    LAST_NAMES = (
+        "Cárdenas",
+        "Gómez",
+        "Herrera",
+        "Martínez",
+        "Molina",
+        "Muñoz",
+        "Ospina",
+        "Peña",
+        "Quintero",
+        "Ramírez",
+        "Rodríguez",
+        "Vélez",
+    )
+    # No real Colombian document of 10 digits starts with 99, so an invented one
+    # belongs to nobody.
+    DOCUMENT_PREFIX = "99"
+    DOCUMENT_DIGIT_COUNT = 8
+    # With the invented 555.
+    PHONE_PREFIX = "300 555 "
+    PHONE_DIGIT_COUNT = 4
+    LICENSE_PREFIX = "LC-"
+    LICENSE_DIGIT_COUNT = 6
+
+
 class RequestLoggingConstants:
     """Fixed settings for logging every request and its response."""
 

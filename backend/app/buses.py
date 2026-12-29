@@ -23,14 +23,7 @@ class BusRepository:
         BusFieldTakenError if a value that cannot be repeated already is, and
         DatabaseUnavailableError if the database cannot be used.
         """
-        bus = Bus(
-            company_id=company_id,
-            plate=request.plate,
-            model=request.model,
-            color=request.color,
-            conductor=Conductor(**request.conductor.model_dump()),
-            monitor=Monitor(**request.monitor.model_dump()),
-        )
+        bus = self.new_bus(company_id, request)
         try:
             with self.database.session() as session, session.begin():
                 # Adding the bus also adds its conductor and its monitor.
@@ -64,6 +57,18 @@ class BusRepository:
         )
         with self.database.session() as session:
             return [self.response_of(bus) for bus in session.scalars(query)]
+
+    @staticmethod
+    def new_bus(company_id: int, request: BusRequest) -> Bus:
+        """Return a bus of the company, with its crew, to add to a session."""
+        return Bus(
+            company_id=company_id,
+            plate=request.plate,
+            model=request.model,
+            color=request.color,
+            conductor=Conductor(**request.conductor.model_dump()),
+            monitor=Monitor(**request.monitor.model_dump()),
+        )
 
     @staticmethod
     def response_of(bus: Bus) -> BusResponse:

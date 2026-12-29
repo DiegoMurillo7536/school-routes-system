@@ -2,9 +2,11 @@ from sqlalchemy import exists, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import contains_eager
 
+from app.buses import BusRepository
 from app.constants import CompanyConstants
 from app.database import Database
 from app.exceptions import CompanyNameTakenError
+from app.fake_bus import FakeBus
 from app.models import Administrator, Bus, Company
 from app.schemas import (
     AdministratorResponse,
@@ -24,6 +26,7 @@ class CompanyRepository:
     def register(self, request: CompanyRequest) -> CompanyResponse:
         """Save the company and its administrator in one transaction.
 
+        If the request asks for a bus, an invented one is saved with them.
         Raises CompanyNameTakenError if another company has the same name, and
         DatabaseUnavailableError if the database cannot be used.
         """
@@ -38,6 +41,8 @@ class CompanyRepository:
                 # Adding the administrator also adds its company.
                 session.add(administrator)
                 session.flush()
+                if request.with_bus:
+                    session.add(BusRepository.new_bus(company.id, FakeBus.create()))
                 return CompanyResponse(id=company.id, name=company.name)
         except IntegrityError as error:
             if self.database.is_rule_broken(error, CompanyConstants.UNIQUE_NAME_INDEX):

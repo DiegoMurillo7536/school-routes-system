@@ -757,3 +757,26 @@ export class AnotherBus {
     };
   }
 }
+
+/** The buses of "Rutas del Valle" that cannot be loaded: the server's answers and what the page says in each language, written out independently of the production constants. */
+export class ExpectedBusesFailure {
+  static readonly SPANISH = {
+    heading: "Los buses de Rutas del Valle",
+    alert: "No pudimos cargar los buses.",
+    retry: "Intentar de nuevo",
+  };
+  static readonly ENGLISH = {
+    heading: "The buses of Rutas del Valle",
+    alert: "We couldn't load the buses.",
+    retry: "Try again",
+  };
+  static readonly UNAVAILABLE_ANSWERS: Record<string, ServerAnswer> = {
+    ...CompanySelection.ANSWERS,
+    "GET /api/companies/9/buses": FailedBusSaving.UNAVAILABLE,
+  };
+  /** The requests once the visitor tries again: the companies, and the buses twice. */
+  static readonly REQUESTS_WITH_RETRY = [
+    ...ExistingBuses.REQUESTS,
+    ...ExistingBuses.REQUESTS.slice(1),
+  ];
+}

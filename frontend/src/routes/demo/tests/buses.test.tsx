@@ -18,6 +18,7 @@ import {
   type EnteredBusStep,
   ExistingBuses,
   ExpectedBusDrawing,
+  ExpectedBusesFailure,
   ExpectedBusPage,
   ExpectedNoBuses,
   FailedBusSaving,
@@ -73,14 +74,15 @@ class CompanyPage {
     CompanyPage.press(CompanySelection.REGISTER_COMPANY);
   }
 
-  /** Switch to the list, wait for it, choose the company and confirm it. */
-  static async chooseFromList() {
+  /** Switch to the list, wait for it, choose the company, change the server if the test needs it, and confirm the company. */
+  static async chooseFromList(changeServer?: () => void) {
     CompanyPage.press(CompanySelection.CHOOSE);
     fireEvent.click(
       await screen.findByRole("radio", {
         name: (label) => label.includes(CompanySelection.COMPANY),
       }),
     );
+    changeServer?.();
     CompanyPage.press(CompanySelection.USE_COMPANY);
   }
 
@@ -554,10 +556,14 @@ class ExistingBusesCase {
   static async openList(plates: string[]) {
     await ExistingBusesCase.choose(AnotherBus.answersWith(plates));
     await BusPage.showsHeading(ExistingBuses.HEADING);
-    await waitFor(
-      () => ExistingBusesCase.showsOnly(plates.map((plate) => [plate])),
-      { onTimeout: (error) => error },
-    );
+    await ExistingBusesCase.loadsOnly(plates.map((plate) => [plate]));
+  }
+
+  /** Wait until the page passes the check of showsOnly, because its title may appear before the buses. */
+  static async loadsOnly(detailsByBus: string[][]) {
+    await waitFor(() => ExistingBusesCase.showsOnly(detailsByBus), {
+      onTimeout: (error) => error,
+    });
   }
 
   /** Check that the list offers to register another bus under that name, and open its steps. */
@@ -590,6 +596,76 @@ class ExistingBusesCase {
     expect(detailsByItem, "the details in each item").toEqual(detailsByBus);
     expect(main.querySelectorAll('[aria-current="step"]')).toHaveLength(0);
     expect(BusPage.values()).toEqual({ typed: {}, color: undefined });
+  }
+}
+
+/** One way in which loading the buses fails: what happens and how to make the server fake do it. */
+interface LoadingFailureRow {
+  situation: string;
+  arrangeFailure: () => void;
+}
+
+/** Chooses "Rutas del Valle" from the list when its buses cannot be loaded, reads what the page says and tries again. */
+class BusesFailureCase {
+  static readonly ROWS: LoadingFailureRow[] = [
+    {
+      situation: "the server answers 503",
+      /** Make the server answer that it is unavailable when asked for the buses. */
+      arrangeFailure: () => BusesFailureCase.makeUnavailable(),
+    },
+    {
+      situation: "the server cannot be reached",
+      /** Make every request from now on fail before it reaches the server. */
+      arrangeFailure: () => ServerFake.loseConnection(),
+    },
+  ];
+
+  /** Make the server answer 503 to the request for the buses. */
+  static makeUnavailable() {
+    ServerFake.answerEach(ExpectedBusesFailure.UNAVAILABLE_ANSWERS);
+  }
+
+  /** Open the simulation, choose the company once the list has loaded, and make the server fail just before confirming it. */
+  static async choose(arrangeFailure: () => void) {
+    ServerFake.answerEach(CompanySelection.ANSWERS);
+    CompanyPage.open();
+    await CompanyPage.chooseFromList(arrangeFailure);
+  }
+
+  /** Wait for the alert, and check that the page has its title and the button to try again, and nothing about the buses: no steps, no list, no button to register one and no text saying that there are none. */
+  static async showsOnlyFailure({
+    heading,
+    alert,
+    retry,
+  }: typeof ExpectedBusesFailure.SPANISH) {
+    await BusPage.showsOnlyAlert(alert);
+    await BusPage.showsHeading(heading);
+    expect(BusPage.hasButton(retry), `"${retry}"`).toBe(true);
+    const main = screen.getByRole("main");
+    expect(within(main).queryAllByRole("listitem"), "the items").toEqual([]);
+    expect(BusPage.values()).toEqual({ typed: {}, color: undefined });
+    [ExpectedNoBuses.SPANISH, ExpectedNoBuses.ENGLISH].forEach((noBuses) => {
+      expect(BusPage.hasButton(noBuses.register)).toBe(false);
+      expect(main.textContent).not.toContain(noBuses.text);
+    });
+    [AnotherBus.BUTTON, AnotherBus.ENGLISH_BUTTON].forEach((button) =>
+      expect(BusPage.hasButton(button)).toBe(false),
+    );
+  }
+
+  /** Try again as a visitor with a keyboard does, with the focus on the button. */
+  static retry() {
+    const button = screen.getByRole("button", {
+      name: ExpectedBusesFailure.SPANISH.retry,
+    });
+    button.focus();
+    fireEvent.click(button);
+  }
+
+  /** Check that the alert and the button to try again are gone. */
+  static isGone() {
+    expect(BusPage.alertTexts()).toEqual([]);
+    expect(BusPage.hasButton(ExpectedBusesFailure.SPANISH.retry)).toBe(false);
   }
 }
 
@@ -1098,7 +1174,7 @@ describe("#60 S4 See the buses that a company already has", () => {
 
     // Assert
     await LaterCase.showsFocusedHeading(ExistingBuses.HEADING);
-    ExistingBusesCase.showsOnly(ExistingBuses.DETAILS);
+    await ExistingBusesCase.loadsOnly(ExistingBuses.DETAILS);
     expect(screen.queryByRole("status"), "the saved message").toBeNull();
     expect(BusDrawing.wide()).toEqual(ExistingBuses.DRAWING);
     expect(await ServerFake.receivedRequests()).toEqual(ExistingBuses.REQUESTS);
@@ -1201,5 +1277,58 @@ describe("#60 S6 Register another bus", () => {
 
     // Assert
     await BusPage.showsHeading(ExpectedNoBuses.ENGLISH.stepsHeading);
+  });
+});
+
+describe("#60 S7 Try again when the buses cannot be loaded", () => {
+  it.each(BusesFailureCase.ROWS)(
+    "#60 S7.2 says that the buses could not be loaded when $situation, and trying again shows them",
+    async ({ arrangeFailure }) => {
+      // Act
+      await BusesFailureCase.choose(arrangeFailure);
+
+      // Assert
+      await BusesFailureCase.showsOnlyFailure(ExpectedBusesFailure.SPANISH);
+
+      // Arrange
+      ServerFake.answerEach(ExistingBuses.ANSWERS);
+
+      // Act
+      BusesFailureCase.retry();
+
+      // Assert
+      await ExistingBusesCase.loadsOnly(ExistingBuses.DETAILS);
+      BusesFailureCase.isGone();
+      await LaterCase.showsFocusedHeading(ExistingBuses.HEADING);
+      expect(await ServerFake.receivedRequests()).toEqual(
+        ExpectedBusesFailure.REQUESTS_WITH_RETRY,
+      );
+    },
+  );
+
+  it("#60 S7.2 opens the steps when trying again finds no buses", async () => {
+    // Arrange
+    await BusesFailureCase.choose(() => BusesFailureCase.makeUnavailable());
+    await BusesFailureCase.showsOnlyFailure(ExpectedBusesFailure.SPANISH);
+    ServerFake.answerEach(CompanySelection.ANSWERS);
+
+    // Act
+    BusesFailureCase.retry();
+
+    // Assert
+    await LaterCase.showsFocusedHeading(ExpectedNoBuses.SPANISH.stepsHeading);
+    expect(BusPage.currentStep()).toEqual(ExpectedBusPage.FIRST_STEP);
+    BusesFailureCase.isGone();
+  });
+
+  it("#60 S7.2 says it in English", async () => {
+    // Arrange
+    await BusesFailureCase.choose(() => BusesFailureCase.makeUnavailable());
+
+    // Act
+    BusPage.press(EnglishBusRegistration.LANGUAGE_BUTTON);
+
+    // Assert
+    await BusesFailureCase.showsOnlyFailure(ExpectedBusesFailure.ENGLISH);
   });
 });

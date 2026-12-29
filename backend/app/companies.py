@@ -1,11 +1,11 @@
-from sqlalchemy import select
+from sqlalchemy import exists, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import contains_eager
 
 from app.constants import CompanyConstants
 from app.database import Database
 from app.exceptions import CompanyNameTakenError
-from app.models import Administrator, Company
+from app.models import Administrator, Bus, Company
 from app.schemas import (
     AdministratorResponse,
     CompanyDetailsResponse,
@@ -44,9 +44,10 @@ class CompanyRepository:
                 raise CompanyNameTakenError from error
             raise
 
-    def newest(self) -> list[CompanyDetailsResponse]:
+    def newest(self, with_buses: bool) -> list[CompanyDetailsResponse]:
         """Return the newest companies with their administrators, newest first.
 
+        If with_buses is true, the companies without buses are left out.
         Raises DatabaseUnavailableError if the database cannot be used.
         """
         # Each company is loaded in the same query as its administrator.
@@ -57,6 +58,9 @@ class CompanyRepository:
             .order_by(Company.created_at.desc())
             .limit(CompanyConstants.NEWEST_COMPANIES_LIMIT)
         )
+        if with_buses:
+            # A join would repeat a company that has several buses.
+            query = query.where(exists().where(Bus.company_id == Company.id))
         with self.database.session() as session:
             return [
                 CompanyDetailsResponse(

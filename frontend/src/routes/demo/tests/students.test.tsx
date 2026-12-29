@@ -1,0 +1,164 @@
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import App from "@/App";
+import {
+  ColegioMarAzul,
+  ExpectedSchoolPage,
+} from "@/routes/demo/tests/ExpectedSchool.testSupport";
+import {
+  ExpectedStudentRegistration,
+  SaraMolina,
+  type StudentRegistrationExample,
+} from "@/routes/demo/tests/ExpectedStudent.testSupport";
+import { ServerFake } from "@/routes/demo/tests/ServerFake.testSupport";
+import { BrowserFake } from "@/shared/tests/BrowserFake.testSupport";
+
+/** Saves "Colegio Mar Azul" as a visitor does, uses the pages of its students and reads what they show. */
+class StudentPage {
+  /** Open the school simulation in that language, save the school with its companies and wait for the student form. */
+  static async open(
+    language: string,
+    { school }: StudentRegistrationExample,
+  ) {
+    BrowserFake.prefer(language);
+    BrowserFake.openPath(ExpectedSchoolPage.PATH);
+    render(<App />);
+    StudentPage.type(screen.getByRole("main"), {
+      [school.nameField]: ColegioMarAzul.NAME,
+    });
+    StudentPage.press(school.next);
+    await screen.findAllByRole("checkbox");
+    ColegioMarAzul.COMPANIES.forEach((company) =>
+      fireEvent.click(
+        screen.getByRole("checkbox", {
+          name: (label) => label.includes(company),
+        }),
+      ),
+    );
+    StudentPage.press(school.save);
+    await StudentPage.showsHeading(school.studentHeading);
+  }
+
+  /** Wait until the main heading is that one and, if it never is, fail with the assertion error instead of a page dump. */
+  static async showsHeading(heading: string) {
+    await waitFor(
+      () =>
+        expect(
+          screen.getByRole("heading", { level: 1 }).textContent,
+          "the main heading",
+        ).toBe(heading),
+      { onTimeout: (error) => error },
+    );
+  }
+
+  /** Press the button with that name. */
+  static press(name: string) {
+    fireEvent.click(screen.getByRole("button", { name }));
+  }
+
+  /** Type each value in the field with that label inside that part of the page. */
+  static type(part: HTMLElement, valuesByLabel: Record<string, string>) {
+    Object.entries(valuesByLabel).forEach(([label, value]) =>
+      fireEvent.change(within(part).getByRole("textbox", { name: label }), {
+        target: { value },
+      }),
+    );
+  }
+
+  /** Return the group of fields with that name. */
+  static group(name: string) {
+    return screen.getByRole("group", { name });
+  }
+
+  /** Return the schedules inside the group of the student, with whether each one is chosen, in page order. */
+  static schedules({ studentGroup, scheduleGroup }: StudentRegistrationExample) {
+    const schedule = within(StudentPage.group(studentGroup)).getByRole(
+      "group",
+      { name: scheduleGroup },
+    );
+    return within(schedule)
+      .getAllByRole<HTMLInputElement>("radio")
+      .map((radio) => ({
+        name: radio.labels?.[0]?.textContent,
+        chosen: radio.checked,
+      }));
+  }
+
+  /** Fill in the student and the parent, each in its group, and choose the schedule. */
+  static fillIn({ typed, chosenSchedule }: StudentRegistrationExample) {
+    Object.entries(typed).forEach(([group, values]) =>
+      StudentPage.type(StudentPage.group(group), values),
+    );
+    fireEvent.click(screen.getByRole("radio", { name: chosenSchedule }));
+  }
+
+  /** Return the requests that asked the server to save a student. */
+  static async savingRequests() {
+    const requests = await ServerFake.receivedRequests();
+    return requests.filter(({ path }) => path === SaraMolina.PATH);
+  }
+
+  /** Return the headings of each student in the list and which of those details it has, in page order. */
+  static students(details: string[]) {
+    return within(screen.getByRole("main"))
+      .getAllByRole("listitem")
+      .map((item) => ({
+        headings: within(item)
+          .getAllByRole("heading")
+          .map((heading) => heading.textContent),
+        details: details.filter((detail) => item.textContent.includes(detail)),
+      }));
+  }
+}
+
+afterEach(() => {
+  ServerFake.reset();
+  BrowserFake.reset();
+});
+
+describe("#64 S1.3 Register the first student on the page", () => {
+  it.each(ExpectedStudentRegistration.LANGUAGE_ROWS)(
+    "#64 S1.3 opens the student form once the school is saved, saves the student and shows it, in $name",
+    async ({ language, expected }) => {
+      // Arrange
+      const { school, notice, schedules, save, saved } = expected;
+      ServerFake.answerEach(SaraMolina.ANSWERS);
+
+      // Act
+      await StudentPage.open(language, expected);
+
+      // Assert
+      expect(document.activeElement?.textContent, "the focused text").toBe(
+        school.studentHeading,
+      );
+      expect(screen.queryByText(notice), "the notice").not.toBeNull();
+      expect(StudentPage.schedules(expected)).toEqual(
+        schedules.map((name) => ({ name, chosen: false })),
+      );
+
+      // Act
+      StudentPage.fillIn(expected);
+      StudentPage.press(save);
+      await StudentPage.showsHeading(saved.heading);
+
+      // Assert
+      expect(await StudentPage.savingRequests()).toEqual([SaraMolina.REQUEST]);
+      expect(screen.getByRole("status").textContent).toBe(saved.status);
+      expect(screen.queryByText(notice), "the notice").toBeNull();
+      expect(StudentPage.students(saved.details)).toEqual([
+        { headings: [saved.name], details: saved.details },
+      ]);
+      const pageText = document.body.textContent;
+      expect(
+        SaraMolina.PRIVATE_VALUES.filter((value) => pageText.includes(value)),
+        "the private values on the page",
+      ).toEqual([]);
+    },
+  );
+});

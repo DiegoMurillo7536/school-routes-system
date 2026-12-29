@@ -43,7 +43,7 @@ export class ColegioMarAzul {
   static readonly UNAVAILABLE = { status: 503, body: {} };
 }
 
-/** The buttons that create the school, the errors when no company is marked, when the name is taken and when the school could not be saved, and the page once it is created in each language, written out independently of the production constants. */
+/** The buttons that create the school, the errors when no company is marked, when the name is taken and when the school could not be saved, and the heading of the student form that opens once it is created in each language, written out independently of the production constants. */
 export class ExpectedSchoolCreation {
   static readonly SPANISH = {
     nameField: ExpectedSchoolPage.SPANISH.nameField,
@@ -53,8 +53,7 @@ export class ExpectedSchoolCreation {
     noCompanyError: "Marca o registra al menos una empresa.",
     nameTakenError: "Ya existe un colegio con este nombre",
     savingError: "No pudimos guardar el colegio. Inténtalo de nuevo.",
-    confirmation:
-      '"Colegio Mar Azul" fue creado y es el colegio seleccionado para la demo.',
+    studentHeading: "Registra un estudiante de Colegio Mar Azul",
   };
   static readonly ENGLISH = {
     nameField: ExpectedSchoolPage.ENGLISH.nameField,
@@ -64,8 +63,7 @@ export class ExpectedSchoolCreation {
     noCompanyError: "Mark or register at least one company.",
     nameTakenError: "A school with this name already exists",
     savingError: "We couldn't save the school. Please try again.",
-    confirmation:
-      '"Colegio Mar Azul" was created and is the school selected for the demo.',
+    studentHeading: "Register a student of Colegio Mar Azul",
   };
   /** One row for each language, for the tests that check the page in both. */
   static readonly LANGUAGE_ROWS = [

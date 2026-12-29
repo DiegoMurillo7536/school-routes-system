@@ -5,8 +5,8 @@ import NumberedSteps from "@/routes/demo/components/NumberedSteps";
 import PrimaryButton from "@/routes/demo/components/PrimaryButton";
 import SchoolIllustration from "@/routes/demo/components/SchoolIllustration";
 import SchoolNameForm from "@/routes/demo/components/SchoolNameForm";
+import SchoolStudents from "@/routes/demo/components/SchoolStudents";
 import SecondaryButton from "@/routes/demo/components/SecondaryButton";
-import SelectionConfirmation from "@/routes/demo/components/SelectionConfirmation";
 import SimulationPage from "@/routes/demo/components/SimulationPage";
 import { SchoolNameLimit, SchoolStepOptions } from "@/routes/demo/constants";
 import { type RegisteredCompany } from "@/routes/demo/services/CompaniesApi";
@@ -39,7 +39,7 @@ interface SchoolSimulationState {
   createdSchool?: CreatedSchool;
 }
 
-/** The simulation of a school: the page of a simulation with the steps to create a fake school, first its name and then the companies that work with it, replaced by a confirmation once it is created, beside a drawing of the school with the name of each marked company on its own bus. */
+/** The simulation of a school: the page of a simulation with the steps to create a fake school, first its name and then the companies that work with it, beside a drawing of the school with the name of each marked company on its own bus. Once it is created, the pages of its students replace the whole page. */
 export default class SchoolSimulation extends LocalizedComponent<
   object,
   SchoolSimulationState
@@ -113,7 +113,7 @@ export default class SchoolSimulation extends LocalizedComponent<
     }));
   };
 
-  /** Create the school with the marked companies, unless a save is already on its way. Once created, the confirmation replaces the steps and the drawing keeps only the companies that were sent, even if the visitor changed the marks while waiting. If the name belongs to another school, the visitor goes back to the first step, with the error in the field, which gets the focus. If it is not created for any other reason, the page stays as the visitor left it, with an alert that saving failed. With no company marked, nothing is sent: the checklist asks for one and gets the focus. */
+  /** Create the school with the marked companies, unless a save is already on its way. Once created, the pages of its students replace this one. If the name belongs to another school, the visitor goes back to the first step, with the error in the field, which gets the focus. If it is not created for any other reason, the page stays as the visitor left it, with an alert that saving failed. With no company marked, nothing is sent: the checklist asks for one and gets the focus. */
   private readonly saveSchool = async () => {
     if (this.isSaving) {
       return;
@@ -133,7 +133,7 @@ export default class SchoolSimulation extends LocalizedComponent<
     });
     this.isSaving = false;
     if (result.status === "created") {
-      this.setState({ createdSchool: result.school, markedCompanies });
+      this.setState({ createdSchool: result.school });
     } else if (result.status === "nameTaken") {
       this.setState({ schoolNameError: "nameTaken" });
       this.openSchool();
@@ -142,7 +142,7 @@ export default class SchoolSimulation extends LocalizedComponent<
     }
   };
 
-  /** Render the page of the simulation with the steps or with the confirmation, which hides the notice. The step the visitor is not on is only hidden, so that it keeps what they entered. The alert that saving failed shares a box with the buttons so that it takes no space while it is empty. */
+  /** Render the page of the simulation with the steps or, once the school is created, the pages of its students. The step the visitor is not on is only hidden, so that it keeps what they entered. The alert that saving failed shares a box with the buttons so that it takes no space while it is empty. */
   render() {
     const {
       step,
@@ -153,68 +153,60 @@ export default class SchoolSimulation extends LocalizedComponent<
       savingFailed,
       createdSchool,
     } = this.state;
+    if (createdSchool) {
+      return <SchoolStudents school={createdSchool} />;
+    }
     const {
       schoolHeading,
       schoolSteps,
       schoolBack,
       schoolSave,
       schoolSavingFailed,
-      schoolCreated,
     } = this.copy;
     return (
       <SimulationPage
         heading={schoolHeading}
-        noticeHidden={createdSchool !== undefined}
         drawing={
           <SchoolIllustration
-            schoolName={createdSchool?.name ?? schoolName}
+            schoolName={schoolName}
             companyNames={markedCompanies.map(({ name }) => name)}
           />
         }
       >
-        {createdSchool ? (
-          <SelectionConfirmation
-            name={createdSchool.name}
-            outcome={schoolCreated}
+        <NumberedSteps
+          steps={SchoolStepOptions.IN_ORDER}
+          names={schoolSteps}
+          currentStep={step}
+        />
+        <div ref={this.schoolStep} hidden={step !== "school"}>
+          <SchoolNameForm
+            error={schoolNameError}
+            onNameChange={this.followSchoolName}
+            onSubmit={this.openCompanies}
           />
-        ) : (
-          <>
-            <NumberedSteps
-              steps={SchoolStepOptions.IN_ORDER}
-              names={schoolSteps}
-              currentStep={step}
-            />
-            <div ref={this.schoolStep} hidden={step !== "school"}>
-              <SchoolNameForm
-                error={schoolNameError}
-                onNameChange={this.followSchoolName}
-                onSubmit={this.openCompanies}
+        </div>
+        <div ref={this.companiesStep} hidden={step !== "companies"}>
+          <CompanyChecklist
+            ref={this.companyChecklist}
+            markedIds={markedCompanies.map(({ id }) => id)}
+            companyMissing={companyMissing}
+            onToggle={this.toggleCompany}
+          >
+            <div className="mt-4.5">
+              <FailureAlert
+                message={savingFailed ? schoolSavingFailed : undefined}
               />
+              <div className="flex gap-3">
+                <SecondaryButton type="button" onClick={this.goBack}>
+                  {schoolBack}
+                </SecondaryButton>
+                <PrimaryButton type="button" onClick={this.saveSchool}>
+                  {schoolSave}
+                </PrimaryButton>
+              </div>
             </div>
-            <div ref={this.companiesStep} hidden={step !== "companies"}>
-              <CompanyChecklist
-                ref={this.companyChecklist}
-                markedIds={markedCompanies.map(({ id }) => id)}
-                companyMissing={companyMissing}
-                onToggle={this.toggleCompany}
-              >
-                <div className="mt-4.5">
-                  <FailureAlert
-                    message={savingFailed ? schoolSavingFailed : undefined}
-                  />
-                  <div className="flex gap-3">
-                    <SecondaryButton type="button" onClick={this.goBack}>
-                      {schoolBack}
-                    </SecondaryButton>
-                    <PrimaryButton type="button" onClick={this.saveSchool}>
-                      {schoolSave}
-                    </PrimaryButton>
-                  </div>
-                </div>
-              </CompanyChecklist>
-            </div>
-          </>
-        )}
+          </CompanyChecklist>
+        </div>
       </SimulationPage>
     );
   }

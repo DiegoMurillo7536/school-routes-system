@@ -4,6 +4,9 @@ import {
   type BusStep,
   type CompanyTask,
   type SchoolStep,
+  type StudentFieldName,
+  type StudentGroup,
+  type StudentShift,
 } from "@/shared/constants";
 import {
   type BusPaint,
@@ -22,6 +25,11 @@ export class ApiPaths {
   /** Return the path of the buses of the company with that id. */
   static busesOf(companyId: number) {
     return `${ApiPaths.COMPANIES}/${companyId}/buses`;
+  }
+
+  /** Return the path of the students of the school with that id. */
+  static studentsOf(schoolId: number) {
+    return `${ApiPaths.SCHOOLS}/${schoolId}/students`;
   }
 }
 
@@ -127,6 +135,22 @@ export class EmptyBus {
     conductor: { name: "" },
     monitor: { name: "" },
   };
+}
+
+/** The groups of fields to register a student, the text fields of each one and the schedules offered, in order. */
+export class StudentFormOptions {
+  static readonly GROUPS: readonly StudentGroup[] = ["student", "parent"];
+  static readonly FIELDS: Readonly<
+    Record<StudentGroup, readonly StudentFieldName[]>
+  > = {
+    student: ["student.name", "student.document", "student.course"],
+    parent: ["parent.name", "parent.phone", "parent.document"],
+  };
+  static readonly SHIFTS: readonly StudentShift[] = [
+    "morning",
+    "afternoon",
+    "full_day",
+  ];
 }
 
 /** The lists and formats that the data of a fake bus is made from. */

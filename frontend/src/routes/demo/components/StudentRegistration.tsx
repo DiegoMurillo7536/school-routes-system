@@ -1,0 +1,147 @@
+import { createRef, type SubmitEvent } from "react";
+import DemoTextField from "@/routes/demo/components/DemoTextField";
+import PrimaryButton from "@/routes/demo/components/PrimaryButton";
+import SimulationPage from "@/routes/demo/components/SimulationPage";
+import StudentShiftField from "@/routes/demo/components/StudentShiftField";
+import { StudentFormOptions } from "@/routes/demo/constants";
+import { type CreatedSchool } from "@/routes/demo/services/SchoolsApi";
+import {
+  type SavedStudent,
+  type StudentData,
+  StudentsApi,
+} from "@/routes/demo/services/StudentsApi";
+import {
+  type StudentFieldName,
+  type StudentGroup,
+  type StudentShift,
+} from "@/shared/constants";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
+
+/** What the page needs: the school that the student belongs to and whom to give the student once it is saved. */
+interface StudentRegistrationProps {
+  school: CreatedSchool;
+  onSaved: (student: SavedStudent) => void;
+}
+
+/** The state of StudentRegistration. */
+interface StudentRegistrationState {
+  /** What each text field holds, as the visitor wrote it. A field that never changed is missing. */
+  values: Partial<Record<StudentFieldName, string>>;
+  /** The chosen schedule, or undefined until the visitor chooses one. */
+  shift?: StudentShift;
+}
+
+/** The page to register a student of the school, with its parent, in one form. */
+export default class StudentRegistration extends LocalizedComponent<
+  StudentRegistrationProps,
+  StudentRegistrationState
+> {
+  state: StudentRegistrationState = { values: {} };
+
+  /** The page, to move the focus to its title. */
+  private readonly page = createRef<SimulationPage>();
+
+  /** Move the keyboard focus to the title, because this page replaces the one with the button that the visitor pressed to open it. */
+  componentDidMount() {
+    this.page.current?.focusTitle();
+  }
+
+  /** Keep what a text field holds. */
+  private readonly changeField = (name: StudentFieldName, value: string) => {
+    this.setState(({ values }) => ({ values: { ...values, [name]: value } }));
+  };
+
+  /** Keep the schedule the visitor chose. */
+  private readonly chooseShift = (shift: StudentShift) => {
+    this.setState({ shift });
+  };
+
+  /** Save the student with its parent without reloading the page. Once saved, the parent component gets the student. If it is not saved, or no schedule is chosen, the form stays as the visitor left it. */
+  private readonly saveStudent = async (
+    event: SubmitEvent<HTMLFormElement>,
+  ) => {
+    event.preventDefault();
+    const { shift } = this.state;
+    if (!shift) {
+      return;
+    }
+    const { school, onSaved } = this.props;
+    const result = await StudentsApi.save(school.id, this.studentData(shift));
+    if (result.status === "saved") {
+      onSaved(result.student);
+    }
+  };
+
+  /** Return what the visitor entered, without outer spaces, in the shape the server expects. */
+  private studentData(shift: StudentShift): StudentData {
+    const { values } = this.state;
+    /** Return the trimmed text of one field. */
+    const valueOf = (name: StudentFieldName) => (values[name] ?? "").trim();
+    return {
+      student: {
+        name: valueOf("student.name"),
+        document: valueOf("student.document"),
+        course: valueOf("student.course"),
+        shift,
+      },
+      parent: {
+        name: valueOf("parent.name"),
+        phone: valueOf("parent.phone"),
+        document: valueOf("parent.document"),
+      },
+    };
+  }
+
+  /** Render the fields of one group in a tinted box below its title, in two columns on wide screens, where the first one takes a whole row, and, for the student, the schedules. The title floats because a legend that does not is placed over the edge of the box. */
+  private renderGroup(group: StudentGroup) {
+    const { values, shift } = this.state;
+    const { studentGroups, studentFields } = this.copy;
+    return (
+      <fieldset
+        key={group}
+        className="min-w-0 rounded-card bg-brand-50 p-4 sm:p-6"
+      >
+        <legend className="float-left w-full pb-4 font-display text-xl font-semibold text-brand-950">
+          {studentGroups[group]}
+        </legend>
+        <div className="clear-both flex flex-col gap-4.5">
+          <div className="grid gap-4.5 sm:grid-cols-2 sm:gap-4 sm:[&>:first-child]:col-span-2">
+            {StudentFormOptions.FIELDS[group].map((name) => (
+              <DemoTextField
+                key={name}
+                name={name}
+                copy={studentFields[name]}
+                value={values[name] ?? ""}
+                onValueChange={(value) => this.changeField(name, value)}
+              />
+            ))}
+          </div>
+          {group === "student" && (
+            <StudentShiftField
+              chosenShift={shift}
+              onChoose={this.chooseShift}
+            />
+          )}
+        </div>
+      </fieldset>
+    );
+  }
+
+  /** Render the page of the simulation with the form. Its button is as wide as the page on phones and as its label on wider screens. */
+  render() {
+    const { studentHeading, studentSave } = this.copy;
+    return (
+      <SimulationPage
+        ref={this.page}
+        heading={studentHeading(this.props.school.name)}
+      >
+        <form onSubmit={this.saveStudent} className="mt-6 flex flex-col gap-5">
+          {StudentFormOptions.GROUPS.map((group) => this.renderGroup(group))}
+          <div className="sm:w-fit">
+            <PrimaryButton type="submit">{studentSave}</PrimaryButton>
+          </div>
+        </form>
+      </SimulationPage>
+    );
+  }
+}

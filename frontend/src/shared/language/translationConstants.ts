@@ -7,6 +7,9 @@ import {
   type SchoolStep,
   type Language,
   type SimulationRole,
+  type StudentFieldName,
+  type StudentGroup,
+  type StudentShift,
   type UniqueBusField,
 } from "@/shared/constants";
 
@@ -139,8 +142,6 @@ export interface PageCopy {
   schoolSave: string;
   /** What the school page says when the school could not be saved and its name is not to blame. */
   schoolSavingFailed: string;
-  /** What the confirmation says after the quoted name of a school just created. */
-  schoolCreated: string;
   /** The title of the route company page. */
   demoHeading: string;
   demoNotice: string;
@@ -219,6 +220,22 @@ export interface PageCopy {
   busRegisterAnother: string;
   /** Return what that page says when the bus with that plate has just been saved. */
   busSaved: (plate: string) => string;
+  /** Return the title of the page to register a student of that school. */
+  studentHeading: (schoolName: string) => string;
+  /** The name of each group of fields to register a student. */
+  studentGroups: Readonly<Record<StudentGroup, string>>;
+  /** The text fields of both groups. */
+  studentFields: Readonly<Record<StudentFieldName, DemoFieldCopy>>;
+  /** The name of the group of schedules for the student. */
+  studentShiftLabel: string;
+  /** The name of each schedule a student can have. */
+  studentShifts: Readonly<Record<StudentShift, string>>;
+  /** The button that saves the student with its parent. */
+  studentSave: string;
+  /** Return the title of the page with the students of that school. */
+  studentListHeading: (schoolName: string) => string;
+  /** Return what that page says when the student with that name has just been saved. */
+  studentSaved: (studentName: string) => string;
   /** What the sign of the school shows while the school has no name. */
   defaultSchoolName: string;
   /** What the bus shows while the company has no name. */
@@ -378,7 +395,6 @@ export class Translations {
       schoolBack: "Atrás",
       schoolSave: "Guardar colegio",
       schoolSavingFailed: "No pudimos guardar el colegio. Inténtalo de nuevo.",
-      schoolCreated: "fue creado y es el colegio seleccionado para la demo.",
       demoHeading: "Selecciona o registra tu empresa de rutas ficticia",
       demoNotice:
         "Es una prueba: usa datos inventados, porque otros visitantes podrán verlos.",
@@ -487,6 +503,40 @@ export class Translations {
       busRegisterAnother: "Registrar otro bus",
       /** Tell that a bus was saved in Spanish. */
       busSaved: (plate) => `Guardamos el bus ${plate}.`,
+      /** Title the page to register a student in Spanish. */
+      studentHeading: (schoolName) => `Registra un estudiante de ${schoolName}`,
+      studentGroups: { student: "Estudiante", parent: "Acudiente" },
+      studentFields: {
+        "student.name": {
+          label: "Nombre completo",
+          placeholder: "Ej.: Sara Molina",
+        },
+        "student.document": {
+          label: "Documento",
+          placeholder: "Ej.: 9912345678",
+        },
+        "student.course": { label: "Curso", placeholder: "Ej.: 4.º B" },
+        "parent.name": {
+          label: "Nombre completo",
+          placeholder: "Ej.: Lucía Molina",
+        },
+        "parent.phone": { label: "Teléfono", placeholder: "Ej.: 300 555 0142" },
+        "parent.document": {
+          label: "Documento",
+          placeholder: "Ej.: 9987654321",
+        },
+      },
+      studentShiftLabel: "Jornada",
+      studentShifts: {
+        morning: "Mañana",
+        afternoon: "Tarde",
+        full_day: "Única",
+      },
+      studentSave: "Guardar estudiante",
+      /** Title the page with the students of a school in Spanish. */
+      studentListHeading: (schoolName) => `Los estudiantes de ${schoolName}`,
+      /** Tell that a student was saved in Spanish. */
+      studentSaved: (studentName) => `Guardamos a ${studentName}.`,
       defaultSchoolName: "Tu colegio",
       defaultCompanyName: "Tu empresa",
       /** Name the bus in Spanish. */
@@ -639,7 +689,6 @@ export class Translations {
       schoolBack: "Back",
       schoolSave: "Save school",
       schoolSavingFailed: "We couldn't save the school. Please try again.",
-      schoolCreated: "was created and is the school selected for the demo.",
       demoHeading: "Choose or register your fake route company",
       demoNotice:
         "This is a demo: use made-up data, because other visitors will be able to see it.",
@@ -739,6 +788,40 @@ export class Translations {
       busRegisterAnother: "Register another bus",
       /** Tell that a bus was saved in English. */
       busSaved: (plate) => `We saved the bus ${plate}.`,
+      /** Title the page to register a student in English. */
+      studentHeading: (schoolName) => `Register a student of ${schoolName}`,
+      studentGroups: { student: "Student", parent: "Parent" },
+      studentFields: {
+        "student.name": {
+          label: "Full name",
+          placeholder: "E.g. Sara Molina",
+        },
+        "student.document": {
+          label: "ID document",
+          placeholder: "E.g. 9912345678",
+        },
+        "student.course": { label: "Grade", placeholder: "E.g. 4B" },
+        "parent.name": {
+          label: "Full name",
+          placeholder: "E.g. Lucía Molina",
+        },
+        "parent.phone": { label: "Phone", placeholder: "E.g. 300 555 0142" },
+        "parent.document": {
+          label: "ID document",
+          placeholder: "E.g. 9987654321",
+        },
+      },
+      studentShiftLabel: "Schedule",
+      studentShifts: {
+        morning: "Morning",
+        afternoon: "Afternoon",
+        full_day: "Full day",
+      },
+      studentSave: "Save student",
+      /** Title the page with the students of a school in English. */
+      studentListHeading: (schoolName) => `The students of ${schoolName}`,
+      /** Tell that a student was saved in English. */
+      studentSaved: (studentName) => `${studentName} was saved.`,
       defaultSchoolName: "Your school",
       defaultCompanyName: "Your company",
       /** Name the bus in English. */

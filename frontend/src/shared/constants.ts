@@ -56,6 +56,17 @@ export type UniqueBusField = (typeof UniqueBusFields.ALL)[number];
 /** The colors a bus can have, as the server names them. */
 export type BusColor = "yellow" | "white" | "blue" | "green" | "orange";
 
+/** The groups of fields to register a student: the student and its parent. */
+export type StudentGroup = "student" | "parent";
+
+/** The text fields to register a student, named as the server names them: each one starts with its group. */
+export type StudentFieldName =
+  | `student.${"name" | "document" | "course"}`
+  | `parent.${"name" | "phone" | "document"}`;
+
+/** The schedules a student can have, as the server names them. */
+export type StudentShift = "morning" | "afternoon" | "full_day";
+
 /** The languages the page is available in, as the codes used in the page's lang attribute. */
 export type Language = "es" | "en";
 

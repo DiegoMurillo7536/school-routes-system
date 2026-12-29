@@ -4,6 +4,7 @@ import sys
 import time
 import uuid
 from collections.abc import Iterator
+from concurrent.futures import Future
 from contextlib import contextmanager
 from typing import Any
 
@@ -213,13 +214,30 @@ class PostgresDatabase(BaseModel):
 
     def insert(self, table: str, values: dict[str, Any]) -> int:
         """Save one row with values in table and return its id."""
+        with self.inserting(table, values) as row_id:
+            return row_id
+
+    @contextmanager
+    def inserting(self, table: str, values: dict[str, Any]) -> Iterator[int]:
+        """Insert one row, give its id, and commit it only when the block ends."""
         query = sql.SQL("INSERT INTO {} ({}) VALUES ({}) RETURNING id").format(
             sql.Identifier(table),
             sql.SQL(", ").join(map(sql.Identifier, values)),
             sql.SQL(", ").join(map(sql.Literal, values.values())),
         )
         with self.connect(row_factory=dict_row) as connection:
-            return connection.execute(query).fetchone()["id"]
+            yield connection.execute(query).fetchone()["id"]
+
+    def wait_until_blocked(self, request: Future[Any], timeout: float) -> None:
+        """Wait until request waits for a lock in this database, or is finished."""
+        deadline = time.monotonic() + timeout
+        with self.connect(row_factory=dict_row, autocommit=True) as connection:
+            while time.monotonic() < deadline:
+                row = connection.execute(PostgresConstants.LOCK_WAIT_QUERY).fetchone()
+                if row["waiting"] or request.done():
+                    return
+                time.sleep(PostgresConstants.POLL_INTERVAL_SECONDS)
+        pytest.fail(f"the request neither waited nor finished in {timeout}s")
 
     def rows(self, table: str) -> list[dict[str, Any]]:
         """Return every row of table, failing the test if the table is missing."""

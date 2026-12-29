@@ -1,4 +1,7 @@
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
+
+import httpx
 
 from tests.api_support import ApiSupport
 from tests.constants import StudentConstants
@@ -16,6 +19,37 @@ class StudentSupport:
             "student": {**StudentConstants.STUDENT},
             "parent": {**StudentConstants.PARENT},
         }
+
+    @staticmethod
+    def sibling() -> dict[str, Any]:
+        """Return a body for the brother, whose parent has other data typed."""
+        return {
+            "student": {**StudentConstants.SIBLING},
+            "parent": {**StudentConstants.PARENT_TYPED_AGAIN},
+        }
+
+    @staticmethod
+    def save_during_parent_insert(
+        database: PostgresDatabase, school_id: int
+    ) -> tuple[int, httpx.Response]:
+        """Save sibling() while another transaction is still saving its parent.
+
+        That transaction saves PARENT, and is committed once the request waits for
+        it or has finished. Return the id of PARENT and the answer to the request.
+        """
+        timeout = StudentConstants.SAVING_TIMEOUT_SECONDS
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            with database.inserting(
+                StudentConstants.PARENTS_TABLE, StudentConstants.PARENT
+            ) as parent_id:
+                request = executor.submit(
+                    ApiSupport.save_student,
+                    school_id,
+                    StudentSupport.sibling(),
+                    raise_app_exceptions=False,
+                )
+                database.wait_until_blocked(request, timeout)
+            return parent_id, request.result(timeout)
 
     @staticmethod
     def register_schools() -> list[int]:

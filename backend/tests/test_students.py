@@ -1,5 +1,6 @@
 from tests.api_support import ApiSupport
 from tests.bus_support import BusSupport
+from tests.company_support import CompanySupport
 from tests.constants import StudentConstants
 from tests.student_support import StudentSupport
 
@@ -50,3 +51,55 @@ class TestStudents:
         assert response.status_code == 404, response.text
         assert response.json() == StudentConstants.UNKNOWN_SCHOOL_ANSWER
         StudentSupport.assert_nothing_saved(database)
+
+    def test_64_s2_1_a_saved_parent_is_used_again_and_not_changed(self, database):
+        """Issue 64 S2.1: a sibling gets the saved parent, also in another school."""
+        # Arrange
+        other_school_id, school_id = StudentSupport.register_schools()
+        first = ApiSupport.save_student(school_id, StudentSupport.student())
+        assert first.status_code == 201, first.text
+        parents = database.rows(StudentConstants.PARENTS_TABLE)
+        assert len(parents) == 1, parents
+
+        # Act
+        response = ApiSupport.save_student(other_school_id, StudentSupport.sibling())
+
+        # Assert
+        assert response.status_code == 201, response.text
+        # The whole row, so its dates cannot change either.
+        assert database.rows(StudentConstants.PARENTS_TABLE) == parents
+        students = {
+            row["id"]: row for row in database.rows(StudentConstants.STUDENTS_TABLE)
+        }
+        sibling_id = response.json()["id"]
+        assert response.json() == {"id": sibling_id}
+        assert students.keys() == {first.json()["id"], sibling_id}
+        CompanySupport.assert_saved(
+            students[sibling_id],
+            {**StudentConstants.SIBLING, "school_id": other_school_id},
+        )
+        assert {row["parent_id"] for row in students.values()} == {parents[0]["id"]}
+
+    def test_64_s2_1_a_parent_that_another_request_is_saving_is_used_again(
+        self, database
+    ):
+        """Issue 64 S2.1: two saves at once with the same parent leave only one."""
+        # Arrange
+        school_id, _ = StudentSupport.register_schools()
+
+        # Act
+        parent_id, response = StudentSupport.save_during_parent_insert(
+            database, school_id
+        )
+
+        # Assert
+        assert response.status_code == 201, response.text
+        saved_id = BusSupport.only_saved(
+            database, StudentConstants.PARENTS_TABLE, StudentConstants.PARENT
+        )
+        assert saved_id == parent_id
+        BusSupport.only_saved(
+            database,
+            StudentConstants.STUDENTS_TABLE,
+            {**StudentConstants.SIBLING, "parent_id": parent_id},
+        )

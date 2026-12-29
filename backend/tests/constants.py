@@ -52,6 +52,13 @@ class PostgresConstants:
         CREATE TRIGGER fail_insert BEFORE INSERT ON {table}
         FOR EACH ROW EXECUTE FUNCTION fail_insert();
     """
+    # Whether a session of the current database waits for another one to finish.
+    LOCK_WAIT_QUERY = """
+        SELECT EXISTS (
+            SELECT FROM pg_stat_activity
+            WHERE datname = current_database() AND wait_event_type = 'Lock'
+        ) AS waiting
+    """
     DOCKER_REQUIRED_MESSAGE = (
         "Could not start PostgreSQL for the tests. They need Docker: check that it "
         "is installed and running."
@@ -286,6 +293,20 @@ class StudentConstants:
         "phone": "300 555 0142",
         "document": "9987654321",
     }
+    # The brother of STUDENT, with the document of PARENT and other data for it.
+    SIBLING = {
+        "name": "Mateo Molina",
+        "document": "9923456789",
+        "course": "2.º A",
+        "shift": "afternoon",
+    }
+    PARENT_TYPED_AGAIN = {
+        "name": "Lucía Molina Rojas",
+        "phone": "300 555 0199",
+        "document": PARENT["document"],
+    }
+    # Enough for a save to finish or to start waiting for another one.
+    SAVING_TIMEOUT_SECONDS = 15
     UNKNOWN_SCHOOL_ANSWER = {"detail": "The school is not registered."}
 
 

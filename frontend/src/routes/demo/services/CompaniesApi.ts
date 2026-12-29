@@ -1,8 +1,9 @@
-import { ApiPaths, HttpStatus } from "@/routes/demo/constants";
+import { ApiPaths } from "@/routes/demo/constants";
 import {
   type CreationFailure,
   CreationRequest,
 } from "@/routes/demo/services/CreationRequest";
+import { ListRequest } from "@/routes/demo/services/ListRequest";
 
 /** What the visitor enters to register a company, in the shape the server expects. */
 export interface CompanyRegistration {
@@ -43,17 +44,10 @@ export type RegistrationResult =
 export class CompaniesApi {
   /** Ask for the newest companies and return them in the server's order. Not reaching the server counts as a failure. */
   static async listNewest(): Promise<CompanyListResult> {
-    try {
-      const response = await window.fetch(ApiPaths.COMPANIES);
-      if (response.status !== HttpStatus.OK) {
-        return { status: "failed" };
-      }
-      const companies = (await response.json()) as ListedCompany[];
-      return { status: "loaded", companies };
-    } catch {
-      // The network failed or the answer was not JSON, so there are no companies to show.
-      return { status: "failed" };
-    }
+    const result = await ListRequest.send<ListedCompany>(ApiPaths.COMPANIES);
+    return result.status === "loaded"
+      ? { status: "loaded", companies: result.items }
+      : result;
   }
 
   /** Register the company and return how it ended, with the company as the server saved it if it was created. Not reaching the server counts as a failure. */

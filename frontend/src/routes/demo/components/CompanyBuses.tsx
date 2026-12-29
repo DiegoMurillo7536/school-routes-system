@@ -1,27 +1,46 @@
 import { Component } from "react";
 import BusListPage from "@/routes/demo/components/BusListPage";
 import BusRegistration from "@/routes/demo/components/BusRegistration";
-import { type SavedBus } from "@/routes/demo/services/BusesApi";
+import { BusesApi, type SavedBus } from "@/routes/demo/services/BusesApi";
 import { type RegisteredCompany } from "@/routes/demo/services/CompaniesApi";
 
-/** What the component needs: the company that the buses belong to. */
+/** What the component needs: the company that the buses belong to, and whether the visitor has just registered it, so it has none yet. */
 interface CompanyBusesProps {
   company: RegisteredCompany;
+  justRegistered: boolean;
 }
 
-/** The state of CompanyBuses: the buses of the company, newest first, whether the visitor is registering another one, and the plate of the one they have just saved, or undefined if they have not. */
+/** The state of CompanyBuses: the buses of the company, newest first, or undefined until they are loaded, whether the visitor is registering another one, and the plate of the one they have just saved, or undefined if they have not. */
 interface CompanyBusesState {
-  buses: SavedBus[];
+  buses?: SavedBus[];
   registering: boolean;
   savedPlate?: string;
 }
 
-/** Keeps the buses of the company selected for the demo and shows either the steps to register one, where the visitor starts, or the page with all of them. */
+/** Keeps the buses of the company selected for the demo and shows either the steps to register one or the page with all of them. The visitor starts in the steps if the company has none. */
 export default class CompanyBuses extends Component<
   CompanyBusesProps,
   CompanyBusesState
 > {
-  state: CompanyBusesState = { buses: [], registering: true };
+  state: CompanyBusesState = this.props.justRegistered
+    ? { buses: [], registering: true }
+    : { registering: false };
+
+  /** Load the buses as soon as the component is on the page, unless the company has just been registered. */
+  async componentDidMount() {
+    if (!this.props.justRegistered) {
+      await this.loadBuses();
+    }
+  }
+
+  /** Ask the server for the buses and keep them, and open the steps if there are none. */
+  private async loadBuses() {
+    const result = await BusesApi.listNewest(this.props.company.id);
+    if (result.status === "loaded") {
+      const { buses } = result;
+      this.setState({ buses, registering: buses.length === 0 });
+    }
+  }
 
   /** Open the steps, which start empty because they are put on the page again. */
   private readonly openSteps = () => {
@@ -35,7 +54,7 @@ export default class CompanyBuses extends Component<
 
   /** Put the bus just saved before the others and show them. */
   private readonly addBus = (bus: SavedBus) => {
-    this.setState(({ buses }) => ({
+    this.setState(({ buses = [] }) => ({
       buses: [bus, ...buses],
       registering: false,
       savedPlate: bus.plate,

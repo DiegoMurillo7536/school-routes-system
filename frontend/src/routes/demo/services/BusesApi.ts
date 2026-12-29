@@ -1,5 +1,6 @@
 import { ApiPaths } from "@/routes/demo/constants";
 import { CreationRequest } from "@/routes/demo/services/CreationRequest";
+import { ListRequest } from "@/routes/demo/services/ListRequest";
 import {
   type BusColor,
   type UniqueBusField,
@@ -37,6 +38,11 @@ export interface SavedBus {
   monitor: { name: string };
 }
 
+/** How asking for the buses of a company ended: the server sent them, or it failed for any reason. */
+export type BusListResult =
+  | { status: "loaded"; buses: SavedBus[] }
+  | { status: "failed" };
+
 /** How saving a bus ends when it is not saved: the value of a field belongs to another bus, or it failed for any other reason. */
 type BusSavingFailure =
   | { status: "fieldTaken"; field: UniqueBusField }
@@ -49,6 +55,16 @@ export type BusSavingResult =
 
 /** Sends the requests about buses to the server. */
 export class BusesApi {
+  /** Ask for the newest buses of the company with that id and return them in the server's order. Not reaching the server counts as a failure. */
+  static async listNewest(companyId: number): Promise<BusListResult> {
+    const result = await ListRequest.send<SavedBus>(
+      ApiPaths.busesOf(companyId),
+    );
+    return result.status === "loaded"
+      ? { status: "loaded", buses: result.items }
+      : result;
+  }
+
   /** Save the bus in the company with that id and return how it ended, with the bus as the server saved it. Not reaching the server counts as a failure. */
   static async save(companyId: number, bus: BusData): Promise<BusSavingResult> {
     const result = await CreationRequest.sendWithConflict<

@@ -210,6 +210,8 @@ class BusConstants:
         "conductor.document": "1020555063",
         "monitor.document": "1020555079",
     }
+    # The values that two buses cannot share, by their path in the request body.
+    UNIQUE_FIELDS = tuple(THIRD_BUS_VALUES)
     # The most buses of a company that the API lists.
     LISTED_BUSES = 5
     # The data of the crew that is never answered or logged.

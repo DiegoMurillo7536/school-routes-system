@@ -20,6 +20,11 @@ class CompanySupport:
         }
 
     @staticmethod
+    def with_bus(registration: dict[str, Any]) -> dict[str, Any]:
+        """Return a copy of registration that also asks for an invented bus."""
+        return {**registration, "with_bus": True}
+
+    @staticmethod
     def other_registration(name: str) -> dict[str, Any]:
         """Return a request body for name with another address and administrator."""
         return {

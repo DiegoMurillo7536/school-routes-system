@@ -1,9 +1,16 @@
+import logging
+
 import pytest
 
 from tests.api_support import ApiSupport
 from tests.bus_support import BusSupport
 from tests.company_support import CompanySupport
-from tests.constants import ApiConstants, CompanyConstants
+from tests.constants import (
+    ApiConstants,
+    BusConstants,
+    CompanyConstants,
+    SchoolConstants,
+)
 
 
 class TestCompanies:
@@ -175,3 +182,83 @@ class TestCompanies:
         with_buses = ApiSupport.list_companies(with_buses=True)
         assert with_buses.status_code == 200, with_buses.text
         assert with_buses.json() == []
+
+    def test_62_s3_1_a_company_registered_with_a_bus_is_listed_for_the_schools(
+        self, database
+    ):
+        """Issue 62 S3.1: it gets 1 bus with its crew, and a school can choose it."""
+        # Act
+        response = ApiSupport.register(
+            CompanySupport.with_bus(CompanySupport.registration())
+        )
+
+        # Assert
+        assert response.status_code == 201, response.text
+        company_id = response.json()["id"]
+        # The whole answer, so it cannot also contain the data of the crew.
+        assert response.json() == {
+            "id": company_id,
+            "name": CompanyConstants.COMPANY["name"],
+        }
+        bus_id, bus = BusSupport.only_bus_of(database, company_id)
+        buses = ApiSupport.list_buses(company_id)
+        assert buses.json() == [BusSupport.answered(bus_id, bus)]
+        with_buses = ApiSupport.list_companies(with_buses=True)
+        assert [company["id"] for company in with_buses.json()] == [company_id]
+        school = ApiSupport.create_school(
+            {"name": SchoolConstants.NAME, "company_ids": [company_id]}
+        )
+        assert school.status_code == 201, school.text
+
+    def test_62_s3_1_each_invented_bus_is_valid_different_and_not_logged(
+        self, database, caplog
+    ):
+        """Issue 62 S3.1: the invented data follows the rules of the buses."""
+        # Arrange
+        registrations = (
+            CompanySupport.registration(),
+            CompanySupport.other_registration(CompanyConstants.ACCENTED_NAME),
+        )
+        caplog.set_level(logging.INFO)
+
+        # Act
+        responses = [
+            ApiSupport.register(CompanySupport.with_bus(registration))
+            for registration in registrations
+        ]
+
+        # Assert
+        assert [response.status_code for response in responses] == [201, 201]
+        first, second = (
+            BusSupport.only_bus_of(database, response.json()["id"])[1]
+            for response in responses
+        )
+        BusSupport.assert_valid(first)
+        BusSupport.assert_valid(second)
+        repeated = [
+            field
+            for field in BusConstants.UNIQUE_FIELDS
+            if BusSupport.value_of(first, field) == BusSupport.value_of(second, field)
+        ]
+        assert repeated == [], "the two buses share values that cannot repeat"
+        private = BusSupport.private_values(first, second)
+        leaked = [value for value in private if value in caplog.text]
+        assert leaked == [], "the log contains the data of the crew"
+
+    def test_62_s4_nothing_is_saved_when_the_bus_cannot_be_saved(self, database):
+        """Issue 62 S4: the company and its bus are saved together, or nothing is."""
+        # Arrange
+        database.fail_inserts(BusConstants.BUSES_TABLE)
+
+        # Act
+        response = ApiSupport.register(
+            CompanySupport.with_bus(CompanySupport.registration()),
+            raise_app_exceptions=False,
+        )
+
+        # Assert
+        assert response.status_code == 503, response.text
+        assert response.json() == ApiConstants.UNAVAILABLE_ANSWER
+        assert database.rows(CompanyConstants.COMPANIES_TABLE) == []
+        assert database.rows(CompanyConstants.ADMINISTRATORS_TABLE) == []
+        BusSupport.assert_nothing_saved(database)

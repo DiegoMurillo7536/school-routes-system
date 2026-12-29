@@ -72,14 +72,19 @@ class BusSupport:
 
     @staticmethod
     def save(company_id: int, bus: dict[str, Any]) -> dict[str, Any]:
-        """Save bus in company_id and return how the API must answer it from then on.
+        """Save bus in company_id and return how the API must answer it from then on."""
+        saved = ApiSupport.save_bus(company_id, bus)
+        assert saved.status_code == 201, saved.text
+        return BusSupport.answered(saved.json()["id"], bus)
+
+    @staticmethod
+    def answered(bus_id: int, bus: dict[str, Any]) -> dict[str, Any]:
+        """Return how the API must answer bus, once it is saved with bus_id.
 
         That is its data with its id and, of its crew, only the names.
         """
-        saved = ApiSupport.save_bus(company_id, bus)
-        assert saved.status_code == 201, saved.text
         return {
-            "id": saved.json()["id"],
+            "id": bus_id,
             "plate": bus["plate"],
             "model": bus["model"],
             "color": bus["color"],
@@ -137,6 +142,53 @@ class BusSupport:
     def saved_rows(database: PostgresDatabase) -> dict[str, list[dict[str, Any]]]:
         """Return the saved buses, conductors and monitors, by the name of the table."""
         return {table: database.rows(table) for table in BusConstants.TABLES}
+
+    @staticmethod
+    def only_bus_of(
+        database: PostgresDatabase, company_id: int
+    ) -> tuple[int, dict[str, Any]]:
+        """Assert that company_id has only 1 bus, and return its id and its data.
+
+        The data has the shape of a request body, with the crew that the bus has.
+        """
+        rows = BusSupport.saved_rows(database)
+        buses = [
+            row
+            for row in rows[BusConstants.BUSES_TABLE]
+            if row["company_id"] == company_id
+        ]
+        assert len(buses) == 1, f"buses of the company {company_id}: {buses}"
+        bus = buses[0]
+        conductors = {row["id"]: row for row in rows[BusConstants.CONDUCTORS_TABLE]}
+        monitors = {row["id"]: row for row in rows[BusConstants.MONITORS_TABLE]}
+        conductor = conductors[bus["conductor_id"]]
+        monitor = monitors[bus["monitor_id"]]
+        return bus["id"], {
+            **{field: bus[field] for field in BusConstants.BUS},
+            "conductor": {field: conductor[field] for field in BusConstants.CONDUCTOR},
+            "monitor": {field: monitor[field] for field in BusConstants.MONITOR},
+        }
+
+    @staticmethod
+    def value_of(bus: dict[str, Any], field: str) -> str:
+        """Return the value of bus at the path of field."""
+        value: Any = bus
+        for key in field.split("."):
+            value = value[key]
+        return value
+
+    @staticmethod
+    def assert_valid(bus: dict[str, Any]) -> None:
+        """Assert that bus has every value, as the API would accept and save it."""
+        assert bus["color"] in BusConstants.COLORS
+        invalid = {
+            field: value
+            for field, limit in BusConstants.FIELD_LIMITS.items()
+            if not (value := BusSupport.value_of(bus, field))
+            or value != value.strip()
+            or len(value) > limit
+        }
+        assert invalid == {}
 
     @staticmethod
     def assert_unavailable(response: httpx.Response, log: str) -> None:

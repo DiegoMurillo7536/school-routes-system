@@ -279,3 +279,18 @@ class TestBuses:
         # Assert
         assert response.status_code == 200, response.text
         assert response.json() == newest[::-1]
+
+    def test_60_s7_1_listing_answers_503_when_the_database_is_unavailable(
+        self, database
+    ):
+        """Issue 60 S7.1: the list answers 503 without any connection details."""
+        # Arrange
+        company_id, *_ = SchoolSupport.register_companies()
+
+        # Act
+        with database.unavailable():
+            response = ApiSupport.list_buses(company_id, raise_app_exceptions=False)
+
+        # Assert
+        assert response.status_code == 503, response.text
+        assert response.json() == ApiConstants.UNAVAILABLE_ANSWER

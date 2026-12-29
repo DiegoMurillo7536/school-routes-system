@@ -150,7 +150,7 @@ class SchoolRouteApi:
             raise self.unavailable("Could not save a bus") from error
 
     def list_buses(self, company_id: CompanyId) -> list[BusResponse]:
-        """Return the buses of the company, newest first.
+        """Return the newest buses of the company, newest first.
 
         The list is empty when the company has none or is not registered.
         """

@@ -46,7 +46,7 @@ class BusRepository:
             raise
 
     def newest(self, company_id: int) -> list[BusResponse]:
-        """Return the buses of the company with their crews, newest first.
+        """Return the newest buses of the company with their crews, newest first.
 
         A company that is not registered has none. Raises
         DatabaseUnavailableError if the database cannot be used.
@@ -60,6 +60,7 @@ class BusRepository:
                 joinedload(Bus.monitor, innerjoin=True),
             )
             .order_by(Bus.created_at.desc(), Bus.id.desc())
+            .limit(BusConstants.NEWEST_BUSES_LIMIT)
         )
         with self.database.session() as session:
             return [self.response_of(bus) for bus in session.scalars(query)]

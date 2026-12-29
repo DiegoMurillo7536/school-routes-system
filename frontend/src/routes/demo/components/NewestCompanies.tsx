@@ -6,9 +6,10 @@ import {
 } from "@/routes/demo/services/CompaniesApi";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
-/** What the loader needs: how to render the companies once they arrive, optionally whom to tell about them at that moment, and what to do when a retry has put them on the page, which is to move the keyboard focus from the retry button, by then gone. */
+/** What the loader needs: how to render the companies once they arrive, whether to leave out those without buses, which are included by default, optionally whom to tell about them at that moment, and what to do when a retry has put them on the page, which is to move the keyboard focus from the retry button, by then gone. */
 interface NewestCompaniesProps {
   children: (companies: ListedCompany[]) => ReactNode;
+  onlyWithBuses?: boolean;
   onLoaded?: (companies: ListedCompany[]) => void;
   onReloaded: () => void;
 }
@@ -33,7 +34,8 @@ export default class NewestCompanies extends LocalizedComponent<
 
   /** Ask the server for the companies and keep them and pass them on, or keep the fact that they could not be loaded. Once the page shows the companies, call back. */
   private async loadCompanies(onShown?: () => void) {
-    const result = await CompaniesApi.listNewest();
+    const { onlyWithBuses = false } = this.props;
+    const result = await CompaniesApi.listNewest(onlyWithBuses);
     if (result.status === "loaded") {
       this.setState({ companies: result.companies }, onShown);
       this.props.onLoaded?.(result.companies);

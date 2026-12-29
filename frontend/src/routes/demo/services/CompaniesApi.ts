@@ -42,9 +42,11 @@ export type RegistrationResult =
 
 /** Sends the requests about companies to the server. */
 export class CompaniesApi {
-  /** Ask for the newest companies and return them in the server's order. Not reaching the server counts as a failure. */
-  static async listNewest(): Promise<CompanyListResult> {
-    const result = await ListRequest.send<ListedCompany>(ApiPaths.COMPANIES);
+  /** Ask for the newest companies, or for the newest ones with buses, and return them in the server's order. Not reaching the server counts as a failure. */
+  static async listNewest(onlyWithBuses: boolean): Promise<CompanyListResult> {
+    const result = await ListRequest.send<ListedCompany>(
+      onlyWithBuses ? ApiPaths.COMPANIES_WITH_BUSES : ApiPaths.COMPANIES,
+    );
     return result.status === "loaded"
       ? { status: "loaded", companies: result.items }
       : result;

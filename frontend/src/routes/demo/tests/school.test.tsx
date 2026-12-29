@@ -8,6 +8,7 @@ import {
   EstimatedText,
   ExpectedBusNames,
   ExpectedCompanyAddition,
+  ExpectedNoBuses,
   ExpectedSchoolCreation,
   ExpectedSchoolDrawing,
   ExpectedSchoolPage,
@@ -60,15 +61,23 @@ class SchoolPage {
     });
   }
 
-  /** Open the simulation, name the school and wait for the checklist of the second step. The page reads as in Spanish unless another language and its texts are given. */
+  /** Open the simulation, name the school and wait for the cards of the second step. The page reads as in Spanish unless another language and its texts are given. */
   static async openCompaniesStep(
     language = "es",
-    { nameField, next } = ExpectedSchoolCreation.SPANISH,
+    expected = ExpectedSchoolCreation.SPANISH,
+  ) {
+    SchoolPage.goToCompaniesStep(language, expected);
+    await SchoolPage.checklist();
+  }
+
+  /** Open the simulation in that language, name the school and go to the second step, without waiting for its cards. */
+  static goToCompaniesStep(
+    language: string,
+    { nameField, next }: { nameField: string; next: string },
   ) {
     SchoolPage.openAt(ExpectedSchoolPage.PATH, language);
     SchoolPage.type(nameField, ColegioMarAzul.NAME);
     SchoolPage.press(next);
-    await SchoolPage.checklist();
   }
 
   /** Press the button with that name. */
@@ -92,6 +101,11 @@ class SchoolPage {
       label: checkbox.labels?.[0]?.textContent,
       marked: checkbox.checked,
     }));
+  }
+
+  /** Return everything the checklist says, with its question. */
+  static checklistText() {
+    return within(screen.getByRole("main")).getByRole("group").textContent;
   }
 
   /** Return the text that describes the whole checklist to a screen reader, or "" if nothing describes it. */
@@ -702,4 +716,23 @@ describe("#62 S3.3 Ask for a bus for the company registered from the school", ()
       RutaFeliz.REQUEST,
     ]);
   });
+});
+
+describe("#62 S6 Be told that no company has buses", () => {
+  it.each(ExpectedNoBuses.ROWS)(
+    "#62 S6 says that no company has buses and offers to register one, in $name",
+    async ({ language, creation, message, buttons }) => {
+      // Arrange
+      ServerFake.answerEach(ExpectedNoBuses.ANSWERS);
+
+      // Act
+      SchoolPage.goToCompaniesStep(language, creation);
+      await SchoolPage.settle();
+
+      // Assert
+      expect(screen.queryAllByRole("checkbox")).toEqual([]);
+      expect(SchoolPage.buttons()).toEqual([...buttons].sort());
+      expect(SchoolPage.checklistText()).toContain(message);
+    },
+  );
 });

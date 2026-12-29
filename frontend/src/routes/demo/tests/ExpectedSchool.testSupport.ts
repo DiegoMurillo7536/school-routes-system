@@ -214,3 +214,38 @@ export class ExpectedCompanyAddition {
     }));
   }
 }
+
+/** The server when its only company, "Andina Escolar", has no buses, and what the checklist then says and the buttons below it in each language, written out independently of the production constants. */
+export class ExpectedNoBuses {
+  static readonly ANSWERS = {
+    "GET /api/companies": {
+      status: 200,
+      body: [
+        {
+          id: 1,
+          name: "Andina Escolar",
+          address: "Transversal 3 # 51-08",
+          created_at: "2026-03-02T09:00:00Z",
+          administrator: { name: "Felipe Rojas", role: "Asistente" },
+        },
+      ],
+    },
+    "GET /api/companies?with_buses=true": { status: 200, body: [] },
+  };
+  static readonly ROWS = [
+    {
+      name: "Spanish",
+      language: "es",
+      creation: ExpectedSchoolCreation.SPANISH,
+      message: "Todavía no hay empresas con buses.",
+      buttons: ["+ Registrar una empresa", "Atrás", "Guardar colegio"],
+    },
+    {
+      name: "English",
+      language: "en",
+      creation: ExpectedSchoolCreation.ENGLISH,
+      message: "There are no companies with buses yet.",
+      buttons: ["+ Register a company", "Back", "Save school"],
+    },
+  ];
+}

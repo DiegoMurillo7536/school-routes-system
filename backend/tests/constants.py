@@ -212,6 +212,8 @@ class BusConstants:
     }
     # The values that two buses cannot share, by their path in the request body.
     UNIQUE_FIELDS = tuple(THIRD_BUS_VALUES)
+    # More tries to invent a bus than any reasonable limit of the app.
+    ENDLESS_ATTEMPTS = 100
     # The most buses of a company that the API lists.
     LISTED_BUSES = 5
     # The data of the crew that is never answered or logged.

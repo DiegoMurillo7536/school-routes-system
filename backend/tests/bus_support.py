@@ -1,8 +1,11 @@
+from itertools import count
 from typing import Any
 
 import httpx
 import pytest
 
+from app.fake_bus import FakeBus
+from app.schemas import BusRequest
 from tests.api_support import ApiSupport
 from tests.company_support import CompanySupport
 from tests.constants import ApiConstants, BusConstants, CompanyConstants
@@ -137,6 +140,23 @@ class BusSupport:
             for field in BusConstants.PRIVATE_FIELDS
             if field in person
         ]
+
+    @staticmethod
+    def invent(monkeypatch: pytest.MonkeyPatch, *buses: dict[str, Any]) -> None:
+        """Make the app invent buses in order, and then the last one every time.
+
+        The test fails if the app never stops inventing them.
+        """
+        attempts = count()
+
+        def create() -> BusRequest:
+            """Return the next bus, as a new request."""
+            attempt = next(attempts)
+            if attempt >= BusConstants.ENDLESS_ATTEMPTS:
+                pytest.fail(f"{attempt} buses were invented for one company")
+            return BusRequest.model_validate(buses[min(attempt, len(buses) - 1)])
+
+        monkeypatch.setattr(FakeBus, "create", create)
 
     @staticmethod
     def saved_rows(database: PostgresDatabase) -> dict[str, list[dict[str, Any]]]:

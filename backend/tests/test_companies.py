@@ -262,3 +262,69 @@ class TestCompanies:
         assert database.rows(CompanyConstants.COMPANIES_TABLE) == []
         assert database.rows(CompanyConstants.ADMINISTRATORS_TABLE) == []
         BusSupport.assert_nothing_saved(database)
+
+    @pytest.mark.parametrize("field", BusConstants.UNIQUE_FIELDS)
+    def test_62_s3_2_other_data_is_invented_when_it_is_taken(
+        self, database, monkeypatch, field
+    ):
+        """Issue 62 S3.2: only the bus with free data is saved, with its company."""
+        # Arrange
+        _, rows = BusSupport.save_first_bus(database)
+        taken_value = BusSupport.value_of(BusSupport.bus(), field)
+        (free_bus,) = BusSupport.different_buses(1)
+        BusSupport.invent(
+            monkeypatch, BusSupport.other_bus_with({field: taken_value}), free_bus
+        )
+        name = CompanyConstants.ACCENTED_NAME
+
+        # Act
+        response = ApiSupport.register(
+            CompanySupport.with_bus(CompanySupport.other_registration(name)),
+            raise_app_exceptions=False,
+        )
+
+        # Assert
+        assert response.status_code == 201, response.text
+        company_id = response.json()["id"]
+        companies = database.rows(CompanyConstants.COMPANIES_TABLE)
+        assert [company["name"] for company in companies] == [
+            *SchoolConstants.COMPANY_NAMES,
+            name,
+        ]
+        administrators = database.rows(CompanyConstants.ADMINISTRATORS_TABLE)
+        assert len(administrators) == len(companies), administrators
+        CompanySupport.assert_saved(
+            administrators[-1],
+            {**CompanyConstants.OTHER_ADMINISTRATOR, "company_id": company_id},
+        )
+        _, bus = BusSupport.only_bus_of(database, company_id)
+        assert bus == free_bus
+        # One new row in each table, after the one of the bus saved before.
+        saved = BusSupport.saved_rows(database)
+        assert [len(saved[table]) for table in BusConstants.TABLES] == [2, 2, 2]
+        assert {table: saved[table][:1] for table in BusConstants.TABLES} == rows
+
+    def test_62_s3_2_nothing_is_saved_when_all_the_invented_data_is_taken(
+        self, database, monkeypatch, caplog
+    ):
+        """Issue 62 S3.2: after some tries it answers 503, without private data."""
+        # Arrange
+        _, rows = BusSupport.save_first_bus(database)
+        companies = database.rows(CompanyConstants.COMPANIES_TABLE)
+        administrators = database.rows(CompanyConstants.ADMINISTRATORS_TABLE)
+        BusSupport.invent(monkeypatch, BusSupport.bus())
+        caplog.set_level(logging.INFO)
+
+        # Act
+        response = ApiSupport.register(
+            CompanySupport.with_bus(
+                CompanySupport.other_registration(CompanyConstants.ACCENTED_NAME)
+            ),
+            raise_app_exceptions=False,
+        )
+
+        # Assert
+        BusSupport.assert_unavailable(response, caplog.text)
+        assert database.rows(CompanyConstants.COMPANIES_TABLE) == companies
+        assert database.rows(CompanyConstants.ADMINISTRATORS_TABLE) == administrators
+        assert BusSupport.saved_rows(database) == rows

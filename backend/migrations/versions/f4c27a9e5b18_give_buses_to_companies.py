@@ -6,19 +6,20 @@ Create Date: 2026-12-29 12:00:00.000000
 
 """
 
-import random
 import string
 from collections.abc import Callable
 
 import sqlalchemy as sa
 from alembic import op
+from faker import Faker
 
 revision = "f4c27a9e5b18"
 down_revision = "b8d3f62a90c5"
 branch_labels = None
 depends_on = None
 
-# The invented data is a copy of that of the app, which can change later.
+# The models, colors and formats are a copy of those of the app, which can change
+# later.
 MODELS = (
     "Chevrolet NKR 2022",
     "Chevrolet NPR 2019",
@@ -30,34 +31,6 @@ MODELS = (
     "Renault Master 2022",
 )
 COLORS = ("yellow", "white", "blue", "green", "orange")
-FIRST_NAMES = (
-    "Adriana",
-    "Andrés",
-    "Camila",
-    "Germán",
-    "Julián",
-    "Lucía",
-    "Mateo",
-    "Mónica",
-    "Nicolás",
-    "Sebastián",
-    "Sofía",
-    "Valentina",
-)
-LAST_NAMES = (
-    "Cárdenas",
-    "Gómez",
-    "Herrera",
-    "Martínez",
-    "Molina",
-    "Muñoz",
-    "Ospina",
-    "Peña",
-    "Quintero",
-    "Ramírez",
-    "Rodríguez",
-    "Vélez",
-)
 
 COMPANIES = sa.table("companies", sa.column("id", sa.BigInteger()))
 CONDUCTORS = sa.table(
@@ -86,32 +59,28 @@ BUSES = sa.table(
 )
 
 
-def digits(count: int) -> str:
-    """Return that many random digits."""
-    return "".join(random.choices(string.digits, k=count))
-
-
-def invented_plate() -> str:
+def invented_plate(faker: Faker) -> str:
     """Return a plate, such as "KLM 482"."""
-    letters = "".join(random.choices(string.ascii_uppercase, k=3))
-    return f"{letters} {digits(3)}"
+    return faker.bothify("??? ###", letters=string.ascii_uppercase)
 
 
-def invented_document() -> str:
+def invented_document(faker: Faker) -> str:
     """Return a document that belongs to nobody, because no real one starts with 99."""
-    return f"99{digits(8)}"
+    return faker.numerify("99########")
 
 
-def invented_person(document: str) -> dict[str, str]:
+def invented_person(faker: Faker, document: str) -> dict[str, str]:
     """Return the data that conductors and monitors share, with that document."""
     return {
-        "name": f"{random.choice(FIRST_NAMES)} {random.choice(LAST_NAMES)}",
+        "name": f"{faker.first_name()} {faker.last_name()}",
         "document": document,
-        "phone": f"300 555 {digits(4)}",
+        "phone": faker.numerify("300 555 ####"),
     }
 
 
-def free_values(count: int, taken: set[str], invent: Callable[[], str]) -> list[str]:
+def free_values(
+    count: int, taken: set[str], faker: Faker, invent: Callable[[Faker], str]
+) -> list[str]:
     """Return that many invented values, all different and none of them in taken.
 
     The values of taken are in lowercase and without spaces.
@@ -119,7 +88,7 @@ def free_values(count: int, taken: set[str], invent: Callable[[], str]) -> list[
     used = set(taken)
     values = []
     while len(values) < count:
-        value = invent()
+        value = invent(faker)
         compared = value.replace(" ", "").lower()
         if compared not in used:
             used.add(compared)
@@ -153,19 +122,25 @@ def upgrade() -> None:
     taken_documents = connection.scalars(
         sa.union(sa.select(CONDUCTORS.c.document), sa.select(MONITORS.c.document))
     )
+    # Created here and not above, because it is slow and Alembic loads this file
+    # in every command.
+    faker = Faker("es_CO")
     count = len(company_ids)
-    plates = free_values(count, set(taken_plates), invented_plate)
-    documents = free_values(2 * count, set(taken_documents), invented_document)
+    plates = free_values(count, set(taken_plates), faker, invented_plate)
+    documents = free_values(2 * count, set(taken_documents), faker, invented_document)
     conductor_documents, monitor_documents = documents[:count], documents[count:]
     conductor_ids = insert_crew(
         CONDUCTORS,
         [
-            {**invented_person(document), "license_number": f"LC-{digits(6)}"}
+            {
+                **invented_person(faker, document),
+                "license_number": faker.numerify("LC-######"),
+            }
             for document in conductor_documents
         ],
     )
     monitor_ids = insert_crew(
-        MONITORS, [invented_person(document) for document in monitor_documents]
+        MONITORS, [invented_person(faker, document) for document in monitor_documents]
     )
     op.bulk_insert(
         BUSES,
@@ -173,8 +148,8 @@ def upgrade() -> None:
             {
                 "company_id": company_id,
                 "plate": plate,
-                "model": random.choice(MODELS),
-                "color": random.choice(COLORS),
+                "model": faker.random_element(MODELS),
+                "color": faker.random_element(COLORS),
                 "conductor_id": conductor_ids[conductor_document],
                 "monitor_id": monitor_ids[monitor_document],
             }

@@ -158,3 +158,20 @@ class TestCompanies:
         assert CompanySupport.with_parsed_dates(
             with_buses.json()
         ) == CompanySupport.newest_companies(database)
+
+    def test_62_s2_a_company_registered_on_its_own_has_no_buses(self, database):
+        """Issue 62 S2: it is listed as a company, but the schools do not see it."""
+        # Act
+        response = ApiSupport.register(CompanySupport.registration())
+
+        # Assert
+        assert response.status_code == 201, response.text
+        BusSupport.assert_nothing_saved(database)
+        every_company = ApiSupport.list_companies()
+        assert every_company.status_code == 200, every_company.text
+        assert [company["name"] for company in every_company.json()] == [
+            CompanyConstants.COMPANY["name"]
+        ]
+        with_buses = ApiSupport.list_companies(with_buses=True)
+        assert with_buses.status_code == 200, with_buses.text
+        assert with_buses.json() == []

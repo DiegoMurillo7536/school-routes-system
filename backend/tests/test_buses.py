@@ -265,3 +265,17 @@ class TestBuses:
         private = BusSupport.private_values(older_bus, newer_bus, foreign_bus)
         leaked = [value for value in private if value in caplog.text]
         assert leaked == [], "the log contains the data of the crew"
+
+    def test_60_s5_only_the_5_newest_buses_are_listed(self, database):
+        """Issue 60 S5: a company with 6 buses gets the newest 5, newest first."""
+        # Arrange
+        company_id, *_ = SchoolSupport.register_companies()
+        buses = BusSupport.different_buses(BusConstants.LISTED_BUSES + 1)
+        _oldest, *newest = [BusSupport.save(company_id, bus) for bus in buses]
+
+        # Act
+        response = ApiSupport.list_buses(company_id)
+
+        # Assert
+        assert response.status_code == 200, response.text
+        assert response.json() == newest[::-1]

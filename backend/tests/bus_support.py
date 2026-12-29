@@ -88,6 +88,23 @@ class BusSupport:
         }
 
     @staticmethod
+    def different_buses(count: int) -> list[dict[str, Any]]:
+        """Return up to 9 bodies that can all be saved, numbered from 1.
+
+        Only the plate and both documents change, because they cannot repeat.
+        """
+        return [
+            BusSupport.other_bus_with(
+                {
+                    "plate": f"BUS 90{number}",
+                    "conductor.document": f"102055510{number}",
+                    "monitor.document": f"102055520{number}",
+                }
+            )
+            for number in range(1, count + 1)
+        ]
+
+    @staticmethod
     def private_values(*buses: dict[str, Any]) -> list[str]:
         """Return the documents, phones and license numbers of the crews of buses."""
         return [

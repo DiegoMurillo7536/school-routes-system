@@ -202,6 +202,8 @@ class BusConstants:
         "conductor.document": "1020555063",
         "monitor.document": "1020555079",
     }
+    # The most buses of a company that the API lists.
+    LISTED_BUSES = 5
     # The data of the crew that is never answered or logged.
     PRIVATE_FIELDS = ("document", "phone", "license_number")
     # The plate of BUS, also once capitals and spaces are ignored.

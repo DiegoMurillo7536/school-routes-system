@@ -55,13 +55,20 @@ class ApiSupport:
         )
 
     @staticmethod
-    def list_companies(*, raise_app_exceptions: bool = True) -> httpx.Response:
-        """Ask the real app for the companies to choose from."""
+    def list_companies(
+        *, with_buses: bool = False, raise_app_exceptions: bool = True
+    ) -> httpx.Response:
+        """Ask the real app for the companies to choose from.
+
+        With with_buses, ask only for the ones that have buses. Without it, the
+        request has no parameters.
+        """
         return ApiSupport.send(
             app,
             "GET",
             CompanyConstants.COMPANIES_PATH,
             raise_app_exceptions=raise_app_exceptions,
+            params=CompanyConstants.WITH_BUSES_QUERY if with_buses else None,
         )
 
     @staticmethod

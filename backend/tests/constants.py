@@ -65,6 +65,7 @@ class CompanyConstants:
     """Fixed settings for testing the companies API."""
 
     COMPANIES_PATH = "/api/companies"
+    WITH_BUSES_QUERY = {"with_buses": "true"}
     COMPANIES_TABLE = "companies"
     ADMINISTRATORS_TABLE = "administrators"
     COMPANY = {"name": "Rutas del Valle", "address": "Calle 45 # 12-30"}
@@ -131,6 +132,13 @@ class CompanyConstants:
         "Escolares del Norte",
         "Andina Escolar",
     )
+    # Newer than all of DATED_COMPANIES.
+    COMPANY_WITHOUT_BUSES = {
+        "name": "Expreso Las Palmas",
+        "address": "Calle 80 # 68-32",
+        "created_at": "2026-03-07T09:00:00+00:00",
+        "administrator": {"name": "Diana Castro", "role": "Administradora"},
+    }
 
 
 class SchoolConstants:

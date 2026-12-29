@@ -1,6 +1,7 @@
 import pytest
 
 from tests.api_support import ApiSupport
+from tests.bus_support import BusSupport
 from tests.company_support import CompanySupport
 from tests.constants import ApiConstants, CompanyConstants
 
@@ -134,3 +135,26 @@ class TestCompanies:
         # Assert
         assert response.status_code == 503, response.text
         assert response.json() == ApiConstants.UNAVAILABLE_ANSWER
+
+    def test_62_s1_1_only_the_5_newest_companies_with_buses_are_listed(self, database):
+        """Issue 62 S1.1: a company without buses takes none of the 5 places."""
+        # Arrange
+        without_buses = CompanyConstants.COMPANY_WITHOUT_BUSES
+        CompanySupport.save_dated_companies(database)
+        CompanySupport.save_dated_companies(database, [without_buses])
+        BusSupport.save_in_dated_companies(database)
+
+        # Act
+        every_company = ApiSupport.list_companies()
+        with_buses = ApiSupport.list_companies(with_buses=True)
+
+        # Assert
+        assert every_company.status_code == 200, every_company.text
+        assert [company["name"] for company in every_company.json()] == [
+            without_buses["name"],
+            *CompanyConstants.NEWEST_NAMES[:-1],
+        ]
+        assert with_buses.status_code == 200, with_buses.text
+        assert CompanySupport.with_parsed_dates(
+            with_buses.json()
+        ) == CompanySupport.newest_companies(database)

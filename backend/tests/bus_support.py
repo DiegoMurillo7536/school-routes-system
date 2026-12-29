@@ -5,7 +5,7 @@ import pytest
 
 from tests.api_support import ApiSupport
 from tests.company_support import CompanySupport
-from tests.constants import ApiConstants, BusConstants
+from tests.constants import ApiConstants, BusConstants, CompanyConstants
 from tests.database_support import PostgresDatabase
 from tests.school_support import SchoolSupport
 
@@ -86,6 +86,24 @@ class BusSupport:
             "conductor": {"name": bus["conductor"]["name"]},
             "monitor": {"name": bus["monitor"]["name"]},
         }
+
+    @staticmethod
+    def save_in_dated_companies(database: PostgresDatabase) -> None:
+        """Save 1 bus in each of DATED_COMPANIES, and a second one in the newest.
+
+        A list that repeats the newest one leaves out the last of the 5.
+        """
+        ids = {
+            row["name"]: row["id"]
+            for row in database.rows(CompanyConstants.COMPANIES_TABLE)
+        }
+        names = [
+            *(company["name"] for company in CompanyConstants.DATED_COMPANIES),
+            CompanyConstants.NEWEST_NAMES[0],
+        ]
+        buses = BusSupport.different_buses(len(names))
+        for name, bus in zip(names, buses, strict=True):
+            BusSupport.save(ids[name], bus)
 
     @staticmethod
     def different_buses(count: int) -> list[dict[str, Any]]:

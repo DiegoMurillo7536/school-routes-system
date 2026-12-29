@@ -118,7 +118,7 @@ export class BusListLimit {
   static readonly MAX_BUSES = 5;
 }
 
-/** The bus drawn while a company has none: of the default color, without a plate or a crew. */
+/** The bus drawn while a company has none or its buses are not loaded: of the default color, without a plate or a crew. */
 export class EmptyBus {
   static readonly DATA = {
     color: BusColorOptions.DEFAULT,

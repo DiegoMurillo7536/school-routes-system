@@ -1,6 +1,7 @@
 import { createRef } from "react";
 import BusCard from "@/routes/demo/components/BusCard";
 import BusCrewIllustration from "@/routes/demo/components/BusCrewIllustration";
+import LoadingFailure from "@/routes/demo/components/LoadingFailure";
 import NoBuses from "@/routes/demo/components/NoBuses";
 import PrimaryButton from "@/routes/demo/components/PrimaryButton";
 import SimulationPage from "@/routes/demo/components/SimulationPage";
@@ -8,12 +9,14 @@ import { EmptyBus } from "@/routes/demo/constants";
 import { type SavedBus } from "@/routes/demo/services/BusesApi";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
-/** What the page needs: the name of the company, its buses, newest first, or undefined until they are loaded, the plate of the bus that the visitor has just saved, if any, and what to do when they want to register a bus. */
+/** What the page needs: the name of the company, its buses, newest first, or undefined until they are loaded, whether they could not be loaded, the plate of the bus that the visitor has just saved, if any, what to do when they want to register a bus and how to load the buses again. */
 interface BusListPageProps {
   companyName: string;
   buses?: readonly SavedBus[];
+  loadingFailed: boolean;
   savedPlate?: string;
   onRegister: () => void;
+  onRetry: () => Promise<void>;
 }
 
 /** The page with the buses of the company selected for the demo, below a wide drawing of the newest one. */
@@ -23,14 +26,27 @@ export default class BusListPage extends LocalizedComponent<BusListPageProps> {
 
   /** Move the keyboard focus to the title, because this page replaces the one with the button that the visitor pressed to open it. */
   componentDidMount() {
+    this.focusTitle();
+  }
+
+  /** Move the keyboard focus to the title of the page. */
+  focusTitle() {
     this.page.current?.focusTitle();
   }
 
-  /** Render the list of buses and the button to register another one, as wide as the page on phones and as its label on wider screens, or, if there are none, the offer to register one. Until they are loaded, render nothing. */
+  /** Render the list of buses and the button to register another one, as wide as the page on phones and as its label on wider screens, or, if there are none, the offer to register one. Until they are loaded, render nothing or, if they could not be loaded, an offer to try again. */
   private renderBuses() {
-    const { companyName, buses, onRegister } = this.props;
+    const { companyName, buses, loadingFailed, onRegister, onRetry } =
+      this.props;
     if (!buses) {
-      return null;
+      return (
+        loadingFailed && (
+          <LoadingFailure
+            message={this.copy.busLoadingFailed}
+            onRetry={onRetry}
+          />
+        )
+      );
     }
     if (buses.length === 0) {
       return <NoBuses companyName={companyName} onRegister={onRegister} />;
@@ -51,7 +67,7 @@ export default class BusListPage extends LocalizedComponent<BusListPageProps> {
     );
   }
 
-  /** Render the page of the simulation, without the notice, with the drawing of the newest bus, or of an empty one while there are none, above the message that a bus was saved, if one was, and the buses. */
+  /** Render the page of the simulation, without the notice, with the drawing of the newest bus, or of an empty one while there are none or they are not loaded, above the message that a bus was saved, if one was, and the buses. */
   render() {
     const { companyName, buses, savedPlate } = this.props;
     const { busListHeading, busSaved } = this.copy;

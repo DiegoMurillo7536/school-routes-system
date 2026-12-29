@@ -1,4 +1,4 @@
-import { Component } from "react";
+import { Component, createRef } from "react";
 import BusListPage from "@/routes/demo/components/BusListPage";
 import BusRegistration from "@/routes/demo/components/BusRegistration";
 import { BusListLimit } from "@/routes/demo/constants";
@@ -11,9 +11,10 @@ interface CompanyBusesProps {
   justRegistered: boolean;
 }
 
-/** The state of CompanyBuses: the newest buses of the company, newest first, or undefined until they are loaded, whether the visitor is registering another one, and the plate of the one they have just saved, or undefined if they have not. */
+/** The state of CompanyBuses: the newest buses of the company, newest first, or undefined until they are loaded, whether they could not be loaded, whether the visitor is registering another one, and the plate of the one they have just saved, or undefined if they have not. */
 interface CompanyBusesState {
   buses?: SavedBus[];
+  loadingFailed: boolean;
   registering: boolean;
   savedPlate?: string;
 }
@@ -24,8 +25,11 @@ export default class CompanyBuses extends Component<
   CompanyBusesState
 > {
   state: CompanyBusesState = this.props.justRegistered
-    ? { buses: [], registering: true }
-    : { registering: false };
+    ? { buses: [], loadingFailed: false, registering: true }
+    : { loadingFailed: false, registering: false };
+
+  /** The page with the buses, to move the focus to its title. */
+  private readonly listPage = createRef<BusListPage>();
 
   /** Load the buses as soon as the component is on the page, unless the company has just been registered. */
   async componentDidMount() {
@@ -34,14 +38,24 @@ export default class CompanyBuses extends Component<
     }
   }
 
-  /** Ask the server for the buses and keep them, and open the steps if there are none. */
-  private async loadBuses() {
+  /** Ask the server for the buses and keep them, and open the steps if there are none, or keep the fact that they could not be loaded. Once the page shows the buses or the steps, call back. */
+  private async loadBuses(onShown?: () => void) {
     const result = await BusesApi.listNewest(this.props.company.id);
     if (result.status === "loaded") {
       const { buses } = result;
-      this.setState({ buses, registering: buses.length === 0 });
+      this.setState({ buses, registering: buses.length === 0 }, onShown);
+    } else {
+      this.setState({ loadingFailed: true });
     }
   }
+
+  /** Load the buses again after a failure. */
+  private readonly retryLoading = () => this.loadBuses(this.focusListTitle);
+
+  /** Move the keyboard focus from the retry button, by then gone, to the title of the page with the buses. If the steps opened instead, they have already taken it. */
+  private readonly focusListTitle = () => {
+    this.listPage.current?.focusTitle();
+  };
 
   /** Open the steps, which start empty because they are put on the page again, and forget the bus saved before, so that its message does not come back. */
   private readonly openSteps = () => {
@@ -65,7 +79,7 @@ export default class CompanyBuses extends Component<
   /** Render the steps or the page with the buses. */
   render() {
     const { company } = this.props;
-    const { buses, registering, savedPlate } = this.state;
+    const { buses, loadingFailed, registering, savedPlate } = this.state;
     return registering ? (
       <BusRegistration
         company={company}
@@ -74,10 +88,13 @@ export default class CompanyBuses extends Component<
       />
     ) : (
       <BusListPage
+        ref={this.listPage}
         companyName={company.name}
         buses={buses}
+        loadingFailed={loadingFailed}
         savedPlate={savedPlate}
         onRegister={this.openSteps}
+        onRetry={this.retryLoading}
       />
     );
   }

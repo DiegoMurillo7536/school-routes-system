@@ -175,7 +175,7 @@ export interface PageCopy {
   demoNoCompanyChosen: string;
   /** What the page says instead of the list when the companies cannot be loaded. */
   demoLoadingFailed: string;
-  /** The button that loads the companies again after that. */
+  /** The button that loads the companies, or the buses of one, again after a failure. */
   demoLoadAgain: string;
   /** The heading shown instead of the list while no company is registered. */
   demoNoCompaniesHeading: string;
@@ -209,6 +209,8 @@ export interface PageCopy {
   busSavingFailed: string;
   /** Return the title of the page with the buses of that company. */
   busListHeading: (companyName: string) => string;
+  /** What that page says instead of the list when the buses cannot be loaded. */
+  busLoadingFailed: string;
   /** Return what that page says when that company has no buses. */
   busNoneYet: (companyName: string) => string;
   /** The button that opens the steps to register a bus while there are none. */
@@ -478,6 +480,7 @@ export class Translations {
       busSavingFailed: "No pudimos guardar el bus. Inténtalo de nuevo.",
       /** Title the page with the buses of a company in Spanish. */
       busListHeading: (companyName) => `Los buses de ${companyName}`,
+      busLoadingFailed: "No pudimos cargar los buses.",
       /** Tell that a company has no buses in Spanish. */
       busNoneYet: (companyName) => `${companyName} todavía no tiene buses`,
       busRegister: "Registrar un bus",
@@ -729,6 +732,7 @@ export class Translations {
       busSavingFailed: "We couldn't save the bus. Please try again.",
       /** Title the page with the buses of a company in English. */
       busListHeading: (companyName) => `The buses of ${companyName}`,
+      busLoadingFailed: "We couldn't load the buses.",
       /** Tell that a company has no buses in English. */
       busNoneYet: (companyName) => `${companyName} has no buses yet`,
       busRegister: "Register a bus",

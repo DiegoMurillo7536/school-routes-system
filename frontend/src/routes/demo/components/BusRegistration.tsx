@@ -1,8 +1,8 @@
 import { createRef, type SubmitEvent } from "react";
-import BusCard from "@/routes/demo/components/BusCard";
 import BusColorField from "@/routes/demo/components/BusColorField";
 import BusCrewIllustration from "@/routes/demo/components/BusCrewIllustration";
 import BusStepForm from "@/routes/demo/components/BusStepForm";
+import FakeDataButton from "@/routes/demo/components/FakeDataButton";
 import NumberedSteps from "@/routes/demo/components/NumberedSteps";
 import SimulationPage from "@/routes/demo/components/SimulationPage";
 import { BusColorOptions, BusStepOptions } from "@/routes/demo/constants";
@@ -17,6 +17,7 @@ import {
   BusFieldRules,
   type BusFieldValues,
 } from "@/routes/demo/utils/BusFieldRules";
+import { FakeBus } from "@/routes/demo/utils/FakeBus";
 import {
   type BusColor,
   type BusFieldName,
@@ -25,9 +26,11 @@ import {
 } from "@/shared/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
-/** What the page needs: the company that the bus belongs to. */
+/** What the page needs: the company that the bus belongs to, whom to give the bus once it is saved, and what to do when the visitor leaves it for later. */
 interface BusRegistrationProps {
   company: RegisteredCompany;
+  onSaved: (bus: SavedBus) => void;
+  onLater: () => void;
 }
 
 /** The state of BusRegistration. */
@@ -42,11 +45,9 @@ interface BusRegistrationState {
   color: BusColor;
   /** Whether the last save failed for a reason that is not about a field. */
   savingFailed: boolean;
-  /** The bus as the server saved it, or undefined until it is saved. */
-  savedBus?: SavedBus;
 }
 
-/** The page to register a bus of the company selected for the demo: a wide drawing of the bus, which shows what the visitor enters, above the steps to enter the bus, its conductor and its monitor, replaced by the buses of the company once the bus is saved. */
+/** The page to register a bus of the company selected for the demo: a wide drawing of the bus, which shows what the visitor enters, above the steps to enter the bus, its conductor and its monitor. */
 export default class BusRegistration extends LocalizedComponent<
   BusRegistrationProps,
   BusRegistrationState
@@ -65,15 +66,10 @@ export default class BusRegistration extends LocalizedComponent<
   /** Whether a save is waiting for the server's answer. It is not state because a second press must see it at once. */
   private isSaving = false;
 
-  /** Move the keyboard focus to the title, because this page replaces the one where the visitor selected the company, along with the button they pressed. */
+  /** Move the keyboard focus to the title, because this page replaces the one with the button that the visitor pressed to open it. */
   componentDidMount() {
-    this.focusTitle();
-  }
-
-  /** Move the keyboard focus to the title of the page. */
-  private readonly focusTitle = () => {
     this.page.current?.focusTitle();
-  };
+  }
 
   /** Keep what a text field holds and remove its error, which was about its previous value. */
   private readonly changeField = (name: BusFieldName, value: string) => {
@@ -86,6 +82,17 @@ export default class BusRegistration extends LocalizedComponent<
   /** Keep the color the visitor chose. */
   private readonly chooseColor = (color: BusColor) => {
     this.setState({ color });
+  };
+
+  /** Replace what the three steps hold with the data of a fake bus, without errors or the alert of a failed save, and stay in the same step. Do nothing while a save is on its way, because its answer is about the data it was sent with. */
+  private readonly fillWithFakeData = () => {
+    if (!this.isSaving) {
+      this.setState({
+        ...FakeBus.create(),
+        fieldErrors: {},
+        savingFailed: false,
+      });
+    }
   };
 
   /** Return the step that many places after the current one, or before it if the number is negative, or undefined if there is none. */
@@ -123,6 +130,13 @@ export default class BusRegistration extends LocalizedComponent<
     }
   };
 
+  /** Leave the bus for later, unless a save is on its way, because the bus may already be saved. */
+  private readonly leaveForLater = () => {
+    if (!this.isSaving) {
+      this.props.onLater();
+    }
+  };
+
   /** Show that step without the alert of a failed save and, once it is no longer hidden, move the keyboard focus to that field, which is its first one by default. */
   private openStep(
     step: BusStep,
@@ -144,7 +158,7 @@ export default class BusRegistration extends LocalizedComponent<
     }
   }
 
-  /** Save the bus with its conductor and its monitor, unless a save is already on its way. Once saved, the buses of the company replace the steps and the title gets the focus. If a value belongs to another bus, the visitor goes back to the step of its field. If it is not saved for any other reason, the page stays as the visitor left it, with an alert that saving failed. */
+  /** Save the bus with its conductor and its monitor, unless a save is already on its way. Once saved, the parent gets the bus. If a value belongs to another bus, the visitor goes back to the step of its field. If it is not saved for any other reason, the page stays as the visitor left it, with an alert that saving failed. */
   private async saveBus() {
     if (this.isSaving) {
       return;
@@ -154,7 +168,7 @@ export default class BusRegistration extends LocalizedComponent<
     const result = await BusesApi.save(this.props.company.id, this.busData());
     this.isSaving = false;
     if (result.status === "saved") {
-      this.setState({ savedBus: result.bus }, this.focusTitle);
+      this.props.onSaved(result.bus);
     } else if (result.status === "fieldTaken") {
       this.rejectTakenField(result.field);
     } else {
@@ -185,14 +199,21 @@ export default class BusRegistration extends LocalizedComponent<
     };
   }
 
-  /** Render the indicator of the steps and the form of each one. The steps the visitor is not on are only hidden, so that they keep what the visitor entered. */
+  /** Render the button to fill the steps with fake data, their indicator and the form of each one. The steps the visitor is not on are only hidden, so that they keep what the visitor entered. */
   private renderSteps() {
-    const { step: currentStep, color, fieldErrors, savingFailed } = this.state;
+    const {
+      step: currentStep,
+      values,
+      color,
+      fieldErrors,
+      savingFailed,
+    } = this.state;
     const { busSteps, busContinue, busSave, busSavingFailed } = this.copy;
     const { IN_ORDER } = BusStepOptions;
     const lastStep = IN_ORDER.at(-1);
     return (
       <>
+        <FakeDataButton onFill={this.fillWithFakeData} />
         <NumberedSteps
           steps={IN_ORDER}
           names={busSteps}
@@ -202,10 +223,12 @@ export default class BusRegistration extends LocalizedComponent<
           <div key={step} hidden={step !== currentStep}>
             <BusStepForm
               step={step}
+              values={values}
               fieldErrors={fieldErrors}
               finishLabel={step === lastStep ? busSave : busContinue}
               onFieldChange={this.changeField}
               onFinish={this.finishStep}
+              onLater={this.leaveForLater}
               onBack={index > 0 ? this.goBack : undefined}
               failureMessage={
                 savingFailed && step === lastStep ? busSavingFailed : undefined
@@ -224,42 +247,19 @@ export default class BusRegistration extends LocalizedComponent<
     );
   }
 
-  /** Render the message that the bus was saved and the buses of the company, which are only that one. */
-  private renderSavedBus(savedBus: SavedBus) {
-    return (
-      <>
-        <p
-          role="status"
-          className="mt-6 rounded-control bg-brand-50 px-4 py-3.5 text-base leading-normal wrap-anywhere text-brand-950"
-        >
-          {this.copy.busSaved(savedBus.plate)}
-        </p>
-        <ul className="mt-5 flex flex-col gap-3">
-          <BusCard bus={savedBus} companyName={this.props.company.name} />
-        </ul>
-      </>
-    );
-  }
-
-  /** Render the page of the simulation with the drawing of the bus, as it was saved or as the visitor enters it, above the steps or above the buses of the company, which hide the notice. */
+  /** Render the page of the simulation with the drawing of the bus as the visitor enters it, above the steps. */
   render() {
     const { name } = this.props.company;
-    const { savedBus } = this.state;
-    const { busHeading, busListHeading } = this.copy;
     return (
       <SimulationPage
         ref={this.page}
-        heading={savedBus ? busListHeading(name) : busHeading(name)}
-        noticeHidden={savedBus !== undefined}
+        heading={this.copy.busHeading(name)}
         drawing={
-          <BusCrewIllustration
-            companyName={name}
-            bus={savedBus ?? this.busData()}
-          />
+          <BusCrewIllustration companyName={name} bus={this.busData()} />
         }
         drawingPlace="above"
       >
-        {savedBus ? this.renderSavedBus(savedBus) : this.renderSteps()}
+        {this.renderSteps()}
       </SimulationPage>
     );
   }

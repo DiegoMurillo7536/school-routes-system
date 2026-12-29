@@ -41,6 +41,7 @@ class SchoolRouteApi:
         newest_companies: Callable[[], list[CompanyDetailsResponse]] | None = None,
         school_creation: Callable[[SchoolRequest], SchoolResponse] | None = None,
         bus_saving: Callable[[int, BusRequest], BusResponse] | None = None,
+        newest_buses: Callable[[int], list[BusResponse]] | None = None,
     ) -> None:
         """Keep the health probe and, if given, the other operations."""
         self.database_check = database_check
@@ -48,6 +49,7 @@ class SchoolRouteApi:
         self.newest_companies = newest_companies
         self.school_creation = school_creation
         self.bus_saving = bus_saving
+        self.newest_buses = newest_buses
 
     def build(self) -> FastAPI:
         """Build the FastAPI app with a route for each collaborator it was given."""
@@ -68,6 +70,8 @@ class SchoolRouteApi:
             app.post(BusConstants.BUSES_PATH, status_code=status.HTTP_201_CREATED)(
                 self.save_bus
             )
+        if self.newest_buses is not None:
+            app.get(BusConstants.BUSES_PATH)(self.list_buses)
         return app
 
     def health(self, response: Response) -> dict[str, str]:
@@ -144,6 +148,17 @@ class SchoolRouteApi:
             ) from error
         except DatabaseUnavailableError as error:
             raise self.unavailable("Could not save a bus") from error
+
+    def list_buses(self, company_id: CompanyId) -> list[BusResponse]:
+        """Return the newest buses of the company, newest first.
+
+        The list is empty when the company has none or is not registered.
+        Answers 503 when the database is unavailable.
+        """
+        try:
+            return self.newest_buses(company_id)
+        except DatabaseUnavailableError as error:
+            raise self.unavailable("Could not list the buses") from error
 
     @staticmethod
     def unavailable(failure: str) -> HTTPException:

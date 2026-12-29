@@ -1096,10 +1096,13 @@ describe("#31 S3 Show the chosen company on the bus", () => {
 });
 
 describe("#31 S4 Use the chosen company", () => {
-  it('#31 S4 replaces the switch and the list with the bus step of the chosen company, keeps its name on the bus and sends nothing else to the server', async () => {
+  it('#31 S4 replaces the switch and the list with the bus step of the chosen company, keeps its name on the bus and only asks the server for its buses', async () => {
     // Arrange
     const chosenName = "Rutas del Valle";
-    ServerFake.answer(200, RegisteredCompanies.ANSWER);
+    ServerFake.answerEach({
+      "GET /api/companies": { status: 200, body: RegisteredCompanies.ANSWER },
+      "GET /api/companies/9/buses": { status: 200, body: [] },
+    });
     OpenPage.openCompanyPageInSpanish();
     CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
     await CompanyList.showsEveryCardUnchecked();
@@ -1122,6 +1125,10 @@ describe("#31 S4 Use the chosen company", () => {
     expect(PreviewBus.textsPaintedFor(chosenName)).toEqual([chosenName]);
     expect(await ServerFake.receivedRequests()).toEqual([
       expect.objectContaining({ method: "GET", path: "/api/companies" }),
+      expect.objectContaining({
+        method: "GET",
+        path: "/api/companies/9/buses",
+      }),
     ]);
   });
 });
@@ -1279,7 +1286,13 @@ describe("#31 S8 Choose a company in English", () => {
       CompaniesSeenFromBogota.NOW,
       CompaniesSeenFromBogota.TIME_ZONE,
     );
-    ServerFake.answer(200, CompaniesSeenFromBogota.ANSWER);
+    ServerFake.answerEach({
+      "GET /api/companies": {
+        status: 200,
+        body: CompaniesSeenFromBogota.ANSWER,
+      },
+      "GET /api/companies/11/buses": { status: 200, body: [] },
+    });
     OpenPage.openCompanyPageInSpanish();
     CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
     await CompanyList.showsEveryCardUnchecked();

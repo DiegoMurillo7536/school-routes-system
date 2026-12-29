@@ -175,7 +175,7 @@ export interface PageCopy {
   demoNoCompanyChosen: string;
   /** What the page says instead of the list when the companies cannot be loaded. */
   demoLoadingFailed: string;
-  /** The button that loads the companies again after that. */
+  /** The button that loads the companies, or the buses of one, again after a failure. */
   demoLoadAgain: string;
   /** The heading shown instead of the list while no company is registered. */
   demoNoCompaniesHeading: string;
@@ -195,16 +195,28 @@ export interface PageCopy {
   busColorLabel: string;
   /** The name of each color a bus can have. */
   busColors: Readonly<Record<BusColor, string>>;
+  /** The button that fills in the steps to register a bus with fake data. */
+  busFakeData: string;
   /** The button that goes to the next step to register a bus. */
   busContinue: string;
   /** The button that goes back to the previous step. */
   busBack: string;
+  /** The button that leaves the bus for later, in every step. */
+  busLater: string;
   /** The button of the last step, which saves the bus with its conductor and its monitor. */
   busSave: string;
   /** What the last step says when the bus could not be saved and no field is to blame. */
   busSavingFailed: string;
   /** Return the title of the page with the buses of that company. */
   busListHeading: (companyName: string) => string;
+  /** What that page says instead of the list when the buses cannot be loaded. */
+  busLoadingFailed: string;
+  /** Return what that page says when that company has no buses. */
+  busNoneYet: (companyName: string) => string;
+  /** The button that opens the steps to register a bus while there are none. */
+  busRegister: string;
+  /** The button that opens the steps to register a bus when there are some. */
+  busRegisterAnother: string;
   /** Return what that page says when the bus with that plate has just been saved. */
   busSaved: (plate: string) => string;
   /** What the sign of the school shows while the school has no name. */
@@ -460,12 +472,19 @@ export class Translations {
         green: "Verde",
         orange: "Naranja",
       },
+      busFakeData: "Llenar con datos de prueba",
       busContinue: "Continuar",
       busBack: "Atrás",
+      busLater: "Hacerlo después",
       busSave: "Guardar bus",
       busSavingFailed: "No pudimos guardar el bus. Inténtalo de nuevo.",
       /** Title the page with the buses of a company in Spanish. */
       busListHeading: (companyName) => `Los buses de ${companyName}`,
+      busLoadingFailed: "No pudimos cargar los buses.",
+      /** Tell that a company has no buses in Spanish. */
+      busNoneYet: (companyName) => `${companyName} todavía no tiene buses`,
+      busRegister: "Registrar un bus",
+      busRegisterAnother: "Registrar otro bus",
       /** Tell that a bus was saved in Spanish. */
       busSaved: (plate) => `Guardamos el bus ${plate}.`,
       defaultSchoolName: "Tu colegio",
@@ -705,12 +724,19 @@ export class Translations {
         green: "Green",
         orange: "Orange",
       },
+      busFakeData: "Fill with test data",
       busContinue: "Continue",
       busBack: "Back",
+      busLater: "Do it later",
       busSave: "Save bus",
       busSavingFailed: "We couldn't save the bus. Please try again.",
       /** Title the page with the buses of a company in English. */
       busListHeading: (companyName) => `The buses of ${companyName}`,
+      busLoadingFailed: "We couldn't load the buses.",
+      /** Tell that a company has no buses in English. */
+      busNoneYet: (companyName) => `${companyName} has no buses yet`,
+      busRegister: "Register a bus",
+      busRegisterAnother: "Register another bus",
       /** Tell that a bus was saved in English. */
       busSaved: (plate) => `We saved the bus ${plate}.`,
       defaultSchoolName: "Your school",

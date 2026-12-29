@@ -1,5 +1,5 @@
 import { createRef } from "react";
-import BusRegistration from "@/routes/demo/components/BusRegistration";
+import CompanyBuses from "@/routes/demo/components/CompanyBuses";
 import {
   type ListedCompany,
   type RegisteredCompany,
@@ -13,15 +13,16 @@ import { CompanyTaskOptions } from "@/routes/demo/constants";
 import { type CompanyTask } from "@/shared/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
-/** The state of CompanySimulation: the task the visitor is on, the company name in the form, the company chosen in the list, or undefined while none is, and the company selected for the demo, or undefined until one is registered or confirmed in the list. */
+/** The state of CompanySimulation: the task the visitor is on, the company name in the form, the company chosen in the list, or undefined while none is, the company selected for the demo, or undefined until one is registered or confirmed in the list, and whether it was registered. */
 interface CompanySimulationState {
   task: CompanyTask;
   typedCompanyName: string;
   chosenCompany?: ListedCompany;
   selectedCompany?: RegisteredCompany;
+  justRegistered: boolean;
 }
 
-/** The simulation of a route company: the page of a simulation with the switch between registering a fake route company and choosing an existing one, and the form or the list for it, beside a bus with the company name painted on it. Once a company is selected, the page to register a bus of that company replaces it. */
+/** The simulation of a route company: the page of a simulation with the switch between registering a fake route company and choosing an existing one, and the form or the list for it, beside a bus with the company name painted on it. Once a company is selected, its buses replace it. */
 export default class CompanySimulation extends LocalizedComponent<
   object,
   CompanySimulationState
@@ -29,6 +30,7 @@ export default class CompanySimulation extends LocalizedComponent<
   state: CompanySimulationState = {
     task: CompanyTaskOptions.DEFAULT,
     typedCompanyName: "",
+    justRegistered: false,
   };
 
   /** The form, to move the focus to it. */
@@ -58,8 +60,13 @@ export default class CompanySimulation extends LocalizedComponent<
     this.setState({ typedCompanyName });
   };
 
-  /** Select the company just registered or confirmed in the list, which opens the page to register its bus. */
-  private readonly selectCompany = (selectedCompany: RegisteredCompany) => {
+  /** Select the company just registered, which opens the steps to register its first bus. */
+  private readonly selectRegistered = (selectedCompany: RegisteredCompany) => {
+    this.setState({ selectedCompany, justRegistered: true });
+  };
+
+  /** Select the company confirmed in the list, which opens its buses. */
+  private readonly selectListed = (selectedCompany: RegisteredCompany) => {
     this.setState({ selectedCompany });
   };
 
@@ -69,11 +76,16 @@ export default class CompanySimulation extends LocalizedComponent<
     return task === "register" ? typedCompanyName : (chosenCompany?.name ?? "");
   }
 
-  /** Render the page of the simulation with the switch and the form or the list of companies, and with the bus as its drawing, or the page to register a bus once a company is selected. The form is only hidden while the visitor is on the other task, so that it keeps what they typed. The list is only on the page while its task is open, so that it loads again each time. */
+  /** Render the page of the simulation with the switch and the form or the list of companies, and with the bus as its drawing, or the buses of the company once one is selected. The form is only hidden while the visitor is on the other task, so that it keeps what they typed. The list is only on the page while its task is open, so that it loads again each time. */
   render() {
-    const { chosenCompany, selectedCompany, task } = this.state;
+    const { chosenCompany, justRegistered, selectedCompany, task } = this.state;
     if (selectedCompany) {
-      return <BusRegistration company={selectedCompany} />;
+      return (
+        <CompanyBuses
+          company={selectedCompany}
+          justRegistered={justRegistered}
+        />
+      );
     }
     return (
       <SimulationPage
@@ -85,14 +97,14 @@ export default class CompanySimulation extends LocalizedComponent<
           <CompanyForm
             ref={this.companyForm}
             onCompanyNameChange={this.followCompanyName}
-            onRegistered={this.selectCompany}
+            onRegistered={this.selectRegistered}
           />
         </div>
         {task === "choose" && (
           <CompanyList
             chosenCompany={chosenCompany}
             onChoose={this.chooseCompany}
-            onConfirm={this.selectCompany}
+            onConfirm={this.selectListed}
             onRegister={this.openForm}
           />
         )}

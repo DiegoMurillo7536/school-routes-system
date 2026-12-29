@@ -47,6 +47,7 @@ export class CompanySelection {
   static readonly ANSWERS = {
     "GET /api/companies": { status: 200, body: RegisteredCompanies.ANSWER },
     "POST /api/companies": { status: 201, body: RutasDelValle.CREATED },
+    "GET /api/companies/9/buses": { status: 200, body: [] },
   };
 }
 
@@ -260,10 +261,12 @@ export class ExpectedBusDrawing {
   static readonly NAME = 'Bus escolar con el nombre "Rutas del Valle" pintado';
   static readonly YELLOW = "#F5B700";
   static readonly BLUE = "#5863FC";
+  static readonly ORANGE = "#EE7B30";
   /** The paints that only the body of a bus has, unlike those of its headlight or the sun. */
   static readonly BODY_PAINTS = [
     ExpectedBusDrawing.YELLOW,
     ExpectedBusDrawing.BLUE,
+    ExpectedBusDrawing.ORANGE,
   ];
   static readonly EMPTY = {
     texts: ["Rutas del Valle"],
@@ -531,4 +534,249 @@ export class FailedBusSaving {
     "No pudimos guardar el bus. Inténtalo de nuevo.";
   static readonly ENGLISH_ALERT =
     "We couldn't save the bus. Please try again.";
+}
+
+/** What the visitor entered in one step: the text of each field by its label, and the label of the color, or undefined if the step has none. */
+export interface EnteredBusStep {
+  typed: Record<string, string>;
+  color?: string;
+}
+
+/** Filling the steps with fake data: the button in each language and the request that what the steps hold must become, written out independently of the production constants. The data itself is random, so no test expects a concrete value. */
+export class FakeBusData {
+  static readonly BUTTON = "Llenar con datos de prueba";
+  static readonly ENGLISH_BUTTON = "Fill with test data";
+  /** The plate that the visitor types before asking for fake data. */
+  static readonly REPLACED_PLATE = "TRY 215";
+  /** Three capital letters, a space and three digits. */
+  static readonly PLATE = /^[A-Z]{3} \d{3}$/;
+  /** What ends a name that the drawing shortens. */
+  static readonly ELLIPSIS = "…";
+  /** How many buses a test asks for to see that they vary: with 5 colors, all of them having the same one is practically impossible. */
+  static readonly MANY = 30;
+  /** The steps after the first one, each with its position. */
+  static readonly LATER_STEP_ROWS = [
+    { step: "conductor", stepIndex: 1 },
+    { step: "monitor", stepIndex: 2 },
+  ];
+  /** The color that the server expects for each label in Spanish. */
+  private static readonly COLORS: Record<string, string> = {
+    Amarillo: "yellow",
+    Blanco: "white",
+    Azul: "blue",
+    Verde: "green",
+    Naranja: "orange",
+  };
+
+  /** Return the request that saves exactly what the three steps hold in Spanish. */
+  static requestOf([bus, conductor, monitor]: EnteredBusStep[]) {
+    return {
+      ...BusTry215.REQUEST,
+      body: {
+        plate: bus.typed.Placa,
+        model: bus.typed.Modelo,
+        color: FakeBusData.COLORS[bus.color ?? ""],
+        conductor: {
+          name: conductor.typed["Nombre completo"],
+          document: conductor.typed.Documento,
+          phone: conductor.typed["Teléfono"],
+          license_number: conductor.typed["Número de licencia"],
+        },
+        monitor: {
+          name: monitor.typed["Nombre completo"],
+          document: monitor.typed.Documento,
+          phone: monitor.typed["Teléfono"],
+        },
+      },
+    };
+  }
+
+  /** Return the texts of the wide drawing in Spanish, in alphabetical order, when it shows the plate and both names that the three steps hold. */
+  static drawnTexts([bus, conductor, monitor]: EnteredBusStep[]) {
+    return [
+      "Conductor",
+      "Monitor",
+      "Rutas del Valle",
+      bus.typed.Placa,
+      conductor.typed["Nombre completo"],
+      monitor.typed["Nombre completo"],
+    ].sort();
+  }
+}
+
+/** Leaving the first bus of "Rutas del Valle" for later: the button, what the page without buses shows and the title of the steps that it opens, in each language, written out independently of the production constants. */
+export class ExpectedNoBuses {
+  static readonly SPANISH = {
+    later: "Hacerlo después",
+    heading: "Los buses de Rutas del Valle",
+    text: "Rutas del Valle todavía no tiene buses",
+    register: "Registrar un bus",
+    stepsHeading: "Registra un bus de Rutas del Valle",
+  };
+  static readonly ENGLISH = {
+    later: "Do it later",
+    heading: "The buses of Rutas del Valle",
+    text: "Rutas del Valle has no buses yet",
+    register: "Register a bus",
+    stepsHeading: "Register a bus for Rutas del Valle",
+  };
+  /** Every step, with its position. */
+  static readonly STEP_ROWS = [
+    { step: "bus", stepIndex: 0 },
+    { step: "conductor", stepIndex: 1 },
+    { step: "monitor", stepIndex: 2 },
+  ];
+}
+
+/** The buses that "Rutas del Valle" already has when the visitor chooses it from the list, "BUS 907" and the older "TRY 215": the server's answers, the requests that the page must send and what it shows in Spanish, written out independently of the production constants. */
+export class ExistingBuses {
+  static readonly BUS_907 = {
+    id: 2,
+    plate: "BUS 907",
+    model: "Mercedes-Benz LO 2019",
+    color: "orange",
+    conductor: { name: "Rosa Quintero" },
+    monitor: { name: "Iván Salcedo" },
+  };
+  static readonly ANSWERS: Record<string, ServerAnswer> = {
+    ...CompanySelection.ANSWERS,
+    "GET /api/companies/9/buses": {
+      status: 200,
+      body: [ExistingBuses.BUS_907, BusTry215.SAVED],
+    },
+  };
+  static readonly REQUESTS = [
+    expect.objectContaining({ method: "GET", path: "/api/companies" }),
+    expect.objectContaining({
+      method: "GET",
+      path: "/api/companies/9/buses",
+    }),
+  ];
+  static readonly HEADING = "Los buses de Rutas del Valle";
+  /** The details in the item of each bus, newest first. */
+  static readonly DETAILS = [
+    [
+      "BUS 907",
+      "Mercedes-Benz LO 2019",
+      "Color: Naranja",
+      "Conductor: Rosa Quintero",
+      "Monitor: Iván Salcedo",
+    ],
+    SpanishBusRegistration.SAVED.details,
+  ];
+  static readonly DRAWING = {
+    texts: [
+      "BUS 907",
+      "Conductor",
+      "Iván Salcedo",
+      "Monitor",
+      "Rosa Quintero",
+      "Rutas del Valle",
+    ],
+    bodyPaints: [ExpectedBusDrawing.ORANGE],
+  };
+}
+
+/** Registering "BUS 907" for "Rutas del Valle", which already has other buses: the buttons of the list, the server's answers, what the visitor enters in Spanish, the request it must become and what the page says, written out independently of the production constants. */
+export class AnotherBus {
+  static readonly BUTTON = "Registrar otro bus";
+  static readonly ENGLISH_BUTTON = "Register another bus";
+  static readonly STATUS = "Guardamos el bus BUS 907.";
+  static readonly STEPS: BusStepExample[] = [
+    {
+      ...SpanishBusRegistration.BUS_STEP,
+      typed: { Placa: "BUS 907", Modelo: "Mercedes-Benz LO 2019" },
+      color: "Naranja",
+    },
+    {
+      ...SpanishBusRegistration.CONDUCTOR_STEP,
+      typed: {
+        "Nombre completo": "Rosa Quintero",
+        Documento: "1020555044",
+        Teléfono: "300 555 0191",
+        "Número de licencia": "LC-774102",
+      },
+    },
+    {
+      ...SpanishBusRegistration.MONITOR_STEP,
+      typed: {
+        "Nombre completo": "Iván Salcedo",
+        Documento: "1020555058",
+        Teléfono: "300 555 0126",
+      },
+    },
+  ];
+  static readonly REQUEST = {
+    ...BusTry215.REQUEST,
+    body: {
+      plate: "BUS 907",
+      model: "Mercedes-Benz LO 2019",
+      color: "orange",
+      conductor: {
+        name: "Rosa Quintero",
+        document: "1020555044",
+        phone: "300 555 0191",
+        license_number: "LC-774102",
+      },
+      monitor: {
+        name: "Iván Salcedo",
+        document: "1020555058",
+        phone: "300 555 0126",
+      },
+    },
+  };
+  /** The plates of the 5 buses of a company that has the most that the page lists, newest first. */
+  static readonly FIVE_PLATES = [
+    "QWE 105",
+    "QWE 104",
+    "QWE 103",
+    "QWE 102",
+    "QWE 101",
+  ];
+  /** The plates listed once "BUS 907" is saved in that company, each as the only detail of its bus. */
+  static readonly NEWEST_FIVE_PLATES = [
+    ["BUS 907"],
+    ["QWE 105"],
+    ["QWE 104"],
+    ["QWE 103"],
+    ["QWE 102"],
+  ];
+
+  /** Return the server's answers when the company has the buses with those plates, newest first, and "BUS 907" can be saved. */
+  static answersWith(plates: string[]): Record<string, ServerAnswer> {
+    return {
+      ...BusTry215.answersWith({ status: 201, body: ExistingBuses.BUS_907 }),
+      "GET /api/companies/9/buses": {
+        status: 200,
+        body: plates.map((plate, index) => ({
+          ...BusTry215.SAVED,
+          id: 100 - index,
+          plate,
+        })),
+      },
+    };
+  }
+}
+
+/** The buses of "Rutas del Valle" that cannot be loaded: the server's answers and what the page says in each language, written out independently of the production constants. */
+export class ExpectedBusesFailure {
+  static readonly SPANISH = {
+    heading: "Los buses de Rutas del Valle",
+    alert: "No pudimos cargar los buses.",
+    retry: "Intentar de nuevo",
+  };
+  static readonly ENGLISH = {
+    heading: "The buses of Rutas del Valle",
+    alert: "We couldn't load the buses.",
+    retry: "Try again",
+  };
+  static readonly UNAVAILABLE_ANSWERS: Record<string, ServerAnswer> = {
+    ...CompanySelection.ANSWERS,
+    "GET /api/companies/9/buses": FailedBusSaving.UNAVAILABLE,
+  };
+  /** The requests once the visitor tries again: the companies, and the buses twice. */
+  static readonly REQUESTS_WITH_RETRY = [
+    ...ExistingBuses.REQUESTS,
+    ...ExistingBuses.REQUESTS.slice(1),
+  ];
 }

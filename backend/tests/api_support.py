@@ -89,3 +89,15 @@ class ApiSupport:
             raise_app_exceptions=raise_app_exceptions,
             json=bus,
         )
+
+    @staticmethod
+    def list_buses(
+        company_id: int, *, raise_app_exceptions: bool = True
+    ) -> httpx.Response:
+        """Ask the real app for the buses of company_id."""
+        return ApiSupport.send(
+            app,
+            "GET",
+            BusConstants.BUSES_PATH.format(company_id=company_id),
+            raise_app_exceptions=raise_app_exceptions,
+        )

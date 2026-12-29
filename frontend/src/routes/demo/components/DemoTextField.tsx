@@ -2,10 +2,11 @@ import { type ChangeEvent, Component } from "react";
 import ErrorText from "@/routes/demo/components/ErrorText";
 import { type DemoFieldCopy } from "@/shared/language/translationConstants";
 
-/** What a demo form field needs: the name that identifies it in the form, its copy, and, optionally, the error to show and whom to tell on every change. */
+/** What a demo form field needs: the name that identifies it in the form, its copy, and, optionally, what it holds, the error to show and whom to tell on every change. Without a value, the input keeps what the visitor types by itself. */
 interface DemoTextFieldProps {
   name: string;
   copy: DemoFieldCopy;
+  value?: string;
   error?: string;
   onValueChange?: (value: string) => void;
 }
@@ -19,7 +20,7 @@ export default class DemoTextField extends Component<DemoTextFieldProps> {
 
   /** Render the label, the input it names and the error that describes the input, if there is one. */
   render() {
-    const { name, copy, error } = this.props;
+    const { name, copy, value, error } = this.props;
     const errorId = `${name}-error`;
     return (
       <div className="flex flex-col gap-1.5">
@@ -30,6 +31,7 @@ export default class DemoTextField extends Component<DemoTextFieldProps> {
           id={name}
           name={name}
           type="text"
+          value={value}
           placeholder={copy.placeholder}
           onChange={this.reportValue}
           aria-required

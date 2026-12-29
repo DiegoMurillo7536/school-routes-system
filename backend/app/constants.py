@@ -53,6 +53,7 @@ class BusConstants:
 
     # The route fills in the id of the company.
     BUSES_PATH = f"{CompanyConstants.COMPANIES_PATH}/{{company_id}}/buses"
+    NEWEST_BUSES_LIMIT = 5
     PLATE_MAX_LENGTH = 10
     MODEL_MAX_LENGTH = 100
     COLORS = ("yellow", "white", "blue", "green", "orange")

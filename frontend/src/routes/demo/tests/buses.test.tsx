@@ -10,13 +10,19 @@ import App from "@/App";
 import { AccessibleDescription } from "@/routes/demo/tests/AccessibleDescription.testSupport";
 import { RutasDelValle } from "@/routes/demo/tests/CompanyRegistrations.testSupport";
 import {
+  AnotherBus,
   type BusStepExample,
   BusTry215,
   CompanySelection,
   EnglishBusRegistration,
+  type EnteredBusStep,
+  ExistingBuses,
   ExpectedBusDrawing,
+  ExpectedBusesFailure,
   ExpectedBusPage,
+  ExpectedNoBuses,
   FailedBusSaving,
+  FakeBusData,
   RejectedBusValue,
   type RejectedBusValueRow,
   SpanishBusRegistration,
@@ -24,7 +30,10 @@ import {
   type TakenBusValueRow,
 } from "@/routes/demo/tests/ExpectedBus.testSupport";
 import { ExpectedFieldErrors } from "@/routes/demo/tests/ExpectedFieldErrors.testSupport";
-import { ServerFake } from "@/routes/demo/tests/ServerFake.testSupport";
+import {
+  type ServerAnswer,
+  ServerFake,
+} from "@/routes/demo/tests/ServerFake.testSupport";
 import { BrowserFake } from "@/shared/tests/BrowserFake.testSupport";
 
 /** One way to select the company: what the visitor does and how to do it on the open page. */
@@ -65,14 +74,15 @@ class CompanyPage {
     CompanyPage.press(CompanySelection.REGISTER_COMPANY);
   }
 
-  /** Switch to the list, wait for it, choose the company and confirm it. */
-  static async chooseFromList() {
+  /** Switch to the list, wait for it, choose the company, change the server if the test needs it, and confirm the company. */
+  static async chooseFromList(changeServer?: () => void) {
     CompanyPage.press(CompanySelection.CHOOSE);
     fireEvent.click(
       await screen.findByRole("radio", {
         name: (label) => label.includes(CompanySelection.COMPANY),
       }),
     );
+    changeServer?.();
     CompanyPage.press(CompanySelection.USE_COMPANY);
   }
 
@@ -154,7 +164,7 @@ class BusPage {
   }
 
   /** Return what the fields of the current step hold: the text of each one by its label, and the checked color, or undefined if the step has none. */
-  static values() {
+  static values(): EnteredBusStep {
     const fields = screen.queryAllByRole<HTMLInputElement>("textbox");
     const checked = screen
       .queryAllByRole<HTMLInputElement>("radio")
@@ -429,6 +439,233 @@ class BusDrawing {
     return ExpectedBusDrawing.BODY_PAINTS.filter((paint) =>
       fills.includes(paint),
     );
+  }
+}
+
+/** Asks for fake data and reads the steps that it fills in. */
+class FakeDataCase {
+  /** Check that the current step offers fake data under that name, and ask for it. */
+  static fill(button: string) {
+    expect(BusPage.hasButton(button), `"${button}" in the step`).toBe(true);
+    BusPage.press(button);
+  }
+
+  /** Check that the page shows that step with text in every field and no errors, and return what the step holds. */
+  static filledValuesOf(step: BusStepExample) {
+    expect(BusPage.currentStep().steps).toEqual(step.shown.steps);
+    expect(BusPage.errors().byLabel).toEqual(BusPage.expectedErrors(step));
+    const values = BusPage.values();
+    const emptyFields = step.shown.fields.filter(
+      (label) => values.typed[label].trim() === "",
+    );
+    expect(emptyFields, "the fields without text").toEqual([]);
+    return values;
+  }
+
+  /** Ask for fake data in the first step, go on to the last one and go back, and return what the three steps held, in order. */
+  static fillAndReadSteps() {
+    const { BACK, STEPS } = SpanishBusRegistration;
+    FakeDataCase.fill(FakeBusData.BUTTON);
+    const entered = STEPS.map((step, index) => {
+      if (index > 0) {
+        BusPage.press(STEPS[index - 1].finish);
+      }
+      return FakeDataCase.filledValuesOf(step);
+    });
+    STEPS.slice(1).forEach(() => BusPage.press(BACK));
+    return entered;
+  }
+
+  /** Ask for fake data many times in the first step and return the plate, the checked color and the texts of the drawing after each press. The elements are looked up only once, because looking them up by role is slow. */
+  static fillManyTimes() {
+    const button = screen.getByRole("button", { name: FakeBusData.BUTTON });
+    const plate = screen.getByRole<HTMLInputElement>("textbox", {
+      name: "Placa",
+    });
+    const colors = screen.getAllByRole<HTMLInputElement>("radio");
+    const drawing = screen.getByRole("img", { name: ExpectedBusDrawing.NAME });
+    return Array.from({ length: FakeBusData.MANY }, () => {
+      fireEvent.click(button);
+      return {
+        plate: plate.value,
+        color: colors.find((radio) => radio.checked)?.labels?.[0]?.textContent,
+        drawnTexts: Array.from(
+          drawing.querySelectorAll("text"),
+          (text) => text.textContent,
+        ),
+      };
+    });
+  }
+
+  /** Return the requests to save something that the page sent so far. */
+  static async sentPosts() {
+    const requests = await ServerFake.receivedRequests();
+    return requests.filter(({ method }) => method === "POST");
+  }
+}
+
+/** Leaves the first bus of a company just registered for later and reads the page that opens. */
+class LaterCase {
+  /** Open the simulation, register "Rutas del Valle" with the form and wait for its first step. */
+  static async openSteps() {
+    ServerFake.answerEach(CompanySelection.ANSWERS);
+    CompanyPage.open();
+    CompanyPage.register();
+    await BusPage.showsHeading(ExpectedNoBuses.SPANISH.stepsHeading);
+  }
+
+  /** Check that the current step offers to leave the bus for later under that name, and do it. */
+  static leave(button: string) {
+    expect(BusPage.hasButton(button), `"${button}" in the step`).toBe(true);
+    BusPage.press(button);
+  }
+
+  /** Wait for the page of the company without buses and check that its title has the focus, that it says so and offers to register one, and that the steps and the fields are gone. */
+  static async showsNoBuses({
+    heading,
+    text,
+    register,
+  }: typeof ExpectedNoBuses.SPANISH) {
+    await LaterCase.showsFocusedHeading(heading);
+    const main = screen.getByRole("main");
+    expect(main.textContent).toContain(text);
+    expect(BusPage.hasButton(register), `"${register}"`).toBe(true);
+    expect(within(main).queryAllByRole("listitem"), "the steps").toEqual([]);
+    expect(BusPage.values()).toEqual({ typed: {}, color: undefined });
+  }
+
+  /** Wait until the main heading is that one and check that it has the keyboard focus. */
+  static async showsFocusedHeading(heading: string) {
+    await BusPage.showsHeading(heading);
+    expect(document.activeElement?.textContent, "the focused text").toBe(
+      heading,
+    );
+  }
+}
+
+/** Chooses "Rutas del Valle" from the list and reads the buses that it already has. */
+class ExistingBusesCase {
+  /** Open the simulation with those answers of the server and choose the company from the list. */
+  static async choose(answers: Record<string, ServerAnswer>) {
+    ServerFake.answerEach(answers);
+    CompanyPage.open();
+    await CompanyPage.chooseFromList();
+  }
+
+  /** Open the list of a company that has the buses with those plates, newest first, and wait for the buses, because the title may appear before them. */
+  static async openList(plates: string[]) {
+    await ExistingBusesCase.choose(AnotherBus.answersWith(plates));
+    await BusPage.showsHeading(ExistingBuses.HEADING);
+    await ExistingBusesCase.loadsOnly(plates.map((plate) => [plate]));
+  }
+
+  /** Wait until the page passes the check of showsOnly, because its title may appear before the buses. */
+  static async loadsOnly(detailsByBus: string[][]) {
+    await waitFor(() => ExistingBusesCase.showsOnly(detailsByBus), {
+      onTimeout: (error) => error,
+    });
+  }
+
+  /** Check that the list offers to register another bus under that name, and open its steps. */
+  static registerAnother(button = AnotherBus.BUTTON) {
+    expect(BusPage.hasButton(button), `"${button}" in the list`).toBe(true);
+    BusPage.press(button);
+  }
+
+  /** Open the steps from the list, register "BUS 907" and wait for the list again. */
+  static async saveAnother() {
+    ExistingBusesCase.registerAnother();
+    AnotherBus.STEPS.forEach((step) => BusPage.complete(step));
+    await LaterCase.showsFocusedHeading(ExistingBuses.HEADING);
+  }
+
+  /** Return the text of every status message, in page order. */
+  static statusTexts() {
+    return screen.queryAllByRole("status").map((status) => status.textContent);
+  }
+
+  /** Check that the page lists a bus with each of those groups of details, in that order, and has no steps and no fields. */
+  static showsOnly(detailsByBus: string[][]) {
+    const main = screen.getByRole("main");
+    const allDetails = detailsByBus.flat();
+    const detailsByItem = within(main)
+      .getAllByRole("listitem")
+      .map((item) =>
+        allDetails.filter((detail) => item.textContent.includes(detail)),
+      );
+    expect(detailsByItem, "the details in each item").toEqual(detailsByBus);
+    expect(main.querySelectorAll('[aria-current="step"]')).toHaveLength(0);
+    expect(BusPage.values()).toEqual({ typed: {}, color: undefined });
+  }
+}
+
+/** One way in which loading the buses fails: what happens and how to make the server fake do it. */
+interface LoadingFailureRow {
+  situation: string;
+  arrangeFailure: () => void;
+}
+
+/** Chooses "Rutas del Valle" from the list when its buses cannot be loaded, reads what the page says and tries again. */
+class BusesFailureCase {
+  static readonly ROWS: LoadingFailureRow[] = [
+    {
+      situation: "the server answers 503",
+      /** Make the server answer that it is unavailable when asked for the buses. */
+      arrangeFailure: () => BusesFailureCase.makeUnavailable(),
+    },
+    {
+      situation: "the server cannot be reached",
+      /** Make every request from now on fail before it reaches the server. */
+      arrangeFailure: () => ServerFake.loseConnection(),
+    },
+  ];
+
+  /** Make the server answer 503 to the request for the buses. */
+  static makeUnavailable() {
+    ServerFake.answerEach(ExpectedBusesFailure.UNAVAILABLE_ANSWERS);
+  }
+
+  /** Open the simulation, choose the company once the list has loaded, and make the server fail just before confirming it. */
+  static async choose(arrangeFailure: () => void) {
+    ServerFake.answerEach(CompanySelection.ANSWERS);
+    CompanyPage.open();
+    await CompanyPage.chooseFromList(arrangeFailure);
+  }
+
+  /** Wait for the alert, and check that the page has its title and the button to try again, and nothing about the buses: no steps, no list, no button to register one and no text saying that there are none. */
+  static async showsOnlyFailure({
+    heading,
+    alert,
+    retry,
+  }: typeof ExpectedBusesFailure.SPANISH) {
+    await BusPage.showsOnlyAlert(alert);
+    await BusPage.showsHeading(heading);
+    expect(BusPage.hasButton(retry), `"${retry}"`).toBe(true);
+    const main = screen.getByRole("main");
+    expect(within(main).queryAllByRole("listitem"), "the items").toEqual([]);
+    expect(BusPage.values()).toEqual({ typed: {}, color: undefined });
+    [ExpectedNoBuses.SPANISH, ExpectedNoBuses.ENGLISH].forEach((noBuses) => {
+      expect(BusPage.hasButton(noBuses.register)).toBe(false);
+      expect(main.textContent).not.toContain(noBuses.text);
+    });
+    [AnotherBus.BUTTON, AnotherBus.ENGLISH_BUTTON].forEach((button) =>
+      expect(BusPage.hasButton(button)).toBe(false),
+    );
+  }
+
+  /** Try again as a visitor with a keyboard does, with the focus on the button. */
+  static retry() {
+    const button = screen.getByRole("button", {
+      name: ExpectedBusesFailure.SPANISH.retry,
+    });
+    button.focus();
+    fireEvent.click(button);
+  }
+
+  /** Check that the alert and the button to try again are gone. */
+  static isGone() {
+    expect(BusPage.alertTexts()).toEqual([]);
+    expect(BusPage.hasButton(ExpectedBusesFailure.SPANISH.retry)).toBe(false);
   }
 }
 
@@ -725,5 +962,373 @@ describe("#58 S7 Keep the data when the service fails", () => {
       BusTry215.REQUEST,
       BusTry215.REQUEST,
     ]);
+  });
+});
+
+describe("#60 S1 Fill the steps with fake data", () => {
+  it("#60 S1 fills the three steps with fake data that replaces what was typed, and saves nothing", async () => {
+    // Arrange
+    const { BUS_STEP, CONDUCTOR_STEP, MONITOR_STEP, SAVED } =
+      SpanishBusRegistration;
+    await BusPage.open();
+    BusPage.type({ Placa: FakeBusData.REPLACED_PLATE });
+    BusPage.press(BUS_STEP.finish);
+    expect(BusPage.errors().byLabel).toEqual({
+      Placa: null,
+      Modelo: ExpectedFieldErrors.REQUIRED,
+    });
+
+    // Act
+    FakeDataCase.fill(FakeBusData.BUTTON);
+
+    // Assert
+    const bus = FakeDataCase.filledValuesOf(BUS_STEP);
+    expect(bus.typed.Placa).not.toBe(FakeBusData.REPLACED_PLATE);
+    BusPage.press(BUS_STEP.finish);
+    const conductor = FakeDataCase.filledValuesOf(CONDUCTOR_STEP);
+    BusPage.press(CONDUCTOR_STEP.finish);
+    const monitor = FakeDataCase.filledValuesOf(MONITOR_STEP);
+    const entered = [bus, conductor, monitor];
+    expect(BusDrawing.wide().texts).toEqual(FakeBusData.drawnTexts(entered));
+    expect(await FakeDataCase.sentPosts()).toEqual([]);
+
+    // Act
+    BusPage.press(MONITOR_STEP.finish);
+
+    // Assert
+    await BusPage.showsHeading(SAVED.heading);
+    expect(await FakeDataCase.sentPosts()).toEqual([
+      FakeBusData.requestOf(entered),
+    ]);
+  });
+
+  it.each(FakeBusData.LATER_STEP_ROWS)(
+    "#60 S1 keeps the visitor in the $step step and replaces the steps before it too",
+    async ({ stepIndex }) => {
+      // Arrange
+      const { BACK, BUS_STEP, STEPS } = SpanishBusRegistration;
+      const stepsBefore = STEPS.slice(0, stepIndex);
+      await BusPage.open();
+      stepsBefore.forEach((step) => BusPage.complete(step));
+
+      // Act
+      FakeDataCase.fill(FakeBusData.BUTTON);
+
+      // Assert
+      FakeDataCase.filledValuesOf(STEPS[stepIndex]);
+      stepsBefore.forEach(() => BusPage.press(BACK));
+      const bus = FakeDataCase.filledValuesOf(BUS_STEP);
+      expect(bus.typed.Placa).not.toBe(FakeBusData.REPLACED_PLATE);
+    },
+  );
+
+  it("#60 S1 fills the step with fake data in English", async () => {
+    // Arrange
+    const { LANGUAGE_BUTTON, BUS_STEP } = EnglishBusRegistration;
+    await BusPage.open();
+    BusPage.press(LANGUAGE_BUTTON);
+
+    // Act
+    FakeDataCase.fill(FakeBusData.ENGLISH_BUTTON);
+
+    // Assert
+    FakeDataCase.filledValuesOf(BUS_STEP);
+  });
+
+  it("#60 S1 removes the alert of a failed save", async () => {
+    // Arrange
+    await BusPage.saveWhile(() =>
+      ServerFake.answerEach(BusTry215.answersWith(FailedBusSaving.UNAVAILABLE)),
+    );
+    await BusPage.showsOnlyAlert(FailedBusSaving.SPANISH_ALERT);
+
+    // Act
+    FakeDataCase.fill(FakeBusData.BUTTON);
+
+    // Assert
+    expect(BusPage.alertTexts()).toEqual([]);
+    FakeDataCase.filledValuesOf(SpanishBusRegistration.MONITOR_STEP);
+  });
+});
+
+describe("#60 S2 Get a different bus each time", () => {
+  it("#60 S2 fills in another plate and other documents each time", async () => {
+    // Arrange
+    await BusPage.open();
+    const [bus, conductor, monitor] = FakeDataCase.fillAndReadSteps();
+
+    // Act
+    const [newBus, newConductor, newMonitor] = FakeDataCase.fillAndReadSteps();
+
+    // Assert
+    expect(newBus.typed.Placa, "the plate").not.toBe(bus.typed.Placa);
+    expect(newConductor.typed.Documento, "the conductor's document").not.toBe(
+      conductor.typed.Documento,
+    );
+    expect(newMonitor.typed.Documento, "the monitor's document").not.toBe(
+      monitor.typed.Documento,
+    );
+    expect(conductor.typed.Documento, "the first documents").not.toBe(
+      monitor.typed.Documento,
+    );
+    expect(newConductor.typed.Documento, "the second documents").not.toBe(
+      newMonitor.typed.Documento,
+    );
+  });
+
+  it("#60 S2 every fake bus follows the rules and the colors vary", async () => {
+    // Arrange
+    await BusPage.open();
+
+    // Act
+    const buses = FakeDataCase.fillManyTimes();
+
+    // Assert
+    buses.forEach(({ plate, drawnTexts }) => {
+      expect(plate).toMatch(FakeBusData.PLATE);
+      expect(plate).not.toBe(FakeBusData.REPLACED_PLATE);
+      expect(drawnTexts, "the company, the plate and the crew").toHaveLength(6);
+      expect(
+        drawnTexts.filter((text) => text.endsWith(FakeBusData.ELLIPSIS)),
+        "the shortened names",
+      ).toEqual([]);
+    });
+    const colors = new Set(buses.map(({ color }) => color));
+    expect(colors.size, "how many colors appear").toBeGreaterThan(1);
+  });
+});
+
+describe("#60 S3 Leave the bus for later", () => {
+  it("#60 S3 says that the company has no buses when the visitor leaves it for later, and offers to register one", async () => {
+    // Arrange
+    const { SPANISH } = ExpectedNoBuses;
+    await LaterCase.openSteps();
+    BusPage.complete(SpanishBusRegistration.BUS_STEP);
+    BusPage.type({ "Nombre completo": "Óscar Beltrán" });
+
+    // Act
+    LaterCase.leave(SPANISH.later);
+
+    // Assert
+    await LaterCase.showsNoBuses(SPANISH);
+    expect(BusDrawing.wide()).toEqual(ExpectedBusDrawing.EMPTY);
+    const requests = await ServerFake.receivedRequests();
+    expect(requests.filter(({ method }) => method === "POST")).toEqual([
+      RutasDelValle.REQUEST,
+    ]);
+
+    // Act
+    BusPage.press(SPANISH.register);
+
+    // Assert
+    await LaterCase.showsFocusedHeading(SPANISH.stepsHeading);
+    expect(BusPage.currentStep()).toEqual(ExpectedBusPage.FIRST_STEP);
+    expect(BusPage.values()).toEqual({
+      typed: { Placa: "", Modelo: "" },
+      color: "Amarillo",
+    });
+  });
+
+  it.each(ExpectedNoBuses.STEP_ROWS)(
+    "#60 S3 can leave the $step step",
+    async ({ stepIndex }) => {
+      // Arrange
+      const { SPANISH } = ExpectedNoBuses;
+      const { STEPS } = SpanishBusRegistration;
+      await LaterCase.openSteps();
+      STEPS.slice(0, stepIndex).forEach((step) => BusPage.complete(step));
+      expect(BusPage.currentStep()).toEqual(STEPS[stepIndex].shown);
+
+      // Act
+      LaterCase.leave(SPANISH.later);
+
+      // Assert
+      await LaterCase.showsNoBuses(SPANISH);
+    },
+  );
+
+  it("#60 S3 leaves the bus for later in English", async () => {
+    // Arrange
+    const { ENGLISH } = ExpectedNoBuses;
+    await LaterCase.openSteps();
+    BusPage.press(EnglishBusRegistration.LANGUAGE_BUTTON);
+
+    // Act
+    LaterCase.leave(ENGLISH.later);
+
+    // Assert
+    await LaterCase.showsNoBuses(ENGLISH);
+
+    // Act
+    BusPage.press(ENGLISH.register);
+
+    // Assert
+    await LaterCase.showsFocusedHeading(ENGLISH.stepsHeading);
+  });
+});
+
+describe("#60 S4 See the buses that a company already has", () => {
+  it("#60 S4.2 shows the buses of the chosen company, newest first", async () => {
+    // Act
+    await ExistingBusesCase.choose(ExistingBuses.ANSWERS);
+
+    // Assert
+    await LaterCase.showsFocusedHeading(ExistingBuses.HEADING);
+    await ExistingBusesCase.loadsOnly(ExistingBuses.DETAILS);
+    expect(screen.queryByRole("status"), "the saved message").toBeNull();
+    expect(BusDrawing.wide()).toEqual(ExistingBuses.DRAWING);
+    expect(await ServerFake.receivedRequests()).toEqual(ExistingBuses.REQUESTS);
+  });
+
+  it("#60 S4.2 opens the steps when the chosen company has no buses", async () => {
+    // Act
+    await ExistingBusesCase.choose(CompanySelection.ANSWERS);
+
+    // Assert
+    await LaterCase.showsFocusedHeading(ExpectedNoBuses.SPANISH.stepsHeading);
+    expect(BusPage.currentStep()).toEqual(ExpectedBusPage.FIRST_STEP);
+    expect(BusPage.values()).toEqual({
+      typed: { Placa: "", Modelo: "" },
+      color: "Amarillo",
+    });
+    expect(await ServerFake.receivedRequests()).toEqual(ExistingBuses.REQUESTS);
+  });
+
+  it("#60 S4.2 asks for no buses when the company was just registered", async () => {
+    // Act
+    await LaterCase.openSteps();
+
+    // Assert
+    expect(BusPage.currentStep()).toEqual(ExpectedBusPage.FIRST_STEP);
+    expect(await ServerFake.receivedRequests()).toEqual([
+      RutasDelValle.REQUEST,
+    ]);
+  });
+});
+
+describe("#60 S6 Register another bus", () => {
+  it("#60 S6 registers another bus in empty steps and shows it first", async () => {
+    // Arrange
+    await ExistingBusesCase.openList(["TRY 215"]);
+    expect(
+      BusPage.hasButton(ExpectedNoBuses.SPANISH.register),
+      "the button for a company without buses",
+    ).toBe(false);
+
+    // Act
+    ExistingBusesCase.registerAnother();
+
+    // Assert
+    await LaterCase.showsFocusedHeading(ExpectedNoBuses.SPANISH.stepsHeading);
+    expect(BusPage.currentStep()).toEqual(ExpectedBusPage.FIRST_STEP);
+    expect(BusPage.values()).toEqual({
+      typed: { Placa: "", Modelo: "" },
+      color: "Amarillo",
+    });
+
+    // Act
+    AnotherBus.STEPS.forEach((step) => BusPage.complete(step));
+
+    // Assert
+    await LaterCase.showsFocusedHeading(ExistingBuses.HEADING);
+    ExistingBusesCase.showsOnly(ExistingBuses.DETAILS);
+    expect(ExistingBusesCase.statusTexts()).toEqual([AnotherBus.STATUS]);
+    expect(BusDrawing.wide()).toEqual(ExistingBuses.DRAWING);
+    expect(await ServerFake.receivedRequests()).toEqual([
+      ...ExistingBuses.REQUESTS,
+      AnotherBus.REQUEST,
+    ]);
+  });
+
+  it("#60 S6 says nothing about the last saved bus after leaving another one for later", async () => {
+    // Arrange
+    await ExistingBusesCase.openList(["TRY 215"]);
+    await ExistingBusesCase.saveAnother();
+    expect(ExistingBusesCase.statusTexts()).toEqual([AnotherBus.STATUS]);
+
+    // Act
+    ExistingBusesCase.registerAnother();
+    LaterCase.leave(ExpectedNoBuses.SPANISH.later);
+
+    // Assert
+    await LaterCase.showsFocusedHeading(ExistingBuses.HEADING);
+    ExistingBusesCase.showsOnly(ExistingBuses.DETAILS);
+    expect(ExistingBusesCase.statusTexts()).toEqual([]);
+  });
+
+  it("#60 S6 keeps the newest 5 buses after saving one more", async () => {
+    // Arrange
+    await ExistingBusesCase.openList(AnotherBus.FIVE_PLATES);
+
+    // Act
+    await ExistingBusesCase.saveAnother();
+
+    // Assert
+    ExistingBusesCase.showsOnly(AnotherBus.NEWEST_FIVE_PLATES);
+  });
+
+  it("#60 S6 offers to register another bus in English", async () => {
+    // Arrange
+    await ExistingBusesCase.openList(["TRY 215"]);
+    BusPage.press(EnglishBusRegistration.LANGUAGE_BUTTON);
+
+    // Act
+    ExistingBusesCase.registerAnother(AnotherBus.ENGLISH_BUTTON);
+
+    // Assert
+    await BusPage.showsHeading(ExpectedNoBuses.ENGLISH.stepsHeading);
+  });
+});
+
+describe("#60 S7 Try again when the buses cannot be loaded", () => {
+  it.each(BusesFailureCase.ROWS)(
+    "#60 S7.2 says that the buses could not be loaded when $situation, and trying again shows them",
+    async ({ arrangeFailure }) => {
+      // Act
+      await BusesFailureCase.choose(arrangeFailure);
+
+      // Assert
+      await BusesFailureCase.showsOnlyFailure(ExpectedBusesFailure.SPANISH);
+
+      // Arrange
+      ServerFake.answerEach(ExistingBuses.ANSWERS);
+
+      // Act
+      BusesFailureCase.retry();
+
+      // Assert
+      await ExistingBusesCase.loadsOnly(ExistingBuses.DETAILS);
+      BusesFailureCase.isGone();
+      await LaterCase.showsFocusedHeading(ExistingBuses.HEADING);
+      expect(await ServerFake.receivedRequests()).toEqual(
+        ExpectedBusesFailure.REQUESTS_WITH_RETRY,
+      );
+    },
+  );
+
+  it("#60 S7.2 opens the steps when trying again finds no buses", async () => {
+    // Arrange
+    await BusesFailureCase.choose(() => BusesFailureCase.makeUnavailable());
+    await BusesFailureCase.showsOnlyFailure(ExpectedBusesFailure.SPANISH);
+    ServerFake.answerEach(CompanySelection.ANSWERS);
+
+    // Act
+    BusesFailureCase.retry();
+
+    // Assert
+    await LaterCase.showsFocusedHeading(ExpectedNoBuses.SPANISH.stepsHeading);
+    expect(BusPage.currentStep()).toEqual(ExpectedBusPage.FIRST_STEP);
+    BusesFailureCase.isGone();
+  });
+
+  it("#60 S7.2 says it in English", async () => {
+    // Arrange
+    await BusesFailureCase.choose(() => BusesFailureCase.makeUnavailable());
+
+    // Act
+    BusPage.press(EnglishBusRegistration.LANGUAGE_BUTTON);
+
+    // Assert
+    await BusesFailureCase.showsOnlyFailure(ExpectedBusesFailure.ENGLISH);
   });
 });

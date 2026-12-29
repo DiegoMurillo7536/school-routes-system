@@ -1,9 +1,10 @@
-import { Component, type ReactNode } from "react";
-import CompaniesLoadingFailure from "@/routes/demo/components/CompaniesLoadingFailure";
+import { type ReactNode } from "react";
+import LoadingFailure from "@/routes/demo/components/LoadingFailure";
 import {
   CompaniesApi,
   type ListedCompany,
 } from "@/routes/demo/services/CompaniesApi";
+import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
 /** What the loader needs: how to render the companies once they arrive, optionally whom to tell about them at that moment, and what to do when a retry has put them on the page, which is to move the keyboard focus from the retry button, by then gone. */
 interface NewestCompaniesProps {
@@ -12,21 +13,18 @@ interface NewestCompaniesProps {
   onReloaded: () => void;
 }
 
-/** The state of NewestCompanies: the companies the server sent, or undefined until they arrive, and whether the last request for them failed or is a retry after a failure, or undefined if neither. */
+/** The state of NewestCompanies: the companies the server sent, or undefined until they arrive, and whether they could not be loaded. */
 interface NewestCompaniesState {
   companies?: ListedCompany[];
-  loadingFailure?: "failed" | "retrying";
+  loadingFailed: boolean;
 }
 
 /** Loads the newest registered companies for the component that shows them. It asks the server for them each time it is put on the page. */
-export default class NewestCompanies extends Component<
+export default class NewestCompanies extends LocalizedComponent<
   NewestCompaniesProps,
   NewestCompaniesState
 > {
-  state: NewestCompaniesState = {};
-
-  /** Whether a retry is waiting for the server's answer. It is not state because a second press must see it at once. */
-  private isRetrying = false;
+  state: NewestCompaniesState = { loadingFailed: false };
 
   /** Load the companies as soon as the component is on the page. */
   async componentDidMount() {
@@ -40,31 +38,24 @@ export default class NewestCompanies extends Component<
       this.setState({ companies: result.companies }, onShown);
       this.props.onLoaded?.(result.companies);
     } else {
-      this.setState({ loadingFailure: "failed" });
+      this.setState({ loadingFailed: true });
     }
   }
 
-  /** Load the companies again, unless a retry is already on its way. */
-  private readonly retryLoading = async () => {
-    if (this.isRetrying) {
-      return;
-    }
-    this.isRetrying = true;
-    this.setState({ loadingFailure: "retrying" });
-    await this.loadCompanies(this.props.onReloaded);
-    this.isRetrying = false;
-  };
+  /** Load the companies again after a failure. */
+  private readonly retryLoading = () =>
+    this.loadCompanies(this.props.onReloaded);
 
   /** Render the companies as the parent asks. Until they arrive, render nothing or, if they could not be loaded, an offer to try again. */
   render() {
-    const { companies, loadingFailure } = this.state;
+    const { companies, loadingFailed } = this.state;
     if (companies) {
       return this.props.children(companies);
     }
     return (
-      loadingFailure && (
-        <CompaniesLoadingFailure
-          retrying={loadingFailure === "retrying"}
+      loadingFailed && (
+        <LoadingFailure
+          message={this.copy.demoLoadingFailed}
           onRetry={this.retryLoading}
         />
       )

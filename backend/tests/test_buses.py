@@ -235,3 +235,62 @@ class TestBuses:
         BusSupport.assert_unavailable(response, caplog.text)
         assert PostgresConstants.DISK_FULL_MESSAGE in caplog.text
         BusSupport.assert_nothing_saved(database)
+
+    def test_60_s4_1_the_buses_of_a_company_are_listed_newest_first(
+        self, database, caplog
+    ):
+        """Issue 60 S4.1: a company gets only its buses, without private data."""
+        # Arrange
+        company_id, empty_company_id, other_company_id = (
+            SchoolSupport.register_companies()
+        )
+        older_bus = BusSupport.bus()
+        newer_bus = BusSupport.other_bus_with({})
+        foreign_bus = BusSupport.other_bus_with(BusConstants.THIRD_BUS_VALUES)
+        older = BusSupport.save(company_id, older_bus)
+        newer = BusSupport.save(company_id, newer_bus)
+        BusSupport.save(other_company_id, foreign_bus)
+        caplog.set_level(logging.INFO)
+
+        # Act
+        response = ApiSupport.list_buses(company_id)
+        empty_response = ApiSupport.list_buses(empty_company_id)
+
+        # Assert
+        assert response.status_code == 200, response.text
+        # The whole answer, so it cannot also contain the private data of the crew.
+        assert response.json() == [newer, older]
+        assert empty_response.status_code == 200, empty_response.text
+        assert empty_response.json() == []
+        private = BusSupport.private_values(older_bus, newer_bus, foreign_bus)
+        leaked = [value for value in private if value in caplog.text]
+        assert leaked == [], "the log contains the data of the crew"
+
+    def test_60_s5_only_the_5_newest_buses_are_listed(self, database):
+        """Issue 60 S5: a company with 6 buses gets the newest 5, newest first."""
+        # Arrange
+        company_id, *_ = SchoolSupport.register_companies()
+        buses = BusSupport.different_buses(BusConstants.LISTED_BUSES + 1)
+        _oldest, *newest = [BusSupport.save(company_id, bus) for bus in buses]
+
+        # Act
+        response = ApiSupport.list_buses(company_id)
+
+        # Assert
+        assert response.status_code == 200, response.text
+        assert response.json() == newest[::-1]
+
+    def test_60_s7_1_listing_answers_503_when_the_database_is_unavailable(
+        self, database
+    ):
+        """Issue 60 S7.1: the list answers 503 without any connection details."""
+        # Arrange
+        company_id, *_ = SchoolSupport.register_companies()
+
+        # Act
+        with database.unavailable():
+            response = ApiSupport.list_buses(company_id, raise_app_exceptions=False)
+
+        # Assert
+        assert response.status_code == 503, response.text
+        assert response.json() == ApiConstants.UNAVAILABLE_ANSWER

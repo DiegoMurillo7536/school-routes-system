@@ -139,7 +139,9 @@ class RequestLoggingConstants:
     APP_LOGGER_NAME = "app"
     LINE_FORMAT = "%(asctime)s %(levelname)s %(message)s"
     # They can contain personal data. A 422 answer repeats rejected values in "input".
-    HIDDEN_KEYS = frozenset({"administrator", "conductor", "monitor", "input"})
+    HIDDEN_KEYS = frozenset(
+        {"administrator", "conductor", "monitor", "student", "parent", "input"}
+    )
     HIDDEN = "***"
     NO_BODY = "-"
     NOT_JSON = "<not JSON>"

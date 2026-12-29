@@ -151,6 +151,7 @@ class ParentRequest(BaseModel):
 class StudentRequest(BaseModel):
     """The student to save, with its parent."""
 
+    # The request logger hides these two keys, because they hold personal data.
     student: StudentDataRequest
     parent: ParentRequest
 

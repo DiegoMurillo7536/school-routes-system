@@ -153,8 +153,12 @@ class SchoolRouteApi:
         """Return the newest buses of the company, newest first.
 
         The list is empty when the company has none or is not registered.
+        Answers 503 when the database is unavailable.
         """
-        return self.newest_buses(company_id)
+        try:
+            return self.newest_buses(company_id)
+        except DatabaseUnavailableError as error:
+            raise self.unavailable("Could not list the buses") from error
 
     @staticmethod
     def unavailable(failure: str) -> HTTPException:

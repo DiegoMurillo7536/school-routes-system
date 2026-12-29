@@ -38,7 +38,7 @@ class SchoolRouteApi:
         self,
         database_check: Callable[[], bool],
         company_registration: Callable[[CompanyRequest], CompanyResponse] | None = None,
-        newest_companies: Callable[[], list[CompanyDetailsResponse]] | None = None,
+        newest_companies: Callable[[bool], list[CompanyDetailsResponse]] | None = None,
         school_creation: Callable[[SchoolRequest], SchoolResponse] | None = None,
         bus_saving: Callable[[int, BusRequest], BusResponse] | None = None,
         newest_buses: Callable[[int], list[BusResponse]] | None = None,
@@ -81,13 +81,14 @@ class SchoolRouteApi:
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
         return {"api": "ok", "database": "unavailable"}
 
-    def list_companies(self) -> list[CompanyDetailsResponse]:
+    def list_companies(self, with_buses: bool = False) -> list[CompanyDetailsResponse]:
         """Return the newest companies with their details, newest first.
 
+        If with_buses is true, the companies without buses are left out.
         Answers 503 when the database is unavailable.
         """
         try:
-            return self.newest_companies()
+            return self.newest_companies(with_buses)
         except DatabaseUnavailableError as error:
             raise self.unavailable("Could not list the companies") from error
 

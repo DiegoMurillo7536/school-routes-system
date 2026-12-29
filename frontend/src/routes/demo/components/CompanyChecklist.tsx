@@ -14,13 +14,13 @@ interface CompanyChecklistProps {
   children: ReactNode;
 }
 
-/** The state of CompanyChecklist: the companies the visitor registered here, newest first, and whether the server answered that it has none. */
+/** The state of CompanyChecklist: the companies the visitor registered here, newest first, and whether the server answered that it has none with buses. */
 interface CompanyChecklistState {
   addedCompanies: LocatedCompany[];
   serverHasNone: boolean;
 }
 
-/** The companies registered here and the newest ones on the server, to mark those that work with the school, and a way to register one that is missing. */
+/** The companies registered here and the newest ones with buses on the server, to mark those that work with the school, and a way to register one that is missing. */
 export default class CompanyChecklist extends LocalizedComponent<
   CompanyChecklistProps,
   CompanyChecklistState
@@ -43,7 +43,7 @@ export default class CompanyChecklist extends LocalizedComponent<
     }
   };
 
-  /** Keep whether the server has no companies, once it answers. */
+  /** Keep whether the server has no companies with buses, once it answers. */
   private readonly followNewest = (companies: LocatedCompany[]) => {
     this.setState({ serverHasNone: companies.length === 0 });
   };
@@ -59,7 +59,7 @@ export default class CompanyChecklist extends LocalizedComponent<
     );
   };
 
-  /** Render the question with the cards, or with the news that there are no companies at all, the error that asks for a company, if one is missing, and below them the way to register one. The companies registered here do not wait for the server's list, so they are shown even if it cannot be loaded. */
+  /** Render the question with the cards, or with the news that there are none to choose from, the error that asks for a company, if one is missing, and below them the way to register one. The companies registered here do not wait for the server's list, so they are shown even if it cannot be loaded. */
   render() {
     const { companyMissing, children } = this.props;
     const { addedCompanies, serverHasNone } = this.state;
@@ -77,6 +77,7 @@ export default class CompanyChecklist extends LocalizedComponent<
           </legend>
           {addedCompanies.map(this.renderCard)}
           <NewestCompanies
+            onlyWithBuses
             onLoaded={this.followNewest}
             onReloaded={this.focusFirstCard}
           >

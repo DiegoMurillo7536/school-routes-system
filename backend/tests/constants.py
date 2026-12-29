@@ -6,6 +6,12 @@ class MigrationConstants:
 
     BACKEND_DIR = Path(__file__).resolve().parents[1]
     MIGRATION_TIMEOUT_SECONDS = 30
+    LAST_REVISION = "head"
+    # The last revision before the one that gives a bus to the companies.
+    REVISION_WITHOUT_FAKE_BUSES = "b8d3f62a90c5"
+    COMPANY_WITH_BUS = "El Buen Camino"
+    # Enough companies to notice invented data that repeats.
+    COMPANIES_WITHOUT_BUSES = tuple(f"Rutas del Valle {n}" for n in range(1, 31))
 
 
 class PostgresConstants:
@@ -65,6 +71,7 @@ class CompanyConstants:
     """Fixed settings for testing the companies API."""
 
     COMPANIES_PATH = "/api/companies"
+    WITH_BUSES_QUERY = {"with_buses": "true"}
     COMPANIES_TABLE = "companies"
     ADMINISTRATORS_TABLE = "administrators"
     COMPANY = {"name": "Rutas del Valle", "address": "Calle 45 # 12-30"}
@@ -131,6 +138,13 @@ class CompanyConstants:
         "Escolares del Norte",
         "Andina Escolar",
     )
+    # Newer than all of DATED_COMPANIES.
+    COMPANY_WITHOUT_BUSES = {
+        "name": "Expreso Las Palmas",
+        "address": "Calle 80 # 68-32",
+        "created_at": "2026-03-07T09:00:00+00:00",
+        "administrator": {"name": "Diana Castro", "role": "Administradora"},
+    }
 
 
 class SchoolConstants:
@@ -202,6 +216,10 @@ class BusConstants:
         "conductor.document": "1020555063",
         "monitor.document": "1020555079",
     }
+    # The values that two buses cannot share, by their path in the request body.
+    UNIQUE_FIELDS = tuple(THIRD_BUS_VALUES)
+    # More tries to invent a bus than any reasonable limit of the app.
+    ENDLESS_ATTEMPTS = 100
     # The most buses of a company that the API lists.
     LISTED_BUSES = 5
     # The data of the crew that is never answered or logged.

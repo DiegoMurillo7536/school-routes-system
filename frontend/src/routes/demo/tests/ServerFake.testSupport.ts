@@ -30,12 +30,12 @@ export class ServerFake {
     );
   }
 
-  /** Answer each request from now on with the answer listed under its method and path, such as "GET /api/companies", or with 404 if it is not listed. */
+  /** Answer each request from now on with the answer listed under its method and its path with its query, such as "GET /api/companies?with_buses=true"; if there is none, with the one under its method and path alone, such as "GET /api/companies"; or with 404 if neither is listed. */
   static answerEach(answers: Record<string, ServerAnswer>) {
     ServerFake.replaceFetch(({ method, url }) => {
-      const { status, body } = answers[
-        `${method} ${new URL(url).pathname}`
-      ] ?? { status: 404, body: {} };
+      const { pathname, search } = new URL(url);
+      const { status, body } = answers[`${method} ${pathname}${search}`] ??
+        answers[`${method} ${pathname}`] ?? { status: 404, body: {} };
       return Promise.resolve(Response.json(body, { status }));
     });
   }

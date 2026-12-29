@@ -49,7 +49,7 @@ frontend/src/
     ├── animations/, layout/, navigation/
     └── tests/                tests of the whole site and shared helpers
 backend/
-├── app/                      FastAPI app: main.py, companies.py, schools.py, buses.py, models.py, schemas.py
+├── app/                      FastAPI app: main.py, companies.py, schools.py, buses.py, fake_bus.py, models.py, schemas.py
 ├── migrations/versions/      Alembic migrations
 └── tests/                    pytest tests and their *_support.py helpers
 ```
@@ -74,7 +74,7 @@ backend/
 
 | Helper | What it does |
 |--------|--------------|
-| `routes/demo/tests/ServerFake.testSupport.ts` | Replaces `fetch`: `answerEach`, `answer`, `loseConnection`, `receivedRequests`, `reset` |
+| `routes/demo/tests/ServerFake.testSupport.ts` | Replaces `fetch`: `answerEach`, `answer`, `loseConnection`, `receivedRequests`, `reset`. `answerEach` also accepts a path with its query, such as `"GET /api/companies?with_buses=true"` |
 | `shared/tests/BrowserFake.testSupport.ts` | Fakes the browser: language (`prefer`), path (`openPath`), storage, reduced motion, clock, scroll and visibility; `reset` undoes it |
 | `routes/demo/tests/RegisteredCompanies.testSupport.ts` | The companies the fake server has |
 | `routes/demo/tests/ExpectedSchool.testSupport.ts` | Texts and drawing expected on the school page |
@@ -92,3 +92,6 @@ Reset `ServerFake` and `BrowserFake` in `afterEach`.
   `school_support.py` and `bus_support.py`.
 - A change to the database needs an Alembic migration in
   `migrations/versions/`.
+- A migration that changes saved data does not import `app`, and is tested in
+  `tests/test_migrations.py`: `database.migrate(revision)` stops at an earlier
+  revision.

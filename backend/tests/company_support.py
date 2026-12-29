@@ -1,3 +1,4 @@
+from collections.abc import Iterable
 from datetime import datetime
 from typing import Any
 
@@ -17,6 +18,11 @@ class CompanySupport:
             **CompanyConstants.COMPANY,
             "administrator": {**CompanyConstants.ADMINISTRATOR},
         }
+
+    @staticmethod
+    def with_bus(registration: dict[str, Any]) -> dict[str, Any]:
+        """Return a copy of registration that also asks for an invented bus."""
+        return {**registration, "with_bus": True}
 
     @staticmethod
     def other_registration(name: str) -> dict[str, Any]:
@@ -69,10 +75,16 @@ class CompanySupport:
         assert row.get("updated_at"), f"updated_at is not filled in: {row}"
 
     @staticmethod
-    def save_dated_companies(database: PostgresDatabase) -> None:
-        """Save DATED_COMPANIES straight in database, to control their dates."""
+    def save_dated_companies(
+        database: PostgresDatabase,
+        companies: Iterable[dict[str, Any]] = CompanyConstants.DATED_COMPANIES,
+    ) -> None:
+        """Save companies straight in database, to control their dates.
+
+        They are DATED_COMPANIES by default.
+        """
         administrators = []
-        for company in CompanyConstants.DATED_COMPANIES:
+        for company in companies:
             company_id = database.insert(
                 CompanyConstants.COMPANIES_TABLE,
                 {

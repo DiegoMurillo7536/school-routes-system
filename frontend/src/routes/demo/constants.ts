@@ -13,9 +13,10 @@ import {
   SchoolSign,
 } from "@/shared/drawings/constants";
 
-/** The paths of the server's API. */
+/** The paths of the server's API, with their query if they have one. */
 export class ApiPaths {
   static readonly COMPANIES = "/api/companies";
+  static readonly COMPANIES_WITH_BUSES = `${ApiPaths.COMPANIES}?with_buses=true`;
   static readonly SCHOOLS = "/api/schools";
 
   /** Return the path of the buses of the company with that id. */

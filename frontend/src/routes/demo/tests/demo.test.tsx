@@ -13,7 +13,10 @@ import { BrowserFake } from "@/shared/tests/BrowserFake.testSupport";
 import { RutasDelValle } from "@/routes/demo/tests/CompanyRegistrations.testSupport";
 import { ExpectedBusPage } from "@/routes/demo/tests/ExpectedBus.testSupport";
 import { ExpectedFieldErrors } from "@/routes/demo/tests/ExpectedFieldErrors.testSupport";
-import { RegisteredCompanies } from "@/routes/demo/tests/RegisteredCompanies.testSupport";
+import {
+  CompaniesWithBuses,
+  RegisteredCompanies,
+} from "@/routes/demo/tests/RegisteredCompanies.testSupport";
 import { ServerFake } from "@/routes/demo/tests/ServerFake.testSupport";
 
 /** The address of the route company page and what it shows in Spanish, written out independently of the production constants. */
@@ -1374,4 +1377,18 @@ describe("#31 S8 Choose a company in English", () => {
       );
     },
   );
+});
+
+describe("#62 S1.2 Keep every company in the company simulation", () => {
+  it("#62 S1.2 also lists the companies without buses in the company simulation", async () => {
+    // Arrange
+    ServerFake.answerEach(CompaniesWithBuses.ANSWERS);
+    OpenPage.openCompanyPageInSpanish();
+
+    // Act
+    CompanySwitch.press(ExpectedCompanySwitch.CHOOSE);
+
+    // Assert
+    await CompanyList.showsEveryCardUnchecked();
+  });
 });

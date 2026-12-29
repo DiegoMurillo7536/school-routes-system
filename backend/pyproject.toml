@@ -4,6 +4,7 @@ version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
   "alembic==1.20.1",
+  "faker==40.83.0",
   "fastapi==0.162.0",
   "psycopg[binary]==3.3.8",
   "pydantic==2.14.3",

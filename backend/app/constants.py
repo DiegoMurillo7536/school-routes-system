@@ -1,3 +1,4 @@
+import string
 from typing import Any
 
 
@@ -81,6 +82,40 @@ class BusConstants:
         "conductor.document": "A conductor with this document is already registered.",
         "monitor.document": "A monitor with this document is already registered.",
     }
+
+
+class FakeBusConstants:
+    """The models and formats that the data of an invented bus is made from.
+
+    They follow FakeBusOptions, in the constants of the demo in the frontend. The
+    names come from Faker instead. About 1 in 1,000 is too long for the drawing of
+    the bus to show it whole, so the drawing shortens it.
+    """
+
+    # The language and the country of the names.
+    LOCALE = "es_CO"
+    # In the formats, Faker replaces each "?" with a letter and each "#" with a digit.
+    PLATE_FORMAT = "??? ###"
+    PLATE_LETTERS = string.ascii_uppercase
+    MODELS = (
+        "Chevrolet NKR 2022",
+        "Chevrolet NPR 2019",
+        "Hino FC 2020",
+        "Hino Dutro 2023",
+        "Mercedes-Benz LO 916 2021",
+        "Volkswagen 9.160 2018",
+        "Nissan Urvan 2024",
+        "Renault Master 2022",
+    )
+    # No real Colombian document of 10 digits starts with 99, so an invented one
+    # belongs to nobody.
+    DOCUMENT_FORMAT = "99########"
+    # With the invented 555.
+    PHONE_FORMAT = "300 555 ####"
+    LICENSE_NUMBER_FORMAT = "LC-######"
+    # The most buses invented for a company while their data is already taken.
+    MAX_ATTEMPTS = 5
+    ALL_TAKEN_MESSAGE = "The data of every invented bus was already taken."
 
 
 class RequestLoggingConstants:

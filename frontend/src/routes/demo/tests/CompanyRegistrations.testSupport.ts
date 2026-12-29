@@ -24,7 +24,7 @@ export class RutasDelValle {
   };
 }
 
-/** The company the visitor registers while marking those of the school: the same data with another name and address, the request it must become, the server's answer and its card in the checklist. */
+/** The company the visitor registers while marking those of the school: the same data with another name and address, the request it must become, which also asks for a bus, the server's answer and its card in the checklist. */
 export class RutaFeliz {
   static readonly NAME = "Ruta Feliz";
   static readonly ADDRESS = "Carrera 15 # 93-40";
@@ -39,6 +39,7 @@ export class RutaFeliz {
       ...RutasDelValle.REQUEST.body,
       name: RutaFeliz.NAME,
       address: RutaFeliz.ADDRESS,
+      with_bus: true,
     },
   };
   static readonly CREATED = { id: 13, name: RutaFeliz.NAME };

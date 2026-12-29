@@ -8,6 +8,7 @@ import {
   EstimatedText,
   ExpectedBusNames,
   ExpectedCompanyAddition,
+  ExpectedNoBuses,
   ExpectedSchoolCreation,
   ExpectedSchoolDrawing,
   ExpectedSchoolPage,
@@ -15,7 +16,10 @@ import {
   LongNamedCompany,
 } from "@/routes/demo/tests/ExpectedSchool.testSupport";
 import { ExpectedChoicePage } from "@/routes/demo/tests/ExpectedSimulation.testSupport";
-import { RegisteredCompanies } from "@/routes/demo/tests/RegisteredCompanies.testSupport";
+import {
+  CompaniesWithBuses,
+  RegisteredCompanies,
+} from "@/routes/demo/tests/RegisteredCompanies.testSupport";
 import { ServerFake } from "@/routes/demo/tests/ServerFake.testSupport";
 import { BrowserFake } from "@/shared/tests/BrowserFake.testSupport";
 
@@ -57,15 +61,23 @@ class SchoolPage {
     });
   }
 
-  /** Open the simulation, name the school and wait for the checklist of the second step. The page reads as in Spanish unless another language and its texts are given. */
+  /** Open the simulation, name the school and wait for the cards of the second step. The page reads as in Spanish unless another language and its texts are given. */
   static async openCompaniesStep(
     language = "es",
-    { nameField, next } = ExpectedSchoolCreation.SPANISH,
+    expected = ExpectedSchoolCreation.SPANISH,
+  ) {
+    SchoolPage.goToCompaniesStep(language, expected);
+    await SchoolPage.checklist();
+  }
+
+  /** Open the simulation in that language, name the school and go to the second step, without waiting for its cards. */
+  static goToCompaniesStep(
+    language: string,
+    { nameField, next }: { nameField: string; next: string },
   ) {
     SchoolPage.openAt(ExpectedSchoolPage.PATH, language);
     SchoolPage.type(nameField, ColegioMarAzul.NAME);
     SchoolPage.press(next);
-    await SchoolPage.checklist();
   }
 
   /** Press the button with that name. */
@@ -89,6 +101,11 @@ class SchoolPage {
       label: checkbox.labels?.[0]?.textContent,
       marked: checkbox.checked,
     }));
+  }
+
+  /** Return everything the checklist says, with its question. */
+  static checklistText() {
+    return within(screen.getByRole("main")).getByRole("group").textContent;
   }
 
   /** Return the text that describes the whole checklist to a screen reader, or "" if nothing describes it. */
@@ -127,12 +144,32 @@ class SchoolPage {
       ?.textContent;
   }
 
-  /** Fill in the company form with the data of "Ruta Feliz", send it and wait until the form closes. */
-  static async registerRutaFeliz() {
-    const { OPEN, SUBMIT } = ExpectedCompanyAddition;
+  /** Fill in the company form with the data of "Ruta Feliz". */
+  static fillInRutaFeliz() {
     Object.entries(RutaFeliz.TYPED).forEach(([label, text]) =>
       SchoolPage.type(label, text),
     );
+  }
+
+  /** Return what the company form holds, by the label of each field. */
+  static companyFormValues() {
+    return Object.fromEntries(
+      Object.keys(RutaFeliz.TYPED).map((label) => [
+        label,
+        SchoolPage.valueOf(label),
+      ]),
+    );
+  }
+
+  /** Fill in the company form with the data of "Ruta Feliz", send it and wait until the form closes. */
+  static async registerRutaFeliz() {
+    SchoolPage.fillInRutaFeliz();
+    await SchoolPage.submitCompany();
+  }
+
+  /** Send the company form as it is and wait until it closes. */
+  static async submitCompany() {
+    const { OPEN, SUBMIT } = ExpectedCompanyAddition;
     SchoolPage.press(SUBMIT);
     await screen.findByRole("button", { name: OPEN });
   }
@@ -624,4 +661,78 @@ describe("#55 S6 Show 5 buses at most", () => {
     expect(await SchoolPage.checklist()).toContainEqual(RutaFeliz.MARKED_CARD);
     expect(SchoolPage.busSigns(ColegioMarAzul.NAME)).toEqual(oldestNames);
   });
+});
+
+describe("#62 S1.2 See only the companies with buses", () => {
+  it("#62 S1.2 shows only the companies with buses", async () => {
+    // Arrange
+    ServerFake.answerEach(CompaniesWithBuses.ANSWERS);
+
+    // Act
+    await SchoolPage.openCompaniesStep();
+
+    // Assert
+    expect(await SchoolPage.checklist()).toEqual(
+      CompaniesWithBuses.SCHOOL_CARDS,
+    );
+  });
+});
+
+describe("#62 S3.3 Ask for a bus for the company registered from the school", () => {
+  it("#62 S3.3 keeps the data when the company and its bus cannot be saved, and registers them on the next try", async () => {
+    // Arrange
+    const unmarkedCards = ExpectedCompanyAddition.cardsWithMarked([]);
+    ServerFake.answerEach({
+      ...ExpectedCompanyAddition.ANSWERS,
+      "POST /api/companies": ColegioMarAzul.UNAVAILABLE,
+    });
+    await SchoolPage.openCompaniesStep();
+    SchoolPage.press(ExpectedCompanyAddition.OPEN);
+    SchoolPage.fillInRutaFeliz();
+
+    // Act
+    SchoolPage.press(ExpectedCompanyAddition.SUBMIT);
+    await SchoolPage.settle();
+
+    // Assert
+    expect(SchoolPage.alertTexts()).toEqual([
+      ExpectedCompanyAddition.SAVING_ERROR,
+    ]);
+    expect(SchoolPage.companyFormValues()).toEqual(RutaFeliz.TYPED);
+    expect(await SchoolPage.checklist()).toEqual(unmarkedCards);
+
+    // Act
+    ServerFake.answerEach(ExpectedCompanyAddition.ANSWERS);
+    await SchoolPage.submitCompany();
+
+    // Assert
+    expect(await SchoolPage.checklist()).toEqual([
+      RutaFeliz.MARKED_CARD,
+      ...unmarkedCards,
+    ]);
+    expect(SchoolPage.alertTexts()).toEqual([]);
+    expect(await SchoolPage.savingRequests()).toEqual([
+      RutaFeliz.REQUEST,
+      RutaFeliz.REQUEST,
+    ]);
+  });
+});
+
+describe("#62 S6 Be told that no company has buses", () => {
+  it.each(ExpectedNoBuses.ROWS)(
+    "#62 S6 says that no company has buses and offers to register one, in $name",
+    async ({ language, creation, message, buttons }) => {
+      // Arrange
+      ServerFake.answerEach(ExpectedNoBuses.ANSWERS);
+
+      // Act
+      SchoolPage.goToCompaniesStep(language, creation);
+      await SchoolPage.settle();
+
+      // Assert
+      expect(screen.queryAllByRole("checkbox")).toEqual([]);
+      expect(SchoolPage.buttons()).toEqual([...buttons].sort());
+      expect(SchoolPage.checklistText()).toContain(message);
+    },
+  );
 });

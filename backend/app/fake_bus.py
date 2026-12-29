@@ -6,7 +6,7 @@ from app.schemas import BusRequest, ConductorRequest, MonitorRequest
 
 
 class FakeBus:
-    """Invents buses, for the companies that are registered without any."""
+    """Invents buses, for the companies that are registered from a school."""
 
     @staticmethod
     def create() -> BusRequest:

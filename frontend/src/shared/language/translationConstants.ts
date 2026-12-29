@@ -125,13 +125,13 @@ export interface PageCopy {
   schoolContinue: string;
   /** The question that the checklist of companies answers. */
   schoolCompaniesQuestion: string;
-  /** What the checklist says while no company is registered. */
+  /** What the checklist says while it has no companies, because none has buses. */
   schoolNoCompanies: string;
   /** The error when the visitor saves the school with no company marked. */
   schoolNoCompanyMarked: string;
   /** The button below the checklist that opens the form to register a company. */
   schoolRegisterCompany: string;
-  /** The same button while no company is registered. */
+  /** The same button while the checklist has no companies. */
   schoolRegisterFirstCompany: string;
   /** The button that goes back to the first step. */
   schoolBack: string;
@@ -371,7 +371,7 @@ export class Translations {
       schoolContinue: "Continuar",
       schoolCompaniesQuestion:
         "¿Qué empresas de rutas trabajan con el colegio?",
-      schoolNoCompanies: "Todavía no hay empresas.",
+      schoolNoCompanies: "Todavía no hay empresas con buses.",
       schoolNoCompanyMarked: "Marca o registra al menos una empresa.",
       schoolRegisterCompany: "+ Registrar otra empresa",
       schoolRegisterFirstCompany: "+ Registrar una empresa",
@@ -632,7 +632,7 @@ export class Translations {
       schoolSteps: { school: "School", companies: "Companies" },
       schoolContinue: "Continue",
       schoolCompaniesQuestion: "Which route companies work with the school?",
-      schoolNoCompanies: "There are no companies yet.",
+      schoolNoCompanies: "There are no companies with buses yet.",
       schoolNoCompanyMarked: "Mark or register at least one company.",
       schoolRegisterCompany: "+ Register another company",
       schoolRegisterFirstCompany: "+ Register a company",

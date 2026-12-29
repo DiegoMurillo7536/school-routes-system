@@ -4,7 +4,7 @@ import { SecondaryLook } from "@/routes/demo/constants";
 import { type LocatedCompany } from "@/routes/demo/services/CompaniesApi";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
-/** What the adder needs: whether the company would be the first one, whom to tell about the company once it is registered, and the buttons to show below its own, except while the form is open. */
+/** What the adder needs: whether the company would be the first one in the list, whom to tell about the company once it is registered, and the buttons to show below its own, except while the form is open. */
 interface CompanyAdderProps {
   isFirst: boolean;
   onAdded: (company: LocatedCompany) => void;

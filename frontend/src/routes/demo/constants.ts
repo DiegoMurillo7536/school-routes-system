@@ -112,6 +112,12 @@ export class BusColorOptions {
   };
 }
 
+/** The list of the buses of a company. */
+export class BusListLimit {
+  /** The most buses shown, which is the server's own limit. */
+  static readonly MAX_BUSES = 5;
+}
+
 /** The bus drawn while a company has none: of the default color, without a plate or a crew. */
 export class EmptyBus {
   static readonly DATA = {

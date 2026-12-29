@@ -2,6 +2,7 @@ import { createRef } from "react";
 import BusCard from "@/routes/demo/components/BusCard";
 import BusCrewIllustration from "@/routes/demo/components/BusCrewIllustration";
 import NoBuses from "@/routes/demo/components/NoBuses";
+import PrimaryButton from "@/routes/demo/components/PrimaryButton";
 import SimulationPage from "@/routes/demo/components/SimulationPage";
 import { EmptyBus } from "@/routes/demo/constants";
 import { type SavedBus } from "@/routes/demo/services/BusesApi";
@@ -25,7 +26,7 @@ export default class BusListPage extends LocalizedComponent<BusListPageProps> {
     this.page.current?.focusTitle();
   }
 
-  /** Render the list of buses or, if there are none, the offer to register one. Until they are loaded, render nothing. */
+  /** Render the list of buses and the button to register another one, as wide as the page on phones and as its label on wider screens, or, if there are none, the offer to register one. Until they are loaded, render nothing. */
   private renderBuses() {
     const { companyName, buses, onRegister } = this.props;
     if (!buses) {
@@ -35,11 +36,18 @@ export default class BusListPage extends LocalizedComponent<BusListPageProps> {
       return <NoBuses companyName={companyName} onRegister={onRegister} />;
     }
     return (
-      <ul className="mt-5 flex flex-col gap-3">
-        {buses.map((bus) => (
-          <BusCard key={bus.id} bus={bus} companyName={companyName} />
-        ))}
-      </ul>
+      <>
+        <ul className="mt-5 flex flex-col gap-3">
+          {buses.map((bus) => (
+            <BusCard key={bus.id} bus={bus} companyName={companyName} />
+          ))}
+        </ul>
+        <div className="mt-6 sm:w-fit">
+          <PrimaryButton type="button" onClick={onRegister}>
+            {this.copy.busRegisterAnother}
+          </PrimaryButton>
+        </div>
+      </>
     );
   }
 

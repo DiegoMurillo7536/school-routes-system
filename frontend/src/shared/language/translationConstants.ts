@@ -213,6 +213,8 @@ export interface PageCopy {
   busNoneYet: (companyName: string) => string;
   /** The button that opens the steps to register a bus while there are none. */
   busRegister: string;
+  /** The button that opens the steps to register a bus when there are some. */
+  busRegisterAnother: string;
   /** Return what that page says when the bus with that plate has just been saved. */
   busSaved: (plate: string) => string;
   /** What the sign of the school shows while the school has no name. */
@@ -479,6 +481,7 @@ export class Translations {
       /** Tell that a company has no buses in Spanish. */
       busNoneYet: (companyName) => `${companyName} todavía no tiene buses`,
       busRegister: "Registrar un bus",
+      busRegisterAnother: "Registrar otro bus",
       /** Tell that a bus was saved in Spanish. */
       busSaved: (plate) => `Guardamos el bus ${plate}.`,
       defaultSchoolName: "Tu colegio",
@@ -729,6 +732,7 @@ export class Translations {
       /** Tell that a company has no buses in English. */
       busNoneYet: (companyName) => `${companyName} has no buses yet`,
       busRegister: "Register a bus",
+      busRegisterAnother: "Register another bus",
       /** Tell that a bus was saved in English. */
       busSaved: (plate) => `We saved the bus ${plate}.`,
       defaultSchoolName: "Your school",

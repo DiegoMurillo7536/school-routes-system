@@ -1,6 +1,7 @@
 import { Component } from "react";
 import BusListPage from "@/routes/demo/components/BusListPage";
 import BusRegistration from "@/routes/demo/components/BusRegistration";
+import { BusListLimit } from "@/routes/demo/constants";
 import { BusesApi, type SavedBus } from "@/routes/demo/services/BusesApi";
 import { type RegisteredCompany } from "@/routes/demo/services/CompaniesApi";
 
@@ -10,14 +11,14 @@ interface CompanyBusesProps {
   justRegistered: boolean;
 }
 
-/** The state of CompanyBuses: the buses of the company, newest first, or undefined until they are loaded, whether the visitor is registering another one, and the plate of the one they have just saved, or undefined if they have not. */
+/** The state of CompanyBuses: the newest buses of the company, newest first, or undefined until they are loaded, whether the visitor is registering another one, and the plate of the one they have just saved, or undefined if they have not. */
 interface CompanyBusesState {
   buses?: SavedBus[];
   registering: boolean;
   savedPlate?: string;
 }
 
-/** Keeps the buses of the company selected for the demo and shows either the steps to register one or the page with all of them. The visitor starts in the steps if the company has none. */
+/** Keeps the newest buses of the company selected for the demo and shows either the steps to register one or the page with all of them. The visitor starts in the steps if the company has none. */
 export default class CompanyBuses extends Component<
   CompanyBusesProps,
   CompanyBusesState
@@ -42,9 +43,9 @@ export default class CompanyBuses extends Component<
     }
   }
 
-  /** Open the steps, which start empty because they are put on the page again. */
+  /** Open the steps, which start empty because they are put on the page again, and forget the bus saved before, so that its message does not come back. */
   private readonly openSteps = () => {
-    this.setState({ registering: true });
+    this.setState({ registering: true, savedPlate: undefined });
   };
 
   /** Leave the steps, along with what was typed in them, and show the buses. */
@@ -52,10 +53,10 @@ export default class CompanyBuses extends Component<
     this.setState({ registering: false });
   };
 
-  /** Put the bus just saved before the others and show them. */
+  /** Put the bus just saved before the others and show the newest ones. */
   private readonly addBus = (bus: SavedBus) => {
     this.setState(({ buses = [] }) => ({
-      buses: [bus, ...buses],
+      buses: [bus, ...buses].slice(0, BusListLimit.MAX_BUSES),
       registering: false,
       savedPlate: bus.plate,
     }));

@@ -9,6 +9,7 @@ from tests.constants import (
     ApiConstants,
     BusConstants,
     CompanyConstants,
+    SchoolChoiceConstants,
     SchoolConstants,
     StudentConstants,
 )
@@ -121,4 +122,39 @@ class ApiSupport:
             StudentConstants.STUDENTS_PATH.format(school_id=school_id),
             raise_app_exceptions=raise_app_exceptions,
             json=student,
+        )
+
+    @staticmethod
+    def list_schools(*, raise_app_exceptions: bool = True) -> httpx.Response:
+        """Ask the real app for the schools to choose from."""
+        return ApiSupport.send(
+            app,
+            "GET",
+            SchoolConstants.SCHOOLS_PATH,
+            raise_app_exceptions=raise_app_exceptions,
+        )
+
+    @staticmethod
+    def list_students(
+        school_id: int, *, raise_app_exceptions: bool = True
+    ) -> httpx.Response:
+        """Ask the real app for the students of school_id."""
+        return ApiSupport.send(
+            app,
+            "GET",
+            StudentConstants.STUDENTS_PATH.format(school_id=school_id),
+            raise_app_exceptions=raise_app_exceptions,
+        )
+
+    @staticmethod
+    def replace_companies(
+        school_id: int, company_ids: list[int], *, raise_app_exceptions: bool = True
+    ) -> httpx.Response:
+        """Ask the real app to leave school_id with only the companies given."""
+        return ApiSupport.send(
+            app,
+            "PUT",
+            SchoolChoiceConstants.COMPANIES_PATH.format(school_id=school_id),
+            raise_app_exceptions=raise_app_exceptions,
+            json={"company_ids": company_ids},
         )

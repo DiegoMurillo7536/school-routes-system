@@ -8,6 +8,7 @@ from tests.database_support import PostgresDatabase, PostgresServer
 pytest.register_assert_rewrite(
     "tests.bus_support",
     "tests.company_support",
+    "tests.school_choice_support",
     "tests.school_support",
     "tests.student_support",
 )

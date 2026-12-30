@@ -340,6 +340,127 @@ class StudentConstants:
     UNKNOWN_SCHOOL_ANSWER = {"detail": "The school is not registered."}
 
 
+class SchoolChoiceConstants:
+    """Fixed settings for testing the choice of a school and of its companies."""
+
+    # Filled in with the id of the school.
+    COMPANIES_PATH = "/api/schools/{school_id}/companies"
+    # In the order they are saved. No order by id or by name matches the dates,
+    # and two have the same date, so the one saved last goes first.
+    DATED_SCHOOLS = (
+        {"name": "Colegio Mar Azul", "created_at": "2026-03-04T09:00:00+00:00"},
+        {"name": "Colegio Los Cerezos", "created_at": "2026-03-06T09:00:00+00:00"},
+        {"name": "Colegio El Roble", "created_at": "2026-03-01T09:00:00+00:00"},
+        {"name": "Colegio San Telmo", "created_at": "2026-03-03T09:00:00+00:00"},
+        {"name": "Colegio La Cumbre", "created_at": "2026-03-06T09:00:00+00:00"},
+        {"name": "Colegio Nuevo Día", "created_at": "2026-03-02T09:00:00+00:00"},
+    )
+    # Saved in the same order of dates as DATED_SCHOOLS.
+    DATED_STUDENTS = (
+        {
+            "student": {
+                "name": "Emilia Duarte",
+                "document": "8810000001",
+                "course": "1.º A",
+                "shift": "morning",
+            },
+            "parent": {
+                "name": "Rosa Duarte",
+                "phone": "300 555 0201",
+                "document": "8820000001",
+            },
+            "created_at": "2026-04-04T09:00:00+00:00",
+        },
+        {
+            "student": {
+                "name": "Tomás Arango",
+                "document": "8810000002",
+                "course": "2.º B",
+                "shift": "afternoon",
+            },
+            "parent": {
+                "name": "Iván Arango",
+                "phone": "300 555 0202",
+                "document": "8820000002",
+            },
+            "created_at": "2026-04-06T09:00:00+00:00",
+        },
+        {
+            "student": {
+                "name": "Salomé Pineda",
+                "document": "8810000003",
+                "course": "3.º C",
+                "shift": "full_day",
+            },
+            "parent": {
+                "name": "Olga Pineda",
+                "phone": "300 555 0203",
+                "document": "8820000003",
+            },
+            "created_at": "2026-04-01T09:00:00+00:00",
+        },
+        {
+            "student": {
+                "name": "Samuel Ibarra",
+                "document": "8810000004",
+                "course": "4.º A",
+                "shift": "morning",
+            },
+            "parent": {
+                "name": "Hugo Ibarra",
+                "phone": "300 555 0204",
+                "document": "8820000004",
+            },
+            "created_at": "2026-04-03T09:00:00+00:00",
+        },
+        {
+            "student": {
+                "name": "Antonia Lozano",
+                "document": "8810000005",
+                "course": "5.º B",
+                "shift": "afternoon",
+            },
+            "parent": {
+                "name": "Nora Lozano",
+                "phone": "300 555 0205",
+                "document": "8820000005",
+            },
+            "created_at": "2026-04-06T09:00:00+00:00",
+        },
+        {
+            "student": {
+                "name": "Martín Quiroga",
+                "document": "8810000006",
+                "course": "6.º C",
+                "shift": "full_day",
+            },
+            "parent": {
+                "name": "Elsa Quiroga",
+                "phone": "300 555 0206",
+                "document": "8820000006",
+            },
+            "created_at": "2026-04-02T09:00:00+00:00",
+        },
+    )
+    # The positions of the 5 newest schools or students above, newest first.
+    NEWEST_POSITIONS = (4, 1, 0, 3, 5)
+    # Newer than all of DATED_STUDENTS, for another school.
+    OTHER_SCHOOL_STUDENT = {
+        "student": {
+            "name": "Gabriela Osorio",
+            "document": "8810000007",
+            "course": "7.º A",
+            "shift": "morning",
+        },
+        "parent": {
+            "name": "Raúl Osorio",
+            "phone": "300 555 0207",
+            "document": "8820000007",
+        },
+        "created_at": "2026-04-07T09:00:00+00:00",
+    }
+
+
 class ComposeDatabaseConstants:
     """Fixed settings for reading PostgreSQL inside the db container."""
 

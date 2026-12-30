@@ -6,7 +6,7 @@ import pytest
 
 from tests.api_support import ApiSupport
 from tests.company_support import CompanySupport
-from tests.constants import StudentConstants
+from tests.constants import ApiConstants, StudentConstants
 from tests.database_support import PostgresDatabase
 from tests.school_support import SchoolSupport
 
@@ -105,6 +105,21 @@ class StudentSupport:
             assert response.status_code == 201, response.text
             ids.append(response.json()["id"])
         return ids
+
+    @staticmethod
+    def assert_unavailable(response: httpx.Response, log: str) -> None:
+        """Assert that response is the shared 503, without the sent data in log."""
+        assert response.status_code == 503, response.text
+        # The whole answer, so it cannot also contain the data sent.
+        assert response.json() == ApiConstants.UNAVAILABLE_ANSWER
+        private = [
+            StudentConstants.STUDENT["name"],
+            StudentConstants.STUDENT["document"],
+            StudentConstants.STUDENT["course"],
+            *StudentConstants.PARENT.values(),
+        ]
+        leaked = [value for value in private if value in log]
+        assert leaked == [], "the log contains the data of the student or the parent"
 
     @staticmethod
     def assert_nothing_saved(database: PostgresDatabase) -> None:

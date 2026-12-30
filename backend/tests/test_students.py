@@ -5,7 +5,7 @@ import pytest
 from tests.api_support import ApiSupport
 from tests.bus_support import BusSupport
 from tests.company_support import CompanySupport
-from tests.constants import ApiConstants, StudentConstants
+from tests.constants import ApiConstants, PostgresConstants, StudentConstants
 from tests.school_support import SchoolSupport
 from tests.student_support import StudentSupport
 
@@ -193,3 +193,41 @@ class TestStudents:
         BusSupport.only_saved(
             database, StudentConstants.PARENTS_TABLE, expected["parent"]
         )
+
+    def test_64_s7_1_saving_answers_503_when_the_database_is_unavailable(
+        self, database, caplog
+    ):
+        """Issue 64 S7.1: without a database, saving answers 503 and saves nothing."""
+        # Arrange
+        school_id, _ = StudentSupport.register_schools()
+        caplog.set_level(logging.INFO)
+
+        # Act
+        with database.unavailable():
+            response = ApiSupport.save_student(
+                school_id, StudentSupport.student(), raise_app_exceptions=False
+            )
+
+        # Assert
+        StudentSupport.assert_unavailable(response, caplog.text)
+        StudentSupport.assert_nothing_saved(database)
+
+    @pytest.mark.parametrize("table", StudentConstants.TABLES)
+    def test_64_s7_1_saving_answers_503_when_an_insert_fails(
+        self, database, caplog, table
+    ):
+        """Issue 64 S7.1: a failed insert answers 503, logs its cause, saves nothing."""
+        # Arrange
+        school_id, _ = StudentSupport.register_schools()
+        database.fail_inserts(table)
+        caplog.set_level(logging.INFO)
+
+        # Act
+        response = ApiSupport.save_student(
+            school_id, StudentSupport.student(), raise_app_exceptions=False
+        )
+
+        # Assert: the captured text includes the traceback of the cause.
+        StudentSupport.assert_unavailable(response, caplog.text)
+        assert PostgresConstants.DISK_FULL_MESSAGE in caplog.text
+        StudentSupport.assert_nothing_saved(database)

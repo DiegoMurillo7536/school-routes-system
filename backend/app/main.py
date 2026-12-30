@@ -173,8 +173,9 @@ class SchoolRouteApi:
     ) -> StudentResponse:
         """Return the id of the saved student of the school.
 
-        Answers 404 when the school is not registered and 409, with the field to
-        blame, when the document of the student already is.
+        Answers 404 when the school is not registered, 409, with the field to blame,
+        when the document of the student already is, and 503 when the database is
+        unavailable.
         """
         try:
             return self.student_saving(school_id, student)
@@ -187,6 +188,8 @@ class SchoolRouteApi:
                 StudentConstants.DOCUMENT_FIELD,
                 StudentConstants.DOCUMENT_TAKEN_MESSAGE,
             ) from error
+        except DatabaseUnavailableError as error:
+            raise self.unavailable("Could not save a student") from error
 
     @staticmethod
     def field_taken(field: str, message: str) -> HTTPException:

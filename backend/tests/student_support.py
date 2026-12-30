@@ -29,6 +29,19 @@ class StudentSupport:
         }
 
     @staticmethod
+    def repeated_student() -> dict[str, Any]:
+        """Return a body for another student with the document of student()."""
+        return {
+            "student": {**StudentConstants.REPEATED_STUDENT},
+            "parent": {**StudentConstants.OTHER_PARENT},
+        }
+
+    @staticmethod
+    def saved_rows(database: PostgresDatabase) -> dict[str, list[dict[str, Any]]]:
+        """Return the saved students and parents, by the name of the table."""
+        return {table: database.rows(table) for table in StudentConstants.TABLES}
+
+    @staticmethod
     def save_during_parent_insert(
         database: PostgresDatabase, school_id: int
     ) -> tuple[int, httpx.Response]:
@@ -67,5 +80,5 @@ class StudentSupport:
     @staticmethod
     def assert_nothing_saved(database: PostgresDatabase) -> None:
         """Assert that there are no students or parents."""
-        saved = {table: database.rows(table) for table in StudentConstants.TABLES}
+        saved = StudentSupport.saved_rows(database)
         assert saved == {table: [] for table in StudentConstants.TABLES}

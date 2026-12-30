@@ -1,3 +1,7 @@
+import logging
+
+import pytest
+
 from tests.api_support import ApiSupport
 from tests.bus_support import BusSupport
 from tests.company_support import CompanySupport
@@ -103,3 +107,34 @@ class TestStudents:
             StudentConstants.STUDENTS_TABLE,
             {**StudentConstants.SIBLING, "parent_id": parent_id},
         )
+
+    @pytest.mark.parametrize(
+        "school_index",
+        [pytest.param(0, id="same-school"), pytest.param(1, id="other-school")],
+    )
+    def test_64_s3_1_a_student_with_a_saved_document_is_not_saved(
+        self, database, caplog, school_index
+    ):
+        """Issue 64 S3.1: a repeated document answers 409, in any school."""
+        # Arrange
+        caplog.set_level(logging.INFO)
+        school_ids = StudentSupport.register_schools()
+        first = ApiSupport.save_student(school_ids[0], StudentSupport.student())
+        assert first.status_code == 201, first.text
+        rows = StudentSupport.saved_rows(database)
+        assert [len(rows[table]) for table in StudentConstants.TABLES] == [1, 1]
+
+        # Act
+        response = ApiSupport.save_student(
+            school_ids[school_index],
+            StudentSupport.repeated_student(),
+            raise_app_exceptions=False,
+        )
+
+        # Assert
+        assert response.status_code == 409, response.text
+        # The whole answer, so it cannot also contain the document.
+        assert response.json() == StudentConstants.DOCUMENT_TAKEN_ANSWER
+        # The new parent is not saved either.
+        assert StudentSupport.saved_rows(database) == rows
+        assert StudentConstants.STUDENT["document"] not in caplog.text

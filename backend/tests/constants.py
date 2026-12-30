@@ -305,6 +305,24 @@ class StudentConstants:
         "phone": "300 555 0199",
         "document": PARENT["document"],
     }
+    # Another student with the document of STUDENT, and a parent not saved yet.
+    REPEATED_STUDENT = {
+        "name": "Valentina Gómez",
+        "document": STUDENT["document"],
+        "course": "6.º C",
+        "shift": "full_day",
+    }
+    OTHER_PARENT = {
+        "name": "Camila Gómez",
+        "phone": "300 555 0157",
+        "document": "9976543210",
+    }
+    DOCUMENT_TAKEN_ANSWER = {
+        "detail": {
+            "field": "student.document",
+            "message": "A student with this document is already registered.",
+        }
+    }
     # Enough for a save to finish or to start waiting for another one.
     SAVING_TIMEOUT_SECONDS = 15
     UNKNOWN_SCHOOL_ANSWER = {"detail": "The school is not registered."}

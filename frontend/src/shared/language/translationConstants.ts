@@ -231,6 +231,8 @@ export interface PageCopy {
   studentFieldsTaken: Readonly<Record<UniqueStudentField, string>>;
   /** The name of the group of schedules for the student. */
   studentShiftLabel: string;
+  /** What that group says when no schedule is chosen. */
+  studentNoShiftChosen: string;
   /** The name of each schedule a student can have. */
   studentShifts: Readonly<Record<StudentShift, string>>;
   /** The button that saves the student with its parent. */
@@ -546,6 +548,7 @@ export class Translations {
         "student.document": "Ya existe un estudiante con este documento",
       },
       studentShiftLabel: "Jornada",
+      studentNoShiftChosen: "Elige una jornada",
       studentShifts: {
         morning: "Mañana",
         afternoon: "Tarde",
@@ -842,6 +845,7 @@ export class Translations {
         "student.document": "A student with this document already exists",
       },
       studentShiftLabel: "Schedule",
+      studentNoShiftChosen: "Choose a schedule",
       studentShifts: {
         morning: "Morning",
         afternoon: "Afternoon",

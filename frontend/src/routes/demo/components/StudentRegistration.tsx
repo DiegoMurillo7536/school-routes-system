@@ -4,18 +4,27 @@ import PrimaryButton from "@/routes/demo/components/PrimaryButton";
 import SimulationPage from "@/routes/demo/components/SimulationPage";
 import StudentCardIllustration from "@/routes/demo/components/StudentCardIllustration";
 import StudentShiftField from "@/routes/demo/components/StudentShiftField";
-import { StudentFormOptions, type StudentLook } from "@/routes/demo/constants";
+import {
+  StudentFieldLimits,
+  StudentFormOptions,
+  type StudentLook,
+} from "@/routes/demo/constants";
 import { type CreatedSchool } from "@/routes/demo/services/SchoolsApi";
 import {
   type SavedStudent,
   type StudentData,
   StudentsApi,
 } from "@/routes/demo/services/StudentsApi";
+import { RequiredTextRules } from "@/routes/demo/utils/RequiredTextRules";
+import {
+  type StudentFieldErrors,
+  StudentFieldRules,
+  type StudentFieldValues,
+} from "@/routes/demo/utils/StudentFieldRules";
 import {
   type StudentFieldName,
   type StudentGroup,
   type StudentShift,
-  type UniqueStudentField,
 } from "@/shared/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
@@ -28,10 +37,10 @@ interface StudentRegistrationProps {
 
 /** The state of StudentRegistration. */
 interface StudentRegistrationState {
-  /** What each text field holds, as the visitor wrote it. A field that never changed is missing. */
-  values: Partial<Record<StudentFieldName, string>>;
+  /** What each text field holds. */
+  values: StudentFieldValues;
   /** Why each rejected field was rejected. It holds the reasons and not their texts, so the errors follow the language of the page. */
-  fieldErrors: Partial<Record<StudentFieldName, "taken">>;
+  fieldErrors: StudentFieldErrors;
   /** The chosen schedule, or undefined until the visitor chooses one. */
   shift?: StudentShift;
 }
@@ -59,18 +68,23 @@ export default class StudentRegistration extends LocalizedComponent<
     }));
   };
 
-  /** Keep the schedule the visitor chose. */
+  /** Keep the schedule the visitor chose and remove the error that asked for one. */
   private readonly chooseShift = (shift: StudentShift) => {
-    this.setState({ shift });
+    this.setState(({ fieldErrors }) => ({
+      shift,
+      fieldErrors: { ...fieldErrors, "student.shift": undefined },
+    }));
   };
 
-  /** Save the student with its parent without reloading the page. Once saved, the parent component gets the student. If a value belongs to another student, its field says so. If it is not saved for any other reason, or no schedule is chosen, the form stays as the visitor left it. */
+  /** Save the student with its parent without reloading the page. If a field breaks the rules, nothing is sent and each rejected field says why. Once saved, the parent component gets the student. If a value belongs to another student, its field says so. If it is not saved for any other reason, the form stays as the visitor left it. */
   private readonly saveStudent = async (
     event: SubmitEvent<HTMLFormElement>,
   ) => {
     event.preventDefault();
-    const { shift } = this.state;
-    if (!shift) {
+    const { values, shift } = this.state;
+    const fieldErrors = StudentFieldRules.check(values, shift);
+    this.showErrors(fieldErrors);
+    if (!shift || StudentFieldRules.firstRejected(fieldErrors)) {
       return;
     }
     const { school, onSaved } = this.props;
@@ -78,22 +92,26 @@ export default class StudentRegistration extends LocalizedComponent<
     if (result.status === "saved") {
       onSaved(result.student);
     } else if (result.status === "fieldTaken") {
-      this.rejectTakenField(result.field);
+      this.showErrors({ [result.field]: "taken" });
     }
   };
 
-  /** Show the error that the value of that field belongs to another student, and move the keyboard focus to the field. */
-  private rejectTakenField(field: UniqueStudentField) {
-    this.setState({ fieldErrors: { [field]: "taken" } }, () =>
-      document.getElementById(field)?.focus(),
-    );
+  /** Show only those errors and move the keyboard focus to the first rejected field, if there is one. */
+  private showErrors(fieldErrors: StudentFieldErrors) {
+    this.setState({ fieldErrors }, () => {
+      const field = StudentFieldRules.firstRejected(fieldErrors);
+      if (field) {
+        document.getElementById(field)?.focus();
+      }
+    });
   }
 
   /** Return what the visitor entered, without outer spaces, in the shape the server expects. */
   private studentData(shift: StudentShift): StudentData {
     const { values } = this.state;
     /** Return the trimmed text of one field. */
-    const valueOf = (name: StudentFieldName) => (values[name] ?? "").trim();
+    const valueOf = (name: StudentFieldName) =>
+      StudentFieldRules.textOf(name, values);
     return {
       student: {
         name: valueOf("student.name"),
@@ -111,14 +129,25 @@ export default class StudentRegistration extends LocalizedComponent<
 
   /** Return the text of a field's error in the language of the page, or undefined if the field has none. */
   private errorText(name: StudentFieldName) {
-    const takenTexts: Partial<Record<StudentFieldName, string>> =
-      this.copy.studentFieldsTaken;
-    return this.state.fieldErrors[name] && takenTexts[name];
+    const reason = this.state.fieldErrors[name];
+    if (reason === "taken") {
+      const takenTexts: Partial<Record<StudentFieldName, string>> =
+        this.copy.studentFieldsTaken;
+      return takenTexts[name];
+    }
+    return (
+      reason &&
+      RequiredTextRules.errorText(
+        reason,
+        StudentFieldLimits.MAX_CHARACTERS[name],
+        this.copy,
+      )
+    );
   }
 
   /** Render the fields of one group in a tinted box below its title, in two columns on wide screens, where the first one takes a whole row, and, for the student, the schedules. The title floats because a legend that does not is placed over the edge of the box. */
   private renderGroup(group: StudentGroup) {
-    const { values, shift } = this.state;
+    const { values, fieldErrors, shift } = this.state;
     const { studentGroups, studentFields } = this.copy;
     return (
       <fieldset
@@ -144,6 +173,7 @@ export default class StudentRegistration extends LocalizedComponent<
           {group === "student" && (
             <StudentShiftField
               chosenShift={shift}
+              shiftMissing={fieldErrors["student.shift"] !== undefined}
               onChoose={this.chooseShift}
             />
           )}

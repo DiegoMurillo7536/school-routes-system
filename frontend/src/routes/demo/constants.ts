@@ -156,6 +156,18 @@ export class StudentFormOptions {
   ];
 }
 
+/** The most characters each text field to register a student accepts, which are the server's own limits. */
+export class StudentFieldLimits {
+  static readonly MAX_CHARACTERS: Readonly<Record<StudentFieldName, number>> = {
+    "student.name": 100,
+    "student.document": 20,
+    "student.course": 20,
+    "parent.name": 100,
+    "parent.phone": 20,
+    "parent.document": 20,
+  };
+}
+
 /** The list of the students of a school. */
 export class StudentListLimit {
   /** The most students shown, which are the ones that fit in the drawing. */

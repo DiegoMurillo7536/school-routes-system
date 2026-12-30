@@ -1,5 +1,6 @@
 import { createRef, type SubmitEvent } from "react";
 import DemoTextField from "@/routes/demo/components/DemoTextField";
+import FailureAlert from "@/routes/demo/components/FailureAlert";
 import FakeDataButton from "@/routes/demo/components/FakeDataButton";
 import PrimaryButton from "@/routes/demo/components/PrimaryButton";
 import SecondaryButton from "@/routes/demo/components/SecondaryButton";
@@ -47,6 +48,8 @@ interface StudentRegistrationState {
   fieldErrors: StudentFieldErrors;
   /** The chosen schedule, or undefined until the visitor chooses one. */
   shift?: StudentShift;
+  /** Whether the last save failed for a reason that is not about a field. */
+  savingFailed: boolean;
 }
 
 /** The page to register a student of the school, with its parent, in one form. */
@@ -54,10 +57,17 @@ export default class StudentRegistration extends LocalizedComponent<
   StudentRegistrationProps,
   StudentRegistrationState
 > {
-  state: StudentRegistrationState = { values: {}, fieldErrors: {} };
+  state: StudentRegistrationState = {
+    values: {},
+    fieldErrors: {},
+    savingFailed: false,
+  };
 
   /** The page, to move the focus to its title. */
   private readonly page = createRef<SimulationPage>();
+
+  /** Whether a save is waiting for the server's answer. It is not state because a second press must see it at once. */
+  private isSaving = false;
 
   /** Move the keyboard focus to the title, because this page replaces the one with the button that the visitor pressed to open it. */
   componentDidMount() {
@@ -80,16 +90,32 @@ export default class StudentRegistration extends LocalizedComponent<
     }));
   };
 
-  /** Replace what the form holds with the data of a fake student, without errors. */
+  /** Replace what the form holds with the data of a fake student, without errors or the alert of a failed save. Do nothing while a save is on its way, because its answer is about the data it was sent with. */
   private readonly fillWithFakeData = () => {
-    this.setState({ ...FakeStudent.create(), fieldErrors: {} });
+    if (!this.isSaving) {
+      this.setState({
+        ...FakeStudent.create(),
+        fieldErrors: {},
+        savingFailed: false,
+      });
+    }
   };
 
-  /** Save the student with its parent without reloading the page. If a field breaks the rules, nothing is sent and each rejected field says why. Once saved, the parent component gets the student. If a value belongs to another student, its field says so. If it is not saved for any other reason, the form stays as the visitor left it. */
+  /** Leave the student for later, unless a save is on its way, because the student may already be saved. */
+  private readonly leaveForLater = () => {
+    if (!this.isSaving) {
+      this.props.onLater();
+    }
+  };
+
+  /** Save the student with its parent without reloading the page, unless a save is already on its way. If a field breaks the rules, nothing is sent and each rejected field says why. Once saved, the parent component gets the student. If a value belongs to another student, its field says so. If it is not saved for any other reason, the form stays as the visitor left it, with an alert that saving failed. */
   private readonly saveStudent = async (
     event: SubmitEvent<HTMLFormElement>,
   ) => {
     event.preventDefault();
+    if (this.isSaving) {
+      return;
+    }
     const { values, shift } = this.state;
     const fieldErrors = StudentFieldRules.check(values, shift);
     this.showErrors(fieldErrors);
@@ -97,17 +123,21 @@ export default class StudentRegistration extends LocalizedComponent<
       return;
     }
     const { school, onSaved } = this.props;
+    this.isSaving = true;
     const result = await StudentsApi.save(school.id, this.studentData(shift));
+    this.isSaving = false;
     if (result.status === "saved") {
       onSaved(result.student);
     } else if (result.status === "fieldTaken") {
       this.showErrors({ [result.field]: "taken" });
+    } else {
+      this.setState({ savingFailed: true });
     }
   };
 
-  /** Show only those errors and move the keyboard focus to the first rejected field, if there is one. */
+  /** Show only those errors, without the alert of a failed save, and move the keyboard focus to the first rejected field, if there is one. */
   private showErrors(fieldErrors: StudentFieldErrors) {
-    this.setState({ fieldErrors }, () => {
+    this.setState({ fieldErrors, savingFailed: false }, () => {
       const field = StudentFieldRules.firstRejected(fieldErrors);
       if (field) {
         document.getElementById(field)?.focus();
@@ -207,27 +237,34 @@ export default class StudentRegistration extends LocalizedComponent<
     );
   }
 
-  /** Render the page of the simulation with the button to fill the form with fake data and the form beside the card of the student. The buttons of the form are as wide as their labels on wide screens; on phones, those that do not fit in the row go to the next one and each row is filled. */
+  /** Render the page of the simulation with the button to fill the form with fake data and the form beside the card of the student. The buttons of the form are as wide as their labels on wide screens; on phones, those that do not fit in the row go to the next one and each row is filled. The alert that saving failed shares a box with them so that it takes no space while it is empty. */
   render() {
-    const { school, onLater } = this.props;
-    const { busLater, studentHeading, studentSave } = this.copy;
+    const { busLater, studentHeading, studentSave, studentSavingFailed } =
+      this.copy;
     return (
       <SimulationPage
         ref={this.page}
-        heading={studentHeading(school.name)}
+        heading={studentHeading(this.props.school.name)}
         drawing={this.renderDrawing()}
       >
         <FakeDataButton onFill={this.fillWithFakeData} side="left" />
         <form onSubmit={this.saveStudent} className="mt-6 flex flex-col gap-5">
           {StudentFormOptions.GROUPS.map((group) => this.renderGroup(group))}
-          <div className="flex flex-wrap gap-3 sm:w-fit">
-            <div className="grow">
-              <PrimaryButton type="submit">{studentSave}</PrimaryButton>
-            </div>
-            <div className="flex grow *:grow">
-              <SecondaryButton type="button" onClick={onLater}>
-                {busLater}
-              </SecondaryButton>
+          <div>
+            <FailureAlert
+              message={
+                this.state.savingFailed ? studentSavingFailed : undefined
+              }
+            />
+            <div className="flex flex-wrap gap-3 sm:w-fit">
+              <div className="grow">
+                <PrimaryButton type="submit">{studentSave}</PrimaryButton>
+              </div>
+              <div className="flex grow *:grow">
+                <SecondaryButton type="button" onClick={this.leaveForLater}>
+                  {busLater}
+                </SecondaryButton>
+              </div>
             </div>
           </div>
         </form>

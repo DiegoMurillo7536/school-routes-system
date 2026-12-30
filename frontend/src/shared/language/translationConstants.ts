@@ -237,6 +237,8 @@ export interface PageCopy {
   studentShifts: Readonly<Record<StudentShift, string>>;
   /** The button that saves the student with its parent. */
   studentSave: string;
+  /** What the form says when the student could not be saved and no field is to blame. */
+  studentSavingFailed: string;
   /** Return the title of the page with the students of that school. */
   studentListHeading: (schoolName: string) => string;
   /** Return what that page says when that school has no students. */
@@ -561,6 +563,8 @@ export class Translations {
         full_day: "Única",
       },
       studentSave: "Guardar estudiante",
+      studentSavingFailed:
+        "No pudimos guardar el estudiante. Inténtalo de nuevo.",
       /** Title the page with the students of a school in Spanish. */
       studentListHeading: (schoolName) => `Los estudiantes de ${schoolName}`,
       /** Tell that a school has no students in Spanish. */
@@ -865,6 +869,7 @@ export class Translations {
         full_day: "Full day",
       },
       studentSave: "Save student",
+      studentSavingFailed: "We couldn't save the student. Please try again.",
       /** Title the page with the students of a school in English. */
       studentListHeading: (schoolName) => `The students of ${schoolName}`,
       /** Tell that a school has no students in English. */

@@ -22,7 +22,7 @@ Run them from the folder shown.
 | Whole stack | root | `docker compose up --build` |
 
 - The backend tests start a throwaway PostgreSQL container, so Docker must be
-  running (Colima on this machine).
+  running (OrbStack on this machine).
 - The end-to-end tests are left out by default. They build the whole Compose
   stack and take minutes.
 - If frontend tests time out on a busy machine, add
@@ -49,7 +49,7 @@ frontend/src/
     ├── animations/, layout/, navigation/
     └── tests/                tests of the whole site and shared helpers
 backend/
-├── app/                      FastAPI app: main.py, companies.py, schools.py, buses.py, fake_bus.py, models.py, schemas.py
+├── app/                      FastAPI app: main.py, companies.py, schools.py, students.py, buses.py, fake_bus.py, models.py, schemas.py
 ├── migrations/versions/      Alembic migrations
 └── tests/                    pytest tests and their *_support.py helpers
 ```
@@ -80,6 +80,7 @@ backend/
 | `routes/demo/tests/ExpectedSchool.testSupport.ts` | Texts and drawing expected on the school page |
 | `routes/demo/tests/ExpectedSimulation.testSupport.ts` | Texts expected on the demo choice and company pages |
 | `routes/demo/tests/ExpectedBus.testSupport.ts` | Texts, requests, answers and drawing expected in the bus steps |
+| `routes/demo/tests/ExpectedStudent.testSupport.ts` | Texts, requests, answers and drawings expected when registering students |
 | `routes/demo/tests/AccessibleDescription.testSupport.ts` | Reads what a screen reader says about an element |
 
 Reset `ServerFake` and `BrowserFake` in `afterEach`.
@@ -89,7 +90,7 @@ Reset `ServerFake` and `BrowserFake` in `afterEach`.
 - Pydantic models, never dataclasses. Constants in `app/constants.py`, and
   test constants in `tests/constants.py`.
 - Helpers live in `tests/*_support.py`, such as `company_support.py`,
-  `school_support.py` and `bus_support.py`.
+  `school_support.py`, `bus_support.py` and `student_support.py`.
 - A change to the database needs an Alembic migration in
   `migrations/versions/`.
 - A migration that changes saved data does not import `app`, and is tested in

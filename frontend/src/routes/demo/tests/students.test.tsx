@@ -16,6 +16,7 @@ import {
 import {
   type EnteredStudent,
   ExpectedMoreStudents,
+  ExpectedNoStudents,
   ExpectedStudentDrawing,
   ExpectedStudentRegistration,
   FakeStudentData,
@@ -241,6 +242,21 @@ class StudentPage {
           .map((heading) => heading.textContent),
         details: details.filter((detail) => item.textContent.includes(detail)),
       }));
+  }
+
+  /** Return the headings below the title, the text of every status message that says something and how many students are listed. */
+  static listPage() {
+    const main = within(screen.getByRole("main"));
+    return {
+      headings: main
+        .queryAllByRole("heading", { level: 2 })
+        .map((heading) => heading.textContent),
+      messages: screen
+        .queryAllByRole("status")
+        .map((status) => status.textContent)
+        .filter((text) => text !== ""),
+      listed: main.queryAllByRole("listitem").length,
+    };
   }
 
   /** Return each drawing of the main part that has a name, with the texts painted on it in alphabetical order. */
@@ -626,5 +642,67 @@ describe("#64 S5 Fill the form with fake data", () => {
     });
     const schedules = new Set(students.map(({ schedule }) => schedule));
     expect(schedules.size, "how many schedules appear").toBeGreaterThan(1);
+  });
+});
+
+describe("#64 S6 Leave the students for later", () => {
+  it.each(ExpectedNoStudents.LANGUAGE_ROWS)(
+    "#64 S6 says that the school has no students and offers to register one, in $name",
+    async ({ language, expected, noStudents }) => {
+      // Arrange
+      const { school, schedules, saved } = expected;
+      ServerFake.answerEach(SaraMolina.ANSWERS);
+      await StudentPage.open(language, expected);
+      const [nameField] = screen.getAllByRole("textbox");
+      fireEvent.change(nameField, { target: { value: saved.name } });
+
+      // Act
+      StudentPage.pressOnly(noStudents.later);
+      await StudentPage.showsHeading(saved.heading);
+
+      // Assert
+      expect(document.activeElement?.textContent, "the focused text").toBe(
+        saved.heading,
+      );
+      expect(StudentPage.listPage()).toEqual({
+        headings: [noStudents.text],
+        messages: [],
+        listed: 0,
+      });
+      expect(StudentPage.drawings()).toEqual([
+        { name: noStudents.drawing, texts: [ColegioMarAzul.NAME] },
+      ]);
+      expect(await StudentPage.savingRequests()).toEqual([]);
+
+      // Act
+      StudentPage.pressOnly(noStudents.register);
+      await StudentPage.showsHeading(school.studentHeading);
+
+      // Assert
+      expect(StudentPage.fieldValues()).toEqual(["", "", "", "", "", ""]);
+      expect(StudentPage.schedules(expected)).toEqual(
+        schedules.map((name) => ({ name, chosen: false })),
+      );
+    },
+  );
+
+  it("#64 S6 keeps the registered students and says nothing about the last saved one after leaving another for later", async () => {
+    // Arrange
+    const sara = ExpectedStudentRegistration.SPANISH;
+    ServerFake.answerEach(SaraMolina.ANSWERS);
+    await StudentPage.open("es", sara);
+    await StudentPage.register(sara, 1);
+    await StudentPage.openAnother();
+
+    // Act
+    StudentPage.pressOnly(ExpectedNoStudents.SPANISH.later);
+    await StudentPage.showsHeading(sara.saved.heading);
+
+    // Assert
+    expect(StudentPage.listPage()).toEqual({
+      headings: [sara.saved.name],
+      messages: [],
+      listed: 1,
+    });
   });
 });

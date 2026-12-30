@@ -375,3 +375,33 @@ export class FakeStudentData {
     return ExpectedStudentDrawing.card([name, course, schedule, parentName]);
   }
 }
+
+/** Leaving the first student of "Colegio Mar Azul" for later: the button, what the page without students then says and how its drawing is named, in each language, written out independently of the production constants. */
+export class ExpectedNoStudents {
+  static readonly SPANISH = {
+    later: "Hacerlo después",
+    text: "Colegio Mar Azul todavía no tiene estudiantes",
+    drawing: "Colegio Mar Azul, sin estudiantes todavía",
+    register: "Registrar un estudiante",
+  };
+  static readonly ENGLISH = {
+    later: "Do it later",
+    text: "Colegio Mar Azul has no students yet",
+    drawing: "Colegio Mar Azul, with no students yet",
+    register: "Register a student",
+  };
+  static readonly LANGUAGE_ROWS = [
+    {
+      name: "Spanish",
+      language: "es",
+      expected: ExpectedStudentRegistration.SPANISH,
+      noStudents: ExpectedNoStudents.SPANISH,
+    },
+    {
+      name: "English",
+      language: "en",
+      expected: ExpectedStudentRegistration.ENGLISH,
+      noStudents: ExpectedNoStudents.ENGLISH,
+    },
+  ];
+}

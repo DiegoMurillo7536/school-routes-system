@@ -1,6 +1,13 @@
 import { ApiPaths } from "@/routes/demo/constants";
-import { CreationRequest } from "@/routes/demo/services/CreationRequest";
-import { type StudentShift } from "@/shared/constants";
+import {
+  CreationRequest,
+  type FieldCreationFailure,
+} from "@/routes/demo/services/CreationRequest";
+import {
+  type StudentShift,
+  type UniqueStudentField,
+  UniqueStudentFields,
+} from "@/shared/constants";
 
 /** What the visitor enters to register a student, in the shape the server expects. */
 export interface StudentData {
@@ -22,10 +29,10 @@ export interface SavedStudent {
   parent: { name: string };
 }
 
-/** How saving a student ended: it was saved, or it failed for any reason. */
+/** How saving a student ended: it was saved, the value of a field belongs to another student, or it failed for any other reason. */
 export type StudentSavingResult =
   | { status: "saved"; student: SavedStudent }
-  | { status: "failed" };
+  | FieldCreationFailure<UniqueStudentField>;
 
 /** Sends the requests about students to the server. */
 export class StudentsApi {
@@ -34,11 +41,11 @@ export class StudentsApi {
     schoolId: number,
     data: StudentData,
   ): Promise<StudentSavingResult> {
-    const result = await CreationRequest.sendWithConflict<
+    const result = await CreationRequest.sendWithUniqueFields<
       { id: number },
-      { status: "failed" }
-    >(ApiPaths.studentsOf(schoolId), data, () => ({ status: "failed" }));
-    if (result.status === "failed") {
+      UniqueStudentField
+    >(ApiPaths.studentsOf(schoolId), data, UniqueStudentFields.ALL);
+    if (result.status !== "created") {
       return result;
     }
     const { name, course, shift } = data.student;

@@ -64,6 +64,16 @@ export type StudentFieldName =
   | `student.${"name" | "document" | "course"}`
   | `parent.${"name" | "phone" | "document"}`;
 
+/** The text fields to register a student whose value cannot be repeated: the document among the students. The one of the parent can, because siblings share it. */
+export class UniqueStudentFields {
+  static readonly ALL = [
+    "student.document",
+  ] as const satisfies readonly StudentFieldName[];
+}
+
+/** One of those fields. */
+export type UniqueStudentField = (typeof UniqueStudentFields.ALL)[number];
+
 /** The schedules a student can have, as the server names them. */
 export type StudentShift = "morning" | "afternoon" | "full_day";
 

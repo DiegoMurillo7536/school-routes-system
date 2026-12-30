@@ -1,5 +1,8 @@
 import { ApiPaths } from "@/routes/demo/constants";
-import { CreationRequest } from "@/routes/demo/services/CreationRequest";
+import {
+  CreationRequest,
+  type FieldCreationFailure,
+} from "@/routes/demo/services/CreationRequest";
 import { ListRequest } from "@/routes/demo/services/ListRequest";
 import {
   type BusColor,
@@ -43,15 +46,10 @@ export type BusListResult =
   | { status: "loaded"; buses: SavedBus[] }
   | { status: "failed" };
 
-/** How saving a bus ends when it is not saved: the value of a field belongs to another bus, or it failed for any other reason. */
-type BusSavingFailure =
-  | { status: "fieldTaken"; field: UniqueBusField }
-  | { status: "failed" };
-
-/** How saving a bus ended: it was saved, or it was not. */
+/** How saving a bus ended: it was saved, the value of a field belongs to another bus, or it failed for any other reason. */
 export type BusSavingResult =
   | { status: "saved"; bus: SavedBus }
-  | BusSavingFailure;
+  | FieldCreationFailure<UniqueBusField>;
 
 /** Sends the requests about buses to the server. */
 export class BusesApi {
@@ -67,28 +65,12 @@ export class BusesApi {
 
   /** Save the bus in the company with that id and return how it ended, with the bus as the server saved it. Not reaching the server counts as a failure. */
   static async save(companyId: number, bus: BusData): Promise<BusSavingResult> {
-    const result = await CreationRequest.sendWithConflict<
+    const result = await CreationRequest.sendWithUniqueFields<
       SavedBus,
-      BusSavingFailure
-    >(
-      ApiPaths.busesOf(companyId),
-      bus,
-      BusesApi.readTakenField,
-    );
+      UniqueBusField
+    >(ApiPaths.busesOf(companyId), bus, UniqueBusFields.ALL);
     return result.status === "created"
       ? { status: "saved", bus: result.created }
       : result;
-  }
-
-  /** Return which field the server blames for the conflict. A field that the page does not know counts as a failure. */
-  private static async readTakenField(
-    this: void,
-    response: Response,
-  ): Promise<BusSavingFailure> {
-    const { detail } = (await response.json()) as {
-      detail?: { field?: string };
-    };
-    const field = UniqueBusFields.ALL.find((name) => name === detail?.field);
-    return field ? { status: "fieldTaken", field } : { status: "failed" };
   }
 }

@@ -15,6 +15,7 @@ import {
   type StudentFieldName,
   type StudentGroup,
   type StudentShift,
+  type UniqueStudentField,
 } from "@/shared/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
@@ -29,6 +30,8 @@ interface StudentRegistrationProps {
 interface StudentRegistrationState {
   /** What each text field holds, as the visitor wrote it. A field that never changed is missing. */
   values: Partial<Record<StudentFieldName, string>>;
+  /** Why each rejected field was rejected. It holds the reasons and not their texts, so the errors follow the language of the page. */
+  fieldErrors: Partial<Record<StudentFieldName, "taken">>;
   /** The chosen schedule, or undefined until the visitor chooses one. */
   shift?: StudentShift;
 }
@@ -38,7 +41,7 @@ export default class StudentRegistration extends LocalizedComponent<
   StudentRegistrationProps,
   StudentRegistrationState
 > {
-  state: StudentRegistrationState = { values: {} };
+  state: StudentRegistrationState = { values: {}, fieldErrors: {} };
 
   /** The page, to move the focus to its title. */
   private readonly page = createRef<SimulationPage>();
@@ -48,9 +51,12 @@ export default class StudentRegistration extends LocalizedComponent<
     this.page.current?.focusTitle();
   }
 
-  /** Keep what a text field holds. */
+  /** Keep what a text field holds and remove its error, which was about its previous value. */
   private readonly changeField = (name: StudentFieldName, value: string) => {
-    this.setState(({ values }) => ({ values: { ...values, [name]: value } }));
+    this.setState(({ values, fieldErrors }) => ({
+      values: { ...values, [name]: value },
+      fieldErrors: { ...fieldErrors, [name]: undefined },
+    }));
   };
 
   /** Keep the schedule the visitor chose. */
@@ -58,7 +64,7 @@ export default class StudentRegistration extends LocalizedComponent<
     this.setState({ shift });
   };
 
-  /** Save the student with its parent without reloading the page. Once saved, the parent component gets the student. If it is not saved, or no schedule is chosen, the form stays as the visitor left it. */
+  /** Save the student with its parent without reloading the page. Once saved, the parent component gets the student. If a value belongs to another student, its field says so. If it is not saved for any other reason, or no schedule is chosen, the form stays as the visitor left it. */
   private readonly saveStudent = async (
     event: SubmitEvent<HTMLFormElement>,
   ) => {
@@ -71,8 +77,17 @@ export default class StudentRegistration extends LocalizedComponent<
     const result = await StudentsApi.save(school.id, this.studentData(shift));
     if (result.status === "saved") {
       onSaved(result.student);
+    } else if (result.status === "fieldTaken") {
+      this.rejectTakenField(result.field);
     }
   };
+
+  /** Show the error that the value of that field belongs to another student, and move the keyboard focus to the field. */
+  private rejectTakenField(field: UniqueStudentField) {
+    this.setState({ fieldErrors: { [field]: "taken" } }, () =>
+      document.getElementById(field)?.focus(),
+    );
+  }
 
   /** Return what the visitor entered, without outer spaces, in the shape the server expects. */
   private studentData(shift: StudentShift): StudentData {
@@ -92,6 +107,13 @@ export default class StudentRegistration extends LocalizedComponent<
         document: valueOf("parent.document"),
       },
     };
+  }
+
+  /** Return the text of a field's error in the language of the page, or undefined if the field has none. */
+  private errorText(name: StudentFieldName) {
+    const takenTexts: Partial<Record<StudentFieldName, string>> =
+      this.copy.studentFieldsTaken;
+    return this.state.fieldErrors[name] && takenTexts[name];
   }
 
   /** Render the fields of one group in a tinted box below its title, in two columns on wide screens, where the first one takes a whole row, and, for the student, the schedules. The title floats because a legend that does not is placed over the edge of the box. */
@@ -114,6 +136,7 @@ export default class StudentRegistration extends LocalizedComponent<
                 name={name}
                 copy={studentFields[name]}
                 value={values[name] ?? ""}
+                error={this.errorText(name)}
                 onValueChange={(value) => this.changeField(name, value)}
               />
             ))}

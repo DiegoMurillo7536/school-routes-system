@@ -11,6 +11,7 @@ import {
   type StudentGroup,
   type StudentShift,
   type UniqueBusField,
+  type UniqueStudentField,
 } from "@/shared/constants";
 
 /** User-visible copy of one process step: its label, its sentence and the accessible name of its illustration. */
@@ -226,6 +227,8 @@ export interface PageCopy {
   studentGroups: Readonly<Record<StudentGroup, string>>;
   /** The text fields of both groups. */
   studentFields: Readonly<Record<StudentFieldName, DemoFieldCopy>>;
+  /** What a field says when its value belongs to another student. */
+  studentFieldsTaken: Readonly<Record<UniqueStudentField, string>>;
   /** The name of the group of schedules for the student. */
   studentShiftLabel: string;
   /** The name of each schedule a student can have. */
@@ -539,6 +542,9 @@ export class Translations {
           placeholder: "Ej.: 9987654321",
         },
       },
+      studentFieldsTaken: {
+        "student.document": "Ya existe un estudiante con este documento",
+      },
       studentShiftLabel: "Jornada",
       studentShifts: {
         morning: "Mañana",
@@ -831,6 +837,9 @@ export class Translations {
           label: "ID document",
           placeholder: "E.g. 9987654321",
         },
+      },
+      studentFieldsTaken: {
+        "student.document": "A student with this document already exists",
       },
       studentShiftLabel: "Schedule",
       studentShifts: {

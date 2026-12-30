@@ -31,6 +31,11 @@ export class ApiPaths {
     return `${ApiPaths.COMPANIES}/${companyId}/buses`;
   }
 
+  /** Return the path of the companies of the school with that id. */
+  static companiesOf(schoolId: number) {
+    return `${ApiPaths.SCHOOLS}/${schoolId}/companies`;
+  }
+
   /** Return the path of the students of the school with that id. */
   static studentsOf(schoolId: number) {
     return `${ApiPaths.SCHOOLS}/${schoolId}/students`;

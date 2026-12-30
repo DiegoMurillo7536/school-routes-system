@@ -5,6 +5,10 @@ import {
   CreationRequest,
 } from "@/routes/demo/services/CreationRequest";
 import { ListRequest, type ListResult } from "@/routes/demo/services/ListRequest";
+import {
+  UpdateRequest,
+  type UpdateResult,
+} from "@/routes/demo/services/UpdateRequest";
 
 /** What the visitor enters to create a school, in the shape the server expects. */
 export interface SchoolCreation {
@@ -36,6 +40,17 @@ export class SchoolsApi {
   /** Ask for the newest schools and return them in the server's order. Not reaching the server counts as a failure. */
   static async listNewest(this: void): Promise<ListResult<ListedSchool>> {
     return ListRequest.send<ListedSchool>(ApiPaths.SCHOOLS);
+  }
+
+  /** Replace the companies of the school with that id and return how it ended, with the companies as the server saved them. Not reaching the server counts as a failure. */
+  static async changeCompanies(
+    schoolId: number,
+    companyIds: number[],
+  ): Promise<UpdateResult<LocatedCompany[]>> {
+    return UpdateRequest.send<LocatedCompany[]>(
+      ApiPaths.companiesOf(schoolId),
+      { company_ids: companyIds },
+    );
   }
 
   /** Create the school and return how it ended, with the school as the server saved it if it was created. Not reaching the server counts as a failure. */

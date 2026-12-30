@@ -133,6 +133,16 @@ export interface PageCopy {
   schoolCounts: (companyCount: number, studentCount: number) => string;
   /** The button that shows the students of the chosen school. */
   schoolSeeStudents: string;
+  /** The button that opens the checklist to change the companies of the chosen school. */
+  schoolChangeCompanies: string;
+  /** The button that saves the companies marked in that checklist. */
+  schoolCompaniesSave: string;
+  /** The button that closes that checklist without saving. */
+  schoolCompaniesCancel: string;
+  /** Return what the card says when the companies of that school have just been saved. */
+  schoolCompaniesSaved: (schoolName: string) => string;
+  /** What the card says when the companies could not be saved. */
+  schoolCompaniesSavingFailed: string;
   /** What the card of the chosen school says when its students cannot be loaded. */
   schoolStudentsFailed: string;
   /** What the page says instead of the list when the schools cannot be loaded. */
@@ -441,6 +451,14 @@ export class Translations {
         return `${companyCount} ${companies} · ${studentCount || "Sin"} ${students}`;
       },
       schoolSeeStudents: "Ver estudiantes",
+      schoolChangeCompanies: "Cambiar empresas",
+      schoolCompaniesSave: "Guardar empresas",
+      schoolCompaniesCancel: "Cancelar",
+      /** Tell that the companies of a school were saved in Spanish. */
+      schoolCompaniesSaved: (schoolName) =>
+        `Guardamos las empresas de ${schoolName}.`,
+      schoolCompaniesSavingFailed:
+        "No pudimos guardar las empresas. Inténtalo de nuevo.",
       schoolStudentsFailed:
         "No pudimos cargar los estudiantes. Inténtalo de nuevo.",
       schoolsLoadingFailed: "No pudimos cargar los colegios.",
@@ -775,6 +793,14 @@ export class Translations {
         return `${companyCount} ${companies} · ${studentCount || "No"} ${students}`;
       },
       schoolSeeStudents: "See students",
+      schoolChangeCompanies: "Change companies",
+      schoolCompaniesSave: "Save companies",
+      schoolCompaniesCancel: "Cancel",
+      /** Tell that the companies of a school were saved in English. */
+      schoolCompaniesSaved: (schoolName) =>
+        `We saved the companies of ${schoolName}.`,
+      schoolCompaniesSavingFailed:
+        "We couldn't save the companies. Please try again.",
       schoolStudentsFailed: "We couldn't load the students. Please try again.",
       schoolsLoadingFailed: "We couldn't load the schools.",
       schoolNoneYet: "There are no schools yet",

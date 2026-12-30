@@ -22,6 +22,7 @@ import {
   SchoolsApi,
 } from "@/routes/demo/services/SchoolsApi";
 import { type SavedStudent } from "@/routes/demo/services/StudentsApi";
+import { CompanyMarks } from "@/routes/demo/utils/CompanyMarks";
 import {
   type FieldErrorReason,
   RequiredTextRules,
@@ -45,7 +46,7 @@ interface SchoolSimulationState {
   companyMissing: boolean;
   /** Whether the last save failed for a reason that is not about the name. */
   savingFailed: boolean;
-  /** The school chosen in the list, or undefined while none is. */
+  /** The school chosen in the list, with the companies to draw, which are the marked ones while the visitor changes them, or undefined while none is. */
   chosenSchool?: ListedSchool;
   /** The school whose students replace the page, or undefined until one is created or the visitor asks to see the students of the chosen one. */
   selectedSchool?: CreatedSchool;
@@ -92,7 +93,7 @@ export default class SchoolSimulation extends LocalizedComponent<
     this.openSchool();
   };
 
-  /** Keep the school the visitor chose in the list, to open its card and draw it. */
+  /** Keep the school the visitor chose in the list, to open its card and draw it. It comes again each time its companies change. */
   private readonly chooseSchool = (chosenSchool: ListedSchool) => {
     this.setState({ chosenSchool });
   };
@@ -147,9 +148,7 @@ export default class SchoolSimulation extends LocalizedComponent<
   /** Mark that company, or unmark it if it was marked, and remove the error of a missing company. */
   private readonly toggleCompany = (company: RegisteredCompany) => {
     this.setState(({ markedCompanies }) => ({
-      markedCompanies: markedCompanies.some(({ id }) => id === company.id)
-        ? markedCompanies.filter(({ id }) => id !== company.id)
-        : [...markedCompanies, company],
+      markedCompanies: CompanyMarks.toggle(markedCompanies, company),
       companyMissing: false,
     }));
   };

@@ -1,5 +1,6 @@
 import { createRef, type SubmitEvent } from "react";
 import DemoTextField from "@/routes/demo/components/DemoTextField";
+import FakeDataButton from "@/routes/demo/components/FakeDataButton";
 import PrimaryButton from "@/routes/demo/components/PrimaryButton";
 import SimulationPage from "@/routes/demo/components/SimulationPage";
 import StudentCardIllustration from "@/routes/demo/components/StudentCardIllustration";
@@ -15,6 +16,7 @@ import {
   type StudentData,
   StudentsApi,
 } from "@/routes/demo/services/StudentsApi";
+import { FakeStudent } from "@/routes/demo/utils/FakeStudent";
 import { RequiredTextRules } from "@/routes/demo/utils/RequiredTextRules";
 import {
   type StudentFieldErrors,
@@ -74,6 +76,11 @@ export default class StudentRegistration extends LocalizedComponent<
       shift,
       fieldErrors: { ...fieldErrors, "student.shift": undefined },
     }));
+  };
+
+  /** Replace what the form holds with the data of a fake student, without errors. */
+  private readonly fillWithFakeData = () => {
+    this.setState({ ...FakeStudent.create(), fieldErrors: {} });
   };
 
   /** Save the student with its parent without reloading the page. If a field breaks the rules, nothing is sent and each rejected field says why. Once saved, the parent component gets the student. If a value belongs to another student, its field says so. If it is not saved for any other reason, the form stays as the visitor left it. */
@@ -198,7 +205,7 @@ export default class StudentRegistration extends LocalizedComponent<
     );
   }
 
-  /** Render the page of the simulation with the form beside the card of the student. The button of the form is as wide as the page on phones and as its label on wider screens. */
+  /** Render the page of the simulation with the button to fill the form with fake data and the form beside the card of the student. The button of the form is as wide as the page on phones and as its label on wider screens. */
   render() {
     const { studentHeading, studentSave } = this.copy;
     return (
@@ -207,6 +214,7 @@ export default class StudentRegistration extends LocalizedComponent<
         heading={studentHeading(this.props.school.name)}
         drawing={this.renderDrawing()}
       >
+        <FakeDataButton onFill={this.fillWithFakeData} side="left" />
         <form onSubmit={this.saveStudent} className="mt-6 flex flex-col gap-5">
           {StudentFormOptions.GROUPS.map((group) => this.renderGroup(group))}
           <div className="sm:w-fit">

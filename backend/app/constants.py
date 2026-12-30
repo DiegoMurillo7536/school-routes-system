@@ -108,9 +108,9 @@ class StudentConstants:
 class FakeBusConstants:
     """The models and formats that the data of an invented bus is made from.
 
-    They follow FakeBusOptions, in the constants of the demo in the frontend. The
-    names come from Faker instead. About 1 in 1,000 is too long for the drawing of
-    the bus to show it whole, so the drawing shortens it.
+    They follow FakeBusOptions and FakePersonOptions, in the constants of the demo in
+    the frontend. The names come from Faker instead. About 1 in 1,000 is too long for
+    the drawing of the bus to show it whole, so the drawing shortens it.
     """
 
     # The language and the country of the names.

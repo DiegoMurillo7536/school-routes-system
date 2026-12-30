@@ -253,7 +253,13 @@ export class FakeBusOptions {
     "Nissan Urvan 2024",
     "Renault Master 2022",
   ];
-  /** First names of 9 characters at most, so that with any last name they fit in the 19 of CrewBubble. */
+  static readonly LICENSE_PREFIX = "LC-";
+  static readonly LICENSE_DIGIT_COUNT = 6;
+}
+
+/** The lists and formats that the data of every fake person is made from. */
+export class FakePersonOptions {
+  /** First names of 9 characters at most, so that with any last name they fit in the 19 of CrewBubble, and so on the student's card too. */
   static readonly FIRST_NAMES: readonly string[] = [
     "Adriana",
     "Andrés",
@@ -289,8 +295,24 @@ export class FakeBusOptions {
   /** The start of every fake phone, with the invented 555. */
   static readonly PHONE_PREFIX = "300 555 ";
   static readonly PHONE_DIGIT_COUNT = 4;
-  static readonly LICENSE_PREFIX = "LC-";
-  static readonly LICENSE_DIGIT_COUNT = 6;
+}
+
+/** The list that the data of a fake student is made from, besides that of every fake person. */
+export class FakeStudentOptions {
+  static readonly COURSES: readonly string[] = [
+    "Transición",
+    "1.º A",
+    "2.º A",
+    "3.º C",
+    "4.º B",
+    "5.º A",
+    "6.º C",
+    "7.º A",
+    "8.º B",
+    "9.º A",
+    "10.º B",
+    "11.º A",
+  ];
 }
 
 /** The look shared by the cards that offer a company. */

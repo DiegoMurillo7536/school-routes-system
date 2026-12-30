@@ -92,6 +92,7 @@ class StudentConstants:
     NAME_MAX_LENGTH = 100
     DOCUMENT_MAX_LENGTH = 20
     COURSE_MAX_LENGTH = 20
+    SHIFTS = ("morning", "afternoon", "full_day")
     SHIFT_MAX_LENGTH = 10
     PHONE_MAX_LENGTH = 20
     SCHOOL_FOREIGN_KEY = "fk_students_school_id"

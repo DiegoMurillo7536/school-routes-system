@@ -3,7 +3,13 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StringConstraints, field_validator
 
-from app.constants import ApiConstants, BusConstants, CompanyConstants, SchoolConstants
+from app.constants import (
+    ApiConstants,
+    BusConstants,
+    CompanyConstants,
+    SchoolConstants,
+    StudentConstants,
+)
 
 # A text that must have something left once its outer spaces are removed.
 RequiredText = Annotated[
@@ -134,18 +140,18 @@ class BusResponse(BaseModel):
 class StudentDataRequest(BaseModel):
     """The data of the student to save."""
 
-    name: str
-    document: str
-    course: str
-    shift: str
+    name: RequiredText = Field(max_length=StudentConstants.NAME_MAX_LENGTH)
+    document: RequiredText = Field(max_length=StudentConstants.DOCUMENT_MAX_LENGTH)
+    course: RequiredText = Field(max_length=StudentConstants.COURSE_MAX_LENGTH)
+    shift: Literal[StudentConstants.SHIFTS]
 
 
 class ParentRequest(BaseModel):
     """The parent sent when saving a student."""
 
-    name: str
-    phone: str
-    document: str
+    name: RequiredText = Field(max_length=StudentConstants.NAME_MAX_LENGTH)
+    phone: RequiredText = Field(max_length=StudentConstants.PHONE_MAX_LENGTH)
+    document: RequiredText = Field(max_length=StudentConstants.DOCUMENT_MAX_LENGTH)
 
 
 class StudentRequest(BaseModel):

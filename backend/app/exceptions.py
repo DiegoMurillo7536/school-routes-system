@@ -23,5 +23,9 @@ class BusFieldTakenError(Exception):
         self.field = field
 
 
+class StudentDocumentTakenError(Exception):
+    """Another student is already saved with the same document."""
+
+
 class DatabaseUnavailableError(Exception):
     """The database cannot be reached, stopped answering or cannot save the data now."""

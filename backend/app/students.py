@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.constants import StudentConstants
 from app.database import Database
-from app.exceptions import UnknownSchoolError
+from app.exceptions import StudentDocumentTakenError, UnknownSchoolError
 from app.models import Parent, Student
 from app.schemas import ParentRequest, StudentRequest, StudentResponse
 
@@ -22,7 +22,8 @@ class StudentRepository:
 
         A parent whose document is already saved is used again, unchanged.
 
-        Raises UnknownSchoolError if the school is not registered, and
+        Raises UnknownSchoolError if the school is not registered,
+        StudentDocumentTakenError if the document of the student already is, and
         DatabaseUnavailableError if the database cannot be used.
         """
         try:
@@ -38,6 +39,10 @@ class StudentRepository:
         except IntegrityError as error:
             if self.database.is_rule_broken(error, StudentConstants.SCHOOL_FOREIGN_KEY):
                 raise UnknownSchoolError from error
+            if self.database.is_rule_broken(
+                error, StudentConstants.UNIQUE_DOCUMENT_INDEX
+            ):
+                raise StudentDocumentTakenError from error
             raise
 
     @staticmethod

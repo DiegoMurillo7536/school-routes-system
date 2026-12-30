@@ -183,3 +183,8 @@ class Student(Base):
     shift: Mapped[str] = mapped_column(String(StudentConstants.SHIFT_MAX_LENGTH))
     parent_id: Mapped[int] = mapped_column(ForeignKey("parents.id"))
     parent: Mapped[Parent] = relationship()
+
+    # Two students cannot have the same document, not even in different schools.
+    __table_args__ = (
+        Index(StudentConstants.UNIQUE_DOCUMENT_INDEX, "document", unique=True),
+    )

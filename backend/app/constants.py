@@ -96,6 +96,11 @@ class StudentConstants:
     PHONE_MAX_LENGTH = 20
     SCHOOL_FOREIGN_KEY = "fk_students_school_id"
     UNIQUE_PARENT_DOCUMENT_INDEX = "uq_parents_document"
+    UNIQUE_DOCUMENT_INDEX = "uq_students_document"
+    # The field of the request with the document of the student.
+    DOCUMENT_FIELD = "student.document"
+    # It never contains the document, because the answers are logged.
+    DOCUMENT_TAKEN_MESSAGE = "A student with this document is already registered."
     UNKNOWN_SCHOOL_MESSAGE = "The school is not registered."
 
 

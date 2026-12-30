@@ -15,6 +15,7 @@ from app.exceptions import (
     CompanyNameTakenError,
     DatabaseUnavailableError,
     SchoolNameTakenError,
+    StudentDocumentTakenError,
     UnknownCompanyError,
     UnknownSchoolError,
 )
@@ -150,12 +151,8 @@ class SchoolRouteApi:
                 status.HTTP_404_NOT_FOUND, BusConstants.UNKNOWN_COMPANY_MESSAGE
             ) from error
         except BusFieldTakenError as error:
-            raise HTTPException(
-                status.HTTP_409_CONFLICT,
-                {
-                    "field": error.field,
-                    "message": BusConstants.TAKEN_MESSAGE_BY_FIELD[error.field],
-                },
+            raise self.field_taken(
+                error.field, BusConstants.TAKEN_MESSAGE_BY_FIELD[error.field]
             ) from error
         except DatabaseUnavailableError as error:
             raise self.unavailable("Could not save a bus") from error
@@ -176,7 +173,8 @@ class SchoolRouteApi:
     ) -> StudentResponse:
         """Return the id of the saved student of the school.
 
-        Answers 404 when the school is not registered.
+        Answers 404 when the school is not registered and 409, with the field to
+        blame, when the document of the student already is.
         """
         try:
             return self.student_saving(school_id, student)
@@ -184,6 +182,18 @@ class SchoolRouteApi:
             raise HTTPException(
                 status.HTTP_404_NOT_FOUND, StudentConstants.UNKNOWN_SCHOOL_MESSAGE
             ) from error
+        except StudentDocumentTakenError as error:
+            raise self.field_taken(
+                StudentConstants.DOCUMENT_FIELD,
+                StudentConstants.DOCUMENT_TAKEN_MESSAGE,
+            ) from error
+
+    @staticmethod
+    def field_taken(field: str, message: str) -> HTTPException:
+        """Return the 409 to raise when the value of field cannot be repeated."""
+        return HTTPException(
+            status.HTTP_409_CONFLICT, {"field": field, "message": message}
+        )
 
     @staticmethod
     def unavailable(failure: str) -> HTTPException:

@@ -3,7 +3,7 @@ import {
   StudentCardDetailSign,
   StudentCardNameSign,
   StudentCardSchoolSign,
-  StudentLooks,
+  type StudentLook,
 } from "@/routes/demo/constants";
 import { PaintedName } from "@/routes/demo/utils/PaintedName";
 import { type StudentShift } from "@/shared/constants";
@@ -14,9 +14,10 @@ import {
 } from "@/shared/drawings/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
-/** What the drawing needs: the name of the school and what the visitor has entered so far, where a text may be empty and the schedule may be missing. */
+/** What the drawing needs: the name of the school, the look of the student and what the visitor has entered so far, where a text may be empty and the schedule may be missing. */
 interface StudentCardIllustrationProps {
   schoolName: string;
+  look: StudentLook;
   studentName: string;
   course: string;
   shift?: StudentShift;
@@ -79,7 +80,7 @@ export default class StudentCardIllustration extends LocalizedComponent<StudentC
 
   /** Render the accessible drawing in a rounded frame as wide as its place, up to the width it has beside the form. */
   render() {
-    const { course, shift, parentName } = this.props;
+    const { look, course, shift, parentName } = this.props;
     const {
       studentCardIllustrationName, studentCardNoDetail, studentCardNoName,
       studentFields, studentGroups, studentShiftLabel, studentShifts,
@@ -88,7 +89,7 @@ export default class StudentCardIllustration extends LocalizedComponent<StudentC
       <svg viewBox="0 0 520 640" role="img" aria-label={studentCardIllustrationName} className="mx-auto block h-auto w-full max-w-xl rounded-panel">
         {this.renderLandscape()}
         {this.renderBlankCard()}
-        <StudentPortrait x={185} y={216} size={150} look={StudentLooks.DEFAULT} />
+        <StudentPortrait x={185} y={216} size={150} look={look} />
         {this.renderNames()}
         {this.renderDetail(464, studentFields["student.course"].label, course, studentCardNoDetail)}
         {this.renderDetail(504, studentShiftLabel, shift ? studentShifts[shift] : "", studentCardNoDetail)}

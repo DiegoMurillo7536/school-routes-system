@@ -234,6 +234,8 @@ export interface PageCopy {
   studentSave: string;
   /** Return the title of the page with the students of that school. */
   studentListHeading: (schoolName: string) => string;
+  /** The button that opens the page to register a student when there are some. */
+  studentRegisterAnother: string;
   /** Return what that page says when the student with that name has just been saved. */
   studentSaved: (studentName: string) => string;
   /** The accessible name of the drawing of the student's card. */
@@ -546,6 +548,7 @@ export class Translations {
       studentSave: "Guardar estudiante",
       /** Title the page with the students of a school in Spanish. */
       studentListHeading: (schoolName) => `Los estudiantes de ${schoolName}`,
+      studentRegisterAnother: "Registrar otro estudiante",
       /** Tell that a student was saved in Spanish. */
       studentSaved: (studentName) => `Guardamos a ${studentName}.`,
       studentCardIllustrationName:
@@ -838,6 +841,7 @@ export class Translations {
       studentSave: "Save student",
       /** Title the page with the students of a school in English. */
       studentListHeading: (schoolName) => `The students of ${schoolName}`,
+      studentRegisterAnother: "Register another student",
       /** Tell that a student was saved in English. */
       studentSaved: (studentName) => `${studentName} was saved.`,
       studentCardIllustrationName:

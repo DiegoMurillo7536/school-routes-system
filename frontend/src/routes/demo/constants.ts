@@ -156,6 +156,12 @@ export class StudentFormOptions {
   ];
 }
 
+/** The list of the students of a school. */
+export class StudentListLimit {
+  /** The most students shown, which are the ones that fit in the drawing. */
+  static readonly MAX_STUDENTS = 5;
+}
+
 /** How a student is drawn: their colors, their hair and their backpack. */
 export type StudentLook = Pick<
   ComponentProps<typeof Person>,
@@ -167,7 +173,7 @@ export type StudentLook = Pick<
   | "backpack"
 >;
 
-/** The looks that the drawn students take in turns. */
+/** The looks that the drawn students take in turns, in the order they are registered. */
 export class StudentLooks {
   static readonly IN_ORDER: readonly StudentLook[] = [
     {
@@ -211,12 +217,12 @@ export class StudentLooks {
       backpack: { color: Palette.GREEN_SHIRT, side: "left" },
     },
   ];
-  /** The look on the card of a student who is not saved yet. */
-  static readonly DEFAULT = StudentLooks.IN_ORDER[0];
 
-  /** Return the look of the student with that id, which is always the same. */
-  static of(studentId: number) {
-    return StudentLooks.IN_ORDER[studentId % StudentLooks.IN_ORDER.length];
+  /** Return the look of the student registered after the one with that look, or the first look if there was none. */
+  static after(look?: StudentLook) {
+    // Without a look, the index is -1, so the next one is the first.
+    const index = StudentLooks.IN_ORDER.findIndex((other) => other === look);
+    return StudentLooks.IN_ORDER[(index + 1) % StudentLooks.IN_ORDER.length];
   }
 }
 

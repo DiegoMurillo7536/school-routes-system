@@ -4,7 +4,7 @@ import PrimaryButton from "@/routes/demo/components/PrimaryButton";
 import SimulationPage from "@/routes/demo/components/SimulationPage";
 import StudentCardIllustration from "@/routes/demo/components/StudentCardIllustration";
 import StudentShiftField from "@/routes/demo/components/StudentShiftField";
-import { StudentFormOptions } from "@/routes/demo/constants";
+import { StudentFormOptions, type StudentLook } from "@/routes/demo/constants";
 import { type CreatedSchool } from "@/routes/demo/services/SchoolsApi";
 import {
   type SavedStudent,
@@ -18,9 +18,10 @@ import {
 } from "@/shared/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
-/** What the page needs: the school that the student belongs to and whom to give the student once it is saved. */
+/** What the page needs: the school that the student belongs to, the look of the student on the card and whom to give the student once it is saved. */
 interface StudentRegistrationProps {
   school: CreatedSchool;
+  look: StudentLook;
   onSaved: (student: SavedStudent) => void;
 }
 
@@ -130,10 +131,12 @@ export default class StudentRegistration extends LocalizedComponent<
 
   /** Render the card of the student with what the visitor has entered so far. */
   private renderDrawing() {
+    const { school, look } = this.props;
     const { values, shift } = this.state;
     return (
       <StudentCardIllustration
-        schoolName={this.props.school.name}
+        schoolName={school.name}
+        look={look}
         studentName={values["student.name"] ?? ""}
         course={values["student.course"] ?? ""}
         shift={shift}

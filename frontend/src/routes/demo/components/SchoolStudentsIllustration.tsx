@@ -1,11 +1,7 @@
+import { type DrawnStudent } from "@/routes/demo/components/StudentCard";
 import StudentFigure from "@/routes/demo/components/StudentFigure";
 import WideStreet from "@/routes/demo/components/WideStreet";
-import {
-  SchoolNameSign,
-  SchoolStudentRow,
-  StudentLooks,
-} from "@/routes/demo/constants";
-import { type SavedStudent } from "@/routes/demo/services/StudentsApi";
+import { SchoolNameSign, SchoolStudentRow } from "@/routes/demo/constants";
 import { PaintedName } from "@/routes/demo/utils/PaintedName";
 import Cloud from "@/shared/drawings/Cloud";
 import { DrawingPalette as Palette } from "@/shared/drawings/constants";
@@ -15,7 +11,7 @@ import LocalizedComponent from "@/shared/language/LocalizedComponent";
 /** What the drawing needs: the name of the school for its sign and its students, in the order of their row. */
 interface SchoolStudentsIllustrationProps {
   schoolName: string;
-  students: readonly Pick<SavedStudent, "id" | "name">[];
+  students: readonly Pick<DrawnStudent, "id" | "name" | "look">[];
 }
 
 /** Wide drawing of a school with its name, shortened if it is long, on its sign, and a row with its students on the street beside it. */
@@ -36,8 +32,8 @@ export default class SchoolStudentsIllustration extends LocalizedComponent<Schoo
     const count = students.length;
     const step = Math.min(SchoolStudentRow.MAX_STEP, SchoolStudentRow.WIDTH / count);
     const firstX = SchoolStudentRow.CENTER_X - ((count - 1) * step) / 2;
-    return students.map(({ id }, index) => (
-      <StudentFigure key={id} x={firstX + index * step} y={SchoolStudentRow.GROUND_Y} scale={3.4} look={StudentLooks.of(id)} greeting={index === 0} />
+    return students.map(({ id, look }, index) => (
+      <StudentFigure key={id} x={firstX + index * step} y={SchoolStudentRow.GROUND_Y} scale={3.4} look={look} greeting={index === 0} />
     ));
   }
 

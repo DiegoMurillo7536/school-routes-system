@@ -3,7 +3,13 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StringConstraints, field_validator
 
-from app.constants import ApiConstants, BusConstants, CompanyConstants, SchoolConstants
+from app.constants import (
+    ApiConstants,
+    BusConstants,
+    CompanyConstants,
+    SchoolConstants,
+    StudentConstants,
+)
 
 # A text that must have something left once its outer spaces are removed.
 RequiredText = Annotated[
@@ -11,10 +17,10 @@ RequiredText = Annotated[
     StringConstraints(strip_whitespace=True, min_length=ApiConstants.TEXT_MIN_LENGTH),
 ]
 
-# An id that a company can have, so the database can always look it up.
-CompanyId = Annotated[
+# An id that a saved row can have, so the database can always look it up.
+SavedId = Annotated[
     int,
-    Field(ge=CompanyConstants.ID_MIN, le=CompanyConstants.ID_MAX),
+    Field(ge=ApiConstants.ID_MIN, le=ApiConstants.ID_MAX),
 ]
 
 
@@ -64,7 +70,7 @@ class SchoolRequest(BaseModel):
     """The school to save, with the ids of its companies."""
 
     name: RequiredText = Field(max_length=SchoolConstants.NAME_MAX_LENGTH)
-    company_ids: list[CompanyId] = Field(min_length=SchoolConstants.MIN_COMPANIES)
+    company_ids: list[SavedId] = Field(min_length=SchoolConstants.MIN_COMPANIES)
 
     @field_validator("company_ids")
     @classmethod
@@ -129,3 +135,34 @@ class BusResponse(BaseModel):
     # The request logger hides these two keys, because they hold personal data.
     conductor: CrewMemberResponse
     monitor: CrewMemberResponse
+
+
+class StudentDataRequest(BaseModel):
+    """The data of the student to save."""
+
+    name: RequiredText = Field(max_length=StudentConstants.NAME_MAX_LENGTH)
+    document: RequiredText = Field(max_length=StudentConstants.DOCUMENT_MAX_LENGTH)
+    course: RequiredText = Field(max_length=StudentConstants.COURSE_MAX_LENGTH)
+    shift: Literal[StudentConstants.SHIFTS]
+
+
+class ParentRequest(BaseModel):
+    """The parent sent when saving a student."""
+
+    name: RequiredText = Field(max_length=StudentConstants.NAME_MAX_LENGTH)
+    phone: RequiredText = Field(max_length=StudentConstants.PHONE_MAX_LENGTH)
+    document: RequiredText = Field(max_length=StudentConstants.DOCUMENT_MAX_LENGTH)
+
+
+class StudentRequest(BaseModel):
+    """The student to save, with its parent."""
+
+    # The request logger hides these two keys, because they hold personal data.
+    student: StudentDataRequest
+    parent: ParentRequest
+
+
+class StudentResponse(BaseModel):
+    """The saved student, without the private data."""
+
+    id: int

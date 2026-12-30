@@ -1,17 +1,23 @@
+import type { ComponentProps } from "react";
 import {
   type BusColor,
   type BusFieldName,
   type BusStep,
   type CompanyTask,
   type SchoolStep,
+  type StudentFieldName,
+  type StudentGroup,
+  type StudentShift,
 } from "@/shared/constants";
 import {
   type BusPaint,
   BusPaints,
   BusPlate,
   BusSign,
+  DrawingPalette as Palette,
   SchoolSign,
 } from "@/shared/drawings/constants";
+import type Person from "@/shared/drawings/Person";
 
 /** The paths of the server's API, with their query if they have one. */
 export class ApiPaths {
@@ -22,6 +28,11 @@ export class ApiPaths {
   /** Return the path of the buses of the company with that id. */
   static busesOf(companyId: number) {
     return `${ApiPaths.COMPANIES}/${companyId}/buses`;
+  }
+
+  /** Return the path of the students of the school with that id. */
+  static studentsOf(schoolId: number) {
+    return `${ApiPaths.SCHOOLS}/${schoolId}/students`;
   }
 }
 
@@ -129,6 +140,104 @@ export class EmptyBus {
   };
 }
 
+/** The groups of fields to register a student, the text fields of each one and the schedules offered, in order. */
+export class StudentFormOptions {
+  static readonly GROUPS: readonly StudentGroup[] = ["student", "parent"];
+  static readonly FIELDS: Readonly<
+    Record<StudentGroup, readonly StudentFieldName[]>
+  > = {
+    student: ["student.name", "student.document", "student.course"],
+    parent: ["parent.name", "parent.phone", "parent.document"],
+  };
+  static readonly SHIFTS: readonly StudentShift[] = [
+    "morning",
+    "afternoon",
+    "full_day",
+  ];
+}
+
+/** The most characters each text field to register a student accepts, which are the server's own limits. */
+export class StudentFieldLimits {
+  static readonly MAX_CHARACTERS: Readonly<Record<StudentFieldName, number>> = {
+    "student.name": 100,
+    "student.document": 20,
+    "student.course": 20,
+    "parent.name": 100,
+    "parent.phone": 20,
+    "parent.document": 20,
+  };
+}
+
+/** The list of the students of a school. */
+export class StudentListLimit {
+  /** The most students shown, which are the ones that fit in the drawing. */
+  static readonly MAX_STUDENTS = 5;
+}
+
+/** How a student is drawn: their colors, their hair and their backpack. */
+export type StudentLook = Pick<
+  ComponentProps<typeof Person>,
+  | "skinColor"
+  | "hairColor"
+  | "shirtColor"
+  | "trousersColor"
+  | "hairStyle"
+  | "backpack"
+>;
+
+/** The looks that the drawn students take in turns, in the order they are registered. */
+export class StudentLooks {
+  static readonly IN_ORDER: readonly StudentLook[] = [
+    {
+      skinColor: Palette.MEDIUM_SKIN,
+      hairColor: Palette.DARK_BROWN_HAIR,
+      shirtColor: Palette.BRAND_BLUE,
+      trousersColor: Palette.NAVY,
+      hairStyle: "long",
+      backpack: { color: Palette.SCHOOL_YELLOW, side: "left" },
+    },
+    {
+      skinColor: Palette.TAN_SKIN,
+      hairColor: Palette.BLACK_HAIR,
+      shirtColor: Palette.BUS_GREEN,
+      trousersColor: Palette.NAVY,
+      hairStyle: "short",
+      backpack: { color: Palette.BUS_ORANGE, side: "left" },
+    },
+    {
+      skinColor: Palette.LIGHT_SKIN,
+      hairColor: Palette.BLACK_HAIR,
+      shirtColor: Palette.BUS_ORANGE,
+      trousersColor: Palette.NAVY,
+      hairStyle: "bun",
+      backpack: { color: Palette.BRAND_BLUE, side: "left" },
+    },
+    {
+      skinColor: Palette.DEEP_SKIN,
+      hairColor: Palette.BLACK_HAIR,
+      shirtColor: Palette.SCHOOL_YELLOW,
+      trousersColor: Palette.NAVY,
+      hairStyle: "short",
+      backpack: { color: Palette.PURPLE_SHIRT, side: "left" },
+    },
+    {
+      skinColor: Palette.LIGHT_SKIN,
+      hairColor: Palette.BROWN_HAIR,
+      shirtColor: Palette.PURPLE_SHIRT,
+      trousersColor: Palette.NAVY,
+      hairStyle: "long",
+      backpack: { color: Palette.GREEN_SHIRT, side: "left" },
+    },
+  ];
+
+  /** Return the look of the student registered after the one with that look, or the first look if there was none. */
+  static after(look?: StudentLook) {
+    // Without a look, the index is -1, so the next one is the first.
+    const index = StudentLooks.IN_ORDER.findIndex((other) => other === look);
+    return StudentLooks.IN_ORDER[(index + 1) % StudentLooks.IN_ORDER.length];
+  }
+}
+
 /** The lists and formats that the data of a fake bus is made from. */
 export class FakeBusOptions {
   static readonly PLATE_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -144,7 +253,13 @@ export class FakeBusOptions {
     "Nissan Urvan 2024",
     "Renault Master 2022",
   ];
-  /** First names of 9 characters at most, so that with any last name they fit in the 19 of CrewBubble. */
+  static readonly LICENSE_PREFIX = "LC-";
+  static readonly LICENSE_DIGIT_COUNT = 6;
+}
+
+/** The lists and formats that the data of every fake person is made from. */
+export class FakePersonOptions {
+  /** First names of 9 characters at most, so that with any last name they fit in the 19 of CrewBubble, and so on the student's card too. */
   static readonly FIRST_NAMES: readonly string[] = [
     "Adriana",
     "Andrés",
@@ -180,8 +295,24 @@ export class FakeBusOptions {
   /** The start of every fake phone, with the invented 555. */
   static readonly PHONE_PREFIX = "300 555 ";
   static readonly PHONE_DIGIT_COUNT = 4;
-  static readonly LICENSE_PREFIX = "LC-";
-  static readonly LICENSE_DIGIT_COUNT = 6;
+}
+
+/** The list that the data of a fake student is made from, besides that of every fake person. */
+export class FakeStudentOptions {
+  static readonly COURSES: readonly string[] = [
+    "Transición",
+    "1.º A",
+    "2.º A",
+    "3.º C",
+    "4.º B",
+    "5.º A",
+    "6.º C",
+    "7.º A",
+    "8.º B",
+    "9.º A",
+    "10.º B",
+    "11.º A",
+  ];
 }
 
 /** The look shared by the cards that offer a company. */
@@ -229,6 +360,18 @@ export class SchoolBusRow {
   static readonly FULL_BUS_WIDTH = 504;
 }
 
+/** The row of students beside the school, in the units of its drawing. */
+export class SchoolStudentRow {
+  /** The middle of the room between the school and the right edge. */
+  static readonly CENTER_X = 825;
+  /** The ground under the students. */
+  static readonly GROUND_Y = 362;
+  /** The room shared by the students, enough for 5. */
+  static readonly WIDTH = 540;
+  /** The most room a student takes, so that a few stay together. */
+  static readonly MAX_STEP = 140;
+}
+
 /** The measures of a sign that has a name painted on it, in the units of its piece. */
 export interface NameSign {
   readonly WIDTH: number;
@@ -266,6 +409,26 @@ export class CrewBubble {
 export class SchoolNameSign {
   static readonly WIDTH = SchoolSign.WIDTH;
   static readonly MAX_FONT_SIZE = 36;
+}
+
+/** The top of the student's card, for the name of the school, in the units of its drawing. */
+export class StudentCardSchoolSign {
+  static readonly WIDTH = 348;
+  static readonly MAX_FONT_SIZE = 20;
+}
+
+/** The place for the name of the student on their card, in the units of its drawing. */
+export class StudentCardNameSign {
+  static readonly WIDTH = 348;
+  static readonly MAX_FONT_SIZE = 25;
+}
+
+/** The place for each detail on the student's card, beside its label, in the units of its drawing. */
+export class StudentCardDetailSign {
+  static readonly WIDTH = 196;
+  static readonly MAX_FONT_SIZE = 18;
+  static readonly PADDING = 0;
+  static readonly MAX_CHARACTERS = 21;
 }
 
 /** The rules that shorten a painted name, estimate its width and keep it inside its sign. */

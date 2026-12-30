@@ -52,6 +52,13 @@ class PostgresConstants:
         CREATE TRIGGER fail_insert BEFORE INSERT ON {table}
         FOR EACH ROW EXECUTE FUNCTION fail_insert();
     """
+    # Whether a session of the current database waits for another one to finish.
+    LOCK_WAIT_QUERY = """
+        SELECT EXISTS (
+            SELECT FROM pg_stat_activity
+            WHERE datname = current_database() AND wait_event_type = 'Lock'
+        ) AS waiting
+    """
     DOCKER_REQUIRED_MESSAGE = (
         "Could not start PostgreSQL for the tests. They need Docker: check that it "
         "is installed and running."
@@ -263,6 +270,74 @@ class BusConstants:
     UNKNOWN_COLOR = "purple"
     COLOR_IN_CAPITALS = "BLUE"
     UNKNOWN_COMPANY_ANSWER = {"detail": "The company is not registered."}
+
+
+class StudentConstants:
+    """Fixed settings for testing the students API."""
+
+    # Filled in with the id of the school.
+    STUDENTS_PATH = "/api/schools/{school_id}/students"
+    STUDENTS_TABLE = "students"
+    PARENTS_TABLE = "parents"
+    TABLES = (STUDENTS_TABLE, PARENTS_TABLE)
+    SCHOOL_NAMES = ("Colegio Mar Azul", "Colegio Los Cerezos")
+    UNKNOWN_SCHOOL_ID = 999
+    STUDENT = {
+        "name": "Sara Molina",
+        "document": "9912345678",
+        "course": "4.º B",
+        "shift": "morning",
+    }
+    PARENT = {
+        "name": "Lucía Molina",
+        "phone": "300 555 0142",
+        "document": "9987654321",
+    }
+    # The brother of STUDENT, with the document of PARENT and other data for it.
+    SIBLING = {
+        "name": "Mateo Molina",
+        "document": "9923456789",
+        "course": "2.º A",
+        "shift": "afternoon",
+    }
+    PARENT_TYPED_AGAIN = {
+        "name": "Lucía Molina Rojas",
+        "phone": "300 555 0199",
+        "document": PARENT["document"],
+    }
+    # The most characters each text accepts, by its path in the request body.
+    FIELD_LIMITS = {
+        "student.name": 100,
+        "student.document": 20,
+        "student.course": 20,
+        "parent.name": 100,
+        "parent.phone": 20,
+        "parent.document": 20,
+    }
+    SHIFTS = ("morning", "afternoon", "full_day")
+    UNKNOWN_SHIFT = "night"
+    SHIFT_IN_CAPITALS = "Morning"
+    # Another student with the document of STUDENT, and a parent not saved yet.
+    REPEATED_STUDENT = {
+        "name": "Valentina Gómez",
+        "document": STUDENT["document"],
+        "course": "6.º C",
+        "shift": "full_day",
+    }
+    OTHER_PARENT = {
+        "name": "Camila Gómez",
+        "phone": "300 555 0157",
+        "document": "9976543210",
+    }
+    DOCUMENT_TAKEN_ANSWER = {
+        "detail": {
+            "field": "student.document",
+            "message": "A student with this document is already registered.",
+        }
+    }
+    # Enough for a save to finish or to start waiting for another one.
+    SAVING_TIMEOUT_SECONDS = 15
+    UNKNOWN_SCHOOL_ANSWER = {"detail": "The school is not registered."}
 
 
 class ComposeDatabaseConstants:

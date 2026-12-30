@@ -4,6 +4,7 @@ import BusCrewIllustration from "@/routes/demo/components/BusCrewIllustration";
 import LoadingFailure from "@/routes/demo/components/LoadingFailure";
 import NoBuses from "@/routes/demo/components/NoBuses";
 import PrimaryButton from "@/routes/demo/components/PrimaryButton";
+import SavedMessage from "@/routes/demo/components/SavedMessage";
 import SimulationPage from "@/routes/demo/components/SimulationPage";
 import { EmptyBus } from "@/routes/demo/constants";
 import { type SavedBus } from "@/routes/demo/services/BusesApi";
@@ -85,12 +86,7 @@ export default class BusListPage extends LocalizedComponent<BusListPageProps> {
         drawingPlace="above"
       >
         {savedPlate !== undefined && (
-          <p
-            role="status"
-            className="mt-6 rounded-control bg-brand-50 px-4 py-3.5 text-base leading-normal wrap-anywhere text-brand-950"
-          >
-            {busSaved(savedPlate)}
-          </p>
+          <SavedMessage>{busSaved(savedPlate)}</SavedMessage>
         )}
         {this.renderBuses()}
       </SimulationPage>

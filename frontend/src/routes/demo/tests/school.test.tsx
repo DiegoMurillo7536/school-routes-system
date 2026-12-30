@@ -1,4 +1,11 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import App from "@/App";
 import { AccessibleDescription } from "@/routes/demo/tests/AccessibleDescription.testSupport";
@@ -183,15 +190,25 @@ class SchoolPage {
     );
   }
 
-  /** Wait for the confirmation and return its text and how many parts of the form are still on the page. */
-  static async confirmation(saveButton: string) {
-    const status = await screen.findByRole("status");
+  /** Wait until the main heading is the one of the student form and return how many parts of the school form are still on the page. If it never is, fail with the assertion error instead of a page dump. */
+  static async studentForm({
+    nameField,
+    save,
+    studentHeading,
+  }: typeof ExpectedSchoolCreation.SPANISH) {
+    await waitFor(
+      () =>
+        expect(
+          screen.getByRole("heading", { level: 1 }).textContent,
+          "the main heading",
+        ).toBe(studentHeading),
+      { onTimeout: (error) => error },
+    );
     return {
-      text: status.textContent,
-      formParts: [
-        ...screen.queryAllByRole("textbox"),
+      schoolFormParts: [
+        ...screen.queryAllByRole("textbox", { name: nameField }),
         ...screen.queryAllByRole("checkbox"),
-        ...screen.queryAllByRole("button", { name: saveButton }),
+        ...screen.queryAllByRole("button", { name: save }),
       ].length,
     };
   }
@@ -276,7 +293,7 @@ describe("#52 S1 Open the school simulation", () => {
 
 describe("#52 S2.2 Create a school with its companies on the page", () => {
   it.each(ExpectedSchoolCreation.LANGUAGE_ROWS)(
-    "#52 S2.2 saves the school with the 2 companies marked among the newest 5 and says in $name that it was created",
+    "#52 S2.2 saves the school with the 2 companies marked among the newest 5 and opens the student form in $name",
     async ({ language, expected }) => {
       // Arrange
       ServerFake.answerEach(ColegioMarAzul.ANSWERS);
@@ -288,7 +305,7 @@ describe("#52 S2.2 Create a school with its companies on the page", () => {
       const offered = await SchoolPage.checklist();
       ColegioMarAzul.COMPANIES.forEach(SchoolPage.mark);
       SchoolPage.press(expected.save);
-      const confirmation = await SchoolPage.confirmation(expected.save);
+      const { schoolFormParts } = await SchoolPage.studentForm(expected);
 
       // Assert
       expect(offered, "the companies of the checklist").toEqual(
@@ -299,10 +316,7 @@ describe("#52 S2.2 Create a school with its companies on the page", () => {
       expect(await SchoolPage.savingRequests()).toEqual([
         ColegioMarAzul.REQUEST,
       ]);
-      expect(confirmation).toEqual({
-        text: expected.confirmation,
-        formParts: 0,
-      });
+      expect(schoolFormParts, "the parts of the school form").toBe(0);
     },
   );
 });
@@ -355,7 +369,7 @@ describe("#52 S4 Register a company that is not in the list", () => {
     const checklist = await SchoolPage.checklist();
     const drawing = SchoolPage.drawing();
     SchoolPage.press(save);
-    await SchoolPage.confirmation(save);
+    await SchoolPage.studentForm(ExpectedSchoolCreation.SPANISH);
 
     // Assert
     expect(checklist, "the checklist").toEqual([
@@ -494,7 +508,7 @@ describe("#52 S7.2 Reject a repeated school name on the page", () => {
 
 describe("#52 S8.2 Keep the data when the school cannot be saved", () => {
   it.each(ExpectedSchoolCreation.LANGUAGE_ROWS)(
-    "#52 S8.2 asks in $name to try again, keeps the marked companies and the name, and creates the school once the server works",
+    "#52 S8.2 asks in $name to try again, keeps the marked companies and the name, and opens the student form once the server works",
     async ({ language, expected }) => {
       // Arrange
       const { nameField, next, back, save, savingError } = expected;
@@ -525,10 +539,9 @@ describe("#52 S8.2 Keep the data when the school cannot be saved", () => {
       ServerFake.answerEach(ColegioMarAzul.ANSWERS);
       SchoolPage.press(next);
       SchoolPage.press(save);
-      const confirmation = await SchoolPage.confirmation(save);
+      await SchoolPage.studentForm(expected);
 
       // Assert
-      expect(confirmation.text).toBe(expected.confirmation);
       expect(SchoolPage.alertTexts()).toEqual([]);
     },
   );
@@ -623,25 +636,6 @@ describe("#55 S4 Shorten a long company name", () => {
     expect(SchoolPage.busSignFits(ColegioMarAzul.NAME)).toEqual([
       LongNamedCompany.PAINTED,
     ]);
-  });
-});
-
-describe("#55 S5 Keep the names once the school is created", () => {
-  it("#55 S5 keeps the bus of each company once the school is created", async () => {
-    // Arrange
-    const { save } = ExpectedSchoolCreation.SPANISH;
-    ServerFake.answerEach(ColegioMarAzul.ANSWERS);
-    await SchoolPage.openCompaniesStep();
-    ColegioMarAzul.COMPANIES.forEach(SchoolPage.mark);
-
-    // Act
-    SchoolPage.press(save);
-    await SchoolPage.confirmation(save);
-
-    // Assert
-    expect(SchoolPage.busSigns(ColegioMarAzul.NAME)).toEqual(
-      ColegioMarAzul.COMPANIES,
-    );
   });
 });
 

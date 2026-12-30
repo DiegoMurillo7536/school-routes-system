@@ -4,6 +4,7 @@ from app.database import Database
 from app.logging_setup import LoggingSetup
 from app.main import SchoolRouteApi
 from app.schools import SchoolRepository
+from app.students import StudentRepository
 
 LoggingSetup.configure()
 
@@ -11,6 +12,7 @@ database = Database()
 companies = CompanyRepository(database)
 schools = SchoolRepository(database)
 buses = BusRepository(database)
+students = StudentRepository(database)
 app = SchoolRouteApi(
     database_check=database.is_reachable,
     company_registration=companies.register,
@@ -18,4 +20,5 @@ app = SchoolRouteApi(
     school_creation=schools.create,
     bus_saving=buses.save,
     newest_buses=buses.newest,
+    student_saving=students.save,
 ).build()

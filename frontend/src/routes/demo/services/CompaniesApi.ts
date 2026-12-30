@@ -3,7 +3,7 @@ import {
   type CreationFailure,
   CreationRequest,
 } from "@/routes/demo/services/CreationRequest";
-import { ListRequest } from "@/routes/demo/services/ListRequest";
+import { ListRequest, type ListResult } from "@/routes/demo/services/ListRequest";
 
 /** What the visitor enters to register a company, in the shape the server expects. */
 export interface CompanyRegistration {
@@ -32,11 +32,6 @@ export interface ListedCompany extends LocatedCompany {
   administrator: { name: string; role: string };
 }
 
-/** How asking for the companies ended: the server sent them, or it failed for any reason. */
-export type CompanyListResult =
-  | { status: "loaded"; companies: ListedCompany[] }
-  | { status: "failed" };
-
 /** How a registration ended: the company was created, its name belongs to another company, or it failed for any other reason. */
 export type RegistrationResult =
   | { status: "created"; company: RegisteredCompany }
@@ -45,13 +40,12 @@ export type RegistrationResult =
 /** Sends the requests about companies to the server. */
 export class CompaniesApi {
   /** Ask for the newest companies, or for the newest ones with buses, and return them in the server's order. Not reaching the server counts as a failure. */
-  static async listNewest(onlyWithBuses: boolean): Promise<CompanyListResult> {
-    const result = await ListRequest.send<ListedCompany>(
+  static async listNewest(
+    onlyWithBuses: boolean,
+  ): Promise<ListResult<ListedCompany>> {
+    return ListRequest.send<ListedCompany>(
       onlyWithBuses ? ApiPaths.COMPANIES_WITH_BUSES : ApiPaths.COMPANIES,
     );
-    return result.status === "loaded"
-      ? { status: "loaded", companies: result.items }
-      : result;
   }
 
   /** Register the company and return how it ended, with the company as the server saved it if it was created. Not reaching the server counts as a failure. */

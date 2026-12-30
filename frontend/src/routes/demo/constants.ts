@@ -3,7 +3,8 @@ import {
   type BusColor,
   type BusFieldName,
   type BusStep,
-  type CompanyTask,
+  type Language,
+  type SelectionTask,
   type SchoolStep,
   type StudentFieldName,
   type StudentGroup,
@@ -58,10 +59,10 @@ export class SchoolNameLimit {
   static readonly MAX_CHARACTERS = 100;
 }
 
-/** The tasks offered on the route company page and the one it starts with. */
-export class CompanyTaskOptions {
-  static readonly DEFAULT: CompanyTask = "register";
-  static readonly IN_ORDER: readonly CompanyTask[] = ["register", "choose"];
+/** The tasks offered to select the company or the school of a simulation and the one its page starts with. */
+export class SelectionTaskOptions {
+  static readonly DEFAULT: SelectionTask = "register";
+  static readonly IN_ORDER: readonly SelectionTask[] = ["register", "choose"];
 }
 
 /** The steps to create a school and the one it starts with. */
@@ -315,11 +316,22 @@ export class FakeStudentOptions {
   ];
 }
 
-/** The look shared by the cards that offer a company. */
+/** The locale that joins names in each language of the page. */
+export class NameListLocales {
+  /** British English, because American English adds a comma before "and". */
+  static readonly BY_LANGUAGE: Readonly<Record<Language, string>> = {
+    es: "es",
+    en: "en-GB",
+  };
+}
+
+/** The look shared by the cards that offer a company or a school. */
 export class CompanyCardLook {
-  /** The shape, colors, text and focus outline, also while the card is checked. Each component adds its own layout. */
-  static readonly CLASSES =
-    "rounded-control border-[1.5px] border-slate-300 bg-white text-sm wrap-anywhere text-slate-600 has-checked:border-brand-600 has-checked:bg-brand-50 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-600";
+  /** The shape, colors and text, also while the card is checked. */
+  static readonly SURFACE_CLASSES =
+    "rounded-control border-[1.5px] border-slate-300 bg-white text-sm wrap-anywhere text-slate-600 has-checked:border-brand-600 has-checked:bg-brand-50";
+  /** The same with the focus outline, for a card with nothing else to focus. Each component adds its own layout. */
+  static readonly CLASSES = `${CompanyCardLook.SURFACE_CLASSES} has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-600`;
 }
 
 /** The look shared by the primary button and the primary link. */

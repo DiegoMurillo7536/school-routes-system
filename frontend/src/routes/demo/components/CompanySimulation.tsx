@@ -7,15 +7,15 @@ import {
 import CompanyBusIllustration from "@/routes/demo/components/CompanyBusIllustration";
 import CompanyForm from "@/routes/demo/components/CompanyForm";
 import CompanyList from "@/routes/demo/components/CompanyList";
-import CompanyTaskSwitch from "@/routes/demo/components/CompanyTaskSwitch";
 import SimulationPage from "@/routes/demo/components/SimulationPage";
-import { CompanyTaskOptions } from "@/routes/demo/constants";
-import { type CompanyTask } from "@/shared/constants";
+import TaskSwitch from "@/routes/demo/components/TaskSwitch";
+import { SelectionTaskOptions } from "@/routes/demo/constants";
+import { type SelectionTask } from "@/shared/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
 /** The state of CompanySimulation: the task the visitor is on, the company name in the form, the company chosen in the list, or undefined while none is, the company selected for the demo, or undefined until one is registered or confirmed in the list, and whether it was registered. */
 interface CompanySimulationState {
-  task: CompanyTask;
+  task: SelectionTask;
   typedCompanyName: string;
   chosenCompany?: ListedCompany;
   selectedCompany?: RegisteredCompany;
@@ -28,7 +28,7 @@ export default class CompanySimulation extends LocalizedComponent<
   CompanySimulationState
 > {
   state: CompanySimulationState = {
-    task: CompanyTaskOptions.DEFAULT,
+    task: SelectionTaskOptions.DEFAULT,
     typedCompanyName: "",
     justRegistered: false,
   };
@@ -37,7 +37,7 @@ export default class CompanySimulation extends LocalizedComponent<
   private readonly companyForm = createRef<CompanyForm>();
 
   /** Change to the task the visitor chose, with no company chosen in the list. Pressing the current task again changes nothing. */
-  private readonly changeTask = (task: CompanyTask) => {
+  private readonly changeTask = (task: SelectionTask) => {
     if (task !== this.state.task) {
       this.setState({ task, chosenCompany: undefined });
     }
@@ -87,12 +87,18 @@ export default class CompanySimulation extends LocalizedComponent<
         />
       );
     }
+    const { demoHeading, demoTaskSwitchName, demoTasks } = this.copy;
     return (
       <SimulationPage
-        heading={this.copy.demoHeading}
+        heading={demoHeading}
         drawing={<CompanyBusIllustration companyName={this.busCompanyName} />}
       >
-        <CompanyTaskSwitch task={task} onTaskChange={this.changeTask} />
+        <TaskSwitch
+          name={demoTaskSwitchName}
+          labels={demoTasks}
+          task={task}
+          onTaskChange={this.changeTask}
+        />
         <div hidden={task !== "register"}>
           <CompanyForm
             ref={this.companyForm}

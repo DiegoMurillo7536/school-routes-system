@@ -22,8 +22,8 @@ export class PagePaths {
 /** Who the visitor can be in the demo: a school or a route company. */
 export type SimulationRole = "school" | "company";
 
-/** What the visitor can do on the route company page to select a company: register a new one or choose an existing one. */
-export type CompanyTask = "register" | "choose";
+/** What the visitor can do to select the company or the school of a simulation: register a new one or choose an existing one. */
+export type SelectionTask = "register" | "choose";
 
 /** The steps to create a school: naming it and marking the companies that work with it. */
 export type SchoolStep = "school" | "companies";

@@ -3,27 +3,37 @@ import CompanyChecklist from "@/routes/demo/components/CompanyChecklist";
 import FailureAlert from "@/routes/demo/components/FailureAlert";
 import NumberedSteps from "@/routes/demo/components/NumberedSteps";
 import PrimaryButton from "@/routes/demo/components/PrimaryButton";
+import SchoolChoice from "@/routes/demo/components/SchoolChoice";
 import SchoolIllustration from "@/routes/demo/components/SchoolIllustration";
 import SchoolNameForm from "@/routes/demo/components/SchoolNameForm";
 import SchoolStudents from "@/routes/demo/components/SchoolStudents";
 import SecondaryButton from "@/routes/demo/components/SecondaryButton";
 import SimulationPage from "@/routes/demo/components/SimulationPage";
-import { SchoolNameLimit, SchoolStepOptions } from "@/routes/demo/constants";
+import TaskSwitch from "@/routes/demo/components/TaskSwitch";
+import {
+  SchoolNameLimit,
+  SchoolStepOptions,
+  SelectionTaskOptions,
+} from "@/routes/demo/constants";
 import { type RegisteredCompany } from "@/routes/demo/services/CompaniesApi";
 import {
   type CreatedSchool,
+  type ListedSchool,
   SchoolsApi,
 } from "@/routes/demo/services/SchoolsApi";
+import { type SavedStudent } from "@/routes/demo/services/StudentsApi";
 import {
   type FieldErrorReason,
   RequiredTextRules,
 } from "@/routes/demo/utils/RequiredTextRules";
-import { type SchoolStep } from "@/shared/constants";
+import { type SchoolStep, type SelectionTask } from "@/shared/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
 /** The state of SchoolSimulation. */
 interface SchoolSimulationState {
-  /** The step the visitor is on. */
+  /** Whether the visitor is creating a school or choosing an existing one. */
+  task: SelectionTask;
+  /** The step to create a school the visitor is on. */
   step: SchoolStep;
   /** The name in its field, as the visitor wrote it. */
   schoolName: string;
@@ -35,16 +45,21 @@ interface SchoolSimulationState {
   companyMissing: boolean;
   /** Whether the last save failed for a reason that is not about the name. */
   savingFailed: boolean;
-  /** The school as the server saved it, or undefined until it is created. */
-  createdSchool?: CreatedSchool;
+  /** The school chosen in the list, or undefined while none is. */
+  chosenSchool?: ListedSchool;
+  /** The school whose students replace the page, or undefined until one is created or the visitor asks to see the students of the chosen one. */
+  selectedSchool?: CreatedSchool;
+  /** The newest students of the selected school, newest first, or undefined if it has just been created. */
+  loadedStudents?: SavedStudent[];
 }
 
-/** The simulation of a school: the page of a simulation with the steps to create a fake school, first its name and then the companies that work with it, beside a drawing of the school with the name of each marked company on its own bus. Once it is created, the pages of its students replace the whole page. */
+/** The simulation of a school: the page of a simulation with the switch between creating a fake school, in steps, first its name and then the companies that work with it, and choosing an existing one, beside a drawing of the school with the name of each of its companies on its own bus. Once a school is created or the students of the chosen one are loaded, the pages of its students replace the whole page. */
 export default class SchoolSimulation extends LocalizedComponent<
   object,
   SchoolSimulationState
 > {
   state: SchoolSimulationState = {
+    task: SelectionTaskOptions.DEFAULT,
     step: SchoolStepOptions.DEFAULT,
     schoolName: "",
     markedCompanies: [],
@@ -63,6 +78,32 @@ export default class SchoolSimulation extends LocalizedComponent<
 
   /** Whether a save is waiting for the server's answer. It is not state because a second press must see it at once. */
   private isSaving = false;
+
+  /** Change to the task the visitor chose, with no school chosen in the list. Pressing the current task again changes nothing. */
+  private readonly changeTask = (task: SelectionTask) => {
+    if (task !== this.state.task) {
+      this.setState({ task, chosenSchool: undefined });
+    }
+  };
+
+  /** Change to creating a school, with the focus on the field of its name. */
+  private readonly openCreation = () => {
+    this.changeTask("register");
+    this.openSchool();
+  };
+
+  /** Keep the school the visitor chose in the list, to open its card and draw it. */
+  private readonly chooseSchool = (chosenSchool: ListedSchool) => {
+    this.setState({ chosenSchool });
+  };
+
+  /** Show the students of the school chosen in the list. */
+  private readonly showStudents = (
+    selectedSchool: CreatedSchool,
+    loadedStudents: SavedStudent[],
+  ) => {
+    this.setState({ selectedSchool, loadedStudents });
+  };
 
   /** Open the step to mark the companies without reloading the page. If the name breaks the rules, the visitor stays in the first step instead, with the error in the field, which gets the focus. */
   private readonly openCompanies = (event: SubmitEvent<HTMLFormElement>) => {
@@ -133,7 +174,7 @@ export default class SchoolSimulation extends LocalizedComponent<
     });
     this.isSaving = false;
     if (result.status === "created") {
-      this.setState({ createdSchool: result.school });
+      this.setState({ selectedSchool: result.school });
     } else if (result.status === "nameTaken") {
       this.setState({ schoolNameError: "nameTaken" });
       this.openSchool();
@@ -142,22 +183,47 @@ export default class SchoolSimulation extends LocalizedComponent<
     }
   };
 
-  /** Render the page of the simulation with the steps or, once the school is created, the pages of its students. The step the visitor is not on is only hidden, so that it keeps what they entered. The alert that saving failed shares a box with the buttons so that it takes no space while it is empty. */
+  /** Render the drawing of the school that the visitor is creating or, while they choose an existing one, of the chosen one, which has the default name and no buses until there is one. */
+  private renderDrawing() {
+    const { task, schoolName, markedCompanies, chosenSchool } = this.state;
+    const { name, companies } =
+      task === "register"
+        ? { name: schoolName, companies: markedCompanies }
+        : (chosenSchool ?? { name: "", companies: [] });
+    return (
+      <SchoolIllustration
+        schoolName={name}
+        companyNames={companies.map((company) => company.name)}
+      />
+    );
+  }
+
+  /** Render the page of the simulation with the switch, which is only in the first step, and the steps or the list of schools or, once there is a selected school, the pages of its students. The steps the visitor is not on are only hidden, so that they keep what the visitor entered. The list is only on the page while its task is open, so that it loads again each time. The alert that saving failed shares a box with the buttons so that it takes no space while it is empty. */
   render() {
     const {
+      task,
       step,
-      schoolName,
+      chosenSchool,
       schoolNameError,
       markedCompanies,
       companyMissing,
       savingFailed,
-      createdSchool,
+      selectedSchool,
+      loadedStudents,
     } = this.state;
-    if (createdSchool) {
-      return <SchoolStudents school={createdSchool} />;
+    if (selectedSchool) {
+      return (
+        <SchoolStudents
+          school={selectedSchool}
+          loadedStudents={loadedStudents}
+        />
+      );
     }
+    const creating = task === "register";
     const {
       schoolHeading,
+      schoolTaskSwitchName,
+      schoolTasks,
       schoolSteps,
       schoolBack,
       schoolSave,
@@ -166,19 +232,35 @@ export default class SchoolSimulation extends LocalizedComponent<
     return (
       <SimulationPage
         heading={schoolHeading}
-        drawing={
-          <SchoolIllustration
-            schoolName={schoolName}
-            companyNames={markedCompanies.map(({ name }) => name)}
-          />
-        }
+        drawing={this.renderDrawing()}
       >
-        <NumberedSteps
-          steps={SchoolStepOptions.IN_ORDER}
-          names={schoolSteps}
-          currentStep={step}
-        />
-        <div ref={this.schoolStep} hidden={step !== "school"}>
+        {creating && (
+          <NumberedSteps
+            steps={SchoolStepOptions.IN_ORDER}
+            names={schoolSteps}
+            currentStep={step}
+          />
+        )}
+        {step === "school" && (
+          <TaskSwitch
+            name={schoolTaskSwitchName}
+            labels={schoolTasks}
+            task={task}
+            onTaskChange={this.changeTask}
+          />
+        )}
+        {!creating && (
+          <SchoolChoice
+            chosenSchool={chosenSchool}
+            onChoose={this.chooseSchool}
+            onStudentsLoaded={this.showStudents}
+            onCreate={this.openCreation}
+          />
+        )}
+        <div
+          ref={this.schoolStep}
+          hidden={!creating || step !== "school"}
+        >
           <SchoolNameForm
             error={schoolNameError}
             onNameChange={this.followSchoolName}

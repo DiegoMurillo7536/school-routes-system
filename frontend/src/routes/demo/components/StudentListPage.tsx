@@ -9,7 +9,7 @@ import StudentCard, {
 } from "@/routes/demo/components/StudentCard";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
-/** What the page needs: the name of the school, the newest students registered in this visit, newest first, the name of the one that the visitor has just saved, if any, and what to do when they want to register one. */
+/** What the page needs: the name of the school, its newest students, newest first, the name of the one that the visitor has just saved, if any, and what to do when they want to register one. */
 interface StudentListPageProps {
   schoolName: string;
   students: readonly DrawnStudent[];
@@ -17,7 +17,7 @@ interface StudentListPageProps {
   onRegister: () => void;
 }
 
-/** The page with the students that the visitor registered in the school. */
+/** The page with the newest students of the school. */
 export default class StudentListPage extends LocalizedComponent<StudentListPageProps> {
   /** The page, to move the focus to its title. */
   private readonly page = createRef<SimulationPage>();

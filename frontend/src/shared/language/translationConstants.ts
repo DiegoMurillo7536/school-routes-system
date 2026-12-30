@@ -3,7 +3,7 @@ import {
   type BusColor,
   type BusFieldName,
   type BusStep,
-  type CompanyTask,
+  type SelectionTask,
   type SchoolStep,
   type Language,
   type SimulationRole,
@@ -123,6 +123,24 @@ export interface PageCopy {
   schoolNameField: DemoFieldCopy;
   /** The error when the name of the school belongs to another one. */
   schoolNameTaken: string;
+  /** The accessible name of the switch between creating a school and choosing an existing one. */
+  schoolTaskSwitchName: string;
+  /** The label of each of those tasks. */
+  schoolTasks: Readonly<Record<SelectionTask, string>>;
+  /** The name of the list of existing schools. */
+  schoolListName: string;
+  /** Return how many companies and students a school of that list has. */
+  schoolCounts: (companyCount: number, studentCount: number) => string;
+  /** The button that shows the students of the chosen school. */
+  schoolSeeStudents: string;
+  /** What the card of the chosen school says when its students cannot be loaded. */
+  schoolStudentsFailed: string;
+  /** What the page says instead of the list when the schools cannot be loaded. */
+  schoolsLoadingFailed: string;
+  /** What the page says instead of the list while there are no schools. */
+  schoolNoneYet: string;
+  /** The button that opens the form to create a school while there are none. */
+  schoolCreate: string;
   /** The name of each step to create a school. */
   schoolSteps: Readonly<Record<SchoolStep, string>>;
   /** The button that goes to the second step. */
@@ -149,7 +167,7 @@ export interface PageCopy {
   /** The accessible name of the switch between the tasks of the route company page. */
   demoTaskSwitchName: string;
   /** The button of each task of the route company page. */
-  demoTasks: Readonly<Record<CompanyTask, string>>;
+  demoTasks: Readonly<Record<SelectionTask, string>>;
   demoFields: Readonly<
     Record<
       "companyName" | "address" | "administratorName" | "role",
@@ -410,6 +428,24 @@ export class Translations {
         placeholder: "Ej.: Colegio Mar Azul",
       },
       schoolNameTaken: "Ya existe un colegio con este nombre",
+      schoolTaskSwitchName: "Qué colegio usar",
+      schoolTasks: {
+        register: "Crear uno nuevo",
+        choose: "Elegir uno existente",
+      },
+      schoolListName: "Últimos 5 colegios creados",
+      /** Tell how many companies and students a school has in Spanish. */
+      schoolCounts: (companyCount, studentCount) => {
+        const companies = companyCount === 1 ? "empresa" : "empresas";
+        const students = studentCount === 1 ? "estudiante" : "estudiantes";
+        return `${companyCount} ${companies} · ${studentCount || "Sin"} ${students}`;
+      },
+      schoolSeeStudents: "Ver estudiantes",
+      schoolStudentsFailed:
+        "No pudimos cargar los estudiantes. Inténtalo de nuevo.",
+      schoolsLoadingFailed: "No pudimos cargar los colegios.",
+      schoolNoneYet: "Todavía no hay colegios",
+      schoolCreate: "Crear un colegio",
       schoolSteps: { school: "Colegio", companies: "Empresas" },
       schoolContinue: "Continuar",
       schoolCompaniesQuestion:
@@ -726,6 +762,23 @@ export class Translations {
         placeholder: "E.g. Blue Sea School",
       },
       schoolNameTaken: "A school with this name already exists",
+      schoolTaskSwitchName: "Which school to use",
+      schoolTasks: {
+        register: "Create a new one",
+        choose: "Choose an existing one",
+      },
+      schoolListName: "Last 5 schools created",
+      /** Tell how many companies and students a school has in English. */
+      schoolCounts: (companyCount, studentCount) => {
+        const companies = companyCount === 1 ? "company" : "companies";
+        const students = studentCount === 1 ? "student" : "students";
+        return `${companyCount} ${companies} · ${studentCount || "No"} ${students}`;
+      },
+      schoolSeeStudents: "See students",
+      schoolStudentsFailed: "We couldn't load the students. Please try again.",
+      schoolsLoadingFailed: "We couldn't load the schools.",
+      schoolNoneYet: "There are no schools yet",
+      schoolCreate: "Create a school",
       schoolSteps: { school: "School", companies: "Companies" },
       schoolContinue: "Continue",
       schoolCompaniesQuestion: "Which route companies work with the school?",

@@ -6,24 +6,32 @@ import { StudentListLimit, StudentLooks } from "@/routes/demo/constants";
 import { type CreatedSchool } from "@/routes/demo/services/SchoolsApi";
 import { type SavedStudent } from "@/routes/demo/services/StudentsApi";
 
-/** What the component needs: the school that the students belong to. */
+/** What the component needs: the school that the students belong to and, if the visitor chose an existing one, its newest students, newest first. */
 interface SchoolStudentsProps {
   school: CreatedSchool;
+  loadedStudents?: readonly SavedStudent[];
 }
 
-/** The state of SchoolStudents: the newest students registered in this visit, newest first, whether the visitor is registering one, and the name of the one they have just saved, or undefined if they have not. */
+/** The state of SchoolStudents: the newest students of the school, newest first, whether the visitor is registering one, and the name of the one they have just saved, or undefined if they have not. */
 interface SchoolStudentsState {
   students: DrawnStudent[];
   registering: boolean;
   savedName?: string;
 }
 
-/** Keeps the newest students that the visitor registers in the school and shows either the form to register one, where the visitor starts, or the page with all of them. */
+/** Keeps the newest students of the school and shows either the form to register one, where the visitor starts if the school is new, or the page with all of them, where they start if it already existed. */
 export default class SchoolStudents extends Component<
   SchoolStudentsProps,
   SchoolStudentsState
 > {
-  state: SchoolStudentsState = { students: [], registering: true };
+  state: SchoolStudentsState = {
+    // From the oldest to the newest, as if they were registered in this visit.
+    students: (this.props.loadedStudents ?? []).reduceRight<DrawnStudent[]>(
+      SchoolStudents.withNewest,
+      [],
+    ),
+    registering: this.props.loadedStudents === undefined,
+  };
 
   /** Open the form, which starts empty because it is put on the page again, and forget the student saved before, so that its message does not come back. */
   private readonly openForm = () => {
@@ -38,14 +46,23 @@ export default class SchoolStudents extends Component<
   /** Put the student just saved, with the look it had on the card, before the others and show the newest ones. */
   private readonly addStudent = (student: SavedStudent) => {
     this.setState(({ students }) => ({
-      students: [
-        { ...student, look: SchoolStudents.nextLook(students) },
-        ...students,
-      ].slice(0, StudentListLimit.MAX_STUDENTS),
+      students: SchoolStudents.withNewest(students, student),
       registering: false,
       savedName: student.name,
     }));
   };
+
+  /** Return the students with a new one, which takes the next look, before the others, without those over the limit. */
+  private static withNewest(
+    this: void,
+    students: readonly DrawnStudent[],
+    student: SavedStudent,
+  ): DrawnStudent[] {
+    return [
+      { ...student, look: SchoolStudents.nextLook(students) },
+      ...students,
+    ].slice(0, StudentListLimit.MAX_STUDENTS);
+  }
 
   /** Return the look of the next student to register after those, which are newest first. */
   private static nextLook(students: readonly DrawnStudent[]) {

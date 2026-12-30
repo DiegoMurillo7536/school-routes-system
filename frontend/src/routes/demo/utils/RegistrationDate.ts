@@ -1,7 +1,7 @@
 import { type Language } from "@/shared/constants";
 import { type PageCopy } from "@/shared/language/translationConstants";
 
-/** Says when a company was registered, by the calendar of the visitor's time zone. */
+/** Says when a company was registered or a school was created, by the calendar of the visitor's time zone. */
 export class RegistrationDate {
   /** Return the page's word for today or yesterday if the instant falls on one of them, and otherwise its day and short month in the given language. */
   static describe(createdAt: string, language: Language, copy: PageCopy) {

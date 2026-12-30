@@ -2,6 +2,7 @@ import { createRef, type SubmitEvent } from "react";
 import DemoTextField from "@/routes/demo/components/DemoTextField";
 import FakeDataButton from "@/routes/demo/components/FakeDataButton";
 import PrimaryButton from "@/routes/demo/components/PrimaryButton";
+import SecondaryButton from "@/routes/demo/components/SecondaryButton";
 import SimulationPage from "@/routes/demo/components/SimulationPage";
 import StudentCardIllustration from "@/routes/demo/components/StudentCardIllustration";
 import StudentShiftField from "@/routes/demo/components/StudentShiftField";
@@ -30,11 +31,12 @@ import {
 } from "@/shared/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
-/** What the page needs: the school that the student belongs to, the look of the student on the card and whom to give the student once it is saved. */
+/** What the page needs: the school that the student belongs to, the look of the student on the card, whom to give the student once it is saved, and what to do when the visitor leaves it for later. */
 interface StudentRegistrationProps {
   school: CreatedSchool;
   look: StudentLook;
   onSaved: (student: SavedStudent) => void;
+  onLater: () => void;
 }
 
 /** The state of StudentRegistration. */
@@ -205,20 +207,28 @@ export default class StudentRegistration extends LocalizedComponent<
     );
   }
 
-  /** Render the page of the simulation with the button to fill the form with fake data and the form beside the card of the student. The button of the form is as wide as the page on phones and as its label on wider screens. */
+  /** Render the page of the simulation with the button to fill the form with fake data and the form beside the card of the student. The buttons of the form are as wide as their labels on wide screens; on phones, those that do not fit in the row go to the next one and each row is filled. */
   render() {
-    const { studentHeading, studentSave } = this.copy;
+    const { school, onLater } = this.props;
+    const { busLater, studentHeading, studentSave } = this.copy;
     return (
       <SimulationPage
         ref={this.page}
-        heading={studentHeading(this.props.school.name)}
+        heading={studentHeading(school.name)}
         drawing={this.renderDrawing()}
       >
         <FakeDataButton onFill={this.fillWithFakeData} side="left" />
         <form onSubmit={this.saveStudent} className="mt-6 flex flex-col gap-5">
           {StudentFormOptions.GROUPS.map((group) => this.renderGroup(group))}
-          <div className="sm:w-fit">
-            <PrimaryButton type="submit">{studentSave}</PrimaryButton>
+          <div className="flex flex-wrap gap-3 sm:w-fit">
+            <div className="grow">
+              <PrimaryButton type="submit">{studentSave}</PrimaryButton>
+            </div>
+            <div className="flex grow *:grow">
+              <SecondaryButton type="button" onClick={onLater}>
+                {busLater}
+              </SecondaryButton>
+            </div>
           </div>
         </form>
       </SimulationPage>

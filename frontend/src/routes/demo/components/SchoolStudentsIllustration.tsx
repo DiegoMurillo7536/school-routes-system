@@ -14,7 +14,7 @@ interface SchoolStudentsIllustrationProps {
   students: readonly Pick<DrawnStudent, "id" | "name" | "look">[];
 }
 
-/** Wide drawing of a school with its name, shortened if it is long, on its sign, and a row with its students on the street beside it. */
+/** Wide drawing of a school with its name, shortened if it is long, on its sign, and a row with its students, if it has any, on the street beside it. */
 export default class SchoolStudentsIllustration extends LocalizedComponent<SchoolStudentsIllustrationProps> {
   /** Render the school with its name on the sign. */
   private renderSchool() {
@@ -26,7 +26,7 @@ export default class SchoolStudentsIllustration extends LocalizedComponent<Schoo
     return <School x={300} y={330} sign={paintedName.text} signFontSize={paintedName.fontSize} />;
   }
 
-  /** Render the students in a centered row, closer together when there are many. The first one greets. */
+  /** Render the students, at least one, in a centered row, closer together when there are many. The first one greets. */
   private renderStudents() {
     const { students } = this.props;
     const count = students.length;
@@ -40,10 +40,15 @@ export default class SchoolStudentsIllustration extends LocalizedComponent<Schoo
   /** Render the accessible drawing in a rounded frame as wide as its place. It is never cropped, because the school and its students fill it from side to side. */
   render() {
     const { schoolName, students } = this.props;
-    const name = this.copy.schoolStudentsIllustrationName(
-      schoolName,
-      students.map((student) => student.name),
-    );
+    const { schoolStudentsIllustrationName, schoolNoStudentsIllustrationName } =
+      this.copy;
+    const hasStudents = students.length > 0;
+    const name = hasStudents
+      ? schoolStudentsIllustrationName(
+          schoolName,
+          students.map((student) => student.name),
+        )
+      : schoolNoStudentsIllustrationName(schoolName);
     return (
       <svg viewBox="0 0 1104 390" role="img" aria-label={name} className="block h-auto w-full rounded-panel">
         <WideStreet>
@@ -51,7 +56,7 @@ export default class SchoolStudentsIllustration extends LocalizedComponent<Schoo
           <Cloud x={96} y={70} />
         </WideStreet>
         {this.renderSchool()}
-        {this.renderStudents()}
+        {hasStudents && this.renderStudents()}
       </svg>
     );
   }

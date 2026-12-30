@@ -239,6 +239,10 @@ export interface PageCopy {
   studentSave: string;
   /** Return the title of the page with the students of that school. */
   studentListHeading: (schoolName: string) => string;
+  /** Return what that page says when that school has no students. */
+  studentNoneYet: (schoolName: string) => string;
+  /** The button that opens the page to register a student while there are none. */
+  studentRegister: string;
   /** The button that opens the page to register a student when there are some. */
   studentRegisterAnother: string;
   /** Return what that page says when the student with that name has just been saved. */
@@ -254,6 +258,8 @@ export interface PageCopy {
     schoolName: string,
     studentNames: readonly string[],
   ) => string;
+  /** Return the accessible name of the drawing of that school while it has no students. */
+  schoolNoStudentsIllustrationName: (schoolName: string) => string;
   /** What the sign of the school shows while the school has no name. */
   defaultSchoolName: string;
   /** What the bus shows while the company has no name. */
@@ -557,6 +563,10 @@ export class Translations {
       studentSave: "Guardar estudiante",
       /** Title the page with the students of a school in Spanish. */
       studentListHeading: (schoolName) => `Los estudiantes de ${schoolName}`,
+      /** Tell that a school has no students in Spanish. */
+      studentNoneYet: (schoolName) =>
+        `${schoolName} todavía no tiene estudiantes`,
+      studentRegister: "Registrar un estudiante",
       studentRegisterAnother: "Registrar otro estudiante",
       /** Tell that a student was saved in Spanish. */
       studentSaved: (studentName) => `Guardamos a ${studentName}.`,
@@ -567,6 +577,9 @@ export class Translations {
       /** Name the drawing of the school with its students in Spanish. */
       schoolStudentsIllustrationName: (schoolName, studentNames) =>
         `${schoolName} y sus estudiantes: ${studentNames.join(", ")}`,
+      /** Name the drawing of the school without students in Spanish. */
+      schoolNoStudentsIllustrationName: (schoolName) =>
+        `${schoolName}, sin estudiantes todavía`,
       defaultSchoolName: "Tu colegio",
       defaultCompanyName: "Tu empresa",
       /** Name the bus in Spanish. */
@@ -854,6 +867,9 @@ export class Translations {
       studentSave: "Save student",
       /** Title the page with the students of a school in English. */
       studentListHeading: (schoolName) => `The students of ${schoolName}`,
+      /** Tell that a school has no students in English. */
+      studentNoneYet: (schoolName) => `${schoolName} has no students yet`,
+      studentRegister: "Register a student",
       studentRegisterAnother: "Register another student",
       /** Tell that a student was saved in English. */
       studentSaved: (studentName) => `${studentName} was saved.`,
@@ -864,6 +880,9 @@ export class Translations {
       /** Name the drawing of the school with its students in English. */
       schoolStudentsIllustrationName: (schoolName, studentNames) =>
         `${schoolName} and its students: ${studentNames.join(", ")}`,
+      /** Name the drawing of the school without students in English. */
+      schoolNoStudentsIllustrationName: (schoolName) =>
+        `${schoolName}, with no students yet`,
       defaultSchoolName: "Your school",
       defaultCompanyName: "Your company",
       /** Name the bus in English. */

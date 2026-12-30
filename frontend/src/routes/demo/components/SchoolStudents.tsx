@@ -30,6 +30,11 @@ export default class SchoolStudents extends Component<
     this.setState({ registering: true, savedName: undefined });
   };
 
+  /** Leave the form, along with what was typed in it, and show the students. */
+  private readonly leaveForLater = () => {
+    this.setState({ registering: false });
+  };
+
   /** Put the student just saved, with the look it had on the card, before the others and show the newest ones. */
   private readonly addStudent = (student: SavedStudent) => {
     this.setState(({ students }) => ({
@@ -56,6 +61,7 @@ export default class SchoolStudents extends Component<
         school={school}
         look={SchoolStudents.nextLook(students)}
         onSaved={this.addStudent}
+        onLater={this.leaveForLater}
       />
     ) : (
       <StudentListPage

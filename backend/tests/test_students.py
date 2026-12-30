@@ -5,7 +5,8 @@ import pytest
 from tests.api_support import ApiSupport
 from tests.bus_support import BusSupport
 from tests.company_support import CompanySupport
-from tests.constants import StudentConstants
+from tests.constants import ApiConstants, StudentConstants
+from tests.school_support import SchoolSupport
 from tests.student_support import StudentSupport
 
 
@@ -109,11 +110,15 @@ class TestStudents:
         )
 
     @pytest.mark.parametrize(
-        "school_index",
-        [pytest.param(0, id="same-school"), pytest.param(1, id="other-school")],
+        ("school_index", "spaces"),
+        [
+            pytest.param(0, "", id="same-school"),
+            pytest.param(1, "", id="other-school"),
+            pytest.param(0, ApiConstants.OUTER_SPACES, id="with-outer-spaces"),
+        ],
     )
     def test_64_s3_1_a_student_with_a_saved_document_is_not_saved(
-        self, database, caplog, school_index
+        self, database, caplog, school_index, spaces
     ):
         """Issue 64 S3.1: a repeated document answers 409, in any school."""
         # Arrange
@@ -127,7 +132,7 @@ class TestStudents:
         # Act
         response = ApiSupport.save_student(
             school_ids[school_index],
-            StudentSupport.repeated_student(),
+            StudentSupport.repeated_student(spaces),
             raise_app_exceptions=False,
         )
 
@@ -138,3 +143,53 @@ class TestStudents:
         # The new parent is not saved either.
         assert StudentSupport.saved_rows(database) == rows
         assert StudentConstants.STUDENT["document"] not in caplog.text
+
+    @pytest.mark.parametrize(("field", "value"), StudentSupport.invalid_values())
+    def test_64_s4_1_a_student_with_an_invalid_field_is_not_saved(
+        self, database, field, value
+    ):
+        """Issue 64 S4.1: one invalid field answers 422 and saves nothing."""
+        # Arrange
+        school_id, _ = StudentSupport.register_schools()
+
+        # Act
+        response = ApiSupport.save_student(
+            school_id,
+            StudentSupport.student_with({field: value}),
+            raise_app_exceptions=False,
+        )
+
+        # Assert
+        assert response.status_code == 422, response.text
+        SchoolSupport.assert_explained(response)
+        StudentSupport.assert_nothing_saved(database)
+
+    @pytest.mark.parametrize("shift", StudentConstants.SHIFTS)
+    def test_64_s4_1_values_at_their_limit_are_saved_without_outer_spaces(
+        self, database, shift
+    ):
+        """Issue 64 S4.1: outer spaces do not count for the limits, in any shift."""
+        # Arrange
+        school_id, _ = StudentSupport.register_schools()
+        spaces = ApiConstants.OUTER_SPACES
+        longest = {
+            field: "x" * limit for field, limit in StudentConstants.FIELD_LIMITS.items()
+        }
+        padded = {field: f"{spaces}{value}{spaces}" for field, value in longest.items()}
+        expected = StudentSupport.student_with({**longest, "student.shift": shift})
+
+        # Act
+        response = ApiSupport.save_student(
+            school_id,
+            StudentSupport.student_with({**padded, "student.shift": shift}),
+            raise_app_exceptions=False,
+        )
+
+        # Assert
+        assert response.status_code == 201, response.text
+        BusSupport.only_saved(
+            database, StudentConstants.STUDENTS_TABLE, expected["student"]
+        )
+        BusSupport.only_saved(
+            database, StudentConstants.PARENTS_TABLE, expected["parent"]
+        )

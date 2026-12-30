@@ -2,8 +2,10 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 import httpx
+import pytest
 
 from tests.api_support import ApiSupport
+from tests.company_support import CompanySupport
 from tests.constants import StudentConstants
 from tests.database_support import PostgresDatabase
 from tests.school_support import SchoolSupport
@@ -21,6 +23,29 @@ class StudentSupport:
         }
 
     @staticmethod
+    def student_with(values: dict[str, str]) -> dict[str, Any]:
+        """Return a valid request body with values replaced by their field path."""
+        return CompanySupport.with_values(StudentSupport.student(), values)
+
+    @staticmethod
+    def invalid_values() -> list[Any]:
+        """Return a test case for each field with each value a student must reject."""
+        return [
+            *CompanySupport.invalid_values(StudentConstants.FIELD_LIMITS),
+            pytest.param("student.shift", "", id="student.shift-empty"),
+            pytest.param(
+                "student.shift",
+                StudentConstants.UNKNOWN_SHIFT,
+                id="student.shift-unknown",
+            ),
+            pytest.param(
+                "student.shift",
+                StudentConstants.SHIFT_IN_CAPITALS,
+                id="student.shift-in-capitals",
+            ),
+        ]
+
+    @staticmethod
     def sibling() -> dict[str, Any]:
         """Return a body for the brother, whose parent has other data typed."""
         return {
@@ -29,10 +54,14 @@ class StudentSupport:
         }
 
     @staticmethod
-    def repeated_student() -> dict[str, Any]:
-        """Return a body for another student with the document of student()."""
+    def repeated_student(spaces: str = "") -> dict[str, Any]:
+        """Return a body for another student with the document of student().
+
+        The text of spaces, none by default, goes on both sides of the document.
+        """
+        document = f"{spaces}{StudentConstants.REPEATED_STUDENT['document']}{spaces}"
         return {
-            "student": {**StudentConstants.REPEATED_STUDENT},
+            "student": {**StudentConstants.REPEATED_STUDENT, "document": document},
             "parent": {**StudentConstants.OTHER_PARENT},
         }
 

@@ -305,6 +305,18 @@ class StudentConstants:
         "phone": "300 555 0199",
         "document": PARENT["document"],
     }
+    # The most characters each text accepts, by its path in the request body.
+    FIELD_LIMITS = {
+        "student.name": 100,
+        "student.document": 20,
+        "student.course": 20,
+        "parent.name": 100,
+        "parent.phone": 20,
+        "parent.document": 20,
+    }
+    SHIFTS = ("morning", "afternoon", "full_day")
+    UNKNOWN_SHIFT = "night"
+    SHIFT_IN_CAPITALS = "Morning"
     # Another student with the document of STUDENT, and a parent not saved yet.
     REPEATED_STUDENT = {
         "name": "Valentina Gómez",

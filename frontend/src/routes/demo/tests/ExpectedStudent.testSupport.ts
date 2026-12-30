@@ -210,3 +210,46 @@ export class ExpectedMoreStudents {
     };
   }
 }
+
+/** Saving "Sara Molina" with the document of another student: the server's answers, the error in each language, written out independently of the production constants, and another document to try then, with the request it must become. */
+export class TakenStudentDocument {
+  static readonly ANSWERS = {
+    ...ColegioMarAzul.ANSWERS,
+    [`POST ${SaraMolina.PATH}`]: {
+      status: 409,
+      body: {
+        detail: {
+          field: "student.document",
+          message: "A student with this document is already registered.",
+        },
+      },
+    },
+  };
+  static readonly NEW_DOCUMENT = "9934567890";
+  static readonly NEW_REQUEST = {
+    ...SaraMolina.REQUEST,
+    body: {
+      ...SaraMolina.REQUEST.body,
+      student: {
+        ...SaraMolina.REQUEST.body.student,
+        document: TakenStudentDocument.NEW_DOCUMENT,
+      },
+    },
+  };
+  static readonly LANGUAGE_ROWS = [
+    {
+      name: "Spanish",
+      language: "es",
+      expected: ExpectedStudentRegistration.SPANISH,
+      label: "Documento",
+      error: "Ya existe un estudiante con este documento",
+    },
+    {
+      name: "English",
+      language: "en",
+      expected: ExpectedStudentRegistration.ENGLISH,
+      label: "ID document",
+      error: "A student with this document already exists",
+    },
+  ];
+}

@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import App from "@/App";
+import { AccessibleDescription } from "@/routes/demo/tests/AccessibleDescription.testSupport";
 import {
   ColegioMarAzul,
   ExpectedSchoolPage,
@@ -17,6 +18,7 @@ import {
   ExpectedStudentRegistration,
   SaraMolina,
   type StudentRegistrationExample,
+  TakenStudentDocument,
 } from "@/routes/demo/tests/ExpectedStudent.testSupport";
 import { ServerFake } from "@/routes/demo/tests/ServerFake.testSupport";
 import { BrowserFake } from "@/shared/tests/BrowserFake.testSupport";
@@ -126,6 +128,21 @@ class StudentPage {
     return screen
       .getAllByRole<HTMLInputElement>("textbox")
       .map(({ value }) => value);
+  }
+
+  /** Return each text field marked as invalid, by its group and its label, with the text that describes it and whether it has the keyboard focus. */
+  static errors({ typed }: StudentRegistrationExample) {
+    return Object.keys(typed).flatMap((group) =>
+      within(StudentPage.group(group))
+        .getAllByRole<HTMLInputElement>("textbox")
+        .filter((field) => field.getAttribute("aria-invalid") === "true")
+        .map((field) => ({
+          group,
+          label: field.labels?.[0]?.textContent,
+          error: AccessibleDescription.of(field),
+          focused: field === document.activeElement,
+        })),
+    );
   }
 
   /** Return the colors of the child on the card beside the form, from back to front. */
@@ -357,4 +374,57 @@ describe("#64 S2.2 Register another student on the page", () => {
     expect(StudentPage.listLook(mateo.saved.name)).toEqual(mateoLook);
     expect(StudentPage.listLook(sara.saved.name)).toEqual(saraLook);
   });
+});
+
+describe("#64 S3.2 Reject a repeated student document on the page", () => {
+  it.each(TakenStudentDocument.LANGUAGE_ROWS)(
+    "#64 S3.2 says that the document is already registered and keeps what was typed, in $name",
+    async ({ language, expected, label, error }) => {
+      // Arrange
+      const { typed, studentGroup, schedules, chosenSchedule } = expected;
+      ServerFake.answerEach(TakenStudentDocument.ANSWERS);
+      await StudentPage.open(language, expected);
+      StudentPage.fillIn(expected);
+
+      // Act
+      StudentPage.press(expected.save);
+
+      // Assert
+      await waitFor(
+        () =>
+          expect(StudentPage.errors(expected)).toEqual([
+            { group: studentGroup, label, error, focused: true },
+          ]),
+        { onTimeout: (failure) => failure },
+      );
+      expect(StudentPage.fieldValues()).toEqual(
+        Object.values(typed).flatMap((values) => Object.values(values)),
+      );
+      expect(StudentPage.schedules(expected)).toEqual(
+        schedules.map((name) => ({ name, chosen: name === chosenSchedule })),
+      );
+
+      // Act
+      StudentPage.type(StudentPage.group(studentGroup), {
+        [label]: TakenStudentDocument.NEW_DOCUMENT,
+      });
+
+      // Assert
+      expect(StudentPage.errors(expected)).toEqual([]);
+
+      // Act
+      ServerFake.answerEach(SaraMolina.ANSWERS);
+      StudentPage.press(expected.save);
+      await StudentPage.showsHeading(expected.saved.heading);
+
+      // Assert
+      expect(StudentPage.students(expected.saved.details)).toEqual([
+        { headings: [expected.saved.name], details: expected.saved.details },
+      ]);
+      expect(await StudentPage.savingRequests()).toEqual([
+        SaraMolina.REQUEST,
+        TakenStudentDocument.NEW_REQUEST,
+      ]);
+    },
+  );
 });

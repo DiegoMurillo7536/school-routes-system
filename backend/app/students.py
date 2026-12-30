@@ -7,7 +7,14 @@ from app.constants import StudentConstants
 from app.database import Database
 from app.exceptions import StudentDocumentTakenError, UnknownSchoolError
 from app.models import Parent, Student
-from app.schemas import ParentRequest, StudentRequest, StudentResponse
+from app.schemas import (
+    ParentRequest,
+    ParentResponse,
+    StudentDataResponse,
+    StudentDetailsResponse,
+    StudentRequest,
+    StudentResponse,
+)
 
 
 class StudentRepository:
@@ -44,6 +51,38 @@ class StudentRepository:
             ):
                 raise StudentDocumentTakenError from error
             raise
+
+    def newest(self, school_id: int) -> list[StudentDetailsResponse]:
+        """Return the newest students of the school with their parents, newest first.
+
+        A school that is not registered has none. Raises
+        DatabaseUnavailableError if the database cannot be used.
+        """
+        # Only these columns, so the documents and the phone never leave the database.
+        query = (
+            select(
+                Student.id,
+                Student.name,
+                Student.course,
+                Student.shift,
+                Parent.name.label("parent_name"),
+            )
+            .join(Student.parent)
+            .where(Student.school_id == school_id)
+            .order_by(Student.created_at.desc(), Student.id.desc())
+            .limit(StudentConstants.NEWEST_STUDENTS_LIMIT)
+        )
+        with self.database.session() as session:
+            return [
+                StudentDetailsResponse(
+                    id=row.id,
+                    student=StudentDataResponse(
+                        name=row.name, course=row.course, shift=row.shift
+                    ),
+                    parent=ParentResponse(name=row.parent_name),
+                )
+                for row in session.execute(query)
+            ]
 
     @staticmethod
     def saved_parent(session: Session, request: ParentRequest) -> Parent:

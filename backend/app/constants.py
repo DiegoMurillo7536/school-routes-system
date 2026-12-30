@@ -38,6 +38,9 @@ class SchoolConstants:
     """Fixed settings for schools and their companies."""
 
     SCHOOLS_PATH = "/api/schools"
+    # The route fills in the id of the school.
+    SCHOOL_COMPANIES_PATH = f"{SCHOOLS_PATH}/{{school_id}}/companies"
+    NEWEST_SCHOOLS_LIMIT = 5
     NAME_MAX_LENGTH = 100
     UNIQUE_NAME_INDEX = "uq_schools_lower_name"
     UNIQUE_COMPANY_CONSTRAINT = "uq_school_company_school_id_company_id"
@@ -89,6 +92,7 @@ class StudentConstants:
 
     # The route fills in the id of the school.
     STUDENTS_PATH = f"{SchoolConstants.SCHOOLS_PATH}/{{school_id}}/students"
+    NEWEST_STUDENTS_LIMIT = 5
     NAME_MAX_LENGTH = 100
     DOCUMENT_MAX_LENGTH = 20
     COURSE_MAX_LENGTH = 20

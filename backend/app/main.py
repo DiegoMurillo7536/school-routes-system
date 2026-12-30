@@ -27,8 +27,12 @@ from app.schemas import (
     CompanyRequest,
     CompanyResponse,
     SavedId,
+    SchoolCompaniesRequest,
+    SchoolCompanyResponse,
+    SchoolDetailsResponse,
     SchoolRequest,
     SchoolResponse,
+    StudentDetailsResponse,
     StudentRequest,
     StudentResponse,
 )
@@ -45,18 +49,27 @@ class SchoolRouteApi:
         company_registration: Callable[[CompanyRequest], CompanyResponse] | None = None,
         newest_companies: Callable[[bool], list[CompanyDetailsResponse]] | None = None,
         school_creation: Callable[[SchoolRequest], SchoolResponse] | None = None,
+        newest_schools: Callable[[], list[SchoolDetailsResponse]] | None = None,
+        school_companies_replacement: Callable[
+            [int, SchoolCompaniesRequest], list[SchoolCompanyResponse]
+        ]
+        | None = None,
         bus_saving: Callable[[int, BusRequest], BusResponse] | None = None,
         newest_buses: Callable[[int], list[BusResponse]] | None = None,
         student_saving: Callable[[int, StudentRequest], StudentResponse] | None = None,
+        newest_students: Callable[[int], list[StudentDetailsResponse]] | None = None,
     ) -> None:
         """Keep the health probe and, if given, the other operations."""
         self.database_check = database_check
         self.company_registration = company_registration
         self.newest_companies = newest_companies
         self.school_creation = school_creation
+        self.newest_schools = newest_schools
+        self.school_companies_replacement = school_companies_replacement
         self.bus_saving = bus_saving
         self.newest_buses = newest_buses
         self.student_saving = student_saving
+        self.newest_students = newest_students
 
     def build(self) -> FastAPI:
         """Build the FastAPI app with a route for each collaborator it was given."""
@@ -73,6 +86,10 @@ class SchoolRouteApi:
             app.post(SchoolConstants.SCHOOLS_PATH, status_code=status.HTTP_201_CREATED)(
                 self.create_school
             )
+        if self.newest_schools is not None:
+            app.get(SchoolConstants.SCHOOLS_PATH)(self.list_schools)
+        if self.school_companies_replacement is not None:
+            app.put(SchoolConstants.SCHOOL_COMPANIES_PATH)(self.replace_companies)
         if self.bus_saving is not None:
             app.post(BusConstants.BUSES_PATH, status_code=status.HTTP_201_CREATED)(
                 self.save_bus
@@ -83,6 +100,8 @@ class SchoolRouteApi:
             app.post(
                 StudentConstants.STUDENTS_PATH, status_code=status.HTTP_201_CREATED
             )(self.save_student)
+        if self.newest_students is not None:
+            app.get(StudentConstants.STUDENTS_PATH)(self.list_students)
         return app
 
     def health(self, response: Response) -> dict[str, str]:
@@ -130,12 +149,36 @@ class SchoolRouteApi:
                 status.HTTP_409_CONFLICT, SchoolConstants.NAME_TAKEN_MESSAGE
             ) from error
         except UnknownCompanyError as error:
-            raise HTTPException(
-                status.HTTP_422_UNPROCESSABLE_CONTENT,
-                SchoolConstants.UNKNOWN_COMPANY_MESSAGE,
-            ) from error
+            raise self.unknown_school_company() from error
         except DatabaseUnavailableError as error:
             raise self.unavailable("Could not create a school") from error
+
+    def list_schools(self) -> list[SchoolDetailsResponse]:
+        """Return the newest schools with their companies, newest first.
+
+        Answers 503 when the database is unavailable.
+        """
+        try:
+            return self.newest_schools()
+        except DatabaseUnavailableError as error:
+            raise self.unavailable("Could not list the schools") from error
+
+    def replace_companies(
+        self, school_id: SavedId, companies: SchoolCompaniesRequest
+    ) -> list[SchoolCompanyResponse]:
+        """Return the companies that the school has now, in the order they were sent.
+
+        Answers 404 when the school is not registered, 422 when one of the companies
+        is not and 503 when the database is unavailable.
+        """
+        try:
+            return self.school_companies_replacement(school_id, companies)
+        except UnknownSchoolError as error:
+            raise self.unknown_school() from error
+        except UnknownCompanyError as error:
+            raise self.unknown_school_company() from error
+        except DatabaseUnavailableError as error:
+            raise self.unavailable("Could not change the companies") from error
 
     def save_bus(self, company_id: SavedId, bus: BusRequest) -> BusResponse:
         """Return the saved bus of the company.
@@ -180,9 +223,7 @@ class SchoolRouteApi:
         try:
             return self.student_saving(school_id, student)
         except UnknownSchoolError as error:
-            raise HTTPException(
-                status.HTTP_404_NOT_FOUND, StudentConstants.UNKNOWN_SCHOOL_MESSAGE
-            ) from error
+            raise self.unknown_school() from error
         except StudentDocumentTakenError as error:
             raise self.field_taken(
                 StudentConstants.DOCUMENT_FIELD,
@@ -190,6 +231,32 @@ class SchoolRouteApi:
             ) from error
         except DatabaseUnavailableError as error:
             raise self.unavailable("Could not save a student") from error
+
+    def list_students(self, school_id: SavedId) -> list[StudentDetailsResponse]:
+        """Return the newest students of the school, newest first.
+
+        The list is empty when the school has none or is not registered.
+        Answers 503 when the database is unavailable.
+        """
+        try:
+            return self.newest_students(school_id)
+        except DatabaseUnavailableError as error:
+            raise self.unavailable("Could not list the students") from error
+
+    @staticmethod
+    def unknown_school() -> HTTPException:
+        """Return the 404 to raise when the school is not registered."""
+        return HTTPException(
+            status.HTTP_404_NOT_FOUND, StudentConstants.UNKNOWN_SCHOOL_MESSAGE
+        )
+
+    @staticmethod
+    def unknown_school_company() -> HTTPException:
+        """Return the 422 to raise when a company of a school is not registered."""
+        return HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            SchoolConstants.UNKNOWN_COMPANY_MESSAGE,
+        )
 
     @staticmethod
     def field_taken(field: str, message: str) -> HTTPException:

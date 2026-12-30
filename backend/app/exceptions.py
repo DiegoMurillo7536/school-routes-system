@@ -11,7 +11,7 @@ class UnknownCompanyError(Exception):
 
 
 class UnknownSchoolError(Exception):
-    """A student was given a school that is not registered."""
+    """A student or some companies were given a school that is not registered."""
 
 
 class BusFieldTakenError(Exception):

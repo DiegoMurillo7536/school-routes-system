@@ -8,6 +8,7 @@ import {
 import { afterEach, describe, expect, it } from "vitest";
 import App from "@/App";
 import { AccessibleDescription } from "@/routes/demo/tests/AccessibleDescription.testSupport";
+import { ExpectedFieldErrors } from "@/routes/demo/tests/ExpectedFieldErrors.testSupport";
 import {
   ColegioMarAzul,
   ExpectedSchoolPage,
@@ -16,6 +17,7 @@ import {
   ExpectedMoreStudents,
   ExpectedStudentDrawing,
   ExpectedStudentRegistration,
+  RejectedStudentValue,
   SaraMolina,
   type StudentRegistrationExample,
   TakenStudentDocument,
@@ -95,11 +97,21 @@ class StudentPage {
   }
 
   /** Fill in the student and the parent, each in its group, and choose the schedule. */
-  static fillIn({ typed, chosenSchedule }: StudentRegistrationExample) {
+  static fillIn(student: StudentRegistrationExample) {
+    StudentPage.fillInTexts(student);
+    StudentPage.choose(student.chosenSchedule);
+  }
+
+  /** Fill in the texts of the student and the parent, each in its group. */
+  static fillInTexts({ typed }: StudentRegistrationExample) {
     Object.entries(typed).forEach(([group, values]) =>
       StudentPage.type(StudentPage.group(group), values),
     );
-    fireEvent.click(screen.getByRole("radio", { name: chosenSchedule }));
+  }
+
+  /** Choose the schedule with that name. */
+  static choose(schedule: string) {
+    fireEvent.click(screen.getByRole("radio", { name: schedule }));
   }
 
   /** Fill in the form and save the student, which gets that id from the server, and wait for the page with the students. */
@@ -128,6 +140,18 @@ class StudentPage {
     return screen
       .getAllByRole<HTMLInputElement>("textbox")
       .map(({ value }) => value);
+  }
+
+  /** Return the text that describes the group of schedules, or "" if nothing does, and the schedule with the keyboard focus, or null if none has it. */
+  static scheduleError({ scheduleGroup }: StudentRegistrationExample) {
+    const group = StudentPage.group(scheduleGroup);
+    const focused = within(group)
+      .getAllByRole<HTMLInputElement>("radio")
+      .find((radio) => radio === document.activeElement);
+    return {
+      error: AccessibleDescription.of(group),
+      focused: focused?.labels?.[0]?.textContent ?? null,
+    };
   }
 
   /** Return each text field marked as invalid, by its group and its label, with the text that describes it and whether it has the keyboard focus. */
@@ -427,4 +451,91 @@ describe("#64 S3.2 Reject a repeated student document on the page", () => {
       ]);
     },
   );
+});
+
+describe("#64 S4.2 Reject a missing field on the page", () => {
+  it.each(RejectedStudentValue.EMPTY_FORM_ROWS)(
+    "#64 S4.2 asks for each missing field and sends nothing, in $name",
+    async ({ language, expected, required, noSchedule }) => {
+      // Arrange
+      ServerFake.answerEach(SaraMolina.ANSWERS);
+      await StudentPage.open(language, expected);
+      const [firstField] = screen.getAllByRole("textbox");
+      fireEvent.change(firstField, { target: { value: "   " } });
+
+      // Act
+      StudentPage.press(expected.save);
+
+      // Assert
+      expect(StudentPage.errors(expected)).toEqual(
+        RejectedStudentValue.onEveryField(expected, () => required),
+      );
+      expect(StudentPage.scheduleError(expected)).toEqual({
+        error: noSchedule,
+        focused: null,
+      });
+      expect(await StudentPage.savingRequests()).toEqual([]);
+
+      // Act
+      StudentPage.fillIn(expected);
+
+      // Assert
+      expect(StudentPage.errors(expected)).toEqual([]);
+      expect(StudentPage.scheduleError(expected).error).toBe("");
+
+      // Act
+      StudentPage.press(expected.save);
+      await StudentPage.showsHeading(expected.saved.heading);
+
+      // Assert
+      expect(await StudentPage.savingRequests()).toEqual([SaraMolina.REQUEST]);
+    },
+  );
+
+  it("#64 S4.2 asks only for the schedule when the rest is filled in", async () => {
+    // Arrange
+    const expected = ExpectedStudentRegistration.SPANISH;
+    const [firstSchedule] = expected.schedules;
+    ServerFake.answerEach(SaraMolina.ANSWERS);
+    await StudentPage.open("es", expected);
+    StudentPage.fillInTexts(expected);
+
+    // Act
+    StudentPage.press(expected.save);
+
+    // Assert
+    expect(StudentPage.scheduleError(expected)).toEqual({
+      error: RejectedStudentValue.NO_SCHEDULE,
+      focused: firstSchedule,
+    });
+    expect(StudentPage.errors(expected)).toEqual([]);
+    expect(await StudentPage.savingRequests()).toEqual([]);
+
+    // Act
+    StudentPage.choose(expected.chosenSchedule);
+
+    // Assert
+    expect(StudentPage.scheduleError(expected).error).toBe("");
+  });
+
+  it("#64 S4.2 rejects a text over its limit", async () => {
+    // Arrange
+    const tooLong = RejectedStudentValue.TOO_LONG;
+    ServerFake.answerEach(SaraMolina.ANSWERS);
+    await StudentPage.open("es", tooLong);
+    StudentPage.fillIn(tooLong);
+
+    // Act
+    StudentPage.press(tooLong.save);
+
+    // Assert
+    expect(StudentPage.errors(tooLong)).toEqual(
+      RejectedStudentValue.onEveryField(tooLong, (label) =>
+        label === "Nombre completo"
+          ? ExpectedFieldErrors.OVER_100_CHARACTERS
+          : ExpectedFieldErrors.OVER_20_CHARACTERS,
+      ),
+    );
+    expect(await StudentPage.savingRequests()).toEqual([]);
+  });
 });

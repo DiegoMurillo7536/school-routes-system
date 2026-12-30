@@ -1,4 +1,5 @@
 import { expect } from "vitest";
+import { ExpectedFieldErrors } from "@/routes/demo/tests/ExpectedFieldErrors.testSupport";
 import {
   ColegioMarAzul,
   ExpectedSchoolCreation,
@@ -252,4 +253,58 @@ export class TakenStudentDocument {
       error: "A student with this document already exists",
     },
   ];
+}
+
+/** What the student form says about the values that it rejects, written out independently of the production constants. */
+export class RejectedStudentValue {
+  static readonly NO_SCHEDULE = "Elige una jornada";
+  static readonly EMPTY_FORM_ROWS = [
+    {
+      name: "Spanish",
+      language: "es",
+      expected: ExpectedStudentRegistration.SPANISH,
+      required: ExpectedFieldErrors.REQUIRED,
+      noSchedule: RejectedStudentValue.NO_SCHEDULE,
+    },
+    {
+      name: "English",
+      language: "en",
+      expected: ExpectedStudentRegistration.ENGLISH,
+      required: "This field is required",
+      noSchedule: "Choose a schedule",
+    },
+  ];
+  /** The student in Spanish with every text one character over its limit. */
+  static readonly TOO_LONG: StudentRegistrationExample = {
+    ...ExpectedStudentRegistration.SPANISH,
+    typed: {
+      Estudiante: {
+        "Nombre completo": "a".repeat(101),
+        Documento: "9".repeat(21),
+        Curso: "4".repeat(21),
+      },
+      Acudiente: {
+        "Nombre completo": "a".repeat(101),
+        Teléfono: "3".repeat(21),
+        Documento: "9".repeat(21),
+      },
+    },
+  };
+
+  /** Return the errors expected when every text field has the one given for its label, with the focus on the first field. */
+  static onEveryField(
+    { typed }: StudentRegistrationExample,
+    errorOf: (label: string) => string,
+  ) {
+    return Object.entries(typed)
+      .flatMap(([group, values]) =>
+        Object.keys(values).map((label) => ({ group, label })),
+      )
+      .map(({ group, label }, index) => ({
+        group,
+        label,
+        error: errorOf(label),
+        focused: index === 0,
+      }));
+  }
 }

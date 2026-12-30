@@ -146,7 +146,7 @@ export class ExpectedStudentDrawing {
   };
 
   /** Return the card of a student of "Colegio Mar Azul" with those values besides its labels. */
-  private static card(values: string[]) {
+  static card(values: string[]) {
     return {
       name: "El carné del estudiante, con su nombre, su curso, su jornada y su acudiente",
       texts: [
@@ -306,5 +306,72 @@ export class RejectedStudentValue {
         error: errorOf(label),
         focused: index === 0,
       }));
+  }
+}
+
+/** What the student form holds: each text and the chosen schedule, or undefined if there is none. */
+export interface EnteredStudent {
+  name: string;
+  document: string;
+  course: string;
+  parentName: string;
+  phone: string;
+  parentDocument: string;
+  schedule?: string;
+}
+
+/** Filling in the student form with fake data in Spanish, and what every fake student must be, written out independently of the production constants. */
+export class FakeStudentData {
+  static readonly BUTTON = "Llenar con datos de prueba";
+  /** How many students a test asks for to see that they vary: with 3 schedules, all of them having the same one is practically impossible. */
+  static readonly MANY = 30;
+  /** From 1 to 100 characters, without outer spaces. */
+  static readonly NAME = /^(?=.{1,100}$)\S(.*\S)?$/;
+  /** From 1 to 20 characters, without outer spaces. */
+  static readonly COURSE = /^(?=.{1,20}$)\S(.*\S)?$/;
+  /** 10 digits that start with 99, as no real document does. */
+  static readonly DOCUMENT = /^99\d{8}$/;
+  static readonly PHONE = /^300 555 \d{4}$/;
+  /** A valid fake student, whatever its values are. */
+  static readonly VALID = {
+    name: expect.stringMatching(FakeStudentData.NAME),
+    document: expect.stringMatching(FakeStudentData.DOCUMENT),
+    course: expect.stringMatching(FakeStudentData.COURSE),
+    parentName: expect.stringMatching(FakeStudentData.NAME),
+    phone: expect.stringMatching(FakeStudentData.PHONE),
+    parentDocument: expect.stringMatching(FakeStudentData.DOCUMENT),
+    schedule: expect.stringMatching(/^(Mañana|Tarde|Única)$/),
+  };
+  /** The shift that the server expects for each schedule in Spanish. */
+  private static readonly SHIFTS: Record<string, string> = {
+    Mañana: "morning",
+    Tarde: "afternoon",
+    Única: "full_day",
+  };
+
+  /** Return the request that saves exactly that student. */
+  static requestOf(student: EnteredStudent) {
+    const { name, document, course, schedule = "" } = student;
+    return {
+      ...SaraMolina.REQUEST,
+      body: {
+        student: {
+          name,
+          document,
+          course,
+          shift: FakeStudentData.SHIFTS[schedule],
+        },
+        parent: {
+          name: student.parentName,
+          phone: student.phone,
+          document: student.parentDocument,
+        },
+      },
+    };
+  }
+
+  /** Return the card expected beside the form that holds that student. */
+  static cardOf({ name, course, schedule = "", parentName }: EnteredStudent) {
+    return ExpectedStudentDrawing.card([name, course, schedule, parentName]);
   }
 }

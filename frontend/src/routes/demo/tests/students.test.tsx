@@ -14,9 +14,11 @@ import {
   ExpectedSchoolPage,
 } from "@/routes/demo/tests/ExpectedSchool.testSupport";
 import {
+  type EnteredStudent,
   ExpectedMoreStudents,
   ExpectedStudentDrawing,
   ExpectedStudentRegistration,
+  FakeStudentData,
   RejectedStudentValue,
   SaraMolina,
   type StudentRegistrationExample,
@@ -66,6 +68,34 @@ class StudentPage {
   /** Press the button with that name. */
   static press(name: string) {
     fireEvent.click(screen.getByRole("button", { name }));
+  }
+
+  /** Check that there is one button with that name, failing without a page dump, and press it. */
+  static pressOnly(name: string) {
+    expect(
+      screen.queryAllByRole("button", { name }),
+      `the buttons "${name}"`,
+    ).toHaveLength(1);
+    StudentPage.press(name);
+  }
+
+  /** Ask for fake data and return the student that the form then holds. */
+  static fillWithFakeData(): EnteredStudent {
+    StudentPage.pressOnly(FakeStudentData.BUTTON);
+    const [name, document, course, parentName, phone, parentDocument] =
+      StudentPage.fieldValues();
+    const schedule = StudentPage.schedules(
+      ExpectedStudentRegistration.SPANISH,
+    ).find(({ chosen }) => chosen)?.name;
+    return {
+      name,
+      document,
+      course,
+      parentName,
+      phone,
+      parentDocument,
+      schedule,
+    };
   }
 
   /** Type each value in the field with that label inside that part of the page. */
@@ -124,12 +154,7 @@ class StudentPage {
 
   /** Open the form again from the page with the students. */
   static async openAnother() {
-    const name = ExpectedMoreStudents.ANOTHER;
-    expect(
-      screen.queryAllByRole("button", { name }),
-      `the buttons "${name}"`,
-    ).toHaveLength(1);
-    StudentPage.press(name);
+    StudentPage.pressOnly(ExpectedMoreStudents.ANOTHER);
     await StudentPage.showsHeading(
       ExpectedStudentRegistration.SPANISH.school.studentHeading,
     );
@@ -537,5 +562,69 @@ describe("#64 S4.2 Reject a missing field on the page", () => {
       ),
     );
     expect(await StudentPage.savingRequests()).toEqual([]);
+  });
+});
+
+describe("#64 S5 Fill the form with fake data", () => {
+  it("#64 S5 fills the whole form with a different student each time and saves nothing", async () => {
+    // Arrange
+    const expected = ExpectedStudentRegistration.SPANISH;
+    const [typedName] = Object.values(expected.typed[expected.studentGroup]);
+    ServerFake.answerEach(SaraMolina.ANSWERS);
+    await StudentPage.open("es", expected);
+    const [nameField] = screen.getAllByRole("textbox");
+    fireEvent.change(nameField, { target: { value: typedName } });
+    StudentPage.press(expected.save);
+    expect(StudentPage.errors(expected)).toHaveLength(5);
+
+    // Act
+    const first = StudentPage.fillWithFakeData();
+
+    // Assert
+    expect(first).toEqual(FakeStudentData.VALID);
+    expect(first.name).not.toContain(expected.saved.name);
+    expect(StudentPage.errors(expected)).toEqual([]);
+    expect(StudentPage.scheduleError(expected).error).toBe("");
+    expect(StudentPage.drawings()).toEqual([FakeStudentData.cardOf(first)]);
+
+    // Act
+    const second = StudentPage.fillWithFakeData();
+
+    // Assert
+    expect(second.document, "the student's document").not.toBe(first.document);
+    expect(second.parentDocument, "the parent's document").not.toBe(
+      first.parentDocument,
+    );
+    expect(await StudentPage.savingRequests()).toEqual([]);
+
+    // Act
+    StudentPage.press(expected.save);
+    await StudentPage.showsHeading(expected.saved.heading);
+
+    // Assert
+    expect(await StudentPage.savingRequests()).toEqual([
+      FakeStudentData.requestOf(second),
+    ]);
+  });
+
+  it("#64 S5 every fake student follows the rules and the schedules vary", async () => {
+    // Arrange
+    ServerFake.answerEach(SaraMolina.ANSWERS);
+    await StudentPage.open("es", ExpectedStudentRegistration.SPANISH);
+
+    // Act
+    const students = Array.from({ length: FakeStudentData.MANY }, () =>
+      StudentPage.fillWithFakeData(),
+    );
+
+    // Assert
+    students.forEach((student) => {
+      expect(student).toEqual(FakeStudentData.VALID);
+      expect(student.parentDocument, "the documents of one student").not.toBe(
+        student.document,
+      );
+    });
+    const schedules = new Set(students.map(({ schedule }) => schedule));
+    expect(schedules.size, "how many schedules appear").toBeGreaterThan(1);
   });
 });

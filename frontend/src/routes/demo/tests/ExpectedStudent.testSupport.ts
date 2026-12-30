@@ -405,3 +405,18 @@ export class ExpectedNoStudents {
     },
   ];
 }
+
+/** Saving "Sara Molina" while the server cannot save students: its answers and the alert in each language, written out independently of the production constants. */
+export class FailedStudentSaving {
+  static readonly ANSWERS = {
+    ...ColegioMarAzul.ANSWERS,
+    [`POST ${SaraMolina.PATH}`]: {
+      status: 503,
+      body: { detail: "The service is unavailable. Try again later." },
+    },
+  };
+  static readonly SPANISH_ALERT =
+    "No pudimos guardar el estudiante. Inténtalo de nuevo.";
+  static readonly ENGLISH_ALERT =
+    "We couldn't save the student. Please try again.";
+}

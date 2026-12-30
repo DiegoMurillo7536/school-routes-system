@@ -19,6 +19,7 @@ import {
   ExpectedNoStudents,
   ExpectedStudentDrawing,
   ExpectedStudentRegistration,
+  FailedStudentSaving,
   FakeStudentData,
   RejectedStudentValue,
   SaraMolina,
@@ -259,6 +260,33 @@ class StudentPage {
     };
   }
 
+  /** Return the text of every alert that says something, in page order. */
+  static alertTexts() {
+    return screen
+      .queryAllByRole("alert")
+      .map((alert) => alert.textContent)
+      .filter((text) => text !== "");
+  }
+
+  /** Press the button that saves the student and wait until the page has only that alert with text. */
+  static async failToSave(save: string, alert: string) {
+    StudentPage.press(save);
+    await waitFor(() => expect(StudentPage.alertTexts()).toEqual([alert]), {
+      onTimeout: (error) => error,
+    });
+  }
+
+  /** Check that the form holds what the visitor entered to register that student. */
+  static keepsValuesOf(student: StudentRegistrationExample) {
+    const { typed, schedules, chosenSchedule } = student;
+    expect(StudentPage.fieldValues()).toEqual(
+      Object.values(typed).flatMap((values) => Object.values(values)),
+    );
+    expect(StudentPage.schedules(student)).toEqual(
+      schedules.map((name) => ({ name, chosen: name === chosenSchedule })),
+    );
+  }
+
   /** Return each drawing of the main part that has a name, with the texts painted on it in alphabetical order. */
   static drawings() {
     return within(screen.getByRole("main"))
@@ -270,6 +298,37 @@ class StudentPage {
           .sort(),
       }));
   }
+}
+
+/** One way in which saving a student fails without the visitor having done anything wrong: what happens, how to make the server fake do it, and the language to check it in with its alert. */
+interface SavingFailureRow {
+  situation: string;
+  arrangeFailure: () => void;
+  language: string;
+  expected: StudentRegistrationExample;
+  alert: string;
+}
+
+/** The ways in which saving a student fails without the visitor having done anything wrong. */
+class SavingFailureExample {
+  static readonly ROWS: SavingFailureRow[] = [
+    {
+      situation: "the server answers 503",
+      /** Make the server answer that it is unavailable. */
+      arrangeFailure: () => ServerFake.answerEach(FailedStudentSaving.ANSWERS),
+      language: "es",
+      expected: ExpectedStudentRegistration.SPANISH,
+      alert: FailedStudentSaving.SPANISH_ALERT,
+    },
+    {
+      situation: "the server cannot be reached",
+      /** Make every request fail before it reaches the server. */
+      arrangeFailure: () => ServerFake.loseConnection(),
+      language: "en",
+      expected: ExpectedStudentRegistration.ENGLISH,
+      alert: FailedStudentSaving.ENGLISH_ALERT,
+    },
+  ];
 }
 
 afterEach(() => {
@@ -446,7 +505,7 @@ describe("#64 S3.2 Reject a repeated student document on the page", () => {
     "#64 S3.2 says that the document is already registered and keeps what was typed, in $name",
     async ({ language, expected, label, error }) => {
       // Arrange
-      const { typed, studentGroup, schedules, chosenSchedule } = expected;
+      const { studentGroup } = expected;
       ServerFake.answerEach(TakenStudentDocument.ANSWERS);
       await StudentPage.open(language, expected);
       StudentPage.fillIn(expected);
@@ -462,12 +521,7 @@ describe("#64 S3.2 Reject a repeated student document on the page", () => {
           ]),
         { onTimeout: (failure) => failure },
       );
-      expect(StudentPage.fieldValues()).toEqual(
-        Object.values(typed).flatMap((values) => Object.values(values)),
-      );
-      expect(StudentPage.schedules(expected)).toEqual(
-        schedules.map((name) => ({ name, chosen: name === chosenSchedule })),
-      );
+      StudentPage.keepsValuesOf(expected);
 
       // Act
       StudentPage.type(StudentPage.group(studentGroup), {
@@ -704,5 +758,99 @@ describe("#64 S6 Leave the students for later", () => {
       messages: [],
       listed: 1,
     });
+  });
+});
+
+describe("#64 S7.2 Keep the data when the service fails on the page", () => {
+  it.each(SavingFailureExample.ROWS)(
+    "#64 S7.2 asks to try again, keeps what was typed and saves it once the server works, when $situation",
+    async ({ arrangeFailure, language, expected, alert }) => {
+      // Arrange
+      const { save, saved } = expected;
+      ServerFake.answerEach(SaraMolina.ANSWERS);
+      await StudentPage.open(language, expected);
+      StudentPage.fillIn(expected);
+      arrangeFailure();
+
+      // Act
+      await StudentPage.failToSave(save, alert);
+
+      // Assert
+      StudentPage.keepsValuesOf(expected);
+      expect(StudentPage.errors(expected)).toEqual([]);
+
+      // Act
+      ServerFake.answerEach(SaraMolina.ANSWERS);
+      StudentPage.press(save);
+      await StudentPage.showsHeading(saved.heading);
+
+      // Assert
+      expect(await StudentPage.savingRequests()).toEqual([
+        SaraMolina.REQUEST,
+        SaraMolina.REQUEST,
+      ]);
+      expect(StudentPage.students(saved.details)).toEqual([
+        { headings: [saved.name], details: saved.details },
+      ]);
+    },
+  );
+
+  it("#64 S7.2 removes the alert when the form is filled with fake data or saved with a field missing", async () => {
+    // Arrange
+    const expected = ExpectedStudentRegistration.SPANISH;
+    const { SPANISH_ALERT } = FailedStudentSaving;
+    ServerFake.answerEach(FailedStudentSaving.ANSWERS);
+    await StudentPage.open("es", expected);
+    StudentPage.fillIn(expected);
+    await StudentPage.failToSave(expected.save, SPANISH_ALERT);
+
+    // Act
+    StudentPage.fillWithFakeData();
+
+    // Assert
+    expect(StudentPage.alertTexts()).toEqual([]);
+
+    // Arrange
+    await StudentPage.failToSave(expected.save, SPANISH_ALERT);
+    const [nameField] = screen.getAllByRole("textbox");
+    fireEvent.change(nameField, { target: { value: "" } });
+
+    // Act
+    StudentPage.press(expected.save);
+
+    // Assert
+    expect(StudentPage.errors(expected)).toHaveLength(1);
+    expect(StudentPage.alertTexts()).toEqual([]);
+  });
+
+  it("#64 S7.2 sends one request at a time", async () => {
+    // Arrange
+    const expected = ExpectedStudentRegistration.SPANISH;
+    const { school, save, saved } = expected;
+    ServerFake.answerEach(SaraMolina.ANSWERS);
+    await StudentPage.open("es", expected);
+    StudentPage.fillIn(expected);
+
+    // Act
+    // Nothing is awaited until the last press, so the answer cannot arrive before.
+    StudentPage.press(save);
+    StudentPage.press(save);
+    StudentPage.press(FakeStudentData.BUTTON);
+    StudentPage.keepsValuesOf(expected);
+    StudentPage.press(ExpectedNoStudents.SPANISH.later);
+
+    // Assert
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+      school.studentHeading,
+    );
+
+    // Act
+    await StudentPage.showsHeading(saved.heading);
+
+    // Assert
+    expect(await StudentPage.savingRequests()).toEqual([SaraMolina.REQUEST]);
+    expect(StudentPage.students(saved.details)).toEqual([
+      { headings: [saved.name], details: saved.details },
+    ]);
   });
 });

@@ -83,6 +83,7 @@ backend/
 | `routes/demo/tests/ExpectedSimulation.testSupport.ts` | Texts expected on the demo choice and company pages |
 | `routes/demo/tests/ExpectedBus.testSupport.ts` | Texts, requests, answers and drawing expected in the bus steps |
 | `routes/demo/tests/ExpectedStudent.testSupport.ts` | Texts, requests, answers and drawings expected when registering students |
+| `routes/demo/tests/ExpectedCompanyStudents.testSupport.ts` | Texts, requests, answers and drawings expected when a company registers students |
 | `routes/demo/tests/ExpectedSchoolChoice.testSupport.ts` | Texts, schools and answers expected when choosing an existing school |
 | `routes/demo/tests/ExpectedSchoolCompanies.testSupport.ts` | Texts, requests and answers expected when changing the companies of a school |
 | `routes/demo/tests/AccessibleDescription.testSupport.ts` | Reads what a screen reader says about an element |
@@ -94,8 +95,8 @@ Reset `ServerFake` and `BrowserFake` in `afterEach`.
 - Pydantic models, never dataclasses. Constants in `app/constants.py`, and
   test constants in `tests/constants.py`.
 - Helpers live in `tests/*_support.py`, such as `company_support.py`,
-  `school_support.py`, `school_choice_support.py`, `bus_support.py` and
-  `student_support.py`.
+  `school_support.py`, `school_choice_support.py`, `bus_support.py`,
+  `student_support.py` and `company_student_support.py`.
 - A change to the database needs an Alembic migration in
   `migrations/versions/`.
 - A migration that changes saved data does not import `app`, and is tested in

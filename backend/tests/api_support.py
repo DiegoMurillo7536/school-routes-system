@@ -9,6 +9,7 @@ from tests.constants import (
     ApiConstants,
     BusConstants,
     CompanyConstants,
+    CompanyStudentConstants,
     SchoolChoiceConstants,
     SchoolConstants,
     StudentConstants,
@@ -157,4 +158,41 @@ class ApiSupport:
             SchoolChoiceConstants.COMPANIES_PATH.format(school_id=school_id),
             raise_app_exceptions=raise_app_exceptions,
             json={"company_ids": company_ids},
+        )
+
+    @staticmethod
+    def save_company_student(
+        company_id: int, student: Any, *, raise_app_exceptions: bool = True
+    ) -> httpx.Response:
+        """Send student to the endpoint of the real app that seats it in company_id."""
+        return ApiSupport.send(
+            app,
+            "POST",
+            CompanyStudentConstants.STUDENTS_PATH.format(company_id=company_id),
+            raise_app_exceptions=raise_app_exceptions,
+            json=student,
+        )
+
+    @staticmethod
+    def list_company_students(
+        company_id: int, *, raise_app_exceptions: bool = True
+    ) -> httpx.Response:
+        """Ask the real app for the students in the buses of company_id."""
+        return ApiSupport.send(
+            app,
+            "GET",
+            CompanyStudentConstants.STUDENTS_PATH.format(company_id=company_id),
+            raise_app_exceptions=raise_app_exceptions,
+        )
+
+    @staticmethod
+    def list_company_schools(
+        company_id: int, *, raise_app_exceptions: bool = True
+    ) -> httpx.Response:
+        """Ask the real app for the schools that work with company_id."""
+        return ApiSupport.send(
+            app,
+            "GET",
+            CompanyStudentConstants.SCHOOLS_PATH.format(company_id=company_id),
+            raise_app_exceptions=raise_app_exceptions,
         )

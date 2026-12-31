@@ -9,6 +9,8 @@ class MigrationConstants:
     LAST_REVISION = "head"
     # The last revision before the one that gives a bus to the companies.
     REVISION_WITHOUT_FAKE_BUSES = "b8d3f62a90c5"
+    # The last revision before the one that gives the students a seat in a bus.
+    REVISION_WITHOUT_STUDENT_BUSES = "e6b1804a9d37"
     COMPANY_WITH_BUS = "El Buen Camino"
     # Enough companies to notice invented data that repeats.
     COMPANIES_WITHOUT_BUSES = tuple(f"Rutas del Valle {n}" for n in range(1, 31))
@@ -458,6 +460,37 @@ class SchoolChoiceConstants:
             "document": "8820000007",
         },
         "created_at": "2026-04-07T09:00:00+00:00",
+    }
+
+
+class CompanyStudentConstants:
+    """Fixed settings for testing the students that a company registers."""
+
+    # Filled in with the id of the company.
+    STUDENTS_PATH = "/api/companies/{company_id}/students"
+    SCHOOLS_PATH = "/api/companies/{company_id}/schools"
+    # An id that no company, school or bus has.
+    UNKNOWN_ID = 999
+    # One more than the largest id that a BIGINT column can hold.
+    TOO_BIG_ID = 2**63
+    # Newer than all the students of SchoolChoiceConstants.
+    UNSEATED_CREATED_AT = "2026-04-08T09:00:00+00:00"
+    # Newer than all of DATED_SCHOOLS, for another company.
+    OTHER_COMPANY_SCHOOL = {
+        "name": "Colegio Los Nogales",
+        "created_at": "2026-03-07T09:00:00+00:00",
+    }
+    SCHOOL_REJECTED_ANSWER = {
+        "detail": {
+            "field": "school",
+            "message": "The school does not work with this company.",
+        }
+    }
+    BUS_REJECTED_ANSWER = {
+        "detail": {
+            "field": "bus",
+            "message": "The bus does not belong to this company.",
+        }
     }
 
 

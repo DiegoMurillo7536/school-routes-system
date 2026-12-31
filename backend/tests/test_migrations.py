@@ -1,6 +1,13 @@
 from tests.bus_support import BusSupport
 from tests.company_support import CompanySupport
-from tests.constants import BusConstants, CompanyConstants, MigrationConstants
+from tests.constants import (
+    BusConstants,
+    CompanyConstants,
+    MigrationConstants,
+    SchoolChoiceConstants,
+    StudentConstants,
+)
+from tests.school_choice_support import SchoolChoiceSupport
 
 
 class TestMigrations:
@@ -50,3 +57,24 @@ class TestMigrations:
                 for row in rows_after[table]:
                     CompanySupport.assert_saved(row, {})
             assert database.rows(CompanyConstants.COMPANIES_TABLE) == companies
+
+    def test_71_s1_a_saved_student_keeps_its_data_and_has_no_bus(self, postgres_server):
+        """Issue 71 S1: the update adds an empty bus to the students already saved."""
+        with postgres_server.new_database() as database:
+            # Arrange
+            database.migrate(MigrationConstants.REVISION_WITHOUT_STUDENT_BUSES)
+            school_id, *_ = SchoolChoiceSupport.save_schools(database)
+            SchoolChoiceSupport.save_students(
+                database, school_id, SchoolChoiceConstants.DATED_STUDENTS[:1]
+            )
+            (student,) = database.rows(StudentConstants.STUDENTS_TABLE)
+            parents = database.rows(StudentConstants.PARENTS_TABLE)
+
+            # Act
+            database.migrate()
+
+            # Assert
+            assert database.rows(StudentConstants.STUDENTS_TABLE) == [
+                {**student, "bus_id": None}
+            ]
+            assert database.rows(StudentConstants.PARENTS_TABLE) == parents

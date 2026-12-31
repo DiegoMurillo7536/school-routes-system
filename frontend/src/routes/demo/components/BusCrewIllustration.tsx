@@ -1,13 +1,9 @@
+import CompanyBus from "@/routes/demo/components/CompanyBus";
 import CrewMember from "@/routes/demo/components/CrewMember";
 import WideStreet from "@/routes/demo/components/WideStreet";
-import {
-  BusColorOptions,
-  BusPlateSign,
-  CompanyBusSign,
-} from "@/routes/demo/constants";
+import { CompanyBusSign } from "@/routes/demo/constants";
 import { type SavedBus } from "@/routes/demo/services/BusesApi";
 import { PaintedName } from "@/routes/demo/utils/PaintedName";
-import Bus from "@/shared/drawings/Bus";
 import Cloud from "@/shared/drawings/Cloud";
 import { DrawingPalette as Palette } from "@/shared/drawings/constants";
 import SafetyVest from "@/shared/drawings/SafetyVest";
@@ -21,19 +17,6 @@ interface BusCrewIllustrationProps {
 
 /** Wide drawing of a school bus on the road with the company name, shortened if it is long, on the white sign on its side, its plate between the wheels, and its monitor and its conductor at the windows, who say their names. */
 export default class BusCrewIllustration extends LocalizedComponent<BusCrewIllustrationProps> {
-  /** Render the bus of its color, with the company name and, once it has one, its plate in capital letters. */
-  private renderBus(companyName: PaintedName) {
-    const { color, plate } = this.props.bus;
-    const paintedPlate = new PaintedName(plate.toUpperCase(), "", BusPlateSign);
-    return (
-      <Bus
-        x={552} y={354} paint={BusColorOptions.PAINTS[color]}
-        sign={companyName.text} signFontSize={companyName.fontSize}
-        plate={paintedPlate.text ? { text: paintedPlate.text, fontSize: paintedPlate.fontSize } : undefined}
-      />
-    );
-  }
-
   /** Render the monitor at the last side window and the conductor behind the windshield. Their bubbles stay in the middle of the drawing, which phones do not crop. */
   private renderCrew() {
     const { conductor, monitor } = this.props.bus;
@@ -61,8 +44,9 @@ export default class BusCrewIllustration extends LocalizedComponent<BusCrewIllus
 
   /** Render the accessible drawing in a rounded frame as wide as its place. On narrow screens it keeps its height and crops its sides, so that the bus in the middle stays large enough to read. */
   render() {
+    const { companyName, bus } = this.props;
     const paintedName = new PaintedName(
-      this.props.companyName,
+      companyName,
       this.copy.defaultCompanyName,
       CompanyBusSign,
     );
@@ -72,7 +56,7 @@ export default class BusCrewIllustration extends LocalizedComponent<BusCrewIllus
           <circle cx="150" cy="74" r="38" fill={Palette.SUN_YELLOW} />
           <Cloud x={960} y={82} />
         </WideStreet>
-        {this.renderBus(paintedName)}
+        <CompanyBus x={552} y={354} companyName={companyName} color={bus.color} plate={bus.plate} />
         {this.renderCrew()}
       </svg>
     );

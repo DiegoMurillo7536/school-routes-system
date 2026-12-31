@@ -22,8 +22,8 @@ export class PagePaths {
 /** Who the visitor can be in the demo: a school or a route company. */
 export type SimulationRole = "school" | "company";
 
-/** What the visitor can do on the route company page to select a company: register a new one or choose an existing one. */
-export type CompanyTask = "register" | "choose";
+/** What the visitor can do to select the company or the school of a simulation: register a new one or choose an existing one. */
+export type SelectionTask = "register" | "choose";
 
 /** The steps to create a school: naming it and marking the companies that work with it. */
 export type SchoolStep = "school" | "companies";
@@ -64,8 +64,19 @@ export type StudentFieldName =
   | `student.${"name" | "document" | "course"}`
   | `parent.${"name" | "phone" | "document"}`;
 
-/** Every field to register a student: the text ones and the schedule. */
-export type StudentInputName = StudentFieldName | "student.shift";
+/** What a company chooses for a student, named as the server names it: the school and the bus. */
+export class StudentRouteFields {
+  static readonly ALL = ["school", "bus"] as const;
+}
+
+/** One of those fields. */
+export type StudentRouteField = (typeof StudentRouteFields.ALL)[number];
+
+/** Every field to register a student: the text ones, the schedule and, for a company, the school and the bus. */
+export type StudentInputName =
+  | StudentFieldName
+  | "student.shift"
+  | StudentRouteField;
 
 /** The text fields to register a student whose value cannot be repeated: the document among the students. The one of the parent can, because siblings share it. */
 export class UniqueStudentFields {

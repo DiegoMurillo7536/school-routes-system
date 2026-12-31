@@ -1,9 +1,11 @@
 import { Component, createRef } from "react";
 import BusListPage from "@/routes/demo/components/BusListPage";
 import BusRegistration from "@/routes/demo/components/BusRegistration";
+import CompanyStudents from "@/routes/demo/components/CompanyStudents";
 import { BusListLimit } from "@/routes/demo/constants";
 import { BusesApi, type SavedBus } from "@/routes/demo/services/BusesApi";
 import { type RegisteredCompany } from "@/routes/demo/services/CompaniesApi";
+import { type SavedStudent } from "@/routes/demo/services/StudentsApi";
 
 /** What the component needs: the company that the buses belong to, and whether the visitor has just registered it, so it has none yet. */
 interface CompanyBusesProps {
@@ -11,15 +13,16 @@ interface CompanyBusesProps {
   justRegistered: boolean;
 }
 
-/** The state of CompanyBuses: the newest buses of the company, newest first, or undefined until they are loaded, whether they could not be loaded, whether the visitor is registering another one, and the plate of the one they have just saved, or undefined if they have not. */
+/** The state of CompanyBuses: the newest buses of the company, newest first, or undefined until they are loaded, whether they could not be loaded, whether the visitor is registering another one, the plate of the one they have just saved, or undefined if they have not, and the newest students of the company, newest first, or undefined while the visitor is not on their pages. */
 interface CompanyBusesState {
   buses?: SavedBus[];
   loadingFailed: boolean;
   registering: boolean;
   savedPlate?: string;
+  students?: SavedStudent[];
 }
 
-/** Keeps the newest buses of the company selected for the demo and shows either the steps to register one or the page with all of them. The visitor starts in the steps if the company has none. */
+/** Keeps the newest buses of the company selected for the demo and shows the steps to register one, the page with all of them or the pages of the students. The visitor starts in the steps if the company has none. */
 export default class CompanyBuses extends Component<
   CompanyBusesProps,
   CompanyBusesState
@@ -76,10 +79,30 @@ export default class CompanyBuses extends Component<
     }));
   };
 
-  /** Render the steps or the page with the buses. */
+  /** Open the pages of the students, and forget the bus saved before, so that its message does not come back. */
+  private readonly showStudents = (students: SavedStudent[]) => {
+    this.setState({ students, savedPlate: undefined });
+  };
+
+  /** Leave the pages of the students, which are asked for again the next time, and show the buses. */
+  private readonly showBuses = () => {
+    this.setState({ students: undefined });
+  };
+
+  /** Render the pages of the students, the steps or the page with the buses. */
   render() {
     const { company } = this.props;
-    const { buses, loadingFailed, registering, savedPlate } = this.state;
+    const { buses, loadingFailed, registering, savedPlate, students } =
+      this.state;
+    if (students) {
+      return (
+        <CompanyStudents
+          company={company}
+          loadedStudents={students}
+          onSeeBuses={this.showBuses}
+        />
+      );
+    }
     return registering ? (
       <BusRegistration
         company={company}
@@ -89,12 +112,13 @@ export default class CompanyBuses extends Component<
     ) : (
       <BusListPage
         ref={this.listPage}
-        companyName={company.name}
+        company={company}
         buses={buses}
         loadingFailed={loadingFailed}
         savedPlate={savedPlate}
         onRegister={this.openSteps}
         onRetry={this.retryLoading}
+        onStudentsLoaded={this.showStudents}
       />
     );
   }

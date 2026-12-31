@@ -3,12 +3,13 @@ import {
   type BusColor,
   type BusFieldName,
   type BusStep,
-  type CompanyTask,
+  type SelectionTask,
   type SchoolStep,
   type Language,
   type SimulationRole,
   type StudentFieldName,
   type StudentGroup,
+  type StudentRouteField,
   type StudentShift,
   type UniqueBusField,
   type UniqueStudentField,
@@ -123,6 +124,34 @@ export interface PageCopy {
   schoolNameField: DemoFieldCopy;
   /** The error when the name of the school belongs to another one. */
   schoolNameTaken: string;
+  /** The accessible name of the switch between creating a school and choosing an existing one. */
+  schoolTaskSwitchName: string;
+  /** The label of each of those tasks. */
+  schoolTasks: Readonly<Record<SelectionTask, string>>;
+  /** The name of the list of existing schools. */
+  schoolListName: string;
+  /** Return how many companies and students a school of that list has. */
+  schoolCounts: (companyCount: number, studentCount: number) => string;
+  /** The button that shows the students of the chosen school or of the company. */
+  studentsSee: string;
+  /** The button that opens the checklist to change the companies of the chosen school. */
+  schoolChangeCompanies: string;
+  /** The button that saves the companies marked in that checklist. */
+  schoolCompaniesSave: string;
+  /** The button that closes that checklist without saving. */
+  schoolCompaniesCancel: string;
+  /** Return what the card says when the companies of that school have just been saved. */
+  schoolCompaniesSaved: (schoolName: string) => string;
+  /** What the card says when the companies could not be saved. */
+  schoolCompaniesSavingFailed: string;
+  /** What the page says when the students of the chosen school or of the company cannot be loaded. */
+  studentsLoadingFailed: string;
+  /** What the page says instead of the list when the schools cannot be loaded. */
+  schoolsLoadingFailed: string;
+  /** What the page says instead of the list while there are no schools. */
+  schoolNoneYet: string;
+  /** The button that opens the form to create a school while there are none. */
+  schoolCreate: string;
   /** The name of each step to create a school. */
   schoolSteps: Readonly<Record<SchoolStep, string>>;
   /** The button that goes to the second step. */
@@ -149,7 +178,7 @@ export interface PageCopy {
   /** The accessible name of the switch between the tasks of the route company page. */
   demoTaskSwitchName: string;
   /** The button of each task of the route company page. */
-  demoTasks: Readonly<Record<CompanyTask, string>>;
+  demoTasks: Readonly<Record<SelectionTask, string>>;
   demoFields: Readonly<
     Record<
       "companyName" | "address" | "administratorName" | "role",
@@ -221,8 +250,8 @@ export interface PageCopy {
   busRegisterAnother: string;
   /** Return what that page says when the bus with that plate has just been saved. */
   busSaved: (plate: string) => string;
-  /** Return the title of the page to register a student of that school. */
-  studentHeading: (schoolName: string) => string;
+  /** Return the title of the page to register a student of that school or company. */
+  studentHeading: (ownerName: string) => string;
   /** The name of each group of fields to register a student. */
   studentGroups: Readonly<Record<StudentGroup, string>>;
   /** The text fields of both groups. */
@@ -239,10 +268,10 @@ export interface PageCopy {
   studentSave: string;
   /** What the form says when the student could not be saved and no field is to blame. */
   studentSavingFailed: string;
-  /** Return the title of the page with the students of that school. */
-  studentListHeading: (schoolName: string) => string;
-  /** Return what that page says when that school has no students. */
-  studentNoneYet: (schoolName: string) => string;
+  /** Return the title of the page with the students of that school or company. */
+  studentListHeading: (ownerName: string) => string;
+  /** Return what that page says when that school or company has no students. */
+  studentNoneYet: (ownerName: string) => string;
   /** The button that opens the page to register a student while there are none. */
   studentRegister: string;
   /** The button that opens the page to register a student when there are some. */
@@ -255,6 +284,34 @@ export interface PageCopy {
   studentCardNoName: string;
   /** What that card shows while the student has no course or no schedule. */
   studentCardNoDetail: string;
+  /** The name of the group to choose the school and the bus of a student, which only a company has. */
+  studentRouteGroup: string;
+  /** The name of each field of that group, also on the student's card and in the list. */
+  studentRouteFields: Readonly<Record<StudentRouteField, string>>;
+  /** What each of those fields says when nothing is chosen. */
+  studentRouteMissing: Readonly<Record<StudentRouteField, string>>;
+  /** What each of those fields says when the chosen one is no longer of the company. */
+  studentRouteRejected: Readonly<Record<StudentRouteField, string>>;
+  /** What the student's card shows while a company has not chosen the school. */
+  studentCardNoSchool: string;
+  /** What that card shows while a company has not chosen the bus. */
+  studentCardNoBus: string;
+  /** The accessible name of the drawing of that card for a company. */
+  studentCompanyCardIllustrationName: string;
+  /** The button that goes from the students of a company to its buses. */
+  studentSeeBuses: string;
+  /** What the page says when the schools and the buses to choose from cannot be loaded. */
+  studentOptionsFailed: string;
+  /** Return the title of the page shown instead of the form while no school works with that company. */
+  studentNoSchoolsHeading: (companyName: string) => string;
+  /** What that page says to do. */
+  studentNoSchoolsText: string;
+  /** The button that goes back to the students of the company. */
+  studentBackToList: string;
+  /** Return the accessible name of the drawing of the students of that company beside the bus of the newest one. */
+  companyStudentsIllustrationName: (companyName: string) => string;
+  /** Return the accessible name of that drawing while the company has no students. */
+  companyNoStudentsIllustrationName: (companyName: string) => string;
   /** Return the accessible name of the drawing of that school with those students in front of it. */
   schoolStudentsIllustrationName: (
     schoolName: string,
@@ -410,6 +467,32 @@ export class Translations {
         placeholder: "Ej.: Colegio Mar Azul",
       },
       schoolNameTaken: "Ya existe un colegio con este nombre",
+      schoolTaskSwitchName: "Qué colegio usar",
+      schoolTasks: {
+        register: "Crear uno nuevo",
+        choose: "Elegir uno existente",
+      },
+      schoolListName: "Últimos 5 colegios creados",
+      /** Tell how many companies and students a school has in Spanish. */
+      schoolCounts: (companyCount, studentCount) => {
+        const companies = companyCount === 1 ? "empresa" : "empresas";
+        const students = studentCount === 1 ? "estudiante" : "estudiantes";
+        return `${companyCount} ${companies} · ${studentCount || "Sin"} ${students}`;
+      },
+      studentsSee: "Ver estudiantes",
+      schoolChangeCompanies: "Cambiar empresas",
+      schoolCompaniesSave: "Guardar empresas",
+      schoolCompaniesCancel: "Cancelar",
+      /** Tell that the companies of a school were saved in Spanish. */
+      schoolCompaniesSaved: (schoolName) =>
+        `Guardamos las empresas de ${schoolName}.`,
+      schoolCompaniesSavingFailed:
+        "No pudimos guardar las empresas. Inténtalo de nuevo.",
+      studentsLoadingFailed:
+        "No pudimos cargar los estudiantes. Inténtalo de nuevo.",
+      schoolsLoadingFailed: "No pudimos cargar los colegios.",
+      schoolNoneYet: "Todavía no hay colegios",
+      schoolCreate: "Crear un colegio",
       schoolSteps: { school: "Colegio", companies: "Empresas" },
       schoolContinue: "Continuar",
       schoolCompaniesQuestion:
@@ -530,7 +613,7 @@ export class Translations {
       /** Tell that a bus was saved in Spanish. */
       busSaved: (plate) => `Guardamos el bus ${plate}.`,
       /** Title the page to register a student in Spanish. */
-      studentHeading: (schoolName) => `Registra un estudiante de ${schoolName}`,
+      studentHeading: (ownerName) => `Registra un estudiante de ${ownerName}`,
       studentGroups: { student: "Estudiante", parent: "Acudiente" },
       studentFields: {
         "student.name": {
@@ -565,11 +648,11 @@ export class Translations {
       studentSave: "Guardar estudiante",
       studentSavingFailed:
         "No pudimos guardar el estudiante. Inténtalo de nuevo.",
-      /** Title the page with the students of a school in Spanish. */
-      studentListHeading: (schoolName) => `Los estudiantes de ${schoolName}`,
-      /** Tell that a school has no students in Spanish. */
-      studentNoneYet: (schoolName) =>
-        `${schoolName} todavía no tiene estudiantes`,
+      /** Title the page with the students of a school or a company in Spanish. */
+      studentListHeading: (ownerName) => `Los estudiantes de ${ownerName}`,
+      /** Tell that a school or a company has no students in Spanish. */
+      studentNoneYet: (ownerName) =>
+        `${ownerName} todavía no tiene estudiantes`,
       studentRegister: "Registrar un estudiante",
       studentRegisterAnother: "Registrar otro estudiante",
       /** Tell that a student was saved in Spanish. */
@@ -578,6 +661,34 @@ export class Translations {
         "El carné del estudiante, con su nombre, su curso, su jornada y su acudiente",
       studentCardNoName: "Sin nombre aún",
       studentCardNoDetail: "—",
+      studentRouteGroup: "Su ruta",
+      studentRouteFields: { school: "Colegio", bus: "Bus" },
+      studentRouteMissing: {
+        school: "Elige el colegio.",
+        bus: "Elige el bus.",
+      },
+      studentRouteRejected: {
+        school: "Este colegio ya no trabaja con la empresa. Elige otro.",
+        bus: "Este bus ya no es de la empresa. Elige otro.",
+      },
+      studentCardNoSchool: "Su colegio",
+      studentCardNoBus: "Sin bus aún",
+      studentCompanyCardIllustrationName:
+        "El carné del estudiante, con su colegio, su nombre, su curso, su jornada, su acudiente y su bus",
+      studentSeeBuses: "Ver buses",
+      studentOptionsFailed: "No pudimos cargar los colegios y los buses.",
+      /** Tell that no school works with a company in Spanish. */
+      studentNoSchoolsHeading: (companyName) =>
+        `Ningún colegio trabaja todavía con ${companyName}`,
+      studentNoSchoolsText:
+        "Primero, un colegio tiene que elegir esta empresa.",
+      studentBackToList: "Volver a los estudiantes",
+      /** Name the drawing of the students of a company in Spanish. */
+      companyStudentsIllustrationName: (companyName) =>
+        `Los estudiantes de ${companyName} junto a su bus`,
+      /** Name the drawing of a company without students in Spanish. */
+      companyNoStudentsIllustrationName: (companyName) =>
+        `Un bus de ${companyName}, sin estudiantes todavía`,
       /** Name the drawing of the school with its students in Spanish. */
       schoolStudentsIllustrationName: (schoolName, studentNames) =>
         `${schoolName} y sus estudiantes: ${studentNames.join(", ")}`,
@@ -726,6 +837,31 @@ export class Translations {
         placeholder: "E.g. Blue Sea School",
       },
       schoolNameTaken: "A school with this name already exists",
+      schoolTaskSwitchName: "Which school to use",
+      schoolTasks: {
+        register: "Create a new one",
+        choose: "Choose an existing one",
+      },
+      schoolListName: "Last 5 schools created",
+      /** Tell how many companies and students a school has in English. */
+      schoolCounts: (companyCount, studentCount) => {
+        const companies = companyCount === 1 ? "company" : "companies";
+        const students = studentCount === 1 ? "student" : "students";
+        return `${companyCount} ${companies} · ${studentCount || "No"} ${students}`;
+      },
+      studentsSee: "See students",
+      schoolChangeCompanies: "Change companies",
+      schoolCompaniesSave: "Save companies",
+      schoolCompaniesCancel: "Cancel",
+      /** Tell that the companies of a school were saved in English. */
+      schoolCompaniesSaved: (schoolName) =>
+        `We saved the companies of ${schoolName}.`,
+      schoolCompaniesSavingFailed:
+        "We couldn't save the companies. Please try again.",
+      studentsLoadingFailed: "We couldn't load the students. Please try again.",
+      schoolsLoadingFailed: "We couldn't load the schools.",
+      schoolNoneYet: "There are no schools yet",
+      schoolCreate: "Create a school",
       schoolSteps: { school: "School", companies: "Companies" },
       schoolContinue: "Continue",
       schoolCompaniesQuestion: "Which route companies work with the school?",
@@ -836,7 +972,7 @@ export class Translations {
       /** Tell that a bus was saved in English. */
       busSaved: (plate) => `We saved the bus ${plate}.`,
       /** Title the page to register a student in English. */
-      studentHeading: (schoolName) => `Register a student of ${schoolName}`,
+      studentHeading: (ownerName) => `Register a student of ${ownerName}`,
       studentGroups: { student: "Student", parent: "Parent" },
       studentFields: {
         "student.name": {
@@ -870,10 +1006,10 @@ export class Translations {
       },
       studentSave: "Save student",
       studentSavingFailed: "We couldn't save the student. Please try again.",
-      /** Title the page with the students of a school in English. */
-      studentListHeading: (schoolName) => `The students of ${schoolName}`,
-      /** Tell that a school has no students in English. */
-      studentNoneYet: (schoolName) => `${schoolName} has no students yet`,
+      /** Title the page with the students of a school or a company in English. */
+      studentListHeading: (ownerName) => `The students of ${ownerName}`,
+      /** Tell that a school or a company has no students in English. */
+      studentNoneYet: (ownerName) => `${ownerName} has no students yet`,
       studentRegister: "Register a student",
       studentRegisterAnother: "Register another student",
       /** Tell that a student was saved in English. */
@@ -882,6 +1018,34 @@ export class Translations {
         "The student's card, with their name, their grade, their schedule and their parent",
       studentCardNoName: "No name yet",
       studentCardNoDetail: "—",
+      studentRouteGroup: "Their route",
+      studentRouteFields: { school: "School", bus: "Bus" },
+      studentRouteMissing: {
+        school: "Choose the school.",
+        bus: "Choose the bus.",
+      },
+      studentRouteRejected: {
+        school:
+          "This school no longer works with the company. Choose another one.",
+        bus: "This bus no longer belongs to the company. Choose another one.",
+      },
+      studentCardNoSchool: "Their school",
+      studentCardNoBus: "No bus yet",
+      studentCompanyCardIllustrationName:
+        "The student's card, with their school, their name, their grade, their schedule, their parent and their bus",
+      studentSeeBuses: "See buses",
+      studentOptionsFailed: "We couldn't load the schools and the buses.",
+      /** Tell that no school works with a company in English. */
+      studentNoSchoolsHeading: (companyName) =>
+        `No school works with ${companyName} yet`,
+      studentNoSchoolsText: "First, a school has to choose this company.",
+      studentBackToList: "Back to the students",
+      /** Name the drawing of the students of a company in English. */
+      companyStudentsIllustrationName: (companyName) =>
+        `The students of ${companyName} next to their bus`,
+      /** Name the drawing of a company without students in English. */
+      companyNoStudentsIllustrationName: (companyName) =>
+        `A bus of ${companyName}, with no students yet`,
       /** Name the drawing of the school with its students in English. */
       schoolStudentsIllustrationName: (schoolName, studentNames) =>
         `${schoolName} and its students: ${studentNames.join(", ")}`,

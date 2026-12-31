@@ -38,6 +38,11 @@ class SchoolConstants:
     """Fixed settings for schools and their companies."""
 
     SCHOOLS_PATH = "/api/schools"
+    # The route fills in the id of the school.
+    SCHOOL_COMPANIES_PATH = f"{SCHOOLS_PATH}/{{school_id}}/companies"
+    # The route fills in the id of the company.
+    COMPANY_SCHOOLS_PATH = f"{CompanyConstants.COMPANIES_PATH}/{{company_id}}/schools"
+    NEWEST_SCHOOLS_LIMIT = 5
     NAME_MAX_LENGTH = 100
     UNIQUE_NAME_INDEX = "uq_schools_lower_name"
     UNIQUE_COMPANY_CONSTRAINT = "uq_school_company_school_id_company_id"
@@ -89,6 +94,9 @@ class StudentConstants:
 
     # The route fills in the id of the school.
     STUDENTS_PATH = f"{SchoolConstants.SCHOOLS_PATH}/{{school_id}}/students"
+    # The route fills in the id of the company.
+    COMPANY_STUDENTS_PATH = f"{CompanyConstants.COMPANIES_PATH}/{{company_id}}/students"
+    NEWEST_STUDENTS_LIMIT = 5
     NAME_MAX_LENGTH = 100
     DOCUMENT_MAX_LENGTH = 20
     COURSE_MAX_LENGTH = 20
@@ -96,6 +104,8 @@ class StudentConstants:
     SHIFT_MAX_LENGTH = 10
     PHONE_MAX_LENGTH = 20
     SCHOOL_FOREIGN_KEY = "fk_students_school_id"
+    BUS_FOREIGN_KEY = "fk_students_bus_id"
+    BUS_INDEX = "ix_students_bus_id"
     UNIQUE_PARENT_DOCUMENT_INDEX = "uq_parents_document"
     UNIQUE_DOCUMENT_INDEX = "uq_students_document"
     # The field of the request with the document of the student.
@@ -103,6 +113,13 @@ class StudentConstants:
     # It never contains the document, because the answers are logged.
     DOCUMENT_TAKEN_MESSAGE = "A student with this document is already registered."
     UNKNOWN_SCHOOL_MESSAGE = "The school is not registered."
+    # The choices of a company that can be rejected when it registers a student.
+    SCHOOL_FIELD = "school"
+    BUS_FIELD = "bus"
+    REJECTED_MESSAGE_BY_FIELD = {
+        SCHOOL_FIELD: "The school does not work with this company.",
+        BUS_FIELD: "The bus does not belong to this company.",
+    }
 
 
 class FakeBusConstants:

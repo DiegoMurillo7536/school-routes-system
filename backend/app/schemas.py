@@ -66,10 +66,9 @@ class CompanyDetailsResponse(BaseModel):
     administrator: AdministratorResponse
 
 
-class SchoolRequest(BaseModel):
-    """The school to save, with the ids of its companies."""
+class SchoolCompaniesRequest(BaseModel):
+    """The ids of the companies that a school works with."""
 
-    name: RequiredText = Field(max_length=SchoolConstants.NAME_MAX_LENGTH)
     company_ids: list[SavedId] = Field(min_length=SchoolConstants.MIN_COMPANIES)
 
     @field_validator("company_ids")
@@ -81,11 +80,35 @@ class SchoolRequest(BaseModel):
         return company_ids
 
 
+class SchoolRequest(SchoolCompaniesRequest):
+    """The school to save, with the ids of its companies."""
+
+    name: RequiredText = Field(max_length=SchoolConstants.NAME_MAX_LENGTH)
+
+
 class SchoolResponse(BaseModel):
     """The saved school."""
 
     id: int
     name: str
+
+
+class SchoolCompanyResponse(BaseModel):
+    """A company that a school works with."""
+
+    id: int
+    name: str
+    address: str
+
+
+class SchoolDetailsResponse(BaseModel):
+    """A listed school, with its companies and how many students it has."""
+
+    id: int
+    name: str
+    created_at: datetime
+    companies: list[SchoolCompanyResponse]
+    student_count: int
 
 
 class CrewMemberRequest(BaseModel):
@@ -166,3 +189,53 @@ class StudentResponse(BaseModel):
     """The saved student, without the private data."""
 
     id: int
+
+
+class StudentDataResponse(BaseModel):
+    """The data of a listed student, without the document."""
+
+    name: str
+    course: str
+    shift: str
+
+
+class ParentResponse(BaseModel):
+    """The parent of a listed student, without the document and the phone."""
+
+    name: str
+
+
+class StudentDetailsResponse(BaseModel):
+    """A listed student, with its parent."""
+
+    id: int
+    # The request logger hides these two keys, because they hold personal data.
+    student: StudentDataResponse
+    parent: ParentResponse
+
+
+class CompanyStudentRequest(StudentRequest):
+    """The student that a company registers, with its school and its bus."""
+
+    school_id: SavedId
+    bus_id: SavedId
+
+
+class StudentSchoolResponse(BaseModel):
+    """The school of a student listed by a company."""
+
+    name: str
+
+
+class StudentBusResponse(BaseModel):
+    """The bus where a student has a seat."""
+
+    plate: str
+    color: str
+
+
+class CompanyStudentResponse(StudentDetailsResponse):
+    """A student listed by a company, with its school and its bus."""
+
+    school: StudentSchoolResponse
+    bus: StudentBusResponse

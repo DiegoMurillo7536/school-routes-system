@@ -1,5 +1,5 @@
-import ErrorText from "@/routes/demo/components/ErrorText";
 import RadioCard from "@/routes/demo/components/RadioCard";
+import RadioGroup from "@/routes/demo/components/RadioGroup";
 import { StudentFormOptions } from "@/routes/demo/constants";
 import { type StudentShift } from "@/shared/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
@@ -18,10 +18,12 @@ export default class StudentShiftField extends LocalizedComponent<StudentShiftFi
     const { chosenShift, shiftMissing, onChoose } = this.props;
     const { studentShiftLabel, studentShifts, studentNoShiftChosen } =
       this.copy;
-    const errorId = "student.shift-error";
     return (
-      <fieldset aria-describedby={shiftMissing ? errorId : undefined}>
-        <legend className="text-base font-semibold">{studentShiftLabel}</legend>
+      <RadioGroup
+        name="student.shift"
+        legend={studentShiftLabel}
+        error={shiftMissing ? studentNoShiftChosen : undefined}
+      >
         <div className="mt-1.5 flex flex-wrap gap-2.5">
           {StudentFormOptions.SHIFTS.map((shift, index) => (
             <RadioCard
@@ -36,12 +38,7 @@ export default class StudentShiftField extends LocalizedComponent<StudentShiftFi
             </RadioCard>
           ))}
         </div>
-        {shiftMissing && (
-          <div className="mt-1.5">
-            <ErrorText id={errorId}>{studentNoShiftChosen}</ErrorText>
-          </div>
-        )}
-      </fieldset>
+      </RadioGroup>
     );
   }
 }

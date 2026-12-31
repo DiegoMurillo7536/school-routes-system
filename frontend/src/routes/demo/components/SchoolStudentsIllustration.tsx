@@ -1,7 +1,7 @@
-import { type DrawnStudent } from "@/routes/demo/components/StudentCard";
-import StudentFigure from "@/routes/demo/components/StudentFigure";
+import StudentRow from "@/routes/demo/components/StudentRow";
 import WideStreet from "@/routes/demo/components/WideStreet";
-import { SchoolNameSign, SchoolStudentRow } from "@/routes/demo/constants";
+import { SchoolNameSign } from "@/routes/demo/constants";
+import { type DrawnStudent } from "@/routes/demo/utils/DrawnStudents";
 import { PaintedName } from "@/routes/demo/utils/PaintedName";
 import Cloud from "@/shared/drawings/Cloud";
 import { DrawingPalette as Palette } from "@/shared/drawings/constants";
@@ -26,24 +26,12 @@ export default class SchoolStudentsIllustration extends LocalizedComponent<Schoo
     return <School x={300} y={330} sign={paintedName.text} signFontSize={paintedName.fontSize} />;
   }
 
-  /** Render the students, at least one, in a centered row, closer together when there are many. The first one greets. */
-  private renderStudents() {
-    const { students } = this.props;
-    const count = students.length;
-    const step = Math.min(SchoolStudentRow.MAX_STEP, SchoolStudentRow.WIDTH / count);
-    const firstX = SchoolStudentRow.CENTER_X - ((count - 1) * step) / 2;
-    return students.map(({ id, look }, index) => (
-      <StudentFigure key={id} x={firstX + index * step} y={SchoolStudentRow.GROUND_Y} scale={3.4} look={look} greeting={index === 0} />
-    ));
-  }
-
   /** Render the accessible drawing in a rounded frame as wide as its place. It is never cropped, because the school and its students fill it from side to side. */
   render() {
     const { schoolName, students } = this.props;
     const { schoolStudentsIllustrationName, schoolNoStudentsIllustrationName } =
       this.copy;
-    const hasStudents = students.length > 0;
-    const name = hasStudents
+    const name = students.length > 0
       ? schoolStudentsIllustrationName(
           schoolName,
           students.map((student) => student.name),
@@ -56,7 +44,7 @@ export default class SchoolStudentsIllustration extends LocalizedComponent<Schoo
           <Cloud x={96} y={70} />
         </WideStreet>
         {this.renderSchool()}
-        {hasStudents && this.renderStudents()}
+        <StudentRow students={students} />
       </svg>
     );
   }

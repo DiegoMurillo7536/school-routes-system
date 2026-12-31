@@ -1,5 +1,5 @@
 import { type ReactNode } from "react";
-import LoadingFailure from "@/routes/demo/components/LoadingFailure";
+import LoadedList from "@/routes/demo/components/LoadedList";
 import {
   CompaniesApi,
   type ListedCompany,
@@ -14,53 +14,24 @@ interface NewestCompaniesProps {
   onReloaded: () => void;
 }
 
-/** The state of NewestCompanies: the companies the server sent, or undefined until they arrive, and whether they could not be loaded. */
-interface NewestCompaniesState {
-  companies?: ListedCompany[];
-  loadingFailed: boolean;
-}
-
 /** Loads the newest registered companies for the component that shows them. It asks the server for them each time it is put on the page. */
-export default class NewestCompanies extends LocalizedComponent<
-  NewestCompaniesProps,
-  NewestCompaniesState
-> {
-  state: NewestCompaniesState = { loadingFailed: false };
+export default class NewestCompanies extends LocalizedComponent<NewestCompaniesProps> {
+  /** Ask the server for the companies. */
+  private readonly load = () =>
+    CompaniesApi.listNewest(this.props.onlyWithBuses ?? false);
 
-  /** Load the companies as soon as the component is on the page. */
-  async componentDidMount() {
-    await this.loadCompanies();
-  }
-
-  /** Ask the server for the companies and keep them and pass them on, or keep the fact that they could not be loaded. Once the page shows the companies, call back. */
-  private async loadCompanies(onShown?: () => void) {
-    const { onlyWithBuses = false } = this.props;
-    const result = await CompaniesApi.listNewest(onlyWithBuses);
-    if (result.status === "loaded") {
-      this.setState({ companies: result.companies }, onShown);
-      this.props.onLoaded?.(result.companies);
-    } else {
-      this.setState({ loadingFailed: true });
-    }
-  }
-
-  /** Load the companies again after a failure. */
-  private readonly retryLoading = () =>
-    this.loadCompanies(this.props.onReloaded);
-
-  /** Render the companies as the parent asks. Until they arrive, render nothing or, if they could not be loaded, an offer to try again. */
+  /** Render the companies as the parent asks, once they are loaded. */
   render() {
-    const { companies, loadingFailed } = this.state;
-    if (companies) {
-      return this.props.children(companies);
-    }
+    const { children, onLoaded, onReloaded } = this.props;
     return (
-      loadingFailed && (
-        <LoadingFailure
-          message={this.copy.demoLoadingFailed}
-          onRetry={this.retryLoading}
-        />
-      )
+      <LoadedList
+        load={this.load}
+        failureMessage={this.copy.demoLoadingFailed}
+        onLoaded={onLoaded}
+        onReloaded={onReloaded}
+      >
+        {children}
+      </LoadedList>
     );
   }
 }

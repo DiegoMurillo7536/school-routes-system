@@ -1,40 +1,39 @@
 import { createRef, type SubmitEvent } from "react";
-import DemoTextField from "@/routes/demo/components/DemoTextField";
 import FailureAlert from "@/routes/demo/components/FailureAlert";
 import FakeDataButton from "@/routes/demo/components/FakeDataButton";
 import PrimaryButton from "@/routes/demo/components/PrimaryButton";
 import SecondaryButton from "@/routes/demo/components/SecondaryButton";
 import SimulationPage from "@/routes/demo/components/SimulationPage";
 import StudentCardIllustration from "@/routes/demo/components/StudentCardIllustration";
-import StudentShiftField from "@/routes/demo/components/StudentShiftField";
+import StudentFieldGroup from "@/routes/demo/components/StudentFieldGroup";
+import StudentRouteGroup from "@/routes/demo/components/StudentRouteGroup";
 import {
-  StudentFieldLimits,
   StudentFormOptions,
   type StudentLook,
 } from "@/routes/demo/constants";
-import { type CreatedSchool } from "@/routes/demo/services/SchoolsApi";
+import {
+  type ChosenRoute,
+  type RouteOptions,
+} from "@/routes/demo/services/RouteOptionsApi";
 import {
   type SavedStudent,
   type StudentData,
   StudentsApi,
 } from "@/routes/demo/services/StudentsApi";
+import { FakeData } from "@/routes/demo/utils/FakeData";
 import { FakeStudent } from "@/routes/demo/utils/FakeStudent";
-import { RequiredTextRules } from "@/routes/demo/utils/RequiredTextRules";
 import {
   type StudentFieldErrors,
   StudentFieldRules,
   type StudentFieldValues,
 } from "@/routes/demo/utils/StudentFieldRules";
-import {
-  type StudentFieldName,
-  type StudentGroup,
-  type StudentShift,
-} from "@/shared/constants";
+import { type StudentFieldName, type StudentShift } from "@/shared/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
-/** What the page needs: the school that the student belongs to, the look of the student on the card, whom to give the student once it is saved, and what to do when the visitor leaves it for later. */
+/** What the page needs: the school or the company that registers the student, for a company also the schools and the buses to choose from, the look of the student on the card, whom to give the student once it is saved, and what to do when the visitor leaves it for later. */
 interface StudentRegistrationProps {
-  school: CreatedSchool;
+  owner: { id: number; name: string };
+  routeOptions?: RouteOptions;
   look: StudentLook;
   onSaved: (student: SavedStudent) => void;
   onLater: () => void;
@@ -48,11 +47,13 @@ interface StudentRegistrationState {
   fieldErrors: StudentFieldErrors;
   /** The chosen schedule, or undefined until the visitor chooses one. */
   shift?: StudentShift;
+  /** The school and the bus that a company has chosen so far. It stays empty for a school. */
+  route: Partial<ChosenRoute>;
   /** Whether the last save failed for a reason that is not about a field. */
   savingFailed: boolean;
 }
 
-/** The page to register a student of the school, with its parent, in one form. */
+/** The page to register a student of a school or of a company, with its parent, in one form. For a company, the form starts with the school and the bus. */
 export default class StudentRegistration extends LocalizedComponent<
   StudentRegistrationProps,
   StudentRegistrationState
@@ -60,6 +61,7 @@ export default class StudentRegistration extends LocalizedComponent<
   state: StudentRegistrationState = {
     values: {},
     fieldErrors: {},
+    route: {},
     savingFailed: false,
   };
 
@@ -90,11 +92,35 @@ export default class StudentRegistration extends LocalizedComponent<
     }));
   };
 
+  /** Keep the school or the bus the visitor chose and remove the error of that field. */
+  private readonly chooseRoute = (chosen: Partial<ChosenRoute>) => {
+    this.setState(({ route, fieldErrors }) => ({
+      route: { ...route, ...chosen },
+      fieldErrors: {
+        ...fieldErrors,
+        school: chosen.school ? undefined : fieldErrors.school,
+        bus: chosen.bus ? undefined : fieldErrors.bus,
+      },
+    }));
+  };
+
+  /** Return one of the schools and one of the buses at random, or nothing if there are none to choose from. */
+  private fakeRoute(): Partial<ChosenRoute> {
+    const { routeOptions } = this.props;
+    return routeOptions
+      ? {
+          school: FakeData.oneOf(routeOptions.schools),
+          bus: FakeData.oneOf(routeOptions.buses),
+        }
+      : {};
+  }
+
   /** Replace what the form holds with the data of a fake student, without errors or the alert of a failed save. Do nothing while a save is on its way, because its answer is about the data it was sent with. */
   private readonly fillWithFakeData = () => {
     if (!this.isSaving) {
       this.setState({
         ...FakeStudent.create(),
+        route: this.fakeRoute(),
         fieldErrors: {},
         savingFailed: false,
       });
@@ -108,7 +134,7 @@ export default class StudentRegistration extends LocalizedComponent<
     }
   };
 
-  /** Save the student with its parent without reloading the page, unless a save is already on its way. If a field breaks the rules, nothing is sent and each rejected field says why. Once saved, the parent component gets the student. If a value belongs to another student, its field says so. If it is not saved for any other reason, the form stays as the visitor left it, with an alert that saving failed. */
+  /** Save the student with its parent without reloading the page, unless a save is already on its way. If a field breaks the rules, nothing is sent and each rejected field says why. Once saved, the parent component gets the student. If a value belongs to another student, or the school or the bus is no longer of the company, its field says so. If it is not saved for any other reason, the form stays as the visitor left it, with an alert that saving failed. */
   private readonly saveStudent = async (
     event: SubmitEvent<HTMLFormElement>,
   ) => {
@@ -116,15 +142,23 @@ export default class StudentRegistration extends LocalizedComponent<
     if (this.isSaving) {
       return;
     }
-    const { values, shift } = this.state;
-    const fieldErrors = StudentFieldRules.check(values, shift);
+    const { owner, routeOptions, onSaved } = this.props;
+    const { values, shift, route } = this.state;
+    const fieldErrors = {
+      ...StudentFieldRules.check(values, shift),
+      ...(routeOptions && StudentFieldRules.checkRoute(route)),
+    };
     this.showErrors(fieldErrors);
     if (!shift || StudentFieldRules.firstRejected(fieldErrors)) {
       return;
     }
-    const { school, onSaved } = this.props;
+    const data = this.studentData(shift);
+    const { school, bus } = route;
     this.isSaving = true;
-    const result = await StudentsApi.save(school.id, this.studentData(shift));
+    const result =
+      school && bus
+        ? await StudentsApi.saveInCompany(owner.id, data, { school, bus })
+        : await StudentsApi.save(owner.id, data);
     this.isSaving = false;
     if (result.status === "saved") {
       onSaved(result.student);
@@ -166,68 +200,14 @@ export default class StudentRegistration extends LocalizedComponent<
     };
   }
 
-  /** Return the text of a field's error in the language of the page, or undefined if the field has none. */
-  private errorText(name: StudentFieldName) {
-    const reason = this.state.fieldErrors[name];
-    if (reason === "taken") {
-      const takenTexts: Partial<Record<StudentFieldName, string>> =
-        this.copy.studentFieldsTaken;
-      return takenTexts[name];
-    }
-    return (
-      reason &&
-      RequiredTextRules.errorText(
-        reason,
-        StudentFieldLimits.MAX_CHARACTERS[name],
-        this.copy,
-      )
-    );
-  }
-
-  /** Render the fields of one group in a tinted box below its title, in two columns on wide screens, where the first one takes a whole row, and, for the student, the schedules. The title floats because a legend that does not is placed over the edge of the box. */
-  private renderGroup(group: StudentGroup) {
-    const { values, fieldErrors, shift } = this.state;
-    const { studentGroups, studentFields } = this.copy;
-    return (
-      <fieldset
-        key={group}
-        className="min-w-0 rounded-card bg-brand-50 p-4 sm:p-6"
-      >
-        <legend className="float-left w-full pb-4 font-display text-xl font-semibold text-brand-950">
-          {studentGroups[group]}
-        </legend>
-        <div className="clear-both flex flex-col gap-4.5">
-          <div className="grid gap-4.5 sm:grid-cols-2 sm:gap-4 sm:[&>:first-child]:col-span-2">
-            {StudentFormOptions.FIELDS[group].map((name) => (
-              <DemoTextField
-                key={name}
-                name={name}
-                copy={studentFields[name]}
-                value={values[name] ?? ""}
-                error={this.errorText(name)}
-                onValueChange={(value) => this.changeField(name, value)}
-              />
-            ))}
-          </div>
-          {group === "student" && (
-            <StudentShiftField
-              chosenShift={shift}
-              shiftMissing={fieldErrors["student.shift"] !== undefined}
-              onChoose={this.chooseShift}
-            />
-          )}
-        </div>
-      </fieldset>
-    );
-  }
-
   /** Render the card of the student with what the visitor has entered so far. */
   private renderDrawing() {
-    const { school, look } = this.props;
-    const { values, shift } = this.state;
+    const { owner, routeOptions, look } = this.props;
+    const { values, shift, route } = this.state;
     return (
       <StudentCardIllustration
-        schoolName={school.name}
+        schoolName={routeOptions ? (route.school?.name ?? "") : owner.name}
+        busLine={routeOptions && { bus: route.bus }}
         look={look}
         studentName={values["student.name"] ?? ""}
         course={values["student.course"] ?? ""}
@@ -239,17 +219,37 @@ export default class StudentRegistration extends LocalizedComponent<
 
   /** Render the page of the simulation with the button to fill the form with fake data and the form beside the card of the student. The buttons of the form are as wide as their labels on wide screens; on phones, those that do not fit in the row go to the next one and each row is filled. The alert that saving failed shares a box with them so that it takes no space while it is empty. */
   render() {
+    const { owner, routeOptions } = this.props;
+    const { values, fieldErrors, shift, route } = this.state;
     const { busLater, studentHeading, studentSave, studentSavingFailed } =
       this.copy;
     return (
       <SimulationPage
         ref={this.page}
-        heading={studentHeading(this.props.school.name)}
+        heading={studentHeading(owner.name)}
         drawing={this.renderDrawing()}
       >
         <FakeDataButton onFill={this.fillWithFakeData} side="left" />
         <form onSubmit={this.saveStudent} className="mt-6 flex flex-col gap-5">
-          {StudentFormOptions.GROUPS.map((group) => this.renderGroup(group))}
+          {routeOptions && (
+            <StudentRouteGroup
+              options={routeOptions}
+              route={route}
+              fieldErrors={fieldErrors}
+              onChoose={this.chooseRoute}
+            />
+          )}
+          {StudentFormOptions.GROUPS.map((group) => (
+            <StudentFieldGroup
+              key={group}
+              group={group}
+              values={values}
+              fieldErrors={fieldErrors}
+              shift={shift}
+              onFieldChange={this.changeField}
+              onShiftChoose={this.chooseShift}
+            />
+          ))}
           <div>
             <FailureAlert
               message={

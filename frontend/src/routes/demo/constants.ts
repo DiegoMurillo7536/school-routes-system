@@ -3,7 +3,8 @@ import {
   type BusColor,
   type BusFieldName,
   type BusStep,
-  type CompanyTask,
+  type Language,
+  type SelectionTask,
   type SchoolStep,
   type StudentFieldName,
   type StudentGroup,
@@ -28,6 +29,21 @@ export class ApiPaths {
   /** Return the path of the buses of the company with that id. */
   static busesOf(companyId: number) {
     return `${ApiPaths.COMPANIES}/${companyId}/buses`;
+  }
+
+  /** Return the path of the schools that work with the company with that id. */
+  static schoolsOfCompany(companyId: number) {
+    return `${ApiPaths.COMPANIES}/${companyId}/schools`;
+  }
+
+  /** Return the path of the students of the company with that id. */
+  static studentsOfCompany(companyId: number) {
+    return `${ApiPaths.COMPANIES}/${companyId}/students`;
+  }
+
+  /** Return the path of the companies of the school with that id. */
+  static companiesOf(schoolId: number) {
+    return `${ApiPaths.SCHOOLS}/${schoolId}/companies`;
   }
 
   /** Return the path of the students of the school with that id. */
@@ -58,10 +74,10 @@ export class SchoolNameLimit {
   static readonly MAX_CHARACTERS = 100;
 }
 
-/** The tasks offered on the route company page and the one it starts with. */
-export class CompanyTaskOptions {
-  static readonly DEFAULT: CompanyTask = "register";
-  static readonly IN_ORDER: readonly CompanyTask[] = ["register", "choose"];
+/** The tasks offered to select the company or the school of a simulation and the one its page starts with. */
+export class SelectionTaskOptions {
+  static readonly DEFAULT: SelectionTask = "register";
+  static readonly IN_ORDER: readonly SelectionTask[] = ["register", "choose"];
 }
 
 /** The steps to create a school and the one it starts with. */
@@ -168,7 +184,7 @@ export class StudentFieldLimits {
   };
 }
 
-/** The list of the students of a school. */
+/** The list of the students of a school or of a company. */
 export class StudentListLimit {
   /** The most students shown, which are the ones that fit in the drawing. */
   static readonly MAX_STUDENTS = 5;
@@ -315,11 +331,22 @@ export class FakeStudentOptions {
   ];
 }
 
-/** The look shared by the cards that offer a company. */
+/** The locale that joins names in each language of the page. */
+export class NameListLocales {
+  /** British English, because American English adds a comma before "and". */
+  static readonly BY_LANGUAGE: Readonly<Record<Language, string>> = {
+    es: "es",
+    en: "en-GB",
+  };
+}
+
+/** The look shared by the cards that offer a company or a school. */
 export class CompanyCardLook {
-  /** The shape, colors, text and focus outline, also while the card is checked. Each component adds its own layout. */
-  static readonly CLASSES =
-    "rounded-control border-[1.5px] border-slate-300 bg-white text-sm wrap-anywhere text-slate-600 has-checked:border-brand-600 has-checked:bg-brand-50 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-600";
+  /** The shape, colors and text, also while the card is checked. */
+  static readonly SURFACE_CLASSES =
+    "rounded-control border-[1.5px] border-slate-300 bg-white text-sm wrap-anywhere text-slate-600 has-checked:border-brand-600 has-checked:bg-brand-50";
+  /** The same with the focus outline, for a card with nothing else to focus. Each component adds its own layout. */
+  static readonly CLASSES = `${CompanyCardLook.SURFACE_CLASSES} has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-600`;
 }
 
 /** The look shared by the primary button and the primary link. */
@@ -360,9 +387,9 @@ export class SchoolBusRow {
   static readonly FULL_BUS_WIDTH = 504;
 }
 
-/** The row of students beside the school, in the units of its drawing. */
-export class SchoolStudentRow {
-  /** The middle of the room between the school and the right edge. */
+/** The row of students beside the school or the bus, in the units of the wide drawing. */
+export class WideStudentRow {
+  /** The middle of the room between the school or the bus and the right edge. */
   static readonly CENTER_X = 825;
   /** The ground under the students. */
   static readonly GROUND_Y = 362;
@@ -429,6 +456,14 @@ export class StudentCardDetailSign {
   static readonly MAX_FONT_SIZE = 18;
   static readonly PADDING = 0;
   static readonly MAX_CHARACTERS = 21;
+}
+
+/** The baselines of the details on the student's card, in the units of its drawing: those of a school are three, and those of a company are closer together because they are four. */
+export class StudentCardLines {
+  static readonly SCHOOL = { COURSE: 464, SHIFT: 504, PARENT: 544 };
+  static readonly COMPANY = { COURSE: 458, SHIFT: 490, PARENT: 522 };
+  /** The line of the bus, which only the card of a company has. */
+  static readonly BUS = 554;
 }
 
 /** The rules that shorten a painted name, estimate its width and keep it inside its sign. */

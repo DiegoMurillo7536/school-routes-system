@@ -11,7 +11,7 @@ class UnknownCompanyError(Exception):
 
 
 class UnknownSchoolError(Exception):
-    """A student was given a school that is not registered."""
+    """A student or some companies were given a school that is not registered."""
 
 
 class BusFieldTakenError(Exception):
@@ -25,6 +25,15 @@ class BusFieldTakenError(Exception):
 
 class StudentDocumentTakenError(Exception):
     """Another student is already saved with the same document."""
+
+
+class CompanyChoiceRejectedError(Exception):
+    """A student was given a school or a bus that is not of the company."""
+
+    def __init__(self, field: str) -> None:
+        """Keep the field of the rejected choice."""
+        super().__init__(field)
+        self.field = field
 
 
 class DatabaseUnavailableError(Exception):

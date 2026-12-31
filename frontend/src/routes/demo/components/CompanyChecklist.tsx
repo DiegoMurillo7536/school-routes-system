@@ -6,8 +6,9 @@ import NewestCompanies from "@/routes/demo/components/NewestCompanies";
 import { type LocatedCompany } from "@/routes/demo/services/CompaniesApi";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
-/** What the checklist needs: the ids of the marked companies, whether to show the error that asks for one, whom to tell when the visitor marks or unmarks one, and the buttons to show below it, except while the form to register a company is open. */
+/** What the checklist needs: optionally, the companies to list before the newest ones, the ids of the marked companies, whether to show the error that asks for one, whom to tell when the visitor marks or unmarks one, and the buttons to show below it, except while the form to register a company is open. */
 interface CompanyChecklistProps {
+  firstCompanies?: readonly LocatedCompany[];
   markedIds: readonly number[];
   companyMissing: boolean;
   onToggle: (company: LocatedCompany) => void;
@@ -20,7 +21,7 @@ interface CompanyChecklistState {
   serverHasNone: boolean;
 }
 
-/** The companies registered here and the newest ones with buses on the server, to mark those that work with the school, and a way to register one that is missing. */
+/** The companies registered here, those that go first and the newest ones with buses on the server, to mark those that work with the school, and a way to register one that is missing. */
 export default class CompanyChecklist extends LocalizedComponent<
   CompanyChecklistProps,
   CompanyChecklistState
@@ -59,12 +60,17 @@ export default class CompanyChecklist extends LocalizedComponent<
     );
   };
 
-  /** Render the question with the cards, or with the news that there are none to choose from, the error that asks for a company, if one is missing, and below them the way to register one. The companies registered here do not wait for the server's list, so they are shown even if it cannot be loaded. */
+  /** The companies that do not wait for the server's list: those registered here and those that go first. */
+  private get ownCompanies() {
+    return [...this.state.addedCompanies, ...(this.props.firstCompanies ?? [])];
+  }
+
+  /** Render the question with the cards, or with the news that there are none to choose from, the error that asks for a company, if one is missing, and below them the way to register one. The companies that do not wait for the server's list are shown even if it cannot be loaded. */
   render() {
     const { companyMissing, children } = this.props;
-    const { addedCompanies, serverHasNone } = this.state;
+    const { ownCompanies } = this;
     const errorId = "school-companies-error";
-    const noCompanies = serverHasNone && addedCompanies.length === 0;
+    const noCompanies = this.state.serverHasNone && ownCompanies.length === 0;
     return (
       <>
         <fieldset
@@ -75,7 +81,7 @@ export default class CompanyChecklist extends LocalizedComponent<
           <legend className="mb-2 text-base font-semibold">
             {this.copy.schoolCompaniesQuestion}
           </legend>
-          {addedCompanies.map(this.renderCard)}
+          {ownCompanies.map(this.renderCard)}
           <NewestCompanies
             onlyWithBuses
             onLoaded={this.followNewest}
@@ -105,11 +111,11 @@ export default class CompanyChecklist extends LocalizedComponent<
     );
   }
 
-  /** Render the server's companies in its order, without those registered here, which already have a card. */
+  /** Render the server's companies in its order, without those that already have a card. */
   private renderNewest(companies: LocatedCompany[]) {
-    const addedIds = this.state.addedCompanies.map(({ id }) => id);
+    const ownIds = this.ownCompanies.map(({ id }) => id);
     return companies
-      .filter(({ id }) => !addedIds.includes(id))
+      .filter(({ id }) => !ownIds.includes(id))
       .map(this.renderCard);
   }
 

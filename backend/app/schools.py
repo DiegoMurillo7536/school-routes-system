@@ -84,6 +84,25 @@ class SchoolRepository:
                 for school in schools
             ]
 
+    def newest_of_company(self, company_id: int) -> list[SchoolResponse]:
+        """Return the newest schools that work with the company, newest first.
+
+        A company that is not registered has none. Raises
+        DatabaseUnavailableError if the database cannot be used.
+        """
+        query = (
+            select(School.id, School.name)
+            .join(SchoolCompany, SchoolCompany.school_id == School.id)
+            .where(SchoolCompany.company_id == company_id)
+            .order_by(School.created_at.desc(), School.id.desc())
+            .limit(SchoolConstants.NEWEST_SCHOOLS_LIMIT)
+        )
+        with self.database.session() as session:
+            return [
+                SchoolResponse(id=school.id, name=school.name)
+                for school in session.execute(query)
+            ]
+
     def replace_companies(
         self, school_id: int, request: SchoolCompaniesRequest
     ) -> list[SchoolCompanyResponse]:

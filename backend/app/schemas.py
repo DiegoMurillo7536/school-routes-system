@@ -212,3 +212,30 @@ class StudentDetailsResponse(BaseModel):
     # The request logger hides these two keys, because they hold personal data.
     student: StudentDataResponse
     parent: ParentResponse
+
+
+class CompanyStudentRequest(StudentRequest):
+    """The student that a company registers, with its school and its bus."""
+
+    school_id: SavedId
+    bus_id: SavedId
+
+
+class StudentSchoolResponse(BaseModel):
+    """The school of a student listed by a company."""
+
+    name: str
+
+
+class StudentBusResponse(BaseModel):
+    """The bus where a student has a seat."""
+
+    plate: str
+    color: str
+
+
+class CompanyStudentResponse(StudentDetailsResponse):
+    """A student listed by a company, with its school and its bus."""
+
+    school: StudentSchoolResponse
+    bus: StudentBusResponse

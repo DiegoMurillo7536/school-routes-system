@@ -24,4 +24,7 @@ app = SchoolRouteApi(
     newest_buses=buses.newest,
     student_saving=students.save,
     newest_students=students.newest,
+    company_student_saving=students.save_in_bus,
+    newest_company_students=students.newest_of_company,
+    newest_company_schools=schools.newest_of_company,
 ).build()

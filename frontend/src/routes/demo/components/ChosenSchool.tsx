@@ -129,8 +129,8 @@ export default class ChosenSchool extends LocalizedComponent<
     const names = school.companies.map(({ name }) => name);
     const {
       schoolSteps,
-      schoolSeeStudents,
-      schoolStudentsFailed,
+      studentsSee,
+      studentsLoadingFailed,
       schoolChangeCompanies,
       schoolCompaniesSaved,
     } = this.copy;
@@ -145,12 +145,12 @@ export default class ChosenSchool extends LocalizedComponent<
           {`${schoolSteps.companies}: ${NameList.join(names, this.context.language)}`}
         </p>
         <FailureAlert
-          message={loadingFailed ? schoolStudentsFailed : undefined}
+          message={loadingFailed ? studentsLoadingFailed : undefined}
         />
         <div className="flex flex-wrap gap-3">
           <div className="w-fit">
             <PrimaryButton type="button" onClick={this.loadStudents}>
-              {schoolSeeStudents}
+              {studentsSee}
             </PrimaryButton>
           </div>
           <div ref={this.changeBox}>

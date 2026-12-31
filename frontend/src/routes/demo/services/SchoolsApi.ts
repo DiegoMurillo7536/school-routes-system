@@ -42,6 +42,15 @@ export class SchoolsApi {
     return ListRequest.send<ListedSchool>(ApiPaths.SCHOOLS);
   }
 
+  /** Ask for the schools that work with the company with that id and return them in the server's order. Not reaching the server counts as a failure. */
+  static async listOfCompany(
+    companyId: number,
+  ): Promise<ListResult<CreatedSchool>> {
+    return ListRequest.send<CreatedSchool>(
+      ApiPaths.schoolsOfCompany(companyId),
+    );
+  }
+
   /** Replace the companies of the school with that id and return how it ended, with the companies as the server saved them. Not reaching the server counts as a failure. */
   static async changeCompanies(
     schoolId: number,

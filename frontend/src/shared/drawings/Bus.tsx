@@ -10,11 +10,11 @@ import {
 } from "@/shared/drawings/constants";
 import PlacedPiece, { type PlacementProps } from "@/shared/drawings/PlacedPiece";
 
-/** The props of Bus: its place, the text of its sign, the side it faces, its paint and its license plate. */
+/** The props of Bus: its place, the text of its sign, which is blank by default, the side it faces, its paint and its license plate. */
 interface BusProps extends PlacementProps {
-  sign: string;
+  sign?: string;
   /** The size of the sign's text, in the units of the bus. */
-  signFontSize: number;
+  signFontSize?: number;
   /** Where the front of the bus is: "right" by default. */
   facing?: "left" | "right";
   /** The colors of its body: BusPaints.YELLOW by default. */
@@ -57,10 +57,10 @@ export default class Bus extends Component<BusProps> {
     );
   }
 
-  /** Render the text centered on the sign, outside the mirrored shapes so that it can always be read. */
+  /** Render the text, if there is one, centered on the sign, outside the mirrored shapes so that it can always be read. */
   private renderSignText() {
     const { sign, signFontSize } = this.props;
-    return (
+    return sign && (
       <text x={BusSign.CENTER_X * this.direction} y="-124" textAnchor="middle" dominantBaseline="central" fontFamily={DrawingFont.FAMILY} fontWeight="700" fontSize={signFontSize} fill={Palette.NAVY}>{sign}</text>
     );
   }

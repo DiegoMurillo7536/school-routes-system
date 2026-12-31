@@ -1,12 +1,16 @@
 import StudentPortrait from "@/routes/demo/components/StudentPortrait";
 import {
+  BusColorOptions,
   StudentCardDetailSign,
+  StudentCardLines,
   StudentCardNameSign,
   StudentCardSchoolSign,
   type StudentLook,
 } from "@/routes/demo/constants";
+import { type StudentRoute } from "@/routes/demo/services/StudentsApi";
 import { PaintedName } from "@/routes/demo/utils/PaintedName";
 import { type StudentShift } from "@/shared/constants";
+import Bus from "@/shared/drawings/Bus";
 import Cloud from "@/shared/drawings/Cloud";
 import {
   DrawingFont,
@@ -14,7 +18,7 @@ import {
 } from "@/shared/drawings/constants";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
-/** What the drawing needs: the name of the school, the look of the student and what the visitor has entered so far, where a text may be empty and the schedule may be missing. */
+/** What the drawing needs: the name of the school, the look of the student and what the visitor has entered so far, where a text may be empty and the schedule may be missing. The card of a company also needs the line of the bus, which has none until the visitor chooses it. */
 interface StudentCardIllustrationProps {
   schoolName: string;
   look: StudentLook;
@@ -22,9 +26,10 @@ interface StudentCardIllustrationProps {
   course: string;
   shift?: StudentShift;
   parentName: string;
+  busLine?: { bus?: StudentRoute["bus"] };
 }
 
-/** Drawing of the card of a student, which hangs from its lanyard over the hills, with the school, the name, the course, the schedule and the parent, each one shortened if it is long. */
+/** Drawing of the card of a student, which hangs from its lanyard over the hills, with the school, the name, the course, the schedule, the parent and, for a company, the bus, each one shortened if it is long. */
 export default class StudentCardIllustration extends LocalizedComponent<StudentCardIllustrationProps> {
   /** Render the sky, the sun, a cloud and the hills. */
   private renderLandscape() {
@@ -53,11 +58,11 @@ export default class StudentCardIllustration extends LocalizedComponent<StudentC
     );
   }
 
-  /** Render the name of the school at the top and the name of the student below the photo. */
+  /** Render the name of the school, which a company has yet to choose, at the top and the name of the student below the photo. */
   private renderNames() {
-    const { schoolName, studentName } = this.props;
-    const { defaultSchoolName, studentCardNoName } = this.copy;
-    const school = new PaintedName(schoolName, defaultSchoolName, StudentCardSchoolSign);
+    const { schoolName, studentName, busLine } = this.props;
+    const { defaultSchoolName, studentCardNoName, studentCardNoSchool } = this.copy;
+    const school = new PaintedName(schoolName, busLine ? studentCardNoSchool : defaultSchoolName, StudentCardSchoolSign);
     const student = new PaintedName(studentName, studentCardNoName, StudentCardNameSign);
     return (
       <g textAnchor="middle" fontFamily={DrawingFont.FAMILY}>
@@ -78,22 +83,37 @@ export default class StudentCardIllustration extends LocalizedComponent<StudentC
     );
   }
 
+  /** Render the line of the bus, if the card has one: once it is chosen, its plate, with a small bus of its color in the room left between the label and the longest plate. */
+  private renderBusLine() {
+    const { busLine } = this.props;
+    const { studentRouteFields, studentCardNoBus } = this.copy;
+    return busLine && (
+      <>
+        {this.renderDetail(StudentCardLines.BUS, studentRouteFields.bus, busLine.bus?.plate ?? "", studentCardNoBus)}
+        {busLine.bus && <Bus x={178} y={561} scale={0.1} paint={BusColorOptions.PAINTS[busLine.bus.color]} />}
+      </>
+    );
+  }
+
   /** Render the accessible drawing in a rounded frame as wide as its place, up to the width it has beside the form. */
   render() {
-    const { look, course, shift, parentName } = this.props;
+    const { look, course, shift, parentName, busLine } = this.props;
     const {
-      studentCardIllustrationName, studentCardNoDetail, studentCardNoName,
+      studentCardIllustrationName, studentCompanyCardIllustrationName, studentCardNoDetail, studentCardNoName,
       studentFields, studentGroups, studentShiftLabel, studentShifts,
     } = this.copy;
+    const name = busLine ? studentCompanyCardIllustrationName : studentCardIllustrationName;
+    const lines = busLine ? StudentCardLines.COMPANY : StudentCardLines.SCHOOL;
     return (
-      <svg viewBox="0 0 520 640" role="img" aria-label={studentCardIllustrationName} className="mx-auto block h-auto w-full max-w-xl rounded-panel">
+      <svg viewBox="0 0 520 640" role="img" aria-label={name} className="mx-auto block h-auto w-full max-w-xl rounded-panel">
         {this.renderLandscape()}
         {this.renderBlankCard()}
         <StudentPortrait x={185} y={216} size={150} look={look} />
         {this.renderNames()}
-        {this.renderDetail(464, studentFields["student.course"].label, course, studentCardNoDetail)}
-        {this.renderDetail(504, studentShiftLabel, shift ? studentShifts[shift] : "", studentCardNoDetail)}
-        {this.renderDetail(544, studentGroups.parent, parentName, studentCardNoName)}
+        {this.renderDetail(lines.COURSE, studentFields["student.course"].label, course, studentCardNoDetail)}
+        {this.renderDetail(lines.SHIFT, studentShiftLabel, shift ? studentShifts[shift] : "", studentCardNoDetail)}
+        {this.renderDetail(lines.PARENT, studentGroups.parent, parentName, studentCardNoName)}
+        {this.renderBusLine()}
       </svg>
     );
   }

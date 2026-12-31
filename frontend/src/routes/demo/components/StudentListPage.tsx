@@ -1,23 +1,24 @@
-import { createRef } from "react";
+import { createRef, type ReactNode } from "react";
 import NoStudents from "@/routes/demo/components/NoStudents";
 import PrimaryButton from "@/routes/demo/components/PrimaryButton";
 import SavedMessage from "@/routes/demo/components/SavedMessage";
-import SchoolStudentsIllustration from "@/routes/demo/components/SchoolStudentsIllustration";
+import SecondaryButton from "@/routes/demo/components/SecondaryButton";
 import SimulationPage from "@/routes/demo/components/SimulationPage";
-import StudentCard, {
-  type DrawnStudent,
-} from "@/routes/demo/components/StudentCard";
+import StudentCard from "@/routes/demo/components/StudentCard";
+import { type DrawnStudent } from "@/routes/demo/utils/DrawnStudents";
 import LocalizedComponent from "@/shared/language/LocalizedComponent";
 
-/** What the page needs: the name of the school, its newest students, newest first, the name of the one that the visitor has just saved, if any, and what to do when they want to register one. */
+/** What the page needs: the name of the school or of the company, its newest students, newest first, their drawing, the name of the one that the visitor has just saved, if any, what to do when they want to register one and, only for a company, when they want to see its buses. */
 interface StudentListPageProps {
-  schoolName: string;
+  ownerName: string;
   students: readonly DrawnStudent[];
+  drawing: ReactNode;
   savedName?: string;
   onRegister: () => void;
+  onSeeBuses?: () => void;
 }
 
-/** The page with the newest students of the school. */
+/** The page with the newest students of a school or of a company. */
 export default class StudentListPage extends LocalizedComponent<StudentListPageProps> {
   /** The page, to move the focus to its title. */
   private readonly page = createRef<SimulationPage>();
@@ -27,11 +28,30 @@ export default class StudentListPage extends LocalizedComponent<StudentListPageP
     this.page.current?.focusTitle();
   }
 
-  /** Render the list of students and the button to register another one, as wide as the page on phones and as its label on wider screens, or, if there are none, the offer to register one. */
+  /** Render the button to see the buses, if the page has it. */
+  private renderSeeBuses() {
+    const { onSeeBuses } = this.props;
+    return (
+      onSeeBuses && (
+        <div className="flex grow *:grow">
+          <SecondaryButton type="button" onClick={onSeeBuses}>
+            {this.copy.studentSeeBuses}
+          </SecondaryButton>
+        </div>
+      )
+    );
+  }
+
+  /** Render the list of students or, if there are none, the offer to register one, and the buttons, which fill their rows on phones and are as wide as their labels on wider screens. */
   private renderStudents() {
-    const { schoolName, students, onRegister } = this.props;
+    const { ownerName, students, onRegister } = this.props;
     if (students.length === 0) {
-      return <NoStudents schoolName={schoolName} onRegister={onRegister} />;
+      return (
+        <>
+          <NoStudents ownerName={ownerName} onRegister={onRegister} />
+          <div className="mt-6 flex sm:w-fit">{this.renderSeeBuses()}</div>
+        </>
+      );
     }
     return (
       <>
@@ -40,31 +60,29 @@ export default class StudentListPage extends LocalizedComponent<StudentListPageP
             <StudentCard key={student.id} student={student} />
           ))}
         </ul>
-        <div className="mt-6 sm:w-fit">
-          <PrimaryButton type="button" onClick={onRegister}>
-            {this.copy.studentRegisterAnother}
-          </PrimaryButton>
+        <div className="mt-6 flex flex-wrap gap-3 sm:w-fit">
+          <div className="grow">
+            <PrimaryButton type="button" onClick={onRegister}>
+              {this.copy.studentRegisterAnother}
+            </PrimaryButton>
+          </div>
+          {this.renderSeeBuses()}
         </div>
       </>
     );
   }
 
-  /** Render the page of the simulation, without the notice, with the drawing of the school and its students and the message that a student was saved, if one was, above the students, in the full width. */
+  /** Render the page of the simulation, without the notice, with the drawing of the students and the message that a student was saved, if one was, above the students, in the full width. */
   render() {
-    const { schoolName, students, savedName } = this.props;
+    const { ownerName, drawing, savedName } = this.props;
     const { studentListHeading, studentSaved } = this.copy;
     return (
       <SimulationPage
         ref={this.page}
-        heading={studentListHeading(schoolName)}
+        heading={studentListHeading(ownerName)}
         noticeHidden
         drawingPlace="above"
-        drawing={
-          <SchoolStudentsIllustration
-            schoolName={schoolName}
-            students={students}
-          />
-        }
+        drawing={drawing}
       >
         {savedName !== undefined && (
           <SavedMessage>{studentSaved(savedName)}</SavedMessage>

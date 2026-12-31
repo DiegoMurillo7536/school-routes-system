@@ -31,6 +31,16 @@ export class ApiPaths {
     return `${ApiPaths.COMPANIES}/${companyId}/buses`;
   }
 
+  /** Return the path of the schools that work with the company with that id. */
+  static schoolsOfCompany(companyId: number) {
+    return `${ApiPaths.COMPANIES}/${companyId}/schools`;
+  }
+
+  /** Return the path of the students of the company with that id. */
+  static studentsOfCompany(companyId: number) {
+    return `${ApiPaths.COMPANIES}/${companyId}/students`;
+  }
+
   /** Return the path of the companies of the school with that id. */
   static companiesOf(schoolId: number) {
     return `${ApiPaths.SCHOOLS}/${schoolId}/companies`;
@@ -174,7 +184,7 @@ export class StudentFieldLimits {
   };
 }
 
-/** The list of the students of a school. */
+/** The list of the students of a school or of a company. */
 export class StudentListLimit {
   /** The most students shown, which are the ones that fit in the drawing. */
   static readonly MAX_STUDENTS = 5;
@@ -377,9 +387,9 @@ export class SchoolBusRow {
   static readonly FULL_BUS_WIDTH = 504;
 }
 
-/** The row of students beside the school, in the units of its drawing. */
-export class SchoolStudentRow {
-  /** The middle of the room between the school and the right edge. */
+/** The row of students beside the school or the bus, in the units of the wide drawing. */
+export class WideStudentRow {
+  /** The middle of the room between the school or the bus and the right edge. */
   static readonly CENTER_X = 825;
   /** The ground under the students. */
   static readonly GROUND_Y = 362;
@@ -446,6 +456,14 @@ export class StudentCardDetailSign {
   static readonly MAX_FONT_SIZE = 18;
   static readonly PADDING = 0;
   static readonly MAX_CHARACTERS = 21;
+}
+
+/** The baselines of the details on the student's card, in the units of its drawing: those of a school are three, and those of a company are closer together because they are four. */
+export class StudentCardLines {
+  static readonly SCHOOL = { COURSE: 464, SHIFT: 504, PARENT: 544 };
+  static readonly COMPANY = { COURSE: 458, SHIFT: 490, PARENT: 522 };
+  /** The line of the bus, which only the card of a company has. */
+  static readonly BUS = 554;
 }
 
 /** The rules that shorten a painted name, estimate its width and keep it inside its sign. */

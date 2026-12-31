@@ -42,7 +42,7 @@ export class CreationRequest {
     );
   }
 
-  /** Create something whose only possible conflicts are the values of those fields, named as the server names them, and return how it ended, with the field that the server blames. One that is not among them counts as a failure. */
+  /** Create something whose only possible conflicts are the values of those fields, because they are taken or no longer valid, named as the server names them, and return how it ended, with the field that the server blames. One that is not among them counts as a failure. */
   static async sendWithUniqueFields<Created, Field extends string>(
     path: string,
     body: object,
